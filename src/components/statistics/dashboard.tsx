@@ -1,5 +1,13 @@
 "use client";
 import { useState } from "react";
+import { MapHover } from "./map-hover";
+import { NamedLanguages } from "./named-languages";
+import {
+  namedLanguages,
+  languageShare,
+  languageCell,
+  type LanguageSnapshot,
+} from "@/lib/statistics/languages";
 import { DemographicProfiles } from "./demographic-profiles";
 import {
   demographicLayers,
@@ -23,10 +31,12 @@ export function StatisticsDashboard({
   snapshot,
   age,
   language,
+  languages,
 }: {
   snapshot: PopulationSnapshot;
   age: DemographicSnapshot | null;
   language: DemographicSnapshot | null;
+  languages: LanguageSnapshot | null;
 }) {
   const [code, setCode] = useState("KU091"),
     [metric, setMetric] = useState("growth"),
@@ -56,11 +66,29 @@ export function StatisticsDashboard({
       indexed.get(id + ":" + year),
       indexed.get(id + ":" + String(Number(year) - 1)),
     )?.percent ?? null;
-  const layer = demographicLayers.find((l) => l.id === metric);
+  const detailed = namedLanguages.find((l) => "named:" + l.code === metric);
+  const layer = detailed
+    ? {
+        id: metric,
+        kind: "language" as const,
+        code: detailed.code,
+        label: detailed.label + " mother tongue (% of residents)",
+        thresholds: [1, 5, 10],
+      }
+    : demographicLayers.find((l) => l.id === metric);
   const layerSnapshot = layer?.kind === "age" ? age : language;
   const areaShare = (id: string) =>
-    layer ? demographicShare(layerSnapshot, id, year, layer.code) : null;
+    detailed
+      ? languageShare(languages, id, year, detailed.code)
+      : layer
+        ? demographicShare(layerSnapshot, id, year, layer.code)
+        : null;
   const shareText = (id: string) => {
+    if (
+      detailed &&
+      languageCell(languages, id, year, detailed.code)[1] === "suppressed"
+    )
+      return "Withheld";
     const v = areaShare(id);
     return v === null
       ? "Unavailable"
@@ -134,6 +162,17 @@ export function StatisticsDashboard({
           >
             <option value="growth">Annual population growth</option>
             <option value="population">Population count</option>
+            <optgroup label="Named mother tongues (table 11rm)">
+              {namedLanguages.map((l) => (
+                <option
+                  key={l.code}
+                  value={"named:" + l.code}
+                  disabled={!languages}
+                >
+                  {l.label} mother tongue
+                </option>
+              ))}
+            </optgroup>
             {demographicLayers.map((l) => (
               <option
                 key={l.id}
@@ -173,39 +212,57 @@ export function StatisticsDashboard({
                 : "Residents on 31 December. Colour groups show counts, not density."}{" "}
             Select an area or use the municipality list above.
           </p>
-          <svg
-            className="finland-map"
-            viewBox={"-5 -5 " + (map.width + 10) + " 770"}
-            role="img"
-            aria-label="Finland municipalities. Use the municipality selector and data table for accessible values."
+          <MapHover
+            describe={(id) => ({
+              name: areas.find((a) => a.code === id)?.name ?? id,
+              year,
+              metric:
+                layer?.label ??
+                (metric === "growth"
+                  ? "Annual population growth"
+                  : "Population"),
+              value: layer
+                ? shareText(id)
+                : metric === "growth"
+                  ? percent(areaGrowth(id))
+                  : count(indexed.get(id + ":" + year)),
+            })}
           >
-            {map.areas.map((a) => (
-              <path
-                key={a.code}
-                d={a.path}
-                fill={mapFill(a.code)}
-                fillRule="evenodd"
-                className={
-                  a.code === code ? "municipality selected" : "municipality"
-                }
-                onClick={() => setCode(a.code)}
-              >
-                <title>
-                  {a.name +
-                    ": " +
-                    (layer
-                      ? shareText(a.code)
-                      : metric === "growth"
-                        ? percent(areaGrowth(a.code))
-                        : count(indexed.get(a.code + ":" + year)))}
-                </title>
-              </path>
-            ))}
-          </svg>
+            <svg
+              className="finland-map"
+              viewBox={"-5 -5 " + (map.width + 10) + " 770"}
+              role="img"
+              aria-label="Finland municipalities. Use the municipality selector and data table for accessible values."
+            >
+              {map.areas.map((a) => (
+                <path
+                  key={a.code}
+                  data-area={a.code}
+                  d={a.path}
+                  fill={mapFill(a.code)}
+                  fillRule="evenodd"
+                  className={
+                    a.code === code ? "municipality selected" : "municipality"
+                  }
+                  onClick={() => setCode(a.code)}
+                >
+                  <title>
+                    {a.name +
+                      ": " +
+                      (layer
+                        ? shareText(a.code)
+                        : metric === "growth"
+                          ? percent(areaGrowth(a.code))
+                          : count(indexed.get(a.code + ":" + year)))}
+                  </title>
+                </path>
+              ))}
+            </svg>
+          </MapHover>
           <ul className="map-legend" aria-label="Map colour legend">
             {(layer
               ? [
-                  "Unavailable",
+                  detailed ? "Withheld / unavailable" : "Unavailable",
                   "Under " + layer.thresholds[0] + "%",
                   ...layer.thresholds
                     .slice(0, -1)
@@ -245,10 +302,15 @@ export function StatisticsDashboard({
           {layer && (
             <p aria-live="polite">
               {name} · {layer.label}: <strong>{shareText(code)}</strong>.{" "}
-              {layerSnapshot?.sourceMode === "fixture"
+              {(detailed ? languages : layerSnapshot)?.sourceMode === "fixture"
                 ? "Captured official data."
                 : "Published import."}{" "}
-              Source updated {layerSnapshot?.sourceUpdatedAt.slice(0, 10)}.
+              Source updated{" "}
+              {(detailed ? languages : layerSnapshot)?.sourceUpdatedAt.slice(
+                0,
+                10,
+              )}
+              .
             </p>
           )}
         </section>
@@ -348,6 +410,12 @@ export function StatisticsDashboard({
       <DemographicProfiles
         age={age}
         language={language}
+        area={code}
+        name={name}
+        year={year}
+      />
+      <NamedLanguages
+        snapshot={languages}
         area={code}
         name={name}
         year={year}

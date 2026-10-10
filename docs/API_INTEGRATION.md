@@ -19,7 +19,7 @@ Scheduling uses source release metadata where available; otherwise conservative 
 
 ## First: StatFin population slice (M2)
 
-The first table, dimensions, source values and limits have now been inspected. Follow [the statistics integration plan](STATISTICS_PLAN.md) and [the population specification](integrations/STATFIN_POPULATION.md). This is captured evidence, not a working importer. Numerical statistics use deterministic queries and calculations, not embeddings.
+The first table, dimensions, source values and limits have now been inspected. Follow [the statistics integration plan](STATISTICS_PLAN.md) and [the population specification](integrations/STATFIN_POPULATION.md). The population importer is now implemented; see STATUS for the current review increment. Numerical statistics use deterministic queries and calculations, not embeddings.
 
 Tests: dimension order permutation, decimal/zero/missing/suppressed, revisions to old periods, region boundary changes, metadata schema change, pagination/slicing, duplicate run and incomplete publication.
 Use licence/attribution from the exact dataset, including source, table and date.
@@ -30,7 +30,7 @@ Reuse old ptv.py/ptv_client.py tests as reference. Pin current OpenAPI version a
 Importer handles organizations, service/channel connections, language records, archived IDs and incremental cursor overlap. Periodic reconciliation catches missed deletes/late updates. Limited/demo runs must not advance the full-sync cursor.
 Resolve public citation URLs from source records; internal IDs/schemes are not clickable user citations.
 Keep Free/Charged as a flag, actual instructions as text, source coordinates as declared. Do not synthesize fees.
-Verify real key availability through secure configuration; the research says a key exists but no key is copied here.
+The authorized PTV key is configured locally, outside version control. The bounded v12 pilot is implemented; see [PTV integration](PTV_INTEGRATION.md) for actual coverage and remaining relationship imports.
 
 ## Guidance pages and Finlex
 

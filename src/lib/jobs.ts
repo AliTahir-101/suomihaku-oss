@@ -1,3 +1,6 @@
+import { ptvJob } from "./ptv/contract";
+import { importPtv } from "./ptv/import";
+import { languageJob } from "./statistics/languages";
 import type { PrismaClient } from "@prisma/client";
 import { demographicJobs } from "./statistics/indicators";
 import { randomUUID } from "node:crypto";
@@ -16,6 +19,8 @@ export const jobKeys = [
   municipalityJob,
   demographicJobs.age,
   demographicJobs.language,
+  languageJob,
+  ptvJob,
 ];
 function checkJob(key: string) {
   if (!jobKeys.includes(key)) throw new Error("Unknown job");
@@ -153,7 +158,7 @@ export async function runJobTick(db: PrismaClient) {
     Array<{ id: string; jobKey: string; sourceMode: SourceMode }>
   >`
     UPDATE "JobRun" SET "status"='running',"startedAt"=NOW(),"leaseUntil"=NOW()+INTERVAL '3 minutes',"claimToken"=${claim}
-    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${populationJob},${importJob},${municipalityJob},${demographicJobs.age},${demographicJobs.language})
+    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${populationJob},${importJob},${municipalityJob},${demographicJobs.age},${demographicJobs.language},${languageJob},${ptvJob})
     ORDER BY "createdAt" FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING "id","jobKey","sourceMode"`;
   const run = rows[0];
   if (!run) return false;
@@ -161,18 +166,25 @@ export async function runJobTick(db: PrismaClient) {
     const result =
       run.jobKey === populationJob
         ? validatePopulationFixture()
-        : await importPopulation(db, {
-            mode: run.sourceMode,
-            scope:
-              run.jobKey === demographicJobs.age
-                ? "age"
-                : run.jobKey === demographicJobs.language
-                  ? "language"
-                  : run.jobKey === municipalityJob
-                    ? "municipalities"
-                    : "national",
-            job: { id: run.id, claim },
-          });
+        : run.jobKey === ptvJob
+          ? await importPtv(db, {
+              mode: run.sourceMode,
+              job: { id: run.id, claim },
+            })
+          : await importPopulation(db, {
+              mode: run.sourceMode,
+              scope:
+                run.jobKey === languageJob
+                  ? "languages"
+                  : run.jobKey === demographicJobs.age
+                    ? "age"
+                    : run.jobKey === demographicJobs.language
+                      ? "language"
+                      : run.jobKey === municipalityJob
+                        ? "municipalities"
+                        : "national",
+              job: { id: run.id, claim },
+            });
     await db.jobRun.updateMany({
       where: {
         id: run.id,

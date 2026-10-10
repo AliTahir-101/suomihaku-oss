@@ -22,3 +22,7 @@ The population municipality explorer (PR #5) is merged. The next increment adds 
 Complete owner review of the age/language increment. Add future indicators incrementally; do not ingest every discovered table automatically. Shared edge read caching, hosted execution, isolated cloud verification, load testing, monitoring and recovery remain outstanding. Search, business listings and billing are still later milestones.
 
 Use [release discipline](RELEASE_FOUNDATION.md) and separate production resources. Do not rerun the historical Composer scaffolding prompt against this implemented application.
+
+## Named languages and PTV review increment
+Branch codex/statistics-discovery-ptv builds on unmerged PR #6. It adds fifteen named mother tongues, interactive composition charts, immediate map tooltips, and the bounded Helsinki PTV service importer with protected admin jobs and a public sample preview. See [language contract](NAMED_LANGUAGES.md), [PTV runbook](PTV_INTEGRATION.md), [audience use cases and future AI design](PTV_USE_CASES.md), and [API lifecycle audit](API_LIFECYCLE.md).
+Live imports to local Postgres succeeded (31,518 language observations and 751 pilot services). Fixture/live storage remains separate. No national PTV mirror, hosted runner, production release or AI retrieval is implemented by this increment. Owner review is required before either PR is merged.

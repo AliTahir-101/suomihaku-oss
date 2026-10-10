@@ -149,17 +149,18 @@ model StatisticVersion {
 }
 
 model StatisticObservation {
-  versionId   String
-  version     StatisticVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
-  period      String
-  measureCode String           @default("vaerak-vaesto")
-  coordinate  String
-  areaCode    String           @default("SSS")
-  value       Decimal?         @db.Decimal(21, 1)
-  status      String
+  versionId    String
+  version      StatisticVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  period       String
+  languageCode String           @default("SSS")
+  measureCode  String           @default("vaerak-vaesto")
+  coordinate   String
+  areaCode     String           @default("SSS")
+  value        Decimal?         @db.Decimal(21, 1)
+  status       String
 
   @@id([versionId, coordinate])
-  @@unique([versionId, areaCode, measureCode, period])
+  @@unique([versionId, areaCode, measureCode, languageCode, period], map: "StatisticObservation_dimensions_key")
 }
 
 model StatisticSync {
@@ -180,4 +181,60 @@ model ProviderLease {
   token      String?
   expiresAt  DateTime @default(now()) @db.Timestamptz(3)
   nextCallAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model ServiceCatalogue {
+  key              String           @id
+  currentVersionId String?          @unique
+  currentVersion   ServiceVersion?  @relation("CurrentService", fields: [currentVersionId], references: [id])
+  versions         ServiceVersion[] @relation("ServiceHistory")
+  lastCheckedAt    DateTime?        @db.Timestamptz(3)
+}
+
+model ServiceVersion {
+  id           String            @id @default(uuid())
+  catalogueKey String
+  catalogue    ServiceCatalogue  @relation("ServiceHistory", fields: [catalogueKey], references: [key])
+  currentFor   ServiceCatalogue? @relation("CurrentService")
+  contentHash  String
+  sourceMode   String
+  recordCount  Int
+  retrievedAt  DateTime          @default(now()) @db.Timestamptz(3)
+  records      ServiceRecord[]
+
+  @@unique([catalogueKey, contentHash])
+}
+
+model ServiceRecord {
+  versionId         String
+  version           ServiceVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  contentId         String
+  organizationId    String
+  name              String
+  summary           String?
+  description       String?
+  instructions      String?
+  conditions        String?
+  chargeType        String?
+  chargeInformation String?
+  serviceType       String
+  publishedAt       DateTime?      @db.Timestamptz(3)
+  serviceLanguages  String[]
+  municipalities    String[]
+  classifications   Json
+
+  @@id([versionId, contentId])
+}
+
+model DirectorySync {
+  id           String    @id @default(uuid())
+  catalogueKey String
+  sourceMode   String
+  status       String
+  errorCode    String?
+  versionId    String?
+  startedAt    DateTime  @default(now()) @db.Timestamptz(3)
+  finishedAt   DateTime? @db.Timestamptz(3)
+
+  @@index([catalogueKey, startedAt])
 }

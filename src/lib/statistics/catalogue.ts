@@ -1,7 +1,8 @@
 import { measureCodes, type DemographicKind } from "./indicators";
 import boundaries from "./municipalities-2026.json";
 export const municipalityJob = "statfin-municipalities-import";
-export type PopulationScope = "national" | "municipalities" | DemographicKind;
+export type PopulationScope =
+  "national" | "municipalities" | "languages" | DemographicKind;
 export const municipalityCodes = [
   "SSS",
   ...boundaries.areas.map((a) => a.code),

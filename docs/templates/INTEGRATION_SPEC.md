@@ -25,3 +25,7 @@ Monitoring and safe error messages:
 Retention:
 Tests run and results:
 Unverified claims and launch blockers:
+
+API lifecycle: status/beta, announced retirement, replacement contract, checked date and official notice:
+Credential expiry and renewal owner (date only, no secrets):
+Last-good freshness policy and migration comparison/rollback gate:

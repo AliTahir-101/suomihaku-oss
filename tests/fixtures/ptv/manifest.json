@@ -1,0 +1,9 @@
+{
+  "capturedAt": "2026-10-10",
+  "source": "Suomi.fi PTV v12",
+  "licence": "CC0",
+  "samplePolicy": "Three actual service records from page one; pagination rewritten to describe sample. Not complete Helsinki coverage.",
+  "files": {
+    "services.json": "4a1f5a077795fb65d9d22469f4fba8d16a32d94ef310633b0ba095cbbdb4bacd"
+  }
+}

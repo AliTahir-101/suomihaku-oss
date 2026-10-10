@@ -13,6 +13,7 @@ if (
         "--municipalities",
         "--age",
         "--language",
+        "--languages",
       ].includes(a),
   )
 )
@@ -20,8 +21,9 @@ if (
     "Use --live, --dry-run and one of --municipalities, --age or --language",
   );
 if (
-  args.filter((a) => ["--municipalities", "--age", "--language"].includes(a))
-    .length > 1
+  args.filter((a) =>
+    ["--municipalities", "--age", "--language", "--languages"].includes(a),
+  ).length > 1
 )
   throw Error("Choose one dataset scope");
 const db = new PrismaClient({
@@ -33,13 +35,15 @@ try {
       await importPopulation(db, {
         mode: args.includes("--live") ? "live" : "fixture",
         dryRun: args.includes("--dry-run"),
-        scope: args.includes("--age")
-          ? "age"
-          : args.includes("--language")
-            ? "language"
-            : args.includes("--municipalities")
-              ? "municipalities"
-              : "national",
+        scope: args.includes("--languages")
+          ? "languages"
+          : args.includes("--age")
+            ? "age"
+            : args.includes("--language")
+              ? "language"
+              : args.includes("--municipalities")
+                ? "municipalities"
+                : "national",
       }),
     ),
   );

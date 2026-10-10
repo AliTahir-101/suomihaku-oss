@@ -5,25 +5,29 @@ export function transport(
   reserve: () => Promise<void>,
   deadline: number,
   fetcher: typeof fetch = fetch,
+  table: "11ra" | "11rm" = "11ra",
 ) {
   let requests = 0;
   return async (query?: unknown): Promise<unknown> => {
     for (let attempt = 0; attempt < 3; attempt++) {
-      if (++requests > 12 || Date.now() >= deadline)
+      if (++requests > (table === "11rm" ? 24 : 12) || Date.now() >= deadline)
         throw new Error("RUN_BUDGET");
       await reserve();
       const remaining = deadline - Date.now();
       if (remaining <= 0) throw new Error("RUN_BUDGET");
       let response: Response;
       try {
-        response = await fetcher(endpoint, {
-          method: query ? "POST" : "GET",
-          redirect: "error",
-          cache: "no-store",
-          headers: query ? { "Content-Type": "application/json" } : undefined,
-          body: query ? JSON.stringify(query) : undefined,
-          signal: AbortSignal.timeout(Math.min(15000, remaining)),
-        });
+        response = await fetcher(
+          table === "11rm" ? endpoint.replace("11ra.px", "11rm.px") : endpoint,
+          {
+            method: query ? "POST" : "GET",
+            redirect: "error",
+            cache: "no-store",
+            headers: query ? { "Content-Type": "application/json" } : undefined,
+            body: query ? JSON.stringify(query) : undefined,
+            signal: AbortSignal.timeout(Math.min(15000, remaining)),
+          },
+        );
       } catch {
         if (attempt === 2) throw new Error("SOURCE_NETWORK");
         continue;

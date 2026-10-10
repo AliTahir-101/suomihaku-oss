@@ -1,3 +1,7 @@
+import {
+  languageFixture as detailedLanguageFixture,
+  prepareLanguages,
+} from "./language-import";
 import { createHash, randomUUID } from "node:crypto";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import metadata from "../../../tests/fixtures/statfin/metadata.json";
@@ -63,24 +67,36 @@ export async function importPopulation(
     const read =
       options.read ??
       (options.mode === "fixture"
-        ? async (query?: unknown) =>
-            query
-              ? options.scope === "age"
-                ? ageFixture
-                : options.scope === "language"
-                  ? languageFixture
-                  : options.scope === "municipalities"
-                    ? municipalFixture
-                    : fixture
-              : metadata
-        : transport(reserve, deadline));
-    const spec = plan(await read(), options.scope);
-    const decoded = decode(
-      await read(spec.query),
-      spec.years,
-      spec.areas,
-      spec.measures,
-    );
+        ? options.scope === "languages"
+          ? detailedLanguageFixture
+          : async (query?: unknown) =>
+              query
+                ? options.scope === "age"
+                  ? ageFixture
+                  : options.scope === "language"
+                    ? languageFixture
+                    : options.scope === "municipalities"
+                      ? municipalFixture
+                      : fixture
+                : metadata
+        : transport(
+            reserve,
+            deadline,
+            fetch,
+            options.scope === "languages" ? "11rm" : "11ra",
+          ));
+    const decoded =
+      options.scope === "languages"
+        ? await prepareLanguages(read)
+        : await (async () => {
+            const spec = plan(await read(), options.scope);
+            return decode(
+              await read(spec.query),
+              spec.years,
+              spec.areas,
+              spec.measures,
+            );
+          })();
     if (options.scope === "age" || options.scope === "language")
       validateDemographics(decoded.rows, options.scope);
     if (Date.now() >= deadline) throw new Error("RUN_BUDGET");
@@ -88,102 +104,108 @@ export async function importPopulation(
       .update(canonical({ rows: decoded.rows, semantic: decoded.semantic }))
       .digest("hex");
     const retrievedAt = new Date();
-    return await db.$transaction(async (tx) => {
-      const lease = await tx.$queryRaw<
-        Array<{ key: string }>
-      >`SELECT "key" FROM "ProviderLease"
+    return await db.$transaction(
+      async (tx) => {
+        const lease = await tx.$queryRaw<
+          Array<{ key: string }>
+        >`SELECT "key" FROM "ProviderLease"
         WHERE "key"='statfin' AND "token"=${token} AND "expiresAt">NOW() FOR UPDATE`;
-      if (!lease.length) throw new Error("LEASE_LOST");
-      if (Date.now() >= deadline) throw new Error("RUN_BUDGET");
-      if (options.job) {
-        const claims = await tx.$queryRaw<
-          Array<{ id: string }>
-        >`SELECT "id" FROM "JobRun" WHERE "id"=${options.job.id}
+        if (!lease.length) throw new Error("LEASE_LOST");
+        if (Date.now() >= deadline) throw new Error("RUN_BUDGET");
+        if (options.job) {
+          const claims = await tx.$queryRaw<
+            Array<{ id: string }>
+          >`SELECT "id" FROM "JobRun" WHERE "id"=${options.job.id}
           AND "status"='running' AND "claimToken"=${options.job.claim} AND "leaseUntil">NOW() FOR UPDATE`;
-        if (!claims.length) throw new Error("JOB_LEASE_LOST");
-      }
-      if (options.dryRun) {
-        await tx.statisticSync.update({
-          where: { id: sync.id },
-          data: { status: "dry-run", finishedAt: new Date() },
+          if (!claims.length) throw new Error("JOB_LEASE_LOST");
+        }
+        if (options.dryRun) {
+          await tx.statisticSync.update({
+            where: { id: sync.id },
+            data: { status: "dry-run", finishedAt: new Date() },
+          });
+          return {
+            kind: "statistics-import",
+            mode: options.mode,
+            dryRun: true,
+            published: false,
+            cells: decoded.rows.length,
+            hash,
+            versionId: null,
+          };
+        }
+        const dataset = await tx.statisticDataset.upsert({
+          where: { key },
+          create: { key },
+          update: {},
         });
-        return {
-          kind: "statistics-import",
-          mode: options.mode,
-          dryRun: true,
-          published: false,
-          cells: decoded.rows.length,
-          hash,
-          versionId: null,
-        };
-      }
-      const dataset = await tx.statisticDataset.upsert({
-        where: { key },
-        create: { key },
-        update: {},
-      });
-      const previous = dataset.currentVersionId
-        ? await tx.statisticVersion.findUniqueOrThrow({
-            where: { id: dataset.currentVersionId },
-            include: { observations: true },
-          })
-        : null;
-      const coordinates = new Set(decoded.rows.map((row) => row.coordinate));
-      if (
-        previous &&
-        previous.observations.some((row) => !coordinates.has(row.coordinate))
-      )
-        throw new Error("PERIOD_REMOVED");
-      let version = await tx.statisticVersion.findUnique({
-        where: {
-          datasetKey_contentHash: { datasetKey: key, contentHash: hash },
-        },
-      });
-      if (!version)
-        version = await tx.statisticVersion.create({
-          data: {
-            datasetKey: key,
-            contentHash: hash,
-            sourceMode: options.mode,
-            sourceUpdatedAt: decoded.updated,
-            retrievedAt,
-            metadata: decoded.semantic as Prisma.InputJsonValue,
-            observations: {
-              create: decoded.rows.map((row) => ({
+        const previous = dataset.currentVersionId
+          ? await tx.statisticVersion.findUniqueOrThrow({
+              where: { id: dataset.currentVersionId },
+              include: { observations: true },
+            })
+          : null;
+        const coordinates = new Set(decoded.rows.map((row) => row.coordinate));
+        if (
+          previous &&
+          previous.observations.some((row) => !coordinates.has(row.coordinate))
+        )
+          throw new Error("PERIOD_REMOVED");
+        let version = await tx.statisticVersion.findUnique({
+          where: {
+            datasetKey_contentHash: { datasetKey: key, contentHash: hash },
+          },
+        });
+        if (!version) {
+          version = await tx.statisticVersion.create({
+            data: {
+              datasetKey: key,
+              contentHash: hash,
+              sourceMode: options.mode,
+              sourceUpdatedAt: decoded.updated,
+              retrievedAt,
+              metadata: decoded.semantic as Prisma.InputJsonValue,
+            },
+          });
+          for (let i = 0; i < decoded.rows.length; i += 500) {
+            await tx.statisticObservation.createMany({
+              data: decoded.rows.slice(i, i + 500).map((row) => ({
                 ...row,
+                versionId: version!.id,
                 areaCode: Object.fromEntries(JSON.parse(row.coordinate))[
                   area
                 ] as string,
                 measureCode: Object.fromEntries(JSON.parse(row.coordinate))[
                   measure
                 ] as string,
-                value: row.value,
               })),
-            },
+            });
+          }
+        }
+        await tx.statisticDataset.update({
+          where: { key },
+          data: { currentVersionId: version.id, lastCheckedAt: new Date() },
+        });
+        await tx.statisticSync.update({
+          where: { id: sync.id },
+          data: {
+            status: previous?.id === version.id ? "unchanged" : "published",
+            versionId: version.id,
+            finishedAt: new Date(),
           },
         });
-      await tx.statisticDataset.update({
-        where: { key },
-        data: { currentVersionId: version.id, lastCheckedAt: new Date() },
-      });
-      await tx.statisticSync.update({
-        where: { id: sync.id },
-        data: {
-          status: previous?.id === version.id ? "unchanged" : "published",
+        return {
+          kind: "statistics-import",
+          mode: options.mode,
+          dryRun: false,
+          published: previous?.id !== version.id,
+          cells: decoded.rows.length,
+          hash,
           versionId: version.id,
-          finishedAt: new Date(),
-        },
-      });
-      return {
-        kind: "statistics-import",
-        mode: options.mode,
-        dryRun: false,
-        published: previous?.id !== version.id,
-        cells: decoded.rows.length,
-        hash,
-        versionId: version.id,
-      };
-    });
+        };
+      },
+      { timeout: 20000 },
+    );
   } catch (error) {
     const known = [
       "SCHEMA_CHANGED",

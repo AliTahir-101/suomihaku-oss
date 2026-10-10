@@ -1,3 +1,5 @@
+import { readLanguages } from "@/lib/statistics/read-languages";
+import type { LanguageSnapshot } from "@/lib/statistics/languages";
 import { readDemographics } from "@/lib/statistics/read-demographics";
 import type { DemographicSnapshot } from "@/lib/statistics/demographics";
 import { notFound } from "next/navigation";
@@ -20,13 +22,15 @@ export default async function Page({
     unavailable = false;
   let age: DemographicSnapshot | null = null,
     language: DemographicSnapshot | null = null;
+  let languages: LanguageSnapshot | null = null;
   try {
-    [snapshot, age, language] = await withDatabase((db) => {
+    [snapshot, age, language, languages] = await withDatabase((db) => {
       const mode = readEnvironment(process.env).sourceMode;
       return Promise.all([
         readMunicipalities(db, mode),
         readDemographics(db, mode, "age"),
         readDemographics(db, mode, "language"),
+        readLanguages(db, mode),
       ]);
     });
   } catch {
@@ -51,6 +55,7 @@ export default async function Page({
           snapshot={snapshot}
           age={age}
           language={language}
+          languages={languages}
         />
       ) : (
         <div className="coming-panel">
@@ -66,6 +71,11 @@ export default async function Page({
           </p>
         </div>
       )}
+      <p>
+        <a className="text-link" href={"/" + locale + "/services"}>
+          Explore services in Helsinki →
+        </a>
+      </p>
       <section className="statistics-uses">
         <article>
           <p className="eyebrow">FOR EVERYDAY DECISIONS</p>

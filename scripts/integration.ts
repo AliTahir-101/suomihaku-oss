@@ -1,3 +1,4 @@
+import { verifyDirectoryLanguages } from "../tests/integration/directory-languages";
 import { verifyDemographics } from "../tests/integration/demographics";
 import { verifyStatistics } from "../tests/integration/statistics";
 import { verifyIdentityJobs } from "../tests/integration/identity-jobs";
@@ -73,6 +74,7 @@ try {
     await verifyIdentityJobs(db);
     await verifyStatistics(db);
     await verifyDemographics(db);
+    await verifyDirectoryLanguages(db);
   } finally {
     await db.$disconnect();
   }

@@ -22,6 +22,13 @@ export default async function AdminPage() {
       orderBy: { createdAt: "desc" },
       take: 20,
     }),
+    directorySyncs: await db.directorySync.findMany({
+      orderBy: { startedAt: "desc" },
+      take: 10,
+    }),
+    catalogues: await db.serviceCatalogue.findMany({
+      include: { currentVersion: true },
+    }),
     syncs: await db.statisticSync.findMany({
       orderBy: { startedAt: "desc" },
       take: 10,
@@ -58,20 +65,26 @@ export default async function AdminPage() {
           aria-label={schedule.key}
         >
           <h2>
-            {schedule.key === populationJob
-              ? "Statistics Finland: population validation"
-              : schedule.key === "statfin-municipalities-import"
-                ? "Statistics Finland: municipality importer"
-                : schedule.key === "statfin-age-import"
-                  ? "Statistics Finland: age groups importer"
-                  : schedule.key === "statfin-language-import"
-                    ? "Statistics Finland: language demographics importer"
-                    : "Statistics Finland: population importer"}
+            {schedule.key === "ptv-helsinki-import"
+              ? "Suomi.fi PTV: Helsinki services importer"
+              : schedule.key === populationJob
+                ? "Statistics Finland: population validation"
+                : schedule.key === "statfin-municipalities-import"
+                  ? "Statistics Finland: municipality importer"
+                  : schedule.key === "statfin-age-import"
+                    ? "Statistics Finland: age groups importer"
+                    : schedule.key === "statfin-language-import"
+                      ? "Statistics Finland: language demographics importer"
+                      : schedule.key === "statfin-languages-import"
+                        ? "Statistics Finland: named languages importer"
+                        : "Statistics Finland: population importer"}
           </h2>
           <p>
-            {schedule.key === populationJob
-              ? "Checks the captured sample without publishing data."
-              : "Imports the approved year-end indicators for this job across its configured areas. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot."}
+            {schedule.key === "ptv-helsinki-import"
+              ? "Imports Helsinki-scoped services with English descriptions. This pilot excludes national-only and region-only coverage. Fixture mode uses a three-service sample; live mode requires a server API key."
+              : schedule.key === populationJob
+                ? "Checks the captured sample without publishing data."
+                : "Imports the approved year-end indicators for this job across its configured areas. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot."}
           </p>
           <p>
             Next due (UTC):{" "}
@@ -130,6 +143,29 @@ export default async function AdminPage() {
           </li>
         ))}
       </ul>
+      <h2>PTV directory checks</h2>
+      <p>
+        <a className="text-link" href="/en/services">
+          Preview the service directory
+        </a>
+        . Source: Suomi.fi PTV v12 (beta), CC0. Service descriptions are
+        provided by their publishers.
+      </p>
+      <ul>
+        {data.directorySyncs.map((sync) => (
+          <li key={sync.id}>
+            {sync.startedAt.toISOString()} · {sync.sourceMode} · {sync.status}{" "}
+            {sync.errorCode}
+          </li>
+        ))}
+      </ul>
+      {data.catalogues.map((c) => (
+        <p key={c.key}>
+          {c.key}: {c.currentVersion?.recordCount ?? 0} services · Last checked:{" "}
+          {c.lastCheckedAt?.toISOString() ?? "Never"} · Version:{" "}
+          {c.currentVersionId ?? "None"}
+        </p>
+      ))}
       <h2>Published snapshots</h2>
       <p>
         Source:{" "}
@@ -162,7 +198,7 @@ export default async function AdminPage() {
                   <tr>
                     <th>Area code</th>
                     <th>Year</th>
-                    <th>Measure</th>
+                    <th>Measure / language</th>
                     <th>Value</th>
                     <th>Status</th>
                   </tr>
@@ -176,7 +212,8 @@ export default async function AdminPage() {
                         {[...ageIndicators, ...languageIndicators].find(
                           (i) => i.code === row.measureCode,
                         )?.label ?? "Population"}{" "}
-                        ({isAgeMeasure(row.measureCode) ? "%" : "people"})
+                        ({isAgeMeasure(row.measureCode) ? "%" : "people"}) /{" "}
+                        {row.languageCode}
                       </td>
                       <td>{row.value?.toString() ?? "Unavailable"}</td>
                       <td>{row.status}</td>

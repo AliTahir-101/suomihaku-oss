@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Composition } from "./composition";
 import {
   ageIndicators,
   languageIndicators,
@@ -77,6 +78,15 @@ function Profile({
               Captured official data · local preview
             </p>
           )}
+          <Composition
+            title={title}
+            selected={selected}
+            onSelect={setSelected}
+            items={items.map((item) => ({
+              ...item,
+              value: demographicShare(snapshot, area, year, item.code),
+            }))}
+          />
           <div
             className="demographic-bars"
             role="img"

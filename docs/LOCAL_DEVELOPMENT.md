@@ -102,3 +102,6 @@ See [importer operations](STATFIN_IMPORTER.md) and [email setup](EMAIL_SETUP.md)
 
 ## Municipality dashboard
 After generating Prisma and applying local migrations, run `npm run stats:import -- --municipalities` to publish the captured official data. Open `/en/statistics`. The new municipality job also appears under admin controls. Use `npm run stats:import -- --municipalities --live` for an explicit local live import; fixture/live snapshots stay separate. The page selects by SOURCE_MODE and labels fixtures. Run `docker compose --profile worker restart worker` to rebuild the local Worker after source changes; avoid running a Next development build concurrently with the Worker build because both write `.next`. [Scope and source contract](STATISTICS_DASHBOARD.md).
+
+## Named languages and PTV
+Apply migrations 007/008, then run npm run stats:import -- --languages and npm run ptv:import for fixture previews. PTV_API_KEY is optional and server-only, needed only for explicit live PTV import. See [PTV runbook](PTV_INTEGRATION.md) and [language contract](NAMED_LANGUAGES.md). Current job controls include real bounded imports; early fixture-only descriptions above are historical. Email remains capture by default.

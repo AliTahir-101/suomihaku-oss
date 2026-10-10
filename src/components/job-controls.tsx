@@ -72,7 +72,11 @@ export function JobControls({
               }
             >
               <option value="fixture">Captured fixture (local testing)</option>
-              <option value="live">Live Statistics Finland</option>
+              <option value="live">
+                {jobKey === "ptv-helsinki-import"
+                  ? "Live Suomi.fi PTV"
+                  : "Live Statistics Finland"}
+              </option>
             </select>
           </label>
         )}

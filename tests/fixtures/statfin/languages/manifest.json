@@ -1,0 +1,15 @@
+{
+  "capturedAt": "2026-10-10",
+  "source": "Statistics Finland 11rm",
+  "licence": "CC BY 4.0",
+  "samplePolicy": "Raw official selected year slices; 17 language coordinates, 309 areas, total sex. Withheld values retained.",
+  "files": {
+    "2020.json": "478dadec2977d21e13feecc58dec897456e1cb6a29b4e2c6f4dd68009234e79f",
+    "2021.json": "d1fb8d48d9e5a885de32d9b5fba036b259ff0365bc6026708ae8c27ea1b78f68",
+    "2022.json": "6ad9146c1caaaac7903857b83a0e968ae43706d6288ba8f7640bd4b6e4c835f5",
+    "2023.json": "c068f8969fa8c413743bfd1519bcc8d415fbea7b6a4a8e9df628f39157eb56f3",
+    "2024.json": "4e28482dae5874a280477d7def7f3727694866ebb7a6d283e50ad540b2cad645",
+    "2025.json": "9c835ab589fdb9399a149ebc3486e4169f374f697bd5dbb91f108122d940c2bc",
+    "metadata.json": "8c3f0c210a81ac5f34ad0ef62d051bdbec78e8457988879b21f4eacbef067305"
+  }
+}

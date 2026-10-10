@@ -39,6 +39,8 @@ jobs:
       - run: npm run stats:import -- --municipalities
       - run: npm run stats:import -- --age
       - run: npm run stats:import -- --language
+      - run: npm run stats:import -- --languages
+      - run: npm run ptv:import
       - run: npm run test:e2e
       - run: npm run build:worker
       - run: node --env-file=.env.local scripts/worker-ci.mjs

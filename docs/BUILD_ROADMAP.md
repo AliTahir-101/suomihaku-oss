@@ -81,3 +81,6 @@ PRs 2 and 4 are merged. M2c now includes the requested municipality explorer: po
 
 ## Age and language increment (10 October 2026)
 PR #5 population explorer is merged. The next reviewed M2c increment implements age bands, registered mother-tongue profiles and seven map share layers, with independent admin import jobs and additive measure-aware storage. See [contract/runbook](DEMOGRAPHICS.md) and [evidence](reviews/DEMOGRAPHICS.md). M2d hosted execution, shared read caching and recovery/load validation remain next launch gates; this does not complete them.
+
+## Current owner-requested expansion
+Finish named language layers, free SVG interactive charts/tooltips and the bounded PTV pilot before owner review. The pilot establishes versioned service ingestion and admin controls; it does not complete M3 search. Next PTV stages resolve classifications, organizations, channels, connections and coverage, then evaluated retrieval. See [PTV use cases](PTV_USE_CASES.md) and [integration stages](PTV_INTEGRATION.md). Review [provider lifecycle](API_LIFECYCLE.md) before adding endpoints.

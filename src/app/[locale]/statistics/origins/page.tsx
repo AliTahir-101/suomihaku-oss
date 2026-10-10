@@ -297,7 +297,7 @@ export default async function Origins({
                       aria-hidden="true"
                       style={{
                         height:
-                          t.value === null
+                          t.value === null || t.value === 0
                             ? 0
                             : Math.max(
                                 2,
@@ -387,6 +387,16 @@ export default async function Origins({
           </a>
         </p>
       )}
+      <p>
+        Source: Statistics Finland ·{" "}
+        <a
+          className="text-link"
+          href="https://creativecommons.org/licenses/by/4.0/"
+        >
+          CC BY 4.0
+        </a>
+        . Suomihaku selects and visualises the published data.
+      </p>
       <p>
         <a href={source} className="text-link">
           Open Statistics Finland table {originTables[scope]} ↗

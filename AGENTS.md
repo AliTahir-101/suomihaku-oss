@@ -3,8 +3,9 @@
 Read README.md, docs/STATUS.md, docs/BUILD_ROADMAP.md and the assigned milestone first.
 
 - Implement only the requested milestone. At completion, produce evidence and stop for owner review.
-- Target Next.js App Router/React/TypeScript/Tailwind on Vercel Node; Prisma owns the new Postgres schema; Neon is the managed database. Auth.js patterns, Stripe and R2 follow at their milestones.
-- Use npm and one lockfile. Reference versions are not mandatory pins: verify supported compatible versions and record the choice.
+- Target Next.js App Router/React/TypeScript/Tailwind on Cloudflare Workers through standard Next.js/OpenNext with Linux/Docker builds; Prisma owns the new Postgres schema; Neon is the managed database. Auth.js patterns, Stripe and R2 follow at their milestones.
+- Read docs/CLOUDFLARE_COMPATIBILITY.md before platform changes. Vercel is a fallback; no automatic vinext migration. Exclude experiments/ from root compilation, tests and deployment.
+- Use npm and one product lockfile (the isolated experiment keeps its own lockfile). Reference versions are not mandatory pins: verify supported compatible versions and record the choice.
 - Preserve existing documentation. Update status honestly: planned, implemented, locally tested and deployment-verified are different.
 - Keep domain services separate from route handlers. No database or provider secrets in browser bundles.
 - Default to local Docker Postgres/pgvector, deterministic fixtures, fake AI and captured email. No external provider calls by default.

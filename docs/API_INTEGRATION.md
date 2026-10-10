@@ -37,7 +37,7 @@ Verify real key availability through secure configuration; the research says a k
 
 ## Guidance pages and Finlex
 
-Start with permitted curated guidance that supports the question set; source registry determines full/quote/link use. Do not infer permission from robots alone. Website extraction uses a separately permitted runner, not Vercel scraping functions.
+Start with permitted curated guidance that supports the question set; source registry determines full/quote/link use. Do not infer permission from robots alone. Website extraction uses a separately permitted runner; switching to Cloudflare does not remove source-policy or runtime constraints.
 Finlex is a later selected-topic connector: XML/section structure, law/document/version identifiers, effective dates and amended/repealed status. No AI-generated eligibility calculator from one statute. Use a bounded parser with external entities disabled, size limits, User-Agent and 429 handling. Verify language/version/public citation links. Translate only with clear labels and evidence; do not represent unofficial translations as authoritative.
 
 ## CKAN, Kela, Vero and optional APIs

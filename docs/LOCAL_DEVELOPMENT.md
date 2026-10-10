@@ -1,10 +1,10 @@
 # Local development contract
 
-The application does not exist yet. The commands below are requirements for M1, not commands that work today. Only the documentation checker already runs.
+The application does not exist yet. The commands below are requirements for M1, not commands that work today. The documentation checker and the isolated compatibility experiment run today; product commands still belong to M1.
 
 ## M1 setup to implement
 
-Use one recorded supported Node version (Vercel project currently selects Node 24.x), npm with committed lockfile, Docker Desktop and Git.
+Use one recorded supported Node version (compatibility test used Node 22.23.3), npm with committed product lockfile, Docker Desktop and Git. The test has its own lockfile; exclude experiments/ from root compilation/tests. Vercel's retained Node 24.x setting is not the product runtime choice.
 Compose project name suomihaku-app; isolated Postgres 17/pgvector container, localhost-only port (proposed 5433 to avoid old app), its own volume and healthcheck. No reference repo volumes/networks reused.
 The documented flow must become: npm ci → copy safe env template → docker compose up -d db → npm run db:migrate:local → npm run dev.
 A convenience local startup script may orchestrate these, with explicit failure messages. Do not silently install Docker or reset a volume.
@@ -12,12 +12,16 @@ A convenience local startup script may orchestrate these, with explicit failure 
 Planned package scripts: dev, build, start, lint, typecheck, test, test:integration, test:e2e, db:generate, db:migrate:local, db:deploy, ingest:fixtures, ingest:dry-run. Add only scripts actually implemented; document arguments and safety checks.
 Production builds must not migrate/seed databases or contact live providers just to render public static pages.
 
+## Cloudflare build/preview contract
+Native Next.js development may run on Windows. Worker build, preview and deployment run in one Linux workspace via Docker or Linux CI. Native Windows OpenNext/Prisma output failed in the experiment. Linux-built WASM paths cannot simply be previewed from Windows. Stop preview before rebuilding to release file locks.
+M1 must supply a documented Docker command that builds and previews the Worker against local Postgres, with no cloud login or cloud database needed. Use the Compose database service hostname from containers. Generate bindings with Wrangler. Keep direct migration credentials outside Worker runtime. Never copy the experiment's real Hyperdrive ID or branch credentials into product configuration.
+
 ## Environment matrix
 
 Local: Docker DB; fake AI; small synthetic/approved source fixtures; captured email; Stripe test mode when M5 needs it; local/mock uploads.
 CI: disposable Postgres service, no production/provider credentials, fixed clock and fixtures.
-Vercel development: new Neon development branch configured; explicit opt-in instead of default local DB.
-Preview: currently development-branch runtime connection, synthetic/non-sensitive data only. Separate temporary/schema-only branches before independent migration previews.
+Retained Vercel fallback development: new Neon development branch configured; explicit opt-in instead of default local DB.
+Cloudflare product preview: not yet provisioned. Configure a separate Hyperdrive/Neon target with synthetic data after M1 review. The compatibility Worker is disabled and must not become the product. Separate temporary/schema-only branches before independent migration previews.
 Production: unconfigured at handoff. Separate branch/database and credentials at M6.
 
 Pulling Vercel env must not overwrite the local Docker configuration unnoticed. Pull into an ignored separate file, inspect key names/target only, then deliberately select local or cloud development. Never print values.

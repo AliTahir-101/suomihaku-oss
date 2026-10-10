@@ -3,23 +3,32 @@
 Updated 10 October 2026.
 
 ## Ready for you
-M0 documentation is complete. Start **M1 only** using [the Composer handoff](COMPOSER_HANDOFF.md).
-The repository contains specifications and a documentation checker; there is no application, package.json, schema or deployment yet.
+M0 documentation and the requested Cloudflare compatibility experiment are complete.
+Start **M1 only** with [the updated Composer prompt](COMPOSER_HANDOFF.md).
+**Primary target: Cloudflare Workers via standard Next.js/OpenNext, using Linux/Docker builds.**
+Vercel is a retained fallback. [Read the evidence and limitations](CLOUDFLARE_COMPATIBILITY.md).
 
-## Provisioned
+There is no product application, package.json or schema at the repository root.
+The separate experiments/cloudflare-compat folder contains reproducible test code, not M1.
+
+## Verified
 - Private GitHub repository: https://github.com/AliTahir-101/suomihaku-app
-- Vercel project: suomihaku-app in nextgenfolks.
-- Neon Free project: suomihaku-app, Frankfurt, development branch and suomihaku database.
-- Vercel DATABASE_URL configured for development/preview; DIRECT_DATABASE_URL for development only.
-- Read-only Neon query confirmed database suomihaku, role suomihaku_owner, PostgreSQL 17.11.
-- Environment names, encrypted storage and targets were read back from Vercel.
-See [infrastructure](INFRASTRUCTURE.md) for IDs, limitations and remaining release work.
+- Standard Node baseline: 11 grouped compatibility checks passed.
+- Linux-built local Workers runtime: all 11 passed.
+- Hosted Cloudflare Worker → Hyperdrive → isolated Neon branch: all 11 passed.
+- Synthetic database users/sessions/verification tokens cleaned up; zero rows verified.
+- Test Worker's public and preview URLs disabled after testing.
+- Neon development database remains separate; Vercel development/preview variables retained.
+- No paid-plan upgrade, real payment or AI call was performed.
 
-## Not yet verified or implemented
-Vercel-to-Neon runtime query cannot be verified until the app exists. No application tests have run.
-GitHub automatic deployment linkage to the existing Vercel project remains pending: the connector cannot attach a repo to an existing unlinked project, and the available dashboard browser requires login.
-No production database/configuration, migrations, auth, Stripe, ingestion, search, scheduled jobs or custom domain exists.
-M1–M7 remain planned. Nothing here certifies production readiness.
+## Remaining work
+M1–M7 are planned. Real Google/email login, payment lifecycle, production data, caching, jobs,
+source correctness, load and security gates remain unverified.
+The experiment's dependency audit contains unresolved advisories; its lockfile is not approved
+as the product dependency set. M1 must address dependency security and rerun compatibility.
+A foundation-only hosted preview is required after M1 review; later milestones verify their own real flows.
+No production app/database/domain exists. Vercel Git linkage is pending and optional under the new choice.
+See [infrastructure](INFRASTRUCTURE.md) for actual resource state.
 
-## Updating this file
-After each milestone record commit, commands/results, screenshots where useful, actual database/environment target and remaining limitations. Add a report using [the review template](templates/REVIEW_REPORT.md). Do not mark a milestone complete merely because files exist.
+After each milestone record commit, commands/results, environment target and limitations in a
+[review report](templates/REVIEW_REPORT.md). Never mark a milestone complete merely because files exist.

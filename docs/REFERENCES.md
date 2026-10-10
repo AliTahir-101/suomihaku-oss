@@ -8,7 +8,7 @@ Repository behavior is evidence of code, not proof of production safety.
 - [BarakahStoriesApp](https://github.com/AliTahir-101/BarakahStoriesApp), inspected HEAD 4e7f5db7b4b5212ad97beb091e42bcc1105b2e04.
 - [Old Suomihaku](https://github.com/AliTahir-101/suomihaku), inspected HEAD 420f3029628fe4b391ab4202228f58739f7c831d.
 - Owner-supplied finnish-api-access-process.md, researched 9 October 2026: primary-source access notes, explicitly separating verified/snippet/unverified claims. Summarized in API_INTEGRATION; not copied as executable instructions or authority to register/contact services.
-- Earlier local architecture notes are historical. This repo's ARCHITECTURE selects Vercel, not a simultaneous Cloudflare migration.
+- Earlier local architecture notes are historical. This repo's ARCHITECTURE now selects Cloudflare following the [live compatibility test](CLOUDFLARE_COMPATIBILITY.md); Vercel remains a fallback.
 
 ## Official sources
 

@@ -16,7 +16,7 @@ Check local diffs: working files can be newer than these revisions.
 - src/app/api/stripe/checkout/route.ts, portal/route.ts, webhook/route.ts: signature verification and server checks; replace family/personal plans with slot quantity.
 - src/lib/r2.ts and src/app/api/uploads/presign/route.ts: signing pattern; replace staff/story permissions with business ownership.
 - src/lib/rate-limit.ts: candidate Postgres approach; prove concurrency and fail behavior. Not a ready-made AI spend ledger.
-- docs/ENVIRONMENTS.md, vercel.json, prisma/vercel-migrate.mjs: environment separation; choose Frankfurt and controlled migrations, not silent missing-DB success.
+- docs/ENVIRONMENTS.md, vercel.json, prisma/vercel-migrate.mjs: environment separation and controlled migrations; retain Frankfurt Neon. Do not copy Vercel deployment files into the primary Cloudflare target or silently succeed when a DB is missing.
 
 Do not inherit webhook claim-before-effects as permanent success: crashes can strand events. Use processing leases/retries/reconciliation.
 Exclude stories/audio/player/captions/PWA/narrators/family entitlements, n8n/Telegram and production data/media/env files. No Git-history cloning.

@@ -12,10 +12,15 @@ Read PRODUCT, ARCHITECTURE, REUSE_INVENTORY and LOCAL_DEVELOPMENT.
 5. Validate env by feature; fixture mode by default. Missing email/Stripe/AI credentials must not break the shell.
 6. Add lint/typecheck/unit/integration/browser harnesses; CI uses a disposable DB and fake providers.
 7. Verify fresh startup/build in the owner's Windows/Docker workflow and document actual commands.
+8. Add a reproducible Linux/Docker OpenNext build and local Workers preview against Docker Postgres, with generated binding types and request-scoped database clients. Exclude experiments/ from root app compilation/tests/deployment. Read CLOUDFLARE_COMPATIBILITY: the test's lockfile has unresolved advisories and must not be blindly copied.
+9. Audit chosen versions, resolve or explicitly report advisories, and retest Workers behavior after dependency changes. No vendor-code patching to pass the gate.
 
 Done: fresh install/start/build, DB round trip, mobile/keyboard navigation and tests pass; no secret exposure or external calls.
 Evidence: commands/results, screenshots, versions, DB target verification and limitations.
 Exclude: real auth, billing, live imports, AI, cloud migrations and deployment.
+
+### Gate after M1 review
+Before broad feature work, verify the actual foundation in an isolated Cloudflare preview, its Neon connection and asset delivery. This is a separate reviewed action, not automatic deployment by Composer during M1. Keep test/prod credentials and data isolated.
 
 ## M2 — One statistic from source to chart
 
@@ -56,8 +61,8 @@ EUR 20 remains proposed until final pricing/terms decision. No payouts.
 
 ## M6 — Launch readiness
 
-Separate production DB/credentials; verified host deployment/migrations; remove docs-only build hold; restore/rollback rehearsal; source permissions, translations, privacy and terms; budget controls; mocked load and bounded live smoke tests.
-Upgrade Vercel before commercial announcement under the owner's plan; vendor eligibility still applies to hosting.
+Separate production DB/credentials; verified Cloudflare deployment/migrations; restore/rollback rehearsal; source permissions, translations, privacy and terms; budget controls; mocked load and bounded live smoke tests.
+Budget for Workers Paid before launch if the measured app needs its limits; no automatic paid upgrade. If reverting to Vercel, clear its build hold and apply the earlier Pro launch plan.
 Done: real-host user journeys verified; refresh/reconciliation operate without owner's laptop; no unresolved launch-critical bugs; recovery and alerts tested.
 Do not infer unlimited capacity from hosting autoscaling.
 

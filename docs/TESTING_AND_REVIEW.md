@@ -5,13 +5,15 @@
 At each milestone: changed files/behavior; commands run with result; fixtures/live services used; redacted DB target; screenshots if UI changed; known failures; migrations; cost and external-call impact. Use the review template.
 Never claim checks not run. Old repo's 645 unit/47 integration/28 frontend counts do not apply to this new repository.
 
+The isolated compatibility suite passed 11 checks on Node, local Linux Workers and hosted Workers. That does not satisfy feature or production gates. See [the report](CLOUDFLARE_COMPATIBILITY.md). M1 additionally requires Linux Worker build/preview and dependency-advisory review.
+
 ## Layers
 
 Unit: parser normalization, unit/date/missing-value logic, policy, state transitions and output validation.
 Integration with real disposable Postgres: migrations, constraints, publication transactions, retries, revisions, ownership, concurrent budgets/slots and cache invalidation.
 Browser: visible user journey, keyboard/mobile, correct data labels, request stages, cancel/retry and accessible errors.
 Source acceptance: independently compare selected real provider values/card fields to database/API/UI. Parser-vs-parser self-comparison is not sufficient.
-Deployment acceptance at M6: actual Vercel runtime, Neon connection/pooling, OAuth/email, webhook raw-body handling and job execution.
+Deployment acceptance at M6: actual Cloudflare Workers runtime, Neon connection/pooling, OAuth/email, webhook raw-body handling and job execution.
 Evaluation: fixed multilingual question set and human citation/entailment review; separate fake provider regression from model quality.
 
 ## Data correctness matrix

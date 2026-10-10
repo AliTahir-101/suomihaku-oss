@@ -1,10 +1,10 @@
 # Architecture
 
-Decision date: 10 October 2026. This handoff supersedes earlier Cloudflare-first proposals in the old repository: the owner now prefers Barakah's Vercel deployment approach and plans Pro before announcement.
+Decision date: 10 October 2026, revised after the requested live compatibility test. Cloudflare Workers is primary; Vercel is a fallback. See [measured results](CLOUDFLARE_COMPATIBILITY.md). This retains Barakah's React/Next.js approach without reviving the old Astro/Python request pipeline.
 
 ## Base
 
-One Next.js App Router application, React, TypeScript and Tailwind on Vercel Node runtime. Local Node plus Docker Postgres 17/pgvector. Managed Postgres on Neon. Prisma is the only schema/migration owner in the NEW database.
+One Next.js App Router application, React, TypeScript and Tailwind on Cloudflare Workers through OpenNext. Use Linux/Docker for the Worker build, preview and deployment in the same workspace. Local Node development plus Docker Postgres 17/pgvector. Managed Postgres on Neon. Prisma is the only schema/migration owner in the NEW database.
 Reuse Auth.js database-session patterns at M4, Stripe at M5 and R2 when uploads are needed. Verify supported compatible versions rather than copying old pins.
 
 One app is enough. Code modules do not each need servers. No Redis, separate vector database or VPS at launch. Provider interfaces stay small; no speculative framework.
@@ -32,8 +32,8 @@ Charts and exact calculations do not need AI. Private responses never enter shar
 Scheduler → bounded job → checkpointed fetch → validate/stage → atomic publication → invalidate derived caches.
 The same job runs locally from fixtures; no job logic embedded exclusively in a cloud cron endpoint.
 
-Initial managed bulk/API runner candidate: GitHub Actions with manual dispatch/schedule and recorded private-repository minutes. Vercel Cron is for short permitted maintenance/reconciliation within plan limits. Persist cursors and leases; do not rely on work continuing after a request returns.
-Vercel's fair-use guidance lists scrapers as disallowed. General web scraping is not part of the Vercel app. A separately permitted runner and source permission review are required before enabling website extraction. Until then serve imported permitted evidence or source links. API integrations also obey provider/host terms.
+Initial managed bulk/API runner candidate: GitHub Actions with manual dispatch/schedule and recorded private-repository minutes. Cloudflare Cron can trigger short bounded maintenance/reconciliation; choose a separate durable job runner if work exceeds runtime limits. Persist cursors and leases; do not rely on work continuing after a request returns.
+General web scraping is not automatically enabled by changing hosts. A separately permitted runner and source permission review are required before enabling website extraction. Until then serve imported permitted evidence or source links. API integrations also obey provider/host terms.
 
 ## Fresh database and migration
 
@@ -43,6 +43,6 @@ Real data migration is a separate reviewed operation: approved public records on
 
 ## Explicit choices
 
-No OpenNext/vinext migration in M1. Cloudflare R2 or Workers AI REST can be external providers without hosting the app on Cloudflare.
+M1 includes the Linux OpenNext build/preview path. Do not switch to vinext merely because it is Cloudflare's new default: it was not the implementation tested. Keep model/storage interfaces portable; choosing Workers does not require Workers AI or Vectorize. Request-scoped Prisma clients use Hyperdrive at deployment; SQL caching is disabled for auth/private data. Controlled migrations use direct Neon access outside Workers.
 Keep Auth.js/Prisma direction unless compatibility/security evidence warrants a documented change. Do not switch to Neon Auth, Supabase or Clerk merely because a tool advertises it.
 Exact LLM, embedding version, chart package and first statistical table are chosen with evidence in M2/M3.

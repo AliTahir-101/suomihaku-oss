@@ -1,0 +1,74 @@
+# Verified dependency baseline
+
+Updated 10 October 2026. Use these exact versions when starting M1, plus the scoped overrides below. This is the dependency baseline for the standard Next.js/OpenNext path, not permission to copy the experiment into the product.
+
+## Direct versions
+
+| Package | Version |
+| --- | --- |
+| Node.js / npm | 22.23.3 / 10.9.9 |
+| next | 16.3.8 |
+| react / react-dom | 19.3.0 |
+| @opennextjs/cloudflare | 1.20.10 |
+| prisma / @prisma/client / @prisma/adapter-pg | 7.10.0 |
+| pg | 8.23.1 |
+| next-auth | 5.0.0-beta.32 |
+| @auth/prisma-adapter | 2.11.3 |
+| stripe | 23.0.0 |
+| wrangler | 4.149.0 |
+| typescript | 7.0.2 |
+| @types/node | 26.6.5 |
+| @types/pg | 8.23.1 |
+| @types/react | 19.3.0 |
+
+Install only packages required by the current milestone; auth and Stripe belong to later milestones. Keep the three Prisma packages aligned. The experiment tested Auth.js beta; it is not evidence of a stable Auth.js release or completed real login. Node type declarations do not expand the Node 22 runtime API; use generated Cloudflare binding types for Workers APIs.
+
+For Tailwind, UI and test packages not exercised here, select compatible supported versions during M1, pin them, audit the complete product tree and record them. Do not claim those additions were covered by this experiment.
+
+## Required npm overrides
+
+Place this in the root product package.json alongside its dependencies. npm overrides belong in the root manifest; copying only direct version numbers will reintroduce advisories.
+
+```json
+{
+  "overrides": {
+    "@node-minify/core": { "glob": "10.5.0" },
+    "@prisma/config": { "deepmerge-ts": "8.0.2" },
+    "prisma": { "mysql2": "3.24.5" }
+  }
+}
+```
+
+| Finding in original tree | Resolution |
+| --- | --- |
+| glob command injection, GHSA-5j98-mcp5-4vw2 | Scope glob 10.5.0 to @node-minify/core; preserve its major API |
+| deepmerge-ts recursive graph stack exhaustion, GHSA-ggr8-5vv4-36mx | Scope 8.0.2 to @prisma/config |
+| mysql2 authentication downgrade / unbounded inflate, GHSA-3f6p-5ww8-9rcr and GHSA-rgwj-5xj2-c3m3 | Scope 3.24.5 to Prisma CLI |
+| sharp/librsvg, GHSA-wq5f-xc86-pv6w | Upgrade Wrangler 4.148.0 → 4.149.0; resolved sharp 0.35.5 |
+
+The original 11 high audit nodes included affected parent packages, not eleven independent vulnerabilities. No advisories were suppressed, omitted through dependency reclassification, or accepted as exceptions. Full and production-only audits report zero known vulnerabilities on the updated tree.
+
+The deepmerge override crosses a major version because Prisma 7.10.0 pins 7.1.5. Prisma uses its exported deepmerge function as the config loader merger. Config loading, schema validation, client generation and migration SQL generation are checked explicitly alongside runtime tests. This is a project-tested override, not an upstream Prisma compatibility guarantee. Recheck/remove overrides when upstream dependencies incorporate fixes.
+
+glob 10.5.0 still emits an upstream deprecation warning; the current audit reports no known vulnerability for this version. It is retained within node-minify's existing major rather than imposing an unverified major API change. Track its upstream replacement. Wrangler's resolved Miniflare is 5.20261006.1-alpha; this comes from Wrangler's published dependency tree, not an independently selected runtime.
+
+## Verification and upgrade rule
+
+See [the compatibility report](CLOUDFLARE_COMPATIBILITY.md) for runtime evidence and limitations. The experiment lockfile is reproducibility evidence, not the product lockfile. Create a fresh root product lockfile using these pins/overrides, and commit it.
+
+For every dependency change:
+1. Run npm ci from a clean install, npm audit and npm audit --omit=dev. Do not use audit fix --force.
+2. Run Prisma validate, generate and migrate diff SQL generation, type checking and the standard Next build.
+3. Build and preview OpenNext in the same Linux workspace; run the runtime suite against an isolated database.
+4. Before platform changes are accepted for deployment, repeat the hosted compatibility checks and disable the temporary test URL afterward.
+5. Record versions, lockfile hash, commands, test results and remaining limitations. A zero audit is a time-bound advisory check, not a complete security review.
+
+Do not upgrade Next to 16.4 with OpenNext 1.20.10: the prior runtime check failed despite a successful build. Do not select Prisma 8 release candidates merely because npm latest points to one.
+
+## Advisory sources
+
+[glob](https://github.com/advisories/GHSA-5j98-mcp5-4vw2),
+[deepmerge-ts](https://github.com/advisories/GHSA-ggr8-5vv4-36mx),
+[mysql2 authentication](https://github.com/advisories/GHSA-3f6p-5ww8-9rcr),
+[mysql2 inflate](https://github.com/advisories/GHSA-rgwj-5xj2-c3m3),
+[sharp](https://github.com/advisories/GHSA-wq5f-xc86-pv6w).

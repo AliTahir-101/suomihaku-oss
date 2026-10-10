@@ -5,14 +5,14 @@ M0 is this documentation handoff. M1–M7 are not implemented. Finish one milest
 ## M1 — Clean website and local foundation
 
 Read PRODUCT, ARCHITECTURE, REUSE_INVENTORY and LOCAL_DEVELOPMENT.
-1. Select supported compatible Node/Next/React/TypeScript/Prisma versions; record them, use npm, commit one lockfile.
+1. Start with the exact versions and overrides in [DEPENDENCY_BASELINE](DEPENDENCY_BASELINE.md); audit additional packages, use npm and commit one product lockfile.
 2. Scaffold Next App Router at root. Adapt minimal Barakah layout/theme/navigation; remove all story/subscriber assumptions.
 3. Add locale-ready Search, Statistics and Businesses navigation, responsive UI, accessible loading/error/not-found states and honest development placeholders.
 4. Add isolated Docker Postgres 17/pgvector with health check and Prisma connection test. Public shell must not require a cloud database.
 5. Validate env by feature; fixture mode by default. Missing email/Stripe/AI credentials must not break the shell.
 6. Add lint/typecheck/unit/integration/browser harnesses; CI uses a disposable DB and fake providers.
 7. Verify fresh startup/build in the owner's Windows/Docker workflow and document actual commands.
-8. Add a reproducible Linux/Docker OpenNext build and local Workers preview against Docker Postgres, with generated binding types and request-scoped database clients. Exclude experiments/ from root app compilation/tests/deployment. Read CLOUDFLARE_COMPATIBILITY: the test's lockfile has unresolved advisories and must not be blindly copied.
+8. Add a reproducible Linux/Docker OpenNext build and local Workers preview against Docker Postgres, with generated binding types and request-scoped database clients. Exclude experiments/ from root app compilation/tests/deployment. Read CLOUDFLARE_COMPATIBILITY and DEPENDENCY_BASELINE: the patched baseline passed the compatibility suite, but the experiment lockfile must not be copied as the product lockfile.
 9. Audit chosen versions, resolve or explicitly report advisories, and retest Workers behavior after dependency changes. No vendor-code patching to pass the gate.
 
 Done: fresh install/start/build, DB round trip, mobile/keyboard navigation and tests pass; no secret exposure or external calls.

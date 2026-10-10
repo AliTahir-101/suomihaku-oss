@@ -39,10 +39,12 @@ Cancellation proves client abort and a subsequent healthy request; it does not p
 - OpenNext Cloudflare 1.20.10; transitive OpenNext AWS 4.1.9.
 - Prisma/client/adapter-pg 7.10.0; pg 8.23.1.
 - Auth.js via next-auth 5.0.0-beta.32; Prisma adapter 2.11.3.
-- Stripe 23.0.0; Wrangler 4.148.0; TypeScript 7.0.2.
+- Stripe 23.0.0; Wrangler 4.149.0 (security retest); TypeScript 7.0.2.
+- Required scoped overrides: glob 10.5.0, deepmerge-ts 8.0.2, mysql2 3.24.5. See [dependency baseline](DEPENDENCY_BASELINE.md).
 - Worker compatibility date 2026-10-10; nodejs_compat.
-- Uploaded bundle: 9,401.13 KiB raw / 2,360.54 KiB gzip; reported startup 18 ms.
-- Hosted version tested: b0cea2a5-bc23-4a9e-b44c-4e871628364e.
+- Updated bundle: 9,401.13 KiB raw / 2,360.53 KiB gzip; reported startup 16 ms.
+- Updated hosted version tested: 355bf133-31dd-4fb8-808f-b47f6f1549b7.
+- Original pre-remediation version: b0cea2a5-bc23-4a9e-b44c-4e871628364e.
 - Docker image: node:22-bookworm-slim, digest sha256:c3de60bf2f9dd0ac6370e6117950ff62d6e339527e7472301c9c78a017978392.
 
 These are recorded experimental versions, not an instruction to ignore later security updates. An actual product with more routes/dependencies can exceed bundle/runtime limits even though this experiment fits.
@@ -55,7 +57,35 @@ These are recorded experimental versions, not an instruction to ignore later sec
 5. **Build artifact portability**: a Linux-built artifact contained absolute WASM paths. Running its preview from Windows failed. Keep build, preview and deploy in the same Linux workspace; do not transport .open-next between operating systems.
 6. **Test fixture timestamps**: direct pg insertion of JavaScript Date into timezone-less timestamp columns shifted the expiry on Windows. Test runner now sends explicit UTC ISO strings. This was a fixture bug, not evidence of broken Auth.js expiry.
 7. **Deploy configuration**: OpenNext initializes a local platform proxy during deployment. The local Hyperdrive override must be available even for its deployment command. Secret values stay in ignored files and are never CLI arguments.
-8. **Dependency audit**: npm audit --omit=dev reported 11 high, 0 critical dependency nodes. Several are transitive build/tool dependencies (glob, sharp/Wrangler, Prisma config/deepmerge-ts/mysql2). The experiment did not exercise the vulnerable CLI/image/MySQL/recursive-merge paths, but this is NOT an audit waiver. Resolve or document justified reachability exceptions with patched supported versions in M1 before any product preview; re-run compatibility after changes. Do not run npm audit fix --force or copy this lockfile as the product lockfile.
+8. **Dependency audit — resolved**: the original tree reported 11 high affected dependency nodes. Wrangler 4.149.0 and scoped overrides for glob 10.5.0, deepmerge-ts 8.0.2 and mysql2 3.24.5 remove the findings. Both full and production-only npm audits now report zero known vulnerabilities on Windows and on a clean Linux install. No audit suppression or vulnerability exception was used. See [exact pins, rationale and maintenance caveats](DEPENDENCY_BASELINE.md). Do not run npm audit fix --force or copy the experiment lockfile as the product lockfile.
+
+## Security remediation retest
+
+On 10 October 2026, the updated dependencies passed:
+- Windows Prisma schema validation, client generation and TypeScript checking.
+- Clean Linux npm ci; full npm audit and npm audit --omit=dev: zero known vulnerabilities.
+- Linux binding type generation, Prisma generation/validation, migration SQL generation from the schema, and TypeScript checking.
+- Standard Next.js production build and OpenNext Worker bundle build.
+- Local Linux Workers suite: 11/11 at 14:39:54 UTC.
+- Hosted Worker → Hyperdrive → isolated Neon suite: 11/11 at 14:41:12 UTC.
+
+The original Node baseline in the table predates this dependency remediation; it was not rerun as a Node HTTP server. The updated set was verified in both requested Workers environments.
+
+The first hosted run at 14:40:58 UTC, immediately after URL activation, returned four intermittent 404s. The unchanged deployed version passed the entire suite on the next run. Activation propagation is the likely cause, not proven by a trace. Tests were not weakened and no failed checks were skipped.
+
+Tested package-lock.json SHA-256: 0e59e4b9cf1013b3a320aeaa675bfa5eddd6459276a2db037e408e73a5d49f34.
+The Worker URL was disabled again; User, Session and VerificationToken counts were each zero; the local Docker container was stopped.
+
+Additional commands used after the Linux build:
+```sh
+npx prisma validate
+npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script > /tmp/compat-schema.sql
+npm run typecheck
+npm audit
+npm audit --omit=dev
+```
+
+Migration SQL generation passed; this is not a claim that a product migration was applied. The slim Linux image warned about missing OpenSSL detection; generation/validation/diff succeeded, but the product Docker image should include OpenSSL before database migration tests. pg warned about future SSL alias changes: preserve certificate verification with explicit sslmode=verify-full for future connection configuration. glob's deprecation and the Prisma major override are recorded in the baseline. Real login, image processing, MySQL behavior and production load remain outside these checks.
 
 ## What changes in the plan
 M1 uses standard Next.js for development plus a reproducible Linux/Docker OpenNext build/preview check. Prisma remains the only migration owner. Use a request-scoped database client on Workers and close it; Hyperdrive handles origin pooling. Disable Hyperdrive SQL caching for auth/private writes so session revocation and entitlements are not stale.

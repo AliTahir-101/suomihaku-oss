@@ -1,5 +1,12 @@
 "use client";
 import { useState } from "react";
+import { DemographicProfiles } from "./demographic-profiles";
+import {
+  demographicLayers,
+  demographicShare,
+  shareBand,
+  type DemographicSnapshot,
+} from "@/lib/statistics/demographics";
 import map from "@/lib/statistics/municipalities-2026.json";
 import {
   change,
@@ -14,8 +21,12 @@ const percent = (v: number | null | undefined) =>
   v == null ? "Unavailable" : (v > 0 ? "+" : "") + v.toFixed(2) + "%";
 export function StatisticsDashboard({
   snapshot,
+  age,
+  language,
 }: {
   snapshot: PopulationSnapshot;
+  age: DemographicSnapshot | null;
+  language: DemographicSnapshot | null;
 }) {
   const [code, setCode] = useState("KU091"),
     [metric, setMetric] = useState("growth"),
@@ -45,7 +56,21 @@ export function StatisticsDashboard({
       indexed.get(id + ":" + year),
       indexed.get(id + ":" + String(Number(year) - 1)),
     )?.percent ?? null;
+  const layer = demographicLayers.find((l) => l.id === metric);
+  const layerSnapshot = layer?.kind === "age" ? age : language;
+  const areaShare = (id: string) =>
+    layer ? demographicShare(layerSnapshot, id, year, layer.code) : null;
+  const shareText = (id: string) => {
+    const v = areaShare(id);
+    return v === null
+      ? "Unavailable"
+      : v.toFixed(layer?.kind === "age" ? 1 : 2) + "%";
+  };
   const mapFill = (id: string) => {
+    if (layer) {
+      const band = shareBand(areaShare(id), layer.thresholds);
+      return band === 0 ? "var(--growth-0)" : "var(--population-" + band + ")";
+    }
     if (metric === "growth")
       return "var(--growth-" + growthBand(areaGrowth(id)) + ")";
     const raw = indexed.get(id + ":" + year);
@@ -109,6 +134,15 @@ export function StatisticsDashboard({
           >
             <option value="growth">Annual population growth</option>
             <option value="population">Population count</option>
+            {demographicLayers.map((l) => (
+              <option
+                key={l.id}
+                value={l.id}
+                disabled={!(l.kind === "age" ? age : language)}
+              >
+                {l.label}
+              </option>
+            ))}
           </select>
         </label>
       </div>
@@ -131,9 +165,12 @@ export function StatisticsDashboard({
             <span>{year}</span>
           </div>
           <p className="chart-description">
-            {metric === "growth"
-              ? "Annual change, compared with the previous year."
-              : "Residents on 31 December. Colour groups show counts, not density."}{" "}
+            {layer
+              ? layer.label +
+                ". Shares of the resident population on 31 December."
+              : metric === "growth"
+                ? "Annual change, compared with the previous year."
+                : "Residents on 31 December. Colour groups show counts, not density."}{" "}
             Select an area or use the municipality list above.
           </p>
           <svg
@@ -156,23 +193,37 @@ export function StatisticsDashboard({
                 <title>
                   {a.name +
                     ": " +
-                    (metric === "growth"
-                      ? percent(areaGrowth(a.code))
-                      : count(indexed.get(a.code + ":" + year)))}
+                    (layer
+                      ? shareText(a.code)
+                      : metric === "growth"
+                        ? percent(areaGrowth(a.code))
+                        : count(indexed.get(a.code + ":" + year)))}
                 </title>
               </path>
             ))}
           </svg>
           <ul className="map-legend" aria-label="Map colour legend">
-            {(metric === "growth"
-              ? growthLabels
-              : [
+            {(layer
+              ? [
                   "Unavailable",
-                  "Under 5,000",
-                  "5,000–19,999",
-                  "20,000–99,999",
-                  "100,000 or more",
+                  "Under " + layer.thresholds[0] + "%",
+                  ...layer.thresholds
+                    .slice(0, -1)
+                    .map(
+                      (t, i) =>
+                        t + "% to under " + layer.thresholds[i + 1] + "%",
+                    ),
+                  layer.thresholds.at(-1) + "% or more",
                 ]
+              : metric === "growth"
+                ? growthLabels
+                : [
+                    "Unavailable",
+                    "Under 5,000",
+                    "5,000–19,999",
+                    "20,000–99,999",
+                    "100,000 or more",
+                  ]
             ).map((label, i) => (
               <li key={label}>
                 <span
@@ -191,6 +242,15 @@ export function StatisticsDashboard({
               </li>
             ))}
           </ul>
+          {layer && (
+            <p aria-live="polite">
+              {name} · {layer.label}: <strong>{shareText(code)}</strong>.{" "}
+              {layerSnapshot?.sourceMode === "fixture"
+                ? "Captured official data."
+                : "Published import."}{" "}
+              Source updated {layerSnapshot?.sourceUpdatedAt.slice(0, 10)}.
+            </p>
+          )}
         </section>
         <section
           className="statistics-card area-card"
@@ -285,6 +345,13 @@ export function StatisticsDashboard({
           </details>
         </section>
       </div>
+      <DemographicProfiles
+        age={age}
+        language={language}
+        area={code}
+        name={name}
+        year={year}
+      />
       <section className="statistics-card municipality-table">
         <h2>Compare municipalities</h2>
         <p>
@@ -306,6 +373,7 @@ export function StatisticsDashboard({
                   <th scope="col">Municipality</th>
                   <th scope="col">Population</th>
                   <th scope="col">Annual change</th>
+                  {layer && <th scope="col">{layer.label}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -321,6 +389,7 @@ export function StatisticsDashboard({
                     </th>
                     <td>{count(indexed.get(a.code + ":" + year))}</td>
                     <td>{percent(areaGrowth(a.code))}</td>
+                    {layer && <td>{shareText(a.code)}</td>}
                   </tr>
                 ))}
               </tbody>
@@ -355,8 +424,8 @@ export function StatisticsDashboard({
           and zero denominators remain unavailable.
         </p>
         <p>
-          Publisher updated: {snapshot.sourceUpdatedAt.slice(0, 10)} ·
-          Retrieved: {snapshot.retrievedAt.slice(0, 10)} · Last checked:{" "}
+          Population publisher updated: {snapshot.sourceUpdatedAt.slice(0, 10)}{" "}
+          · Retrieved: {snapshot.retrievedAt.slice(0, 10)} · Last checked:{" "}
           {snapshot.lastCheckedAt?.slice(0, 10) ?? "Unknown"}. These are annual
           statistics, not real-time counts.
         </p>

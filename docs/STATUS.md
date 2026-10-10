@@ -3,12 +3,12 @@
 Updated 10 October 2026.
 
 ## Merged foundations
-PRs #1, #2, #3 and #4 are merged (the stacked identity/importer changes reached main through PR #2). The app has the website shell, light/dark themes, business magic-link sign-in, verified admin access, durable local job controls, the national StatFin importer and branded Enginemailer templates. The owner confirmed one authorized test email arrived and sign-in worked. Local email still defaults to capture mode.
+PRs #1, #2, #3, #4 and #5 are merged (the stacked identity/importer changes reached main through PR #2). The app has the website shell, light/dark themes, business magic-link sign-in, verified admin access, durable local job controls, the national StatFin importer and branded Enginemailer templates. The owner confirmed one authorized test email arrived and sign-in worked. Local email still defaults to capture mode.
 
 See [local startup](LOCAL_DEVELOPMENT.md), [identity review](reviews/IDENTITY_ADMIN.md), [importer/email review](reviews/STATFIN_EMAIL.md) and [theme review](reviews/THEMES.md). Historical review reports describe the state when each increment was prepared.
 
 ## Current review increment
-The municipality explorer adds all 308 official 2026 boundaries, 2020-2025 population snapshots, map count/growth layers, year/area selection, trends and exact accessible tables. It has a separate admin import job and fixture/live dataset keys. See [contract and next layers](STATISTICS_DASHBOARD.md) and [review evidence](reviews/MUNICIPALITY_DASHBOARD.md). This new increment needs owner review before merge.
+The population municipality explorer (PR #5) is merged. The next increment adds age groups and registered mother-tongue demographics for all 308 municipalities: seven map layers, profiles/trends, exact tables, and two admin-controlled imports. See [source contract and runbook](DEMOGRAPHICS.md) and [review evidence](reviews/DEMOGRAPHICS.md). This new increment requires owner review before merge.
 
 ## Infrastructure
 - Private repository: https://github.com/AliTahir-101/suomihaku-app
@@ -19,6 +19,6 @@ The municipality explorer adds all 308 official 2026 boundaries, 2020-2025 popul
 - Compatibility experiment remains distinct from product launch verification; see [compatibility](CLOUDFLARE_COMPATIBILITY.md).
 
 ## Next gates
-Complete owner review of the population explorer. Add reviewed demographic layers incrementally; do not ingest every discovered table automatically. Shared edge read caching, hosted execution, isolated cloud verification, load testing, monitoring and recovery remain outstanding. Search, business listings and billing are still later milestones.
+Complete owner review of the age/language increment. Add future indicators incrementally; do not ingest every discovered table automatically. Shared edge read caching, hosted execution, isolated cloud verification, load testing, monitoring and recovery remain outstanding. Search, business listings and billing are still later milestones.
 
 Use [release discipline](RELEASE_FOUNDATION.md) and separate production resources. Do not rerun the historical Composer scaffolding prompt against this implemented application.

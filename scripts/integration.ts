@@ -1,3 +1,4 @@
+import { verifyDemographics } from "../tests/integration/demographics";
 import { verifyStatistics } from "../tests/integration/statistics";
 import { verifyIdentityJobs } from "../tests/integration/identity-jobs";
 import assert from "node:assert/strict";
@@ -71,6 +72,7 @@ try {
     assert.equal(extension[0]?.extname, "vector");
     await verifyIdentityJobs(db);
     await verifyStatistics(db);
+    await verifyDemographics(db);
   } finally {
     await db.$disconnect();
   }

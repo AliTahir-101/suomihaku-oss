@@ -1,6 +1,7 @@
+import { measureCodes, type DemographicKind } from "./indicators";
 import boundaries from "./municipalities-2026.json";
 export const municipalityJob = "statfin-municipalities-import";
-export type PopulationScope = "national" | "municipalities";
+export type PopulationScope = "national" | "municipalities" | DemographicKind;
 export const municipalityCodes = [
   "SSS",
   ...boundaries.areas.map((a) => a.code),
@@ -19,9 +20,11 @@ export function datasetKey(
   scope: PopulationScope = "national",
 ) {
   const key =
-    scope === "municipalities"
-      ? "population-municipalities-2026"
-      : "population-fi";
+    scope === "national"
+      ? "population-fi"
+      : scope === "municipalities"
+        ? "population-municipalities-2026"
+        : scope + "-municipalities-2026";
   return mode === "live" ? key : key + "-fixture";
 }
 export function object(v: unknown): Record<string, unknown> {
@@ -35,7 +38,8 @@ export function strings(v: unknown): string[] {
   return v;
 }
 export function plan(metadata: unknown, scope: PopulationScope = "national") {
-  const areas = scope === "municipalities" ? municipalityCodes : ["SSS"];
+  const areas = scope === "national" ? ["SSS"] : municipalityCodes;
+  const measures = measureCodes(scope);
   const variables = object(metadata).variables;
   if (!Array.isArray(variables) || variables.length !== 3)
     throw new Error("SCHEMA_CHANGED");
@@ -46,7 +50,7 @@ export function plan(metadata: unknown, scope: PopulationScope = "national") {
     strings(entries.find((v) => v.code === code)?.values);
   if (
     !areas.every((code) => values(area).includes(code)) ||
-    !values(measure).includes("vaerak-vaesto")
+    !measures.every((code) => values(measure).includes(code))
   )
     throw new Error("SCHEMA_CHANGED");
   const years = values(time)
@@ -64,12 +68,13 @@ export function plan(metadata: unknown, scope: PopulationScope = "national") {
   return {
     years,
     areas,
+    measures,
     query: {
       query: [
         { code: area, selection: { filter: "item", values: areas } },
         {
           code: measure,
-          selection: { filter: "item", values: ["vaerak-vaesto"] },
+          selection: { filter: "item", values: measures },
         },
         { code: time, selection: { filter: "item", values: years } },
       ],

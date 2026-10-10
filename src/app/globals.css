@@ -1119,3 +1119,56 @@ td {
 .statistics-intro .source-badge {
   color: var(--ink);
 }
+
+/* Numeric labels and tables accompany every demographic colour encoding. */
+.demographic-profile {
+  --demographic-1: var(--population-2);
+  --demographic-2: var(--population-3);
+  --demographic-3: var(--population-4);
+  --demographic-4: var(--ink);
+  min-width: 0;
+}
+.demographic-bars {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.demographic-bar-row > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.45rem;
+}
+.demographic-track {
+  height: 0.65rem;
+  background: var(--line);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.demographic-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.demographic-trend-label {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  font-weight: 600;
+}
+.demographic-trend-label select {
+  width: 100%;
+  padding: 0.7rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.demographic-source {
+  font-size: 0.8rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.demographic-profile code {
+  overflow-wrap: anywhere;
+}

@@ -1,3 +1,5 @@
+import { readDemographics } from "@/lib/statistics/read-demographics";
+import type { DemographicSnapshot } from "@/lib/statistics/demographics";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
 import { withDatabase } from "@/lib/db";
@@ -16,10 +18,17 @@ export default async function Page({
   if (!isLocale(locale)) notFound();
   let snapshot: PopulationSnapshot | null = null,
     unavailable = false;
+  let age: DemographicSnapshot | null = null,
+    language: DemographicSnapshot | null = null;
   try {
-    snapshot = await withDatabase((db) =>
-      readMunicipalities(db, readEnvironment(process.env).sourceMode),
-    );
+    [snapshot, age, language] = await withDatabase((db) => {
+      const mode = readEnvironment(process.env).sourceMode;
+      return Promise.all([
+        readMunicipalities(db, mode),
+        readDemographics(db, mode, "age"),
+        readDemographics(db, mode, "language"),
+      ]);
+    });
   } catch {
     unavailable = true;
   }
@@ -30,14 +39,19 @@ export default async function Page({
         <h1>A place for your next chapter.</h1>
         <p>
           Explore the people and places behind Finland&apos;s numbers. Select a
-          municipality to see its population and how it is changing.
+          municipality to explore population, age groups, registered mother
+          tongues and change over time.
         </p>
         <span className="source-badge">
           Official source · Statistics Finland
         </span>
       </header>
       {snapshot ? (
-        <StatisticsDashboard snapshot={snapshot} />
+        <StatisticsDashboard
+          snapshot={snapshot}
+          age={age}
+          language={language}
+        />
       ) : (
         <div className="coming-panel">
           <h2>

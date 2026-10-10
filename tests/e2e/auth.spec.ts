@@ -78,7 +78,7 @@ test("verified business sign-in, scanner protection, logout and token reuse", as
 });
 test("verified admin can inspect jobs and queue one active run", async ({
   page,
-}) => {
+}, testInfo) => {
   await login(page, "admin@example.test");
   await page.getByRole("link", { name: "Open admin dashboard" }).click();
   await expect(
@@ -113,6 +113,21 @@ test("verified admin can inspect jobs and queue one active run", async ({
   await importer.getByLabel("Import data source").selectOption("fixture");
   await importer.getByRole("button", { name: "Queue import now" }).click();
   await expect(importer.getByRole("status")).toContainText("Run queued");
+  for (const key of [
+    testInfo.project.name === "desktop"
+      ? "statfin-age-import"
+      : "statfin-language-import",
+  ]) {
+    const demographic = page.getByRole("region", { name: key, exact: true });
+    await demographic.getByLabel("Import data source").selectOption("fixture");
+    await demographic.getByLabel("Frequency").selectOption("168");
+    await demographic.getByRole("button", { name: "Save schedule" }).click();
+    await expect(demographic.getByRole("status")).toContainText(
+      "Schedule saved",
+    );
+    await demographic.getByRole("button", { name: "Queue import now" }).click();
+    await expect(demographic.getByRole("status")).toContainText("Run queued");
+  }
   const forbiddenJob = await page.request.post("/api/admin/jobs", {
     headers: { Origin: origin },
     data: { action: "run", jobKey: "arbitrary-url" },

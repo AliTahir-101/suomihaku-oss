@@ -1,3 +1,4 @@
+import { isAgeMeasure } from "./indicators";
 import { area, measure, time, object, strings } from "./catalogue";
 export function orderedIndex(input: unknown): string[] {
   if (Array.isArray(input)) {
@@ -16,6 +17,7 @@ export function decode(
   input: unknown,
   years: string[],
   areas: string[] = ["SSS"],
+  measures: string[] = ["vaerak-vaesto"],
 ) {
   const root = object(input),
     ids = strings(root.id),
@@ -36,7 +38,7 @@ export function decode(
   const members = categories.map((c) => orderedIndex(c.index));
   const expected: Record<string, string[]> = {
     [area]: areas,
-    [measure]: ["vaerak-vaesto"],
+    [measure]: measures,
     [time]: years,
   };
   ids.forEach((id, i) => {
@@ -46,12 +48,16 @@ export function decode(
     )
       throw new Error("COORDINATE_MISMATCH");
   });
-  const unit = object(
-    object(categories[ids.indexOf(measure)].unit)["vaerak-vaesto"],
-  );
-  if (unit.base !== "number" || unit.decimals !== 0)
-    throw new Error("UNIT_CHANGED");
+  for (const code of measures) {
+    const unit = object(object(categories[ids.indexOf(measure)].unit)[code]);
+    if (
+      unit.base !== (isAgeMeasure(code) ? "per cent" : "number") ||
+      unit.decimals !== (isAgeMeasure(code) ? 1 : 0)
+    )
+      throw Error("UNIT_CHANGED");
+  }
   const count = members.reduce((n, v) => n * v.length, 1);
+  if (count > 30900) throw Error("CELL_COUNT");
   const values = root.value;
   if (!Array.isArray(values) && (!values || typeof values !== "object"))
     throw new Error("VALUES_INVALID");
@@ -97,20 +103,38 @@ export function decode(
           : undefined;
     if (flag !== undefined && flag !== "" && flag !== ".")
       throw new Error("STATUS_UNKNOWN");
-    if (
-      value !== null &&
-      (typeof value !== "number" ||
-        !Number.isSafeInteger(value) ||
-        value < 0 ||
-        flag === ".")
-    )
-      throw new Error("VALUE_INVALID");
+    let normalized: string | null = null;
+    if (value !== null) {
+      const percent = isAgeMeasure(coordinate[measure]);
+      // Percentages must arrive as preserved decimal tokens, never parsed floats.
+      if (
+        flag === "." ||
+        (percent && typeof value !== "string") ||
+        (!percent && typeof value !== "number" && typeof value !== "string")
+      )
+        throw Error("VALUE_INVALID");
+      const token = String(value);
+      if (
+        !(percent ? /^(?:0|[1-9]\d*)(?:\.\d)?$/ : /^(?:0|[1-9]\d*)$/).test(
+          token,
+        )
+      )
+        throw Error("VALUE_INVALID");
+      const numeric = Number(token);
+      if (percent ? numeric > 100 : !Number.isSafeInteger(numeric))
+        throw Error("VALUE_INVALID");
+      normalized = percent
+        ? token.includes(".")
+          ? token
+          : token + ".0"
+        : token;
+    }
     return {
       period: coordinate[time],
       coordinate: JSON.stringify(
         Object.entries(coordinate).sort(([a], [b]) => a.localeCompare(b)),
       ),
-      value: value === null ? null : String(value),
+      value: normalized,
       status: value === null ? "missing" : "observed",
     };
   }).sort((a, b) => a.period.localeCompare(b.period));

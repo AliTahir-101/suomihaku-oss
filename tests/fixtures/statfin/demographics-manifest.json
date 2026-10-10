@@ -1,0 +1,59 @@
+{
+  "capturedAt": "2026-10-10T17:33:07.412Z",
+  "source": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/vaerak/11ra.px",
+  "licence": "CC BY 4.0",
+  "files": {
+    "age": {
+      "rawSha256": "e53b55027249f522efd5dea3a6f72a1f672f06f0b673331686f4989b7355cac8",
+      "size": [
+        309,
+        3,
+        6
+      ],
+      "unit": {
+        "vaesto_alle15_p": {
+          "base": "per cent",
+          "decimals": 1
+        },
+        "vaesto_15_64_p": {
+          "base": "per cent",
+          "decimals": 1
+        },
+        "vaesto_yli64_p": {
+          "base": "per cent",
+          "decimals": 1
+        }
+      }
+    },
+    "language": {
+      "rawSha256": "d54b93e567dd11fbce5bd4ff5d6875d9ed9d26917cccceb9ff1cb0ad72d1e225",
+      "size": [
+        309,
+        5,
+        6
+      ],
+      "unit": {
+        "vaerak-vaesto": {
+          "base": "number",
+          "decimals": 0
+        },
+        "vaesto_kieli_fi": {
+          "base": "number",
+          "decimals": 0
+        },
+        "vaesto_kieli_sv": {
+          "base": "number",
+          "decimals": 0
+        },
+        "vaesto_kieli_se": {
+          "base": "number",
+          "decimals": 0
+        },
+        "vaesto_kieli_ulk": {
+          "base": "number",
+          "decimals": 0
+        }
+      }
+    }
+  }
+}

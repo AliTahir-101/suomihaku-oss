@@ -140,9 +140,10 @@ export async function verifyStatistics(db: PrismaClient) {
   );
   const sample = await db.statisticObservation.findUniqueOrThrow({
     where: {
-      versionId_areaCode_period: {
+      versionId_areaCode_measureCode_period: {
         versionId: municipal.versionId!,
         areaCode: "KU837",
+        measureCode: "vaerak-vaesto",
         period: "2025",
       },
     },

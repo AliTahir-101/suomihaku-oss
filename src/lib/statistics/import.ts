@@ -5,11 +5,15 @@ import fixture from "../../../tests/fixtures/statfin/population-2020-2025.json";
 import municipalFixture from "../../../tests/fixtures/statfin/municipalities-2020-2025.json";
 import {
   area,
+  measure,
   datasetKey,
   plan,
   type PopulationScope,
   type SourceMode,
 } from "./catalogue";
+import ageFixture from "../../../tests/fixtures/statfin/age-2020-2025.json";
+import languageFixture from "../../../tests/fixtures/statfin/language-2020-2025.json";
+import { validateDemographics } from "./demographic-validation";
 import { canonical, decode } from "./jsonstat";
 import { transport } from "./transport";
 
@@ -61,13 +65,24 @@ export async function importPopulation(
       (options.mode === "fixture"
         ? async (query?: unknown) =>
             query
-              ? options.scope === "municipalities"
-                ? municipalFixture
-                : fixture
+              ? options.scope === "age"
+                ? ageFixture
+                : options.scope === "language"
+                  ? languageFixture
+                  : options.scope === "municipalities"
+                    ? municipalFixture
+                    : fixture
               : metadata
         : transport(reserve, deadline));
     const spec = plan(await read(), options.scope);
-    const decoded = decode(await read(spec.query), spec.years, spec.areas);
+    const decoded = decode(
+      await read(spec.query),
+      spec.years,
+      spec.areas,
+      spec.measures,
+    );
+    if (options.scope === "age" || options.scope === "language")
+      validateDemographics(decoded.rows, options.scope);
     if (Date.now() >= deadline) throw new Error("RUN_BUDGET");
     const hash = createHash("sha256")
       .update(canonical({ rows: decoded.rows, semantic: decoded.semantic }))
@@ -113,12 +128,10 @@ export async function importPopulation(
             include: { observations: true },
           })
         : null;
+      const coordinates = new Set(decoded.rows.map((row) => row.coordinate));
       if (
         previous &&
-        previous.observations.some(
-          (row) =>
-            !decoded.rows.some((next) => next.coordinate === row.coordinate),
-        )
+        previous.observations.some((row) => !coordinates.has(row.coordinate))
       )
         throw new Error("PERIOD_REMOVED");
       let version = await tx.statisticVersion.findUnique({
@@ -140,6 +153,9 @@ export async function importPopulation(
                 ...row,
                 areaCode: Object.fromEntries(JSON.parse(row.coordinate))[
                   area
+                ] as string,
+                measureCode: Object.fromEntries(JSON.parse(row.coordinate))[
+                  measure
                 ] as string,
                 value: row.value,
               })),
@@ -171,6 +187,8 @@ export async function importPopulation(
   } catch (error) {
     const known = [
       "SCHEMA_CHANGED",
+      "GROUP_TOTAL_INVALID",
+      "EXACT_JSON_UNSUPPORTED",
       "PERIOD_POLICY",
       "COORDINATE_MISMATCH",
       "UNIT_CHANGED",

@@ -78,3 +78,6 @@ PR #3 identity/admin work is approved and merged into the parent review branch. 
 
 ## Updated delivery order after M2b
 PRs 2 and 4 are merged. M2c now includes the requested municipality explorer: population first, then reviewed age/language layers, then housing/employment and postal-code views. [Implementation and use cases](STATISTICS_DASHBOARD.md). Do not start adding demographic measures by copying population units; validate each measure, schema and suppression rules. Hosted scheduling, edge read cache and load/recovery checks remain launch gates.
+
+## Age and language increment (10 October 2026)
+PR #5 population explorer is merged. The next reviewed M2c increment implements age bands, registered mother-tongue profiles and seven map share layers, with independent admin import jobs and additive measure-aware storage. See [contract/runbook](DEMOGRAPHICS.md) and [evidence](reviews/DEMOGRAPHICS.md). M2d hosted execution, shared read caching and recovery/load validation remain next launch gates; this does not complete them.

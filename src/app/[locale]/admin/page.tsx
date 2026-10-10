@@ -1,3 +1,8 @@
+import {
+  isAgeMeasure,
+  ageIndicators,
+  languageIndicators,
+} from "@/lib/statistics/indicators";
 import { notFound, redirect } from "next/navigation";
 import { currentIdentity } from "@/lib/auth";
 import { withDatabase } from "@/lib/db";
@@ -57,12 +62,16 @@ export default async function AdminPage() {
               ? "Statistics Finland: population validation"
               : schedule.key === "statfin-municipalities-import"
                 ? "Statistics Finland: municipality importer"
-                : "Statistics Finland: population importer"}
+                : schedule.key === "statfin-age-import"
+                  ? "Statistics Finland: age groups importer"
+                  : schedule.key === "statfin-language-import"
+                    ? "Statistics Finland: language demographics importer"
+                    : "Statistics Finland: population importer"}
           </h2>
           <p>
             {schedule.key === populationJob
               ? "Checks the captured sample without publishing data."
-              : "Imports the complete approved year-end population series. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot."}
+              : "Imports the approved year-end indicators for this job across its configured areas. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot."}
           </p>
           <p>
             Next due (UTC):{" "}
@@ -148,12 +157,13 @@ export default async function AdminPage() {
                 Retrieved: {dataset.currentVersion.retrievedAt.toISOString()}
               </p>
               <table>
-                <caption>Population, people (first 24 observations)</caption>
+                <caption>Published statistics (first 24 observations)</caption>
                 <thead>
                   <tr>
                     <th>Area code</th>
                     <th>Year</th>
-                    <th>Count</th>
+                    <th>Measure</th>
+                    <th>Value</th>
                     <th>Status</th>
                   </tr>
                 </thead>
@@ -162,6 +172,12 @@ export default async function AdminPage() {
                     <tr key={row.coordinate}>
                       <td>{row.areaCode}</td>
                       <td>{row.period}</td>
+                      <td>
+                        {[...ageIndicators, ...languageIndicators].find(
+                          (i) => i.code === row.measureCode,
+                        )?.label ?? "Population"}{" "}
+                        ({isAgeMeasure(row.measureCode) ? "%" : "people"})
+                      </td>
                       <td>{row.value?.toString() ?? "Unavailable"}</td>
                       <td>{row.status}</td>
                     </tr>

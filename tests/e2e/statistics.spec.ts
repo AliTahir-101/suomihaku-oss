@@ -63,5 +63,76 @@ test("statistics retain exact values without JavaScript", async ({
   await expect(page.locator(".statistics-provenance")).toContainText(
     "Statistics Finland",
   );
+  await expect(
+    page
+      .getByRole("region", { name: "Age groups", exact: true })
+      .getByRole("table")
+      .first(),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Registered mother tongue", exact: true })
+      .getByRole("table")
+      .first(),
+  ).toBeVisible();
   await context.close();
+});
+
+test("demographic map layers, profiles, trends and exact comparisons", async ({
+  page,
+}) => {
+  await page.goto("/en/statistics");
+  await page.getByLabel("Municipality", { exact: true }).selectOption("SSS");
+  const age = page.getByRole("region", { name: "Age groups", exact: true });
+  const language = page.getByRole("region", {
+    name: "Registered mother tongue",
+    exact: true,
+  });
+  await expect(age.getByRole("row", { name: "Under 15 14.3%" })).toBeVisible();
+  await page.getByLabel("Map measure").selectOption("age:vaesto_yli64_p");
+  const map = page.getByRole("region", {
+    name: "Municipality map",
+    exact: true,
+  });
+  await expect(map.locator('[aria-live="polite"]')).toContainText("23.8%");
+  await page.getByLabel("Reference year").selectOption("2024");
+  await expect(
+    language.getByRole("row").filter({ hasText: "Other mother tongues" }),
+  ).toContainText("610,148");
+  await page
+    .getByLabel("Map measure")
+    .selectOption("language:vaesto_kieli_ulk");
+  await expect(map.locator('[aria-live="polite"]')).toContainText("10.83%");
+  await page.getByLabel("Language trend").selectOption("vaesto_kieli_se");
+  await expect(
+    language.getByRole("heading", { name: "Sámi over time" }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Age trend", { exact: true })
+    .selectOption("vaesto_alle15_p");
+  await expect(
+    age.getByRole("heading", { name: "Under 15 over time" }),
+  ).toBeVisible();
+  await page.getByLabel("Municipality", { exact: true }).selectOption("KU148");
+  await expect(age).toContainText("Inari · 31 December 2024");
+  await page
+    .getByText("Open the full comparison table", { exact: true })
+    .click();
+  const comparison = page.getByRole("region", {
+    name: "Municipality comparison",
+  });
+  await expect(
+    comparison.getByRole("columnheader", {
+      name: "Other mother tongues (% of residents)",
+    }),
+  ).toBeVisible();
+  await expect(comparison.locator("tbody tr")).toHaveCount(308);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
 });

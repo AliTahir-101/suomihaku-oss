@@ -1,0 +1,269 @@
+"use client";
+import { useState } from "react";
+import {
+  ageIndicators,
+  languageIndicators,
+  type DemographicKind,
+} from "@/lib/statistics/indicators";
+import {
+  demographicShare,
+  demographicValue,
+  type DemographicSnapshot,
+} from "@/lib/statistics/demographics";
+const shareText = (v: number | null, digits = 1) =>
+  v === null ? "Unavailable" : v.toFixed(digits) + "%";
+const numberText = (v: string | null) =>
+  v === null ? "Unavailable" : Number(v).toLocaleString("en-GB");
+function Profile({
+  kind,
+  snapshot,
+  area,
+  name,
+  year,
+}: {
+  kind: DemographicKind;
+  snapshot: DemographicSnapshot | null;
+  area: string;
+  name: string;
+  year: string;
+}) {
+  const items = kind === "age" ? ageIndicators : languageIndicators;
+  const [selected, setSelected] = useState<string>(items.at(-1)!.code);
+  const title = kind === "age" ? "Age groups" : "Registered mother tongue";
+  const groupName = items.find((i) => i.code === selected)!.label;
+  const decimals = kind === "age" ? 1 : 2;
+  const available = snapshot?.years.includes(year);
+  const points = (snapshot?.years ?? []).map((period) => ({
+    period,
+    value: demographicShare(snapshot, area, period, selected),
+  }));
+  const x = (i: number) => 40 + (i * 490) / Math.max(1, points.length - 1);
+  const segments: string[] = [];
+  let segment = "";
+  for (let i = 0; i < points.length; i++) {
+    const value = points[i].value;
+    if (value === null) {
+      if (segment) segments.push(segment);
+      segment = "";
+    } else segment += (segment ? "L" : "M") + x(i) + "," + (160 - value * 1.25);
+  }
+  if (segment) segments.push(segment);
+  return (
+    <section className="statistics-card demographic-profile" aria-label={title}>
+      <p className="eyebrow">
+        {kind === "age"
+          ? "PEOPLE AT DIFFERENT LIFE STAGES"
+          : "LANGUAGE IN THE COMMUNITY"}
+      </p>
+      <h2>{title}</h2>
+      <p className="chart-description">
+        {name} · 31 December {year}
+      </p>
+      {!snapshot ? (
+        <p role="status">
+          This demographic snapshot has not been published yet. Population data
+          remains available.
+        </p>
+      ) : (
+        <>
+          {!available && (
+            <p role="status">
+              This dataset has no published figures for {year}. Choose another
+              reference year.
+            </p>
+          )}
+          {snapshot.sourceMode === "fixture" && (
+            <p className="fixture-notice">
+              Captured official data · local preview
+            </p>
+          )}
+          <div
+            className="demographic-bars"
+            role="img"
+            aria-label={
+              title +
+              " shares in " +
+              name +
+              ". Exact values follow in the table."
+            }
+          >
+            {items.map((item, i) => {
+              const value = demographicShare(snapshot, area, year, item.code);
+              return (
+                <div key={item.code} className="demographic-bar-row">
+                  <div>
+                    <span>{item.label}</span>
+                    <strong>{shareText(value, decimals)}</strong>
+                  </div>
+                  <div className="demographic-track">
+                    <span
+                      style={{
+                        width: (value ?? 0) + "%",
+                        background: "var(--demographic-" + (i + 1) + ")",
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <table>
+            <caption>
+              {title} · {name} · {year}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Group</th>
+                {kind === "language" && <th scope="col">People</th>}
+                <th scope="col">Share</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((i) => (
+                <tr key={i.code}>
+                  <th scope="row">{i.label}</th>
+                  {kind === "language" && (
+                    <td>
+                      {numberText(
+                        demographicValue(snapshot, area, year, i.code),
+                      )}
+                    </td>
+                  )}
+                  <td>
+                    {shareText(
+                      demographicShare(snapshot, area, year, i.code),
+                      decimals,
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <label className="demographic-trend-label">
+            {kind === "age" ? "Age trend" : "Language trend"}
+            <select
+              aria-label={kind === "age" ? "Age trend" : "Language trend"}
+              value={selected}
+              onChange={(e) => setSelected(e.target.value)}
+            >
+              {items.map((i) => (
+                <option key={i.code} value={i.code}>
+                  {i.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <h3>{groupName} over time</h3>
+          <svg
+            className="population-chart"
+            viewBox="0 0 560 195"
+            role="img"
+            aria-label={
+              groupName +
+              " share over time, from 0 to 100 percent. Exact values below."
+            }
+          >
+            {[0, 50, 100].map((v) => (
+              <g key={v}>
+                <line
+                  className="chart-grid"
+                  x1="40"
+                  x2="530"
+                  y1={160 - v * 1.25}
+                  y2={160 - v * 1.25}
+                />
+                <text x="34" y={164 - v * 1.25} textAnchor="end">
+                  {v}%
+                </text>
+              </g>
+            ))}
+            {segments.map((d, i) => (
+              <path className="trend-line" d={d} key={i} />
+            ))}
+            {points.map((p, i) => (
+              <g key={p.period}>
+                {p.value !== null && (
+                  <circle
+                    className="trend-dot"
+                    r={p.period === year ? 5 : 3}
+                    cx={x(i)}
+                    cy={160 - p.value * 1.25}
+                  >
+                    <title>
+                      {p.period + ": " + shareText(p.value, decimals)}
+                    </title>
+                  </circle>
+                )}
+                <text x={x(i)} y="184" textAnchor="middle">
+                  {p.period}
+                </text>
+              </g>
+            ))}
+          </svg>
+          <details>
+            <summary>{groupName}: exact trend values</summary>
+            <table>
+              <caption>{groupName} · share of residents</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Year</th>
+                  <th scope="col">Share</th>
+                </tr>
+              </thead>
+              <tbody>
+                {points.map((p) => (
+                  <tr key={p.period}>
+                    <th scope="row">{p.period}</th>
+                    <td>{shareText(p.value, decimals)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+          <p className="chart-description">
+            {kind === "age"
+              ? "Age in completed years at 31 December. Published shares are rounded to one decimal place and may total 99.9% or 100.1%. Age bands do not describe employment status."
+              : "Registered mother tongue, not all languages a person speaks, proficiency, nationality or ethnicity. Other mother tongues means languages other than Finnish, Swedish and Sámi. Shares use the population total from this same language snapshot; missing categories are never inferred."}
+          </p>
+          <p className="demographic-source">
+            Statistics Finland · 11ra · CC BY 4.0
+            <br />
+            Source updated {snapshot.sourceUpdatedAt.slice(0, 10)} · Retrieved{" "}
+            {snapshot.retrievedAt.slice(0, 10)} · Checked{" "}
+            {snapshot.lastCheckedAt?.slice(0, 10) ?? "Unknown"}
+          </p>
+          <details>
+            <summary>{title} snapshot reference</summary>
+            <code>{snapshot.versionId}</code>
+          </details>
+        </>
+      )}
+    </section>
+  );
+}
+export function DemographicProfiles({
+  age,
+  language,
+  area,
+  name,
+  year,
+}: {
+  age: DemographicSnapshot | null;
+  language: DemographicSnapshot | null;
+  area: string;
+  name: string;
+  year: string;
+}) {
+  return (
+    <div className="statistics-grid demographic-grid">
+      <Profile kind="age" snapshot={age} area={area} name={name} year={year} />
+      <Profile
+        kind="language"
+        snapshot={language}
+        area={area}
+        name={name}
+        year={year}
+      />
+    </div>
+  );
+}

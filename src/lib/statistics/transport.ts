@@ -1,4 +1,5 @@
 import { boundedBody } from "../auth-policy";
+import { parseStatFin } from "./parse";
 import { endpoint } from "./catalogue";
 export function transport(
   reserve: () => Promise<void>,
@@ -28,7 +29,7 @@ export function transport(
         continue;
       }
       if (response.ok)
-        return JSON.parse(
+        return parseStatFin(
           await boundedBody(response, 2 * 1024 * 1024),
         ) as unknown;
       const retry = response.headers.get("retry-after");

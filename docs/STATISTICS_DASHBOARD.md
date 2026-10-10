@@ -1,5 +1,5 @@
 # Municipality explorer
-Status: first population dashboard implemented for owner review on 10 October 2026. This is an incremental M2c delivery, not the complete demographics catalogue or a production launch.
+Status: first population dashboard merged as PR #5 on 10 October 2026. The age/language extension is implemented separately for review; see [demographics](DEMOGRAPHICS.md). This is an incremental M2c delivery, not the complete demographics catalogue or a production launch.
 
 ## Useful questions
 | Audience | Question | First view | What it cannot establish |
@@ -14,7 +14,7 @@ Separate dataset keys population-municipalities-2026 and population-municipaliti
 
 The job statfin-municipalities-import uses the same shared provider lease, pacing, bounded transport, validation and atomic publication as the national importer. Disabled by default; admin can choose fixture/live, queue a run or set its schedule. A separate local runner must be active. No hosted scheduler has been deployed.
 
-Migration 202610100005_municipalities adds areaCode with SSS default for historical national observations, and replaces the per-year uniqueness index with version/area/year. Existing snapshots are preserved. This schema currently supports one population measure per dataset; adding multiple measures requires an explicit measure dimension and updated uniqueness rules.
+Migration 202610100005_municipalities adds areaCode with SSS default for historical national observations, and replaces the per-year uniqueness index with version/area/year. Existing snapshots are preserved. The next migration, 202610100006_demographics, adds the explicit measure dimension and replaces uniqueness with version/area/measure/year; see the demographics contract.
 
 ## Official geography and licence
 Sources:
@@ -51,8 +51,8 @@ Captured fixture and a separate live import both produced 1,854 cells with hash 
 ## Next reviewed layers
 | Priority | User question | Candidate | Required acceptance work |
 |---|---|---|---|
-| Next | What is the age profile? | 11ra under-15, 15-64, 65+ shares | Decimal units, lossless representation, rounding notes, share-total tolerance, missing values |
-| Next | How diverse are local language needs? | 11ra foreign-language counts/share | Definition distinguishes language from citizenship/background; show aggregate context only |
+| Implemented for review | What is the age profile? | 11ra under-15, 15-64, 65+ shares | Decimal units, lossless representation, rounding notes, share-total tolerance, missing values |
+| Implemented for review | How diverse are local language needs? | 11ra foreign-language counts/share | Definition distinguishes language from citizenship/background; show aggregate context only |
 | Later | What are housing costs? | Official housing price/rent tables | Municipality availability, dwelling type, period, index vs currency, suppressed samples |
 | Later | What is the employment context? | Employment/economic activity tables | Working-age denominator, annual vs monthly definitions, comparability and provisional data |
 | Later | What is the neighbourhood context? | Paavo postal-code statistics | Match boundary edition, suppression, disclosure controls, separate geography catalogue |

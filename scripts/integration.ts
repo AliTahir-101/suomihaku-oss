@@ -1,3 +1,4 @@
+import { verifyOrigins } from "../tests/integration/origins";
 import { verifyNationalPtv } from "../tests/integration/national-ptv";
 import { verifyDirectoryLanguages } from "../tests/integration/directory-languages";
 import { verifyDemographics } from "../tests/integration/demographics";
@@ -77,6 +78,7 @@ try {
     await verifyDemographics(db);
     await verifyDirectoryLanguages(db);
     await verifyNationalPtv(db);
+    await verifyOrigins(db);
   } finally {
     await db.$disconnect();
   }

@@ -1,3 +1,5 @@
+import { isOrigin, originKey, originTables, prepareOrigins } from "./origins";
+import { originFixture } from "./origin-fixtures";
 import {
   languageFixture as detailedLanguageFixture,
   prepareLanguages,
@@ -25,6 +27,7 @@ export type ImportOptions = {
   mode: SourceMode;
   scope?: PopulationScope;
   dryRun?: boolean;
+  year?: string;
   job?: { id: string; claim: string };
   read?: (query?: unknown) => Promise<unknown>;
 };
@@ -34,7 +37,10 @@ export async function importPopulation(
 ) {
   const token = randomUUID(),
     deadline = Date.now() + 120000,
-    key = datasetKey(options.mode, options.scope);
+    key =
+      options.scope && isOrigin(options.scope)
+        ? originKey(options.scope, options.year ?? "", options.mode)
+        : datasetKey(options.mode, options.scope);
   const acquired = await db.$queryRaw<Array<{ key: string }>>`
     INSERT INTO "ProviderLease" ("key","token","expiresAt","nextCallAt") VALUES ('statfin',${token},NOW()+INTERVAL '150 seconds',NOW())
     ON CONFLICT ("key") DO UPDATE SET "token"=EXCLUDED."token","expiresAt"=EXCLUDED."expiresAt"
@@ -67,36 +73,44 @@ export async function importPopulation(
     const read =
       options.read ??
       (options.mode === "fixture"
-        ? options.scope === "languages"
-          ? detailedLanguageFixture
-          : async (query?: unknown) =>
-              query
-                ? options.scope === "age"
-                  ? ageFixture
-                  : options.scope === "language"
-                    ? languageFixture
-                    : options.scope === "municipalities"
-                      ? municipalFixture
-                      : fixture
-                : metadata
+        ? options.scope && isOrigin(options.scope)
+          ? originFixture(options.scope, options.year ?? "")
+          : options.scope === "languages"
+            ? detailedLanguageFixture
+            : async (query?: unknown) =>
+                query
+                  ? options.scope === "age"
+                    ? ageFixture
+                    : options.scope === "language"
+                      ? languageFixture
+                      : options.scope === "municipalities"
+                        ? municipalFixture
+                        : fixture
+                  : metadata
         : transport(
             reserve,
             deadline,
             fetch,
-            options.scope === "languages" ? "11rm" : "11ra",
+            options.scope && isOrigin(options.scope)
+              ? originTables[options.scope]
+              : options.scope === "languages"
+                ? "11rm"
+                : "11ra",
           ));
     const decoded =
-      options.scope === "languages"
-        ? await prepareLanguages(read)
-        : await (async () => {
-            const spec = plan(await read(), options.scope);
-            return decode(
-              await read(spec.query),
-              spec.years,
-              spec.areas,
-              spec.measures,
-            );
-          })();
+      options.scope && isOrigin(options.scope)
+        ? await prepareOrigins(read, options.scope, options.year ?? "")
+        : options.scope === "languages"
+          ? await prepareLanguages(read)
+          : await (async () => {
+              const spec = plan(await read(), options.scope);
+              return decode(
+                await read(spec.query),
+                spec.years,
+                spec.areas,
+                spec.measures,
+              );
+            })();
     if (options.scope === "age" || options.scope === "language")
       validateDemographics(decoded.rows, options.scope);
     if (Date.now() >= deadline) throw new Error("RUN_BUDGET");
@@ -204,7 +218,7 @@ export async function importPopulation(
           versionId: version.id,
         };
       },
-      { timeout: 20000 },
+      { timeout: options.scope && isOrigin(options.scope) ? 60000 : 20000 },
     );
   } catch (error) {
     const known = [

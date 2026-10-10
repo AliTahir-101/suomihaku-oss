@@ -34,3 +34,6 @@ The owner requested both recent-arrival origins and residents' countries of birt
 
 ## Relocation dashboard discovery
 Community, climate, nature, events and safety sources are assessed in [living in Finland data](LIVING_IN_FINLAND_DATA.md). These are planned adapters, not implemented features; the build order preserves the national PTV and origin work first.
+
+## Origin views implementation
+Both origin views and annual admin imports are implemented and locally exercised. See [origin contract](MIGRATION_ORIGINS.md) and [review evidence](reviews/ORIGINS.md). Owner review and final Cloudflare/CI gates remain pending; nothing has been merged or deployed by this increment.

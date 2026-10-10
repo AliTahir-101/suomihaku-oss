@@ -15,6 +15,8 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     {
       name: "mobile",
+      // Both projects use the same captured-mail admin identity. Avoid token races.
+      dependencies: ["desktop"],
       use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" },
     },
   ],

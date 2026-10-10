@@ -1,3 +1,9 @@
+import {
+  originScopes,
+  originJob,
+  originYears,
+  type OriginScope,
+} from "./statistics/origins";
 import { nationalJob } from "./ptv/national-contract";
 import { importNationalPtv } from "./ptv/national-import";
 import { ptvJob } from "./ptv/contract";
@@ -24,6 +30,7 @@ export const jobKeys = [
   languageJob,
   ptvJob,
   nationalJob,
+  ...originScopes.map(originJob),
 ];
 function checkJob(key: string) {
   if (!jobKeys.includes(key)) throw new Error("Unknown job");
@@ -161,13 +168,14 @@ export async function runJobTick(db: PrismaClient) {
     Array<{ id: string; jobKey: string; sourceMode: SourceMode }>
   >`
     UPDATE "JobRun" SET "status"='running',"startedAt"=NOW(),"leaseUntil"=NOW()+INTERVAL '3 minutes',"claimToken"=${claim}
-    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${populationJob},${importJob},${municipalityJob},${demographicJobs.age},${demographicJobs.language},${languageJob},${ptvJob},${nationalJob})
+    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${populationJob},${importJob},${municipalityJob},${demographicJobs.age},${demographicJobs.language},${languageJob},${ptvJob},${nationalJob},${originJob("arrivals")},${originJob("birth-regions")},${originJob("birth-municipalities")})
     ORDER BY "createdAt" FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING "id","jobKey","sourceMode"`;
   const run = rows[0];
   if (!run) return false;
   try {
-    const result =
-      run.jobKey === populationJob
+    const result = run.jobKey.startsWith("statfin-origins-")
+      ? await runOriginJob(db, run, claim)
+      : run.jobKey === populationJob
         ? validatePopulationFixture()
         : run.jobKey === nationalJob
           ? await importNationalPtv(db, {
@@ -222,4 +230,31 @@ export async function runJobTick(db: PrismaClient) {
     });
   }
   return true;
+}
+
+async function runOriginJob(
+  db: PrismaClient,
+  run: { id: string; jobKey: string; sourceMode: SourceMode },
+  claim: string,
+) {
+  const scope = run.jobKey.slice("statfin-origins-".length) as OriginScope;
+  if (!originScopes.includes(scope)) throw Error("Unknown job");
+  const existing = await db.jobRun.findUniqueOrThrow({ where: { id: run.id } });
+  const progress = existing.result as { nextYear?: number } | null;
+  const index = progress?.nextYear ?? 0;
+  if (!Number.isInteger(index) || index < 0 || index >= originYears.length)
+    throw Error("PERIOD_POLICY");
+  const result = await importPopulation(db, {
+    scope,
+    year: originYears[index],
+    mode: run.sourceMode,
+    job: { id: run.id, claim },
+  });
+  return {
+    ...result,
+    scope,
+    year: originYears[index],
+    nextYear: index + 1,
+    pending: index + 1 < originYears.length,
+  };
 }

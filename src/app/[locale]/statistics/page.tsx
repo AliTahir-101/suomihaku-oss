@@ -46,6 +46,11 @@ export default async function Page({
           municipality to explore population, age groups, registered mother
           tongues and change over time.
         </p>
+        <p>
+          <a className="text-link" href={"/" + locale + "/statistics/origins"}>
+            Explore arrivals and countries of birth →
+          </a>
+        </p>
         <span className="source-badge">
           Official source · Statistics Finland
         </span>
@@ -73,7 +78,7 @@ export default async function Page({
       )}
       <p>
         <a className="text-link" href={"/" + locale + "/services"}>
-          Explore services in Helsinki →
+          Explore services across Finland →
         </a>
       </p>
       <section className="statistics-uses">

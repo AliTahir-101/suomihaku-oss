@@ -81,8 +81,8 @@ export function normalizeEntity(entity: Entity, input: unknown) {
       : null;
   const versions = object(raw.languageVersions);
   const chosen = localized(versions);
-  if (entity !== "connection" && !text(chosen.value.name).trim())
-    throw Error("PTV_NAME");
+  // PTV v12 can publish identity/coverage records with no language versions.
+  // Retain the record and expose the missing title rather than dropping the page.
   const area = optionalObject(raw.area);
   const areaType = text(area.areaType);
   if (
@@ -98,7 +98,11 @@ export function normalizeEntity(entity: Entity, input: unknown) {
     organizationId,
     serviceId,
     channelId,
-    name: text(chosen.value.name),
+    name:
+      text(chosen.value.name).trim() ||
+      (entity === "connection"
+        ? "Service connection"
+        : "Source title unavailable"),
     searchText: Object.values(versions)
       .map((v) => text(optionalObject(v).name))
       .join(" "),

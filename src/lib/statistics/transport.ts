@@ -5,7 +5,7 @@ export function transport(
   reserve: () => Promise<void>,
   deadline: number,
   fetcher: typeof fetch = fetch,
-  table: "11ra" | "11rm" = "11ra",
+  table: "11ra" | "11rm" | "11a9" | "11rp" | "11rq" = "11ra",
 ) {
   let requests = 0;
   return async (query?: unknown): Promise<unknown> => {
@@ -18,7 +18,9 @@ export function transport(
       let response: Response;
       try {
         response = await fetcher(
-          table === "11rm" ? endpoint.replace("11ra.px", "11rm.px") : endpoint,
+          table === "11a9"
+            ? "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/muutl/11a9.px"
+            : endpoint.replace("11ra.px", table + ".px"),
           {
             method: query ? "POST" : "GET",
             redirect: "error",

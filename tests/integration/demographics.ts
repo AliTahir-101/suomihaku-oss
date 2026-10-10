@@ -22,13 +22,16 @@ export async function verifyDemographics(db: PrismaClient) {
     if (scope === "age") {
       const sample = await db.statisticObservation.findUniqueOrThrow({
         where: {
-          versionId_areaCode_measureCode_languageCode_period: {
-            versionId: first.versionId!,
-            areaCode: "SSS",
-            measureCode: "vaesto_alle15_p",
-            languageCode: "SSS",
-            period: "2025",
-          },
+          versionId_areaCode_measureCode_languageCode_countryCode_ageCode_period:
+            {
+              countryCode: "SSS",
+              ageCode: "SSS",
+              versionId: first.versionId!,
+              areaCode: "SSS",
+              measureCode: "vaesto_alle15_p",
+              languageCode: "SSS",
+              period: "2025",
+            },
         },
       });
       assert.equal(sample.value?.toString(), "14.3");

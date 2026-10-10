@@ -152,6 +152,8 @@ model StatisticObservation {
   versionId    String
   version      StatisticVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
   period       String
+  countryCode  String           @default("SSS")
+  ageCode      String           @default("SSS")
   languageCode String           @default("SSS")
   measureCode  String           @default("vaerak-vaesto")
   coordinate   String
@@ -160,7 +162,7 @@ model StatisticObservation {
   status       String
 
   @@id([versionId, coordinate])
-  @@unique([versionId, areaCode, measureCode, languageCode, period], map: "StatisticObservation_dimensions_key")
+  @@unique([versionId, areaCode, measureCode, languageCode, countryCode, ageCode, period], map: "StatisticObservation_dimensions_key")
 }
 
 model StatisticSync {

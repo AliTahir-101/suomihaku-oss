@@ -1,0 +1,25 @@
+# Origin views review
+
+10 October 2026. Awaiting owner review; no merge or deployment authorization.
+
+## Implemented
+Recent-arrival origins and resident countries of birth, 2020–2025 trends, top ten, year/region/age filters and municipality country-of-birth view. Exact tables, unknown values, source periods and unsupported municipality age breakdowns are explicit. Native forms and links work without JavaScript.
+
+Annual source snapshots publish independently under the existing provider/job leases. Three disabled admin jobs advance one year per tick. Existing country/age uniqueness and allowed immigration measures have additive migrations. Captured official fixtures include source attribution and SHA-256 hashes.
+
+## Evidence so far
+- Lint/typecheck passed.
+- Fresh database applied all 11 migrations; integration checks passed origin no-op, failed-import preservation, stale job rejection and source-mode isolation, alongside the existing suites.
+- 34 desktop/mobile Next browser tests passed, including source/view filters, unsupported municipality ages, no-JavaScript use, light/dark accessibility and existing admin controls.
+- All 18 annual live source imports succeeded and matched fixture content hashes: 1,042,380 observations in each source mode.
+- Cloudflare rebuild and final combined CI are pending; do not infer hosted verification.
+
+## Failures found and fixed
+- An editing encoding failure truncated the statistics page. Restored its tracked content and reapplied the small link change in UTF-8; typecheck and browser navigation passed.
+- Initial origin import rejected the new measure under an older database constraint. Added migration 011; no applied migrations were edited.
+- Browser tests exposed ambiguous implicit select labels. Added explicit accessible names; filters and no-JavaScript tests passed.
+- Full-data admin preview loaded excessive country/age rows. Bounded previews to total-country/all-age cells; the desktop admin flow then passed.
+- Concurrent desktop/mobile admin tests raced on the same captured sign-in token. Mobile now depends on desktop, retaining parallel independent tests. Local captured-mail test quotas were cleared only for the test admin and local client before the successful complete rerun. Authentication limits were not relaxed.
+
+## Limits
+No hosted runner or deployment; no municipality arrival-by-country-by-age claim. Historical country categories are not merged. Annual publication is atomic per year, not one transaction across the entire history. The reviewed window remains fixed to 2020–2025. Storage/retention and cloud capacity require measurement before enabling recurring jobs. PTV full-capture verification is tracked separately.

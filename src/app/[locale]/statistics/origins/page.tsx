@@ -1,0 +1,386 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { isLocale } from "@/lib/i18n";
+import { withDatabase } from "@/lib/db";
+import { readEnvironment } from "@/lib/config";
+import { readOrigins } from "@/lib/statistics/read-origins";
+import {
+  isOrigin,
+  originMembers,
+  originYears,
+  originTables,
+  ageDimension,
+} from "@/lib/statistics/origins";
+import { area } from "@/lib/statistics/catalogue";
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Where people come from · Suomihaku" };
+const number = new Intl.NumberFormat("en");
+const display = (v: number | string | null) =>
+  v === null ? "Not available" : number.format(Number(v));
+export default async function Origins({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const query = await searchParams,
+    one = (key: string) =>
+      typeof query[key] === "string" ? (query[key] as string) : undefined;
+  const requested = one("view") ?? "arrivals",
+    scope = isOrigin(requested) ? requested : "arrivals";
+  const areas = originMembers(scope, area).filter(
+      (a) => !["MA1", "MA2"].includes(a.code),
+    ),
+    ages = originMembers(scope, ageDimension);
+  const areaCode = areas.some((a) => a.code === one("area"))
+      ? one("area")!
+      : "SSS",
+    ageCode = ages.some((a) => a.code === one("age")) ? one("age")! : "SSS";
+  const year = originYears.includes(one("year") ?? "") ? one("year")! : "2025",
+    foreignOnly = scope !== "arrivals" && one("includeFinland") !== "yes";
+  const mode = readEnvironment(process.env).sourceMode;
+  let data: Awaited<ReturnType<typeof readOrigins>> = null,
+    unavailable = false;
+  try {
+    data = await withDatabase((db) =>
+      readOrigins(
+        db,
+        mode,
+        scope,
+        year,
+        areaCode,
+        ageCode,
+        foreignOnly,
+        one("country"),
+      ),
+    );
+  } catch {
+    unavailable = true;
+  }
+  const label = areas.find((a) => a.code === areaCode)?.label ?? "Finland";
+  const source = `https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__${scope === "arrivals" ? "muutl" : "vaerak"}/${originTables[scope]}.px/`;
+  function countryLink(code: string) {
+    const q = new URLSearchParams({
+      view: scope,
+      area: areaCode,
+      age: ageCode,
+      year,
+      country: code,
+      ...(!foreignOnly ? { includeFinland: "yes" } : {}),
+    });
+    return `/${locale}/statistics/origins?${q}`;
+  }
+  const max = Math.max(1, ...(data?.top.map((r) => r.value ?? 0) ?? []));
+  return (
+    <section className="container statistics-page origin-page">
+      <Link href={`/${locale}/statistics`} className="text-link">
+        ← Explore Finland
+      </Link>
+      <header className="statistics-intro">
+        <p className="eyebrow">PEOPLE, PLACES & CONNECTIONS</p>
+        <h1>Where people come from.</h1>
+        <p>
+          Explore new arrivals and the countries where today’s residents were
+          born. Two different stories, from official statistics.
+        </p>
+        <span className="source-badge">
+          Statistics Finland ·{" "}
+          {mode === "fixture"
+            ? "Captured official data for local testing"
+            : "Published source snapshot"}
+        </span>
+      </header>
+      <form
+        key={[
+          scope,
+          areaCode,
+          year,
+          ageCode,
+          String(foreignOnly),
+          one("country"),
+        ].join("|")}
+        className="origin-filters"
+        method="get"
+      >
+        {one("country") && (
+          <input type="hidden" name="country" value={one("country")} />
+        )}
+        <label>
+          Population view
+          <select aria-label="Population view" name="view" defaultValue={scope}>
+            <option value="arrivals">
+              Recent arrivals · Finland and regions
+            </option>
+            <option value="birth-regions">
+              Residents’ countries of birth · Finland and regions
+            </option>
+            <option value="birth-municipalities">
+              Residents’ countries of birth · municipalities
+            </option>
+          </select>
+        </label>
+        <label>
+          Area
+          <select aria-label="Area" name="area" defaultValue={areaCode}>
+            {areas.map((a) => (
+              <option key={a.code} value={a.code}>
+                {a.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Year
+          <select aria-label="Year" name="year" defaultValue={year}>
+            {[...originYears].reverse().map((y) => (
+              <option key={y}>{y}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Age group
+          <select
+            aria-label="Age group"
+            name="age"
+            defaultValue={ageCode}
+            disabled={!ages.length}
+          >
+            {ages.length ? (
+              ages.map((a) => (
+                <option key={a.code} value={a.code}>
+                  {a.label}
+                </option>
+              ))
+            ) : (
+              <option>All ages · breakdown unavailable</option>
+            )}
+          </select>
+        </label>
+        {scope !== "arrivals" && (
+          <label className="origin-checkbox">
+            <input
+              type="checkbox"
+              name="includeFinland"
+              value="yes"
+              defaultChecked={!foreignOnly}
+            />{" "}
+            Include Finland-born residents
+          </label>
+        )}
+        <button className="primary-button" type="submit">
+          Update view
+        </button>
+      </form>
+      <p className="origin-note">
+        When switching between regions and municipalities, choose Update view
+        first to load the matching area and age options.
+      </p>
+      <p>
+        {scope === "arrivals"
+          ? "Previous country of residence before immigration during the year. Includes Finnish citizens returning from abroad; this is not nationality."
+          : "Country of birth of residents on 31 December. This is not nationality, ethnicity or arrival year."}{" "}
+        {scope === "birth-municipalities" &&
+          "The municipality table does not publish age breakdowns."}
+      </p>
+      {!data ? (
+        <div className="coming-panel">
+          <h2>
+            {unavailable
+              ? "Origin statistics are temporarily unavailable"
+              : "This annual snapshot has not been imported yet"}
+          </h2>
+          <p>
+            Existing statistics remain available. Missing values are never
+            replaced with estimates.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="origin-heading">
+            <div>
+              <p className="eyebrow">
+                {label} · {year} ·{" "}
+                {ages.find((a) => a.code === ageCode)?.label ?? "All ages"}
+              </p>
+              <h2>
+                Top 10{" "}
+                {scope === "arrivals"
+                  ? "departure countries"
+                  : foreignOnly
+                    ? "countries of birth outside Finland"
+                    : "countries of birth"}
+              </h2>
+            </div>
+            <p>
+              Unknown country: <strong>{display(data.unknown)}</strong>
+              <br />
+              Total, all countries: <strong>{display(data.total)}</strong>
+            </p>
+          </div>
+          <p>
+            Select a country to explore its trend and age profile. Continental
+            totals and unknown origins are excluded from the ranking.
+            {data.missing > 0 &&
+              ` ${data.missing} country values are unavailable and excluded.`}
+          </p>
+          <div className="origin-grid">
+            <section
+              aria-label="Top ten origin countries"
+              className="origin-panel"
+            >
+              <ol className="origin-bars">
+                {data.top.map((r, i) => (
+                  <li key={r.code}>
+                    <Link
+                      href={countryLink(r.code)}
+                      aria-current={
+                        data.chosen?.code === r.code ? "true" : undefined
+                      }
+                    >
+                      <span className="origin-bar-label">
+                        <span>
+                          {i + 1}. {r.label}
+                        </span>
+                        <strong>{display(r.value)}</strong>
+                      </span>
+                      <span className="origin-track" aria-hidden="true">
+                        <span
+                          style={{ width: `${(100 * (r.value ?? 0)) / max}%` }}
+                        />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+              <details>
+                <summary>All published country values</summary>
+                <table>
+                  <caption>
+                    {label}, {year}, selected age group
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Country</th>
+                      <th scope="col">People</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.countries.map((c) => (
+                      <tr key={c.code}>
+                        <th scope="row">
+                          <Link href={countryLink(c.code)}>{c.label}</Link>
+                        </th>
+                        <td>{display(c.value)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
+            </section>
+            <section
+              className="origin-panel"
+              aria-label="Selected country trend"
+            >
+              <p className="eyebrow">ONE COUNTRY THROUGH TIME</p>
+              <h2>{data.chosen?.label ?? "No country values available"}</h2>
+              <p>2020–2025 · same area and age selection</p>
+              <div className="origin-trend">
+                {data.trends.map((t) => (
+                  <div key={t.period}>
+                    <strong>{display(t.value)}</strong>
+                    <span
+                      className="origin-column"
+                      aria-hidden="true"
+                      style={{
+                        height:
+                          t.value === null
+                            ? 0
+                            : Math.max(
+                                2,
+                                (110 * t.value) /
+                                  Math.max(
+                                    1,
+                                    ...data.trends.map((p) => p.value ?? 0),
+                                  ),
+                              ),
+                      }}
+                    />
+                    <span>{t.period}</span>
+                  </div>
+                ))}
+              </div>
+              <table>
+                <caption>Exact yearly values and source revisions</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Year</th>
+                    <th scope="col">People</th>
+                    <th scope="col">Source updated</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.trends.map((t) => (
+                    <tr key={t.period}>
+                      <th scope="row">{t.period}</th>
+                      <td>{display(t.value)}</td>
+                      <td>
+                        {t.sourceUpdatedAt?.slice(0, 10) ?? "Not imported"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {ages.length > 0 && (
+                <details>
+                  <summary>
+                    Age profile in {year} · all published age bands
+                  </summary>
+                  <table>
+                    <caption>
+                      {data.chosen?.label}, {label}. Independent of the age
+                      filter above.
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Age</th>
+                        <th scope="col">People</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ages.map((a) => (
+                        <tr key={a.code}>
+                          <th scope="row">{a.label}</th>
+                          <td>
+                            {display(
+                              data.ageRows.find((r) => r.code === a.code)
+                                ?.value ?? null,
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </details>
+              )}
+            </section>
+          </div>
+          <p className="origin-note">
+            Source updated {data.sourceUpdatedAt.slice(0, 10)} · captured{" "}
+            {data.retrievedAt.slice(0, 10)} · counts of people · 2026 geographic
+            classification. Annual snapshots publish separately; revision dates
+            may differ. Historical country categories retain the source
+            definitions.
+          </p>
+        </>
+      )}
+      <p>
+        <a href={source} className="text-link">
+          Open Statistics Finland table {originTables[scope]} ↗
+        </a>
+      </p>
+    </section>
+  );
+}

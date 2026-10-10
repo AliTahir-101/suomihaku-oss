@@ -115,6 +115,9 @@ test("verified admin can inspect jobs and queue one active run", async ({
   await expect(importer.getByRole("status")).toContainText("Run queued");
   for (const key of [
     testInfo.project.name === "desktop"
+      ? "statfin-origins-arrivals"
+      : "statfin-origins-birth-municipalities",
+    testInfo.project.name === "desktop"
       ? "statfin-age-import"
       : "statfin-language-import",
     testInfo.project.name === "desktop"

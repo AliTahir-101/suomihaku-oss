@@ -92,3 +92,12 @@ void test("municipality and regional coverage include nationwide and county serv
   assert.match(region, /hasSome/);
   assert.deepEqual(coverageFor("", "", ""), {});
 });
+
+void test("national PTV retains source records without a published language title", () => {
+  const row = normalizeEntity("service", {
+    ...fixture.service.items[0],
+    languageVersions: {},
+  });
+  assert.equal(row.name, "Source title unavailable");
+  assert.deepEqual(row.payload.languageVersions, {});
+});

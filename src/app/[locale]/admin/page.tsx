@@ -43,6 +43,7 @@ export default async function AdminPage() {
         currentVersion: {
           include: {
             observations: {
+              where: { countryCode: "SSS", ageCode: "SSS" },
               orderBy: [{ areaCode: "asc" }, { period: "asc" }],
               take: 24,
             },
@@ -70,30 +71,35 @@ export default async function AdminPage() {
           aria-label={schedule.key}
         >
           <h2>
-            {schedule.key === "ptv-finland-import"
-              ? "Suomi.fi PTV: all-Finland linked directory"
-              : schedule.key === "ptv-helsinki-import"
-                ? "Suomi.fi PTV: Helsinki services importer"
-                : schedule.key === populationJob
-                  ? "Statistics Finland: population validation"
-                  : schedule.key === "statfin-municipalities-import"
-                    ? "Statistics Finland: municipality importer"
-                    : schedule.key === "statfin-age-import"
-                      ? "Statistics Finland: age groups importer"
-                      : schedule.key === "statfin-language-import"
-                        ? "Statistics Finland: language demographics importer"
-                        : schedule.key === "statfin-languages-import"
-                          ? "Statistics Finland: named languages importer"
-                          : "Statistics Finland: population importer"}
+            {schedule.key.startsWith("statfin-origins-")
+              ? "Origin statistics · " +
+                schedule.key.slice("statfin-origins-".length)
+              : schedule.key === "ptv-finland-import"
+                ? "Suomi.fi PTV: all-Finland linked directory"
+                : schedule.key === "ptv-helsinki-import"
+                  ? "Suomi.fi PTV: Helsinki services importer"
+                  : schedule.key === populationJob
+                    ? "Statistics Finland: population validation"
+                    : schedule.key === "statfin-municipalities-import"
+                      ? "Statistics Finland: municipality importer"
+                      : schedule.key === "statfin-age-import"
+                        ? "Statistics Finland: age groups importer"
+                        : schedule.key === "statfin-language-import"
+                          ? "Statistics Finland: language demographics importer"
+                          : schedule.key === "statfin-languages-import"
+                            ? "Statistics Finland: named languages importer"
+                            : "Statistics Finland: population importer"}
           </h2>
           <p>
-            {schedule.key === "ptv-finland-import"
-              ? "Resumable imports of services, organisations, service channels, connections and shared descriptions across Finland. Each tick saves up to ten pages. The previous directory remains available until publication. Run again to resume a transient failure."
-              : schedule.key === "ptv-helsinki-import"
-                ? "Imports Helsinki-scoped services with English descriptions. This pilot excludes national-only and region-only coverage. Fixture mode uses a three-service sample; live mode requires a server API key."
-                : schedule.key === populationJob
-                  ? "Checks the captured sample without publishing data."
-                  : "Imports the approved year-end indicators for this job across its configured areas. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot."}
+            {schedule.key.startsWith("statfin-origins-")
+              ? "Imports 2020–2025 one annual snapshot per tick. Continue with the background runner. Each year publishes atomically; source dates may differ across years. Age breakdowns are only available nationally and regionally."
+              : schedule.key === "ptv-finland-import"
+                ? "Resumable imports of services, organisations, service channels, connections and shared descriptions across Finland. Each tick saves up to ten pages. The previous directory remains available until publication. Run again to resume a transient failure."
+                : schedule.key === "ptv-helsinki-import"
+                  ? "Imports Helsinki-scoped services with English descriptions. This pilot excludes national-only and region-only coverage. Fixture mode uses a three-service sample; live mode requires a server API key."
+                  : schedule.key === populationJob
+                    ? "Checks the captured sample without publishing data."
+                    : "Imports the approved year-end indicators for this job across its configured areas. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot."}
           </p>
           <p>
             Next due (UTC):{" "}

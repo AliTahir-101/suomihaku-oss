@@ -25,7 +25,8 @@
     "stats:import": "tsx scripts/statistics.ts",
     "email:smoke": "tsx scripts/email-smoke.ts",
     "ptv:import": "tsx scripts/ptv.ts",
-    "ptv:national": "tsx scripts/ptv-national.ts"
+    "ptv:national": "tsx scripts/ptv-national.ts",
+    "stats:origins": "tsx scripts/origins.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "2.11.3",

@@ -1,9 +1,9 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import type { PrismaClient, Prisma, PtvBuild } from "@prisma/client";
-import { canonical } from "../statistics/jsonstat";
 import { ptvTransport } from "./transport";
 import {
   decodeNationalPage,
+  nationalPageHash,
   entities,
   nationalKey,
   nationalQuery,
@@ -15,8 +15,6 @@ type Options = {
   job?: { id: string; claim: string };
   read?: (entity: Entity, page: number) => Promise<unknown>;
 };
-const digest = (value: unknown) =>
-  createHash("sha256").update(canonical(value)).digest("hex");
 export async function importNationalPtv(db: PrismaClient, options: Options) {
   const token = randomUUID(),
     deadline = Date.now() + 110000,
@@ -94,11 +92,12 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
       if (build.expectedTotal !== null && part.total !== build.expectedTotal)
         throw Error("PTV_CHANGED_DURING_RUN");
       const firstHash: string | null =
-        page === 1 ? digest(part) : build.firstPageHash;
+        page === 1 ? nationalPageHash(part) : build.firstPageHash;
       const last: boolean = page >= part.pages;
       if (last) {
         const check = decodeNationalPage(entity, await read(entity, 1), 1);
-        if (digest(check) !== firstHash) throw Error("PTV_CHANGED_DURING_RUN");
+        if (nationalPageHash(check) !== firstHash)
+          throw Error("PTV_CHANGED_DURING_RUN");
       }
       build = await db.$transaction(
         async (tx) => {
@@ -172,7 +171,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
             >`SELECT EXISTS(
               SELECT 1 FROM "PtvEntity" n LEFT JOIN "PtvEntity" o
               ON o."buildId"=${previous.currentBuildId} AND o.entity=n.entity AND o."contentId"=n."contentId"
-              WHERE n."buildId"=${build!.id} AND (o."contentId" IS NULL OR n.payload IS DISTINCT FROM o.payload)
+              WHERE n."buildId"=${build!.id} AND (o."contentId" IS NULL OR (n.payload - 'migratedAt') IS DISTINCT FROM (o.payload - 'migratedAt'))
               LIMIT 1) AS changed`;
             const before = await tx.ptvEntity.count({
               where: { buildId: previous.currentBuildId },
@@ -217,7 +216,12 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    const code = /^PTV_[A-Z_]+$/.test(message) ? message : "PTV_IMPORT_FAILED";
+    const code =
+      error instanceof Error && "code" in error && error.code === "P2002"
+        ? "PTV_DUPLICATE"
+        : /^PTV_[A-Z_]+$/.test(message)
+          ? message
+          : "PTV_IMPORT_FAILED";
     if (buildId && code !== "PTV_LEASE_LOST" && code !== "PTV_JOB_LEASE_LOST")
       await db
         .$transaction(async (tx) => {

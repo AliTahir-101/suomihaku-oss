@@ -10,7 +10,7 @@ PtvCatalogue points to one published PtvBuild. PtvEntity identities are build/re
 ## Durable job
 Admin key ptv-finland-import; fixture by default, weekly interval, scheduling disabled. Existing verified admin authorization and audit controls apply.
 A tick fetches up to ten pages, page size 100, under a 110-second deadline. Shared provider lease and at least three seconds between calls apply across the pilot and national importer. The transport permits 24 attempts, bounded retries and Retry-After, 2 MiB bodies and 12 MiB per tick.
-Each page and its checkpoint commit together under provider/job fencing. Duplicate IDs across pages fail, not silently overwrite. Per-resource totals must remain stable; the first page is checked again at resource completion. Captures expire after 24 hours. These safeguards are not an upstream transactional snapshot guarantee.
+Each page and its checkpoint commit together under provider/job fencing. Duplicate IDs across pages fail, not silently overwrite. Per-resource totals must remain stable; the first page is checked again at resource completion. A versioned content hash excludes only top-level migratedAt because live beta remigration changed it without changing published fields; raw timestamps are retained and publisher dates remain checked. Captures expire after 24 hours. These safeguards are not an upstream transactional snapshot guarantee.
 
 Successful partial ticks requeue the same admin run. Transient failures retain checkpoints; Run again resumes. Schema/count/duplicate/removal failures quarantine the build, preserving the previous publication. A subsequent run starts a fresh build. More than 25% removal in any resource requires review. Full captures reconcile removals; incremental timestamp/archive syncing is not implemented.
 
@@ -20,6 +20,7 @@ The source sample on 10 October reported 2,254 organisations, 307 general descri
 - npm run ptv:national — one fixture batch.
 - npm run ptv:national -- --live — one bounded live batch to guarded local Postgres.
 - npm run ptv:national -- --live --complete — explicitly continue batches until published, with a 2,500-batch invocation cap. A failed process can be restarted.
+- npx tsx scripts/verify-national-ptv.ts --live — read-only verification of the published local live catalogue, missing relationships, sample municipality queries and storage. Missing upstream relationships are reported, not silently fabricated. Omit --live to verify the linked fixture.
 - npm run jobs:work — existing admin runner; national partial runs continue automatically while it stays active.
 
 Fixture and live keys are separate. The public route follows SOURCE_MODE. Credentials never go to the browser. The code does not create a cloud scheduler.
@@ -31,7 +32,7 @@ Connection-specific contacts take precedence when populated; channel contacts ar
 Provider links accept only HTTP(S) without embedded credentials. Source text is escaped, never rendered as untrusted HTML. Contact expansion is capped at 2,000 associations per results page and linked source pages remain available.
 
 ## Operational limits before launch
-The live full national capture has not yet been validated end to end. Local verification covers a linked sample and a bounded live organization batch. Do not describe the preview sample as nationwide live coverage.
+The full national live attempt failed at the final channel page: 92 of 98 returned IDs were already staged although the total count was unchanged. The candidate remains quarantined and unpublished. See [full evidence and remaining gate](reviews/NATIONAL_PTV.md). Do not describe the preview sample as nationwide live coverage. A complete consistent capture must be demonstrated before enabling the national live directory.
 The nationwide dataset is materially larger than the pilot. Measure compressed database size, query latency and hosting transfer before enabling scheduled live imports on Neon. No free-tier storage fit is promised.
 Immutable national builds currently require a retention/restore policy before recurring hosted use; do not enable recurring national jobs without it. Shared cache, hosted runner, monitoring, retention, full-scale performance and recovery remain launch gates.
 Official area labels were captured 10 October 2026; refresh/review when classifications change. Do not silently map unknown area codes.
@@ -39,4 +40,4 @@ The v12 API remains beta: inspect [lifecycle](API_LIFECYCLE.md) and official [Op
 
 See [migration-origin discovery](MIGRATION_ORIGINS.md) for the separately requested statistics views.
 
-Unchanged full captures are compared to the current payloads in Postgres. An identical candidate is discarded and the existing publication retained. This comparison also needs full-scale latency verification before hosted scheduling.
+Unchanged full captures are compared to the current payloads in Postgres. Only the top-level migratedAt provenance field is excluded from this content comparison. An identical candidate is discarded and the existing publication retained. This comparison also needs full-scale latency verification before hosted scheduling.

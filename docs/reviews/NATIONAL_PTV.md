@@ -5,9 +5,9 @@ PRs #6 and #7 were merged with explicit owner approval.
 ## Implemented
 Separate national catalogue with all five PTV resource types, resumable ten-page batches, transactional checkpoints, shared provider pacing, same-run requeue, failure fencing, count/duplicate checks, removal quarantine and unchanged-source no-op publication.
 Named municipality/region filters, linked publisher organisations and service channels, source-language fallback labels, escaped descriptions and safe provider URLs.
-Origin-statistics metadata discovery and proposed top-ten/age contract; these statistics charts are not implemented.
+Origin statistics are now implemented; see [origin review](ORIGINS.md) for the separate annual imports, charts and admin controls.
 
-## Evidence
+## Initial increment evidence (before full capture)
 - Lint and type checking passed.
 - 28 unit tests passed.
 - Fresh disposable local database applied all nine migrations. Integration tests passed checkpoint/resume, transient failure, partial publication protection, removal quarantine, mode isolation, stale claims and no-op handling.
@@ -27,3 +27,26 @@ Full national source capture, hosted scheduling, retention/restore and large-dat
 Service records include private/nonprofit publishers; avoid government-endorsement wording. Service coverage and physical channel location are distinct.
 Connection contacts can override channel contacts. Missing relationships stay visibly unavailable. Detailed hours, accessibility and producer roles remain preserved in source payloads but are not fully rendered.
 No real email, cloud deployment, paid upgrade, new external credentials or AI calls.
+
+## Full national capture attempt — 10 October 2026
+The complete live attempt **failed validation and was not published**. Do not describe PR #8 as nationally verified or ready to merge.
+
+Build a2603e9c-1ddf-4160-adc4-2033799af6a7 saved 2,254 organisations, 307 shared descriptions, 30,133 services and 72,900 service channels (105,594 records). Channel page 730 was withheld; connection capture did not begin. The provider advertised 72,998 channels and 175,951 connections.
+
+Findings and recovery evidence:
+- An older organisation capture was quarantined after the first-page comparison changed. The fresh capture passed organisation, description and service completion checks.
+- Service page 261 contained a published identity with an empty languageVersions object. The normalizer now retains it with “Source title unavailable”, preserves the original payload, and has regression coverage. All 28,561 records staged at that point were revalidated before the same capture resumed.
+- At channel completion, first-page comparison found only top-level migratedAt changes across the 100 records. Raw provenance is retained, while the versioned content-v1 stability hash and no-op comparison now exclude only that migration timestamp. Publisher dates and all content fields remain compared. Tests explicitly reject publisher changes.
+- Checkpoint recovery reconstructed the original first page from saved normalized columns and raw payloads, matched its original SHA-256, and compared every published field with the fresh page. Recovery waited for the shared lease to expire. A diagnostic restart created a separate 500-organisation candidate; it was stopped and marked failed, without deleting saved source data.
+- The final channel page then hit the unique-key guard: **92 of its 98 IDs had already been staged**, leaving only six new IDs. The total still reported 72,998. Fresh adjacent pages 729/730 did not overlap, which indicates ordering changed during the longer capture rather than proving the current adjacent pages are intrinsically duplicated.
+- The final page insertion was rechecked in a rollback-only transaction. Nothing was force-published or silently deduplicated. Across-page uniqueness failures now surface as PTV_DUPLICATE rather than a generic import error; a database regression verifies the previous publication survives.
+
+The current OpenAPI search contracts expose page/pageSize and filters, but no snapshot token, stable sort parameter or cursor. The migration timestamp on a sampled channel changed from 19:21:40Z to 20:20:59Z. This is evidence of source migration during this capture, not a claim about a guaranteed hourly schedule.
+
+## Remaining national release gate
+Before promoting the national live directory, demonstrate a complete consistent capture. Resolve pagination with a provider-supported stable ordering/snapshot contract, or implement and test bounded partition/reconciliation with identity/count checks and archive handling. Do not bypass the duplicate guard, fill missing records with invented values, or label the sample national live data. An unbounded restart loop is not the remedy.
+
+Read-only repeatable audit: `npx tsx scripts/verify-national-ptv.ts --live`. It requires a published snapshot and reports all resource counts, missing relationships, geographical query timings and storage. Fixture audit passed; live audit cannot pass while the national catalogue is unpublished. Hosted scheduling, retention/restore, repeat-capture comparison at full scale and production capacity remain separate launch gates.
+
+## Combined local checks
+34 unit tests passed after the migration-timestamp regression was added. Fresh-database integration applied all 11 migrations and passed. Next browser suite: 34 passed. Local Linux Cloudflare Worker suite: 34 passed after the origin admin summary query was bounded. CI d33a7b3 passed in run 38081916489; the subsequent timestamp/duplicate-classification change must also pass CI before review completion.

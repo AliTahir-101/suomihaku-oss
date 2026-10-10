@@ -9,6 +9,33 @@ export async function verifyNationalPtv(db: PrismaClient) {
   const repeated = await importNationalPtv(db, { mode: "fixture" });
   assert.equal(repeated.published, false);
   assert.equal(repeated.buildId, first.buildId);
+  let migrations = 0;
+  const migrationOnly = await importNationalPtv(db, {
+    mode: "fixture",
+    read: async (e) => ({
+      ...fixture[e],
+      items: fixture[e].items.map((r) => ({
+        ...r,
+        migratedAt: new Date(1791676800000 + ++migrations * 1000).toISOString(),
+      })),
+    }),
+  });
+  assert.equal(migrationOnly.published, false);
+  assert.equal(migrationOnly.buildId, first.buildId);
+  let reads = 0;
+  await assert.rejects(
+    importNationalPtv(db, {
+      mode: "fixture",
+      read: async (e) => ({
+        ...fixture[e],
+        items: fixture[e].items.map((r) => ({
+          ...r,
+          publishedAt: new Date(1791676800000 + ++reads * 1000).toISOString(),
+        })),
+      }),
+    }),
+    /PTV_CHANGED_DURING_RUN/,
+  );
   const key = nationalKey("fixture");
   const previous = (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))
     .currentBuildId;
@@ -63,6 +90,21 @@ export async function verifyNationalPtv(db: PrismaClient) {
   await assert.rejects(
     importNationalPtv(db, { mode: "fixture" }),
     /PTV_REMOVAL_REVIEW/,
+  );
+  assert.equal(
+    (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))
+      .currentBuildId,
+    resumed.buildId,
+  );
+  await assert.rejects(
+    importNationalPtv(db, {
+      mode: "fixture",
+      read: async (e, page) =>
+        e === "service" && page === 2
+          ? { ...(await read(e, page)), items: services.slice(0, 100) }
+          : read(e, page),
+    }),
+    /PTV_DUPLICATE/,
   );
   assert.equal(
     (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))

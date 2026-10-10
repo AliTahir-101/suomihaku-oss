@@ -12,13 +12,13 @@ Annual source snapshots publish independently under the existing provider/job le
 - Fresh database applied all 11 migrations; integration checks passed origin no-op, failed-import preservation, stale job rejection and source-mode isolation, alongside the existing suites.
 - 34 desktop/mobile Next browser tests passed, including source/view filters, unsupported municipality ages, no-JavaScript use, light/dark accessibility and existing admin controls.
 - All 18 annual live source imports succeeded and matched fixture content hashes: 1,042,380 observations in each source mode.
-- Cloudflare rebuild and final combined CI are pending; do not infer hosted verification.
+- Linux OpenNext build and all 34 desktop/mobile local Cloudflare Worker browser tests passed after the admin metadata-only fix (59 seconds). Combined CI d33a7b3 passed (run 38081916489); the later PTV comparison fix has a separate final CI gate. No hosted verification is claimed.
 
 ## Failures found and fixed
 - An editing encoding failure truncated the statistics page. Restored its tracked content and reapplied the small link change in UTF-8; typecheck and browser navigation passed.
 - Initial origin import rejected the new measure under an older database constraint. Added migration 011; no applied migrations were edited.
 - Browser tests exposed ambiguous implicit select labels. Added explicit accessible names; filters and no-JavaScript tests passed.
-- Full-data admin preview loaded excessive country/age rows. An initial total-country/all-age filter passed Next testing but still hit the three-second database statement limit in the local Worker with both source modes loaded. Origin admin summaries now read snapshot metadata only; selected public charts retain scoped observation queries. Worker rerun pending.
+- Full-data admin preview loaded excessive country/age rows. An initial total-country/all-age filter passed Next testing but still hit the three-second database statement limit in the local Worker with both source modes loaded. Origin admin summaries now read snapshot metadata only; selected public charts retain scoped observation queries. The complete Worker browser rerun then passed.
 - Concurrent desktop/mobile admin tests raced on the same captured sign-in token. Mobile now depends on desktop, retaining parallel independent tests. Local captured-mail test quotas were cleared only for the test admin and local client before the successful complete rerun. Authentication limits were not relaxed.
 
 ## Limits

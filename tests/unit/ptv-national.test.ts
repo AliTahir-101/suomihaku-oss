@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fixture from "../fixtures/ptv/national.json";
 import {
   decodeNationalPage,
+  nationalPageHash,
   entities,
   nationalQuery,
   safeWebUrl,
@@ -100,4 +101,29 @@ void test("national PTV retains source records without a published language titl
   });
   assert.equal(row.name, "Source title unavailable");
   assert.deepEqual(row.payload.languageVersions, {});
+});
+
+void test("PTV stability ignores only top-level migration time and preserves publisher content", () => {
+  const base = decodeNationalPage("service", fixture.service, 1);
+  const moved = structuredClone(base);
+  moved.records[0].payload = {
+    ...moved.records[0].payload,
+    migratedAt: "2026-10-10T23:59:00Z",
+  };
+  assert.equal(nationalPageHash(base), nationalPageHash(moved));
+  for (const field of [
+    "publishedAt",
+    "organizationContentId",
+    "languageVersions",
+    "area",
+  ]) {
+    const changed = structuredClone(moved);
+    changed.records[0].payload = {
+      ...changed.records[0].payload,
+      [field]: "changed",
+    };
+    assert.notEqual(nationalPageHash(base), nationalPageHash(changed), field);
+  }
+  moved.total++;
+  assert.notEqual(nationalPageHash(base), nationalPageHash(moved));
 });

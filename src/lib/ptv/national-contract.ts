@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { canonical } from "../statistics/jsonstat";
 import type { Prisma } from "@prisma/client";
 export const nationalJob = "ptv-finland-import";
 export const entities = [
@@ -167,4 +169,21 @@ export function safeWebUrl(input: unknown): string | null {
   } catch {
     return null;
   }
+}
+
+// PTV beta remigration changes this transport provenance timestamp even when
+// every published field is unchanged. Keep it in payloads, but exclude only
+// this top-level field from content stability checks. Publisher dates remain.
+export function nationalPageHash(part: ReturnType<typeof decodeNationalPage>) {
+  const records = part.records.map((record) => {
+    const payload = { ...record.payload };
+    delete payload.migratedAt;
+    return { ...record, payload };
+  });
+  return (
+    "content-v1:" +
+    createHash("sha256")
+      .update(canonical({ ...part, records }))
+      .digest("hex")
+  );
 }

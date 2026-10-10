@@ -29,11 +29,11 @@ Live imports to local Postgres succeeded (31,518 language observations and 751 p
 
 ## National directory increment after approved merges
 PRs #6 and #7 merged on 10 October 2026, main aa50af32ac0927bfe6aa71279cae104d183e38e7. Earlier review-gate statements above are historical.
-Branch codex/finland-services-migration adds resumable all-Finland PTV resource imports, linked organisation/channel cards and admin progress. See [national contract](PTV_NATIONAL.md). It is not yet owner-approved or deployed. Full live national capture remains unverified; the local preview is a linked sample.
+Branch codex/finland-services-migration adds resumable all-Finland PTV resource imports, linked organisation/channel cards and admin progress. See [national contract](PTV_NATIONAL.md). It is not yet owner-approved or deployed. The complete live capture was attempted and rejected at the last channel page because source pagination returned previously captured IDs. No national live snapshot was published; the local default preview remains a linked sample. See [failure evidence](reviews/NATIONAL_PTV.md).
 The owner requested both recent-arrival origins and residents' countries of birth. Exact source dimensions and a top-ten/age dashboard contract are documented in [migration discovery](MIGRATION_ORIGINS.md); those charts are not yet implemented.
 
 ## Relocation dashboard discovery
 Community, climate, nature, events and safety sources are assessed in [living in Finland data](LIVING_IN_FINLAND_DATA.md). These are planned adapters, not implemented features; the build order preserves the national PTV and origin work first.
 
 ## Origin views implementation
-Both origin views and annual admin imports are implemented and locally exercised. See [origin contract](MIGRATION_ORIGINS.md) and [review evidence](reviews/ORIGINS.md). Owner review and final Cloudflare/CI gates remain pending; nothing has been merged or deployed by this increment.
+Both origin views and annual admin imports are implemented and locally exercised. See [origin contract](MIGRATION_ORIGINS.md) and [review evidence](reviews/ORIGINS.md). All 34 local Cloudflare browser tests passed and CI d33a7b3 passed. The follow-up PTV comparison fix awaits final CI. Owner review and the national pagination blocker remain; nothing has been merged or deployed by this increment.

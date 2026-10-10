@@ -1,0 +1,8 @@
+{
+  "nationalSha256": "450e8140dacd46326c650e82927386e9ed511b52063b388bb275dcdb948562a0",
+  "capturedAt": "2026-10-10",
+  "areaLabelsSha256": "8ff0e43c1206412377eed247c392d51b86453675d5a6ce4fb8bf4afce7b25a29",
+  "description": "Linked subset, pagination rewritten to sample size. Area labels are full captured official code lists.",
+  "license": "CC0",
+  "source": "https://api-gw.palvelutietovaranto.suomi.fi/api/v12"
+}

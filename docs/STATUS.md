@@ -26,3 +26,8 @@ Use [release discipline](RELEASE_FOUNDATION.md) and separate production resource
 ## Named languages and PTV review increment
 Branch codex/statistics-discovery-ptv builds on unmerged PR #6. It adds fifteen named mother tongues, interactive composition charts, immediate map tooltips, and the bounded Helsinki PTV service importer with protected admin jobs and a public sample preview. See [language contract](NAMED_LANGUAGES.md), [PTV runbook](PTV_INTEGRATION.md), [audience use cases and future AI design](PTV_USE_CASES.md), and [API lifecycle audit](API_LIFECYCLE.md).
 Live imports to local Postgres succeeded (31,518 language observations and 751 pilot services). Fixture/live storage remains separate. No national PTV mirror, hosted runner, production release or AI retrieval is implemented by this increment. Owner review is required before either PR is merged.
+
+## National directory increment after approved merges
+PRs #6 and #7 merged on 10 October 2026, main aa50af32ac0927bfe6aa71279cae104d183e38e7. Earlier review-gate statements above are historical.
+Branch codex/finland-services-migration adds resumable all-Finland PTV resource imports, linked organisation/channel cards and admin progress. See [national contract](PTV_NATIONAL.md). It is not yet owner-approved or deployed. Full live national capture remains unverified; the local preview is a linked sample.
+The owner requested both recent-arrival origins and residents' countries of birth. Exact source dimensions and a top-ten/age dashboard contract are documented in [migration discovery](MIGRATION_ORIGINS.md); those charts are not yet implemented.

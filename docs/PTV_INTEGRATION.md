@@ -55,3 +55,6 @@ Preview: /en/services; search is bounded, server-side and parameterized. The sou
 
 ## Acceptance gates
 Validate fixture and live source-to-DB samples, mode isolation, partial failure, duplicates, revisions, deletion quarantine, provider lease and stale job fencing. Test authenticated admin authorization, source selection, schedule revision, browser rendering, source URLs, mobile, keyboard and contrast. Public browser requests must never contact PTV directly.
+
+## National expansion increment
+The pilot description above remains its historical contract. The new [national directory](PTV_NATIONAL.md) uses separate durable staging and linked resources; do not expand the pilot by increasing its page limit.

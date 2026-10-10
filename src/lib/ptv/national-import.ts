@@ -1,0 +1,254 @@
+import { createHash, randomUUID } from "node:crypto";
+import type { PrismaClient, Prisma, PtvBuild } from "@prisma/client";
+import { canonical } from "../statistics/jsonstat";
+import { ptvTransport } from "./transport";
+import {
+  decodeNationalPage,
+  entities,
+  nationalKey,
+  nationalQuery,
+  type Entity,
+} from "./national-contract";
+import fixtures from "../../../tests/fixtures/ptv/national.json";
+type Options = {
+  mode: "fixture" | "live";
+  job?: { id: string; claim: string };
+  read?: (entity: Entity, page: number) => Promise<unknown>;
+};
+const digest = (value: unknown) =>
+  createHash("sha256").update(canonical(value)).digest("hex");
+export async function importNationalPtv(db: PrismaClient, options: Options) {
+  const token = randomUUID(),
+    deadline = Date.now() + 110000,
+    key = nationalKey(options.mode);
+  const owned = await db.$queryRaw<
+    Array<{ key: string }>
+  >`INSERT INTO "ProviderLease" ("key","token","expiresAt","nextCallAt") VALUES ('ptv',${token},NOW()+INTERVAL '150 seconds',NOW()) ON CONFLICT ("key") DO UPDATE SET "token"=EXCLUDED."token","expiresAt"=EXCLUDED."expiresAt" WHERE "ProviderLease"."expiresAt"<=NOW() OR "ProviderLease"."token" IS NULL RETURNING "key"`;
+  if (!owned.length) throw Error("PTV_BUSY");
+  let buildId: string | undefined;
+  const fence = async (tx: Prisma.TransactionClient) => {
+    const rows = await tx.$queryRaw<
+      Array<{ key: string }>
+    >`SELECT "key" FROM "ProviderLease" WHERE "key"='ptv' AND "token"=${token} AND "expiresAt">NOW() FOR UPDATE`;
+    if (!rows.length || Date.now() >= deadline) throw Error("PTV_LEASE_LOST");
+    if (options.job) {
+      const claims = await tx.$queryRaw<
+        Array<{ id: string }>
+      >`SELECT "id" FROM "JobRun" WHERE "id"=${options.job.id} AND "claimToken"=${options.job.claim} AND "status"='running' AND "leaseUntil">NOW() FOR UPDATE`;
+      if (!claims.length) throw Error("PTV_JOB_LEASE_LOST");
+    }
+  };
+  try {
+    await db.ptvCatalogue.upsert({
+      where: { key },
+      create: { key },
+      update: {},
+    });
+    let existing = await db.ptvBuild.findFirst({
+      where: { catalogueKey: key, status: "staging" },
+      orderBy: { startedAt: "desc" },
+    });
+    if (existing && Date.now() - existing.startedAt.getTime() > 24 * 3600000) {
+      await db.ptvBuild.update({
+        where: { id: existing.id },
+        data: { status: "failed", errorCode: "PTV_CAPTURE_EXPIRED" },
+      });
+      existing = null;
+    }
+    let build: PtvBuild =
+      existing ?? (await db.ptvBuild.create({ data: { catalogueKey: key } }));
+    buildId = build.id;
+    let entity: Entity = entities[build.entityIndex] ?? "connection";
+    const reserve = async () => {
+      const rows = await db.$queryRaw<
+        Array<{ slot: Date }>
+      >`UPDATE "ProviderLease" SET "nextCallAt"=GREATEST("nextCallAt",NOW())+INTERVAL '3 seconds' WHERE "key"='ptv' AND "token"=${token} AND "expiresAt">NOW() RETURNING "nextCallAt"-INTERVAL '3 seconds' AS slot`;
+      if (!rows[0]) throw Error("PTV_LEASE_LOST");
+      const delay = Math.max(0, rows[0].slot.getTime() - Date.now());
+      if (Date.now() + delay >= deadline) throw Error("PTV_RUN_BUDGET");
+      if (delay) await new Promise((r) => setTimeout(r, delay));
+    };
+    const transport =
+      options.mode === "live" && !options.read
+        ? ptvTransport(
+            process.env.PTV_API_KEY ?? "",
+            reserve,
+            deadline,
+            fetch,
+            (page) => nationalQuery(entity, page),
+          )
+        : null;
+    const read =
+      options.read ??
+      (options.mode === "fixture"
+        ? async (e: Entity) => fixtures[e]
+        : async (_e: Entity, p: number) => transport!(p));
+    for (
+      let work = 0;
+      work < 10 && build.entityIndex < entities.length;
+      work++
+    ) {
+      entity = entities[build.entityIndex];
+      const page: number = build.nextPage;
+      const part = decodeNationalPage(entity, await read(entity, page), page);
+      if (build.expectedTotal !== null && part.total !== build.expectedTotal)
+        throw Error("PTV_CHANGED_DURING_RUN");
+      const firstHash: string | null =
+        page === 1 ? digest(part) : build.firstPageHash;
+      const last: boolean = page >= part.pages;
+      if (last) {
+        const check = decodeNationalPage(entity, await read(entity, 1), 1);
+        if (digest(check) !== firstHash) throw Error("PTV_CHANGED_DURING_RUN");
+      }
+      build = await db.$transaction(
+        async (tx) => {
+          await fence(tx);
+          // Plain insert rejects duplicates across pages; checkpoint and page commit together.
+          await tx.ptvEntity.createMany({
+            data: part.records.map((r) => ({ ...r, buildId: build!.id })),
+          });
+          if (
+            last &&
+            (await tx.ptvEntity.count({
+              where: { buildId: build!.id, entity },
+            })) !== part.total
+          )
+            throw Error("PTV_COUNT");
+          return tx.ptvBuild.update({
+            where: { id: build!.id },
+            data: last
+              ? {
+                  entityIndex: build!.entityIndex + 1,
+                  nextPage: 1,
+                  expectedTotal: null,
+                  firstPageHash: null,
+                  errorCode: null,
+                }
+              : {
+                  nextPage: page + 1,
+                  expectedTotal: part.total,
+                  firstPageHash: firstHash,
+                  errorCode: null,
+                },
+          });
+        },
+        { timeout: 15000 },
+      );
+    }
+    if (build.entityIndex === entities.length) {
+      const publication = await db.$transaction(
+        async (tx) => {
+          await fence(tx);
+          const counts = await tx.ptvEntity.groupBy({
+            by: ["entity"],
+            where: { buildId: build!.id },
+            _count: true,
+          });
+          if (
+            entities.some(
+              (e) => !counts.some((c) => c.entity === e && c._count > 0),
+            )
+          )
+            throw Error("PTV_EMPTY");
+          const previous = await tx.ptvCatalogue.findUnique({ where: { key } });
+          if (previous?.currentBuildId) {
+            const old = await tx.ptvEntity.groupBy({
+              by: ["entity"],
+              where: { buildId: previous.currentBuildId },
+              _count: true,
+            });
+            if (
+              old.some(
+                (c) =>
+                  (counts.find((n) => n.entity === c.entity)?._count ?? 0) <
+                  c._count * 0.75,
+              )
+            )
+              throw Error("PTV_REMOVAL_REVIEW");
+          }
+          if (previous?.currentBuildId) {
+            const changed = await tx.$queryRaw<
+              Array<{ changed: boolean }>
+            >`SELECT EXISTS(
+              SELECT 1 FROM "PtvEntity" n LEFT JOIN "PtvEntity" o
+              ON o."buildId"=${previous.currentBuildId} AND o.entity=n.entity AND o."contentId"=n."contentId"
+              WHERE n."buildId"=${build!.id} AND (o."contentId" IS NULL OR n.payload IS DISTINCT FROM o.payload)
+              LIMIT 1) AS changed`;
+            const before = await tx.ptvEntity.count({
+              where: { buildId: previous.currentBuildId },
+            });
+            const after = counts.reduce((sum, c) => sum + c._count, 0);
+            if (!changed[0].changed && before === after) {
+              await tx.ptvBuild.delete({ where: { id: build!.id } });
+              return { published: false, buildId: previous.currentBuildId };
+            }
+          }
+          await tx.ptvBuild.update({
+            where: { id: build!.id },
+            data: {
+              status: "published",
+              publishedAt: new Date(),
+              errorCode: null,
+            },
+          });
+          await tx.ptvCatalogue.update({
+            where: { key },
+            data: { currentBuildId: build!.id },
+          });
+          return { published: true, buildId: build!.id };
+        },
+        { timeout: 40000 },
+      );
+      return {
+        kind: "ptv-national",
+        pending: false,
+        published: publication.published,
+        buildId: publication.buildId,
+      };
+    }
+    return {
+      kind: "ptv-national",
+      pending: true,
+      published: false,
+      buildId: build.id,
+      entity: entities[build.entityIndex],
+      nextPage: build.nextPage,
+      expectedTotal: build.expectedTotal,
+    };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    const code = /^PTV_[A-Z_]+$/.test(message) ? message : "PTV_IMPORT_FAILED";
+    if (buildId && code !== "PTV_LEASE_LOST" && code !== "PTV_JOB_LEASE_LOST")
+      await db
+        .$transaction(async (tx) => {
+          await fence(tx);
+          await tx.ptvBuild.updateMany({
+            where: { id: buildId, status: "staging" },
+            data: {
+              errorCode: code,
+              ...([
+                "PTV_CHANGED_DURING_RUN",
+                "PTV_DUPLICATE",
+                "PTV_COUNT",
+                "PTV_SCHEMA",
+                "PTV_NAME",
+                "PTV_ID",
+                "PTV_AREA",
+                "PTV_EMPTY",
+                "PTV_REMOVAL_REVIEW",
+                "PTV_IMPORT_FAILED",
+              ].includes(code)
+                ? { status: "failed" }
+                : {}),
+            },
+          });
+        })
+        .catch(() => undefined);
+    throw Error(code);
+  } finally {
+    await db.providerLease.updateMany({
+      where: { key: "ptv", token },
+      data: { token: null, expiresAt: new Date() },
+    });
+  }
+}

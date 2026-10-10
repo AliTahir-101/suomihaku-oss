@@ -37,18 +37,26 @@ test("PTV directory labels sample coverage and safely links to source", async ({
 }) => {
   await page.goto("/en/services");
   await expect(
-    page.getByRole("heading", { name: "Services in Helsinki.", exact: true }),
+    page.getByRole("heading", {
+      name: "Find help across Finland.",
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(page.locator(".service-card")).toHaveCount(3);
   await expect(page.getByText(/three-service captured sample/)).toBeVisible();
-  await expect(page.locator(".service-card a").first()).toHaveAttribute(
-    "href",
-    /^https:\/\/www.suomi.fi\/services\/[a-f0-9-]+$/,
-  );
+  await expect(
+    page.locator(".service-card a[href*=\'suomi.fi/services/\']").first(),
+  ).toHaveAttribute("href", /^https:\/\/www.suomi.fi\/services\/[a-f0-9-]+$/);
+  await page.getByLabel("Municipality", { exact: true }).selectOption("091");
+  await page.getByRole("button", { name: "Search services" }).click();
+  await expect(page.locator(".service-card")).toHaveCount(3);
+  await page.locator(".service-channel summary").first().click();
+  await expect(page.getByText(/Published by:/).first()).toBeVisible();
+  await expect(page.locator(".service-channel[open]")).toBeVisible();
   await page.getByLabel("Search service names").fill("no-match-unique-123");
   await page.getByRole("button", { name: "Search services" }).click();
   await expect(page.locator(".service-card")).toHaveCount(0);
-  await expect(page.getByText(/No services match this page/)).toBeVisible();
+  await expect(page.getByText(/No matching services/)).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.emulateMedia({ colorScheme: "dark" });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

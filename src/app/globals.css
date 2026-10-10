@@ -1314,3 +1314,23 @@ td {
 .service-card p {
   margin: 0.8rem 0;
 }
+
+.service-search select {
+  width: 100%;
+  padding: 0.7rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0.5rem;
+}
+.service-channel {
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+}
+.service-channel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.service-channel p {
+  overflow-wrap: anywhere;
+}

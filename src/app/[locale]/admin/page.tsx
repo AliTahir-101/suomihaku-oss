@@ -22,6 +22,11 @@ export default async function AdminPage() {
       orderBy: { createdAt: "desc" },
       take: 20,
     }),
+    nationalBuilds: await db.ptvBuild.findMany({
+      orderBy: { startedAt: "desc" },
+      take: 10,
+      include: { _count: { select: { records: true } } },
+    }),
     directorySyncs: await db.directorySync.findMany({
       orderBy: { startedAt: "desc" },
       take: 10,
@@ -65,26 +70,30 @@ export default async function AdminPage() {
           aria-label={schedule.key}
         >
           <h2>
-            {schedule.key === "ptv-helsinki-import"
-              ? "Suomi.fi PTV: Helsinki services importer"
-              : schedule.key === populationJob
-                ? "Statistics Finland: population validation"
-                : schedule.key === "statfin-municipalities-import"
-                  ? "Statistics Finland: municipality importer"
-                  : schedule.key === "statfin-age-import"
-                    ? "Statistics Finland: age groups importer"
-                    : schedule.key === "statfin-language-import"
-                      ? "Statistics Finland: language demographics importer"
-                      : schedule.key === "statfin-languages-import"
-                        ? "Statistics Finland: named languages importer"
-                        : "Statistics Finland: population importer"}
+            {schedule.key === "ptv-finland-import"
+              ? "Suomi.fi PTV: all-Finland linked directory"
+              : schedule.key === "ptv-helsinki-import"
+                ? "Suomi.fi PTV: Helsinki services importer"
+                : schedule.key === populationJob
+                  ? "Statistics Finland: population validation"
+                  : schedule.key === "statfin-municipalities-import"
+                    ? "Statistics Finland: municipality importer"
+                    : schedule.key === "statfin-age-import"
+                      ? "Statistics Finland: age groups importer"
+                      : schedule.key === "statfin-language-import"
+                        ? "Statistics Finland: language demographics importer"
+                        : schedule.key === "statfin-languages-import"
+                          ? "Statistics Finland: named languages importer"
+                          : "Statistics Finland: population importer"}
           </h2>
           <p>
-            {schedule.key === "ptv-helsinki-import"
-              ? "Imports Helsinki-scoped services with English descriptions. This pilot excludes national-only and region-only coverage. Fixture mode uses a three-service sample; live mode requires a server API key."
-              : schedule.key === populationJob
-                ? "Checks the captured sample without publishing data."
-                : "Imports the approved year-end indicators for this job across its configured areas. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot."}
+            {schedule.key === "ptv-finland-import"
+              ? "Resumable imports of services, organisations, service channels, connections and shared descriptions across Finland. Each tick saves up to ten pages. The previous directory remains available until publication. Run again to resume a transient failure."
+              : schedule.key === "ptv-helsinki-import"
+                ? "Imports Helsinki-scoped services with English descriptions. This pilot excludes national-only and region-only coverage. Fixture mode uses a three-service sample; live mode requires a server API key."
+                : schedule.key === populationJob
+                  ? "Checks the captured sample without publishing data."
+                  : "Imports the approved year-end indicators for this job across its configured areas. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot."}
           </p>
           <p>
             Next due (UTC):{" "}
@@ -140,6 +149,19 @@ export default async function AdminPage() {
           <li key={sync.id}>
             {sync.startedAt.toISOString()} · {sync.sourceMode} · {sync.status}
             {sync.errorCode ? " · " + sync.errorCode : ""}
+          </li>
+        ))}
+      </ul>
+      <h2>National PTV progress</h2>
+      <ul>
+        {data.nationalBuilds.map((b) => (
+          <li key={b.id}>
+            {b.catalogueKey} · {b.status} · {b._count.records} records saved ·
+            resource {Math.min(b.entityIndex + 1, 5)}/5 · next page {b.nextPage}
+            {b.expectedTotal !== null
+              ? " · resource total " + b.expectedTotal
+              : ""}{" "}
+            · {b.errorCode ?? "No error"}
           </li>
         ))}
       </ul>

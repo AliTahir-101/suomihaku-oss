@@ -238,3 +238,50 @@ model DirectorySync {
 
   @@index([catalogueKey, startedAt])
 }
+
+model PtvCatalogue {
+  key            String     @id
+  currentBuildId String?    @unique
+  currentBuild   PtvBuild?  @relation("PtvCurrent", fields: [currentBuildId], references: [id])
+  builds         PtvBuild[] @relation("PtvHistory")
+}
+
+model PtvBuild {
+  id            String        @id @default(uuid())
+  catalogueKey  String
+  catalogue     PtvCatalogue  @relation("PtvHistory", fields: [catalogueKey], references: [key])
+  currentFor    PtvCatalogue? @relation("PtvCurrent")
+  status        String        @default("staging")
+  entityIndex   Int           @default(0)
+  nextPage      Int           @default(1)
+  expectedTotal Int?
+  firstPageHash String?
+  errorCode     String?
+  startedAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+  publishedAt   DateTime?     @db.Timestamptz(3)
+  records       PtvEntity[]
+
+  @@index([catalogueKey, status])
+}
+
+model PtvEntity {
+  buildId        String
+  build          PtvBuild @relation(fields: [buildId], references: [id], onDelete: Cascade)
+  entity         String
+  contentId      String
+  organizationId String?
+  serviceId      String?
+  channelId      String?
+  name           String
+  searchText     String
+  areaType       String
+  municipalities String[]
+  regions        String[]
+  counties       String[]
+  payload        Json
+
+  @@id([buildId, entity, contentId])
+  @@index([buildId, entity, name, contentId])
+  @@index([buildId, entity, serviceId])
+}

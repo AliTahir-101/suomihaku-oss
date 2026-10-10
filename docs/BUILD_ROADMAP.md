@@ -84,3 +84,6 @@ PR #5 population explorer is merged. The next reviewed M2c increment implements 
 
 ## Current owner-requested expansion
 Finish named language layers, free SVG interactive charts/tooltips and the bounded PTV pilot before owner review. The pilot establishes versioned service ingestion and admin controls; it does not complete M3 search. Next PTV stages resolve classifications, organizations, channels, connections and coverage, then evaluated retrieval. See [PTV use cases](PTV_USE_CASES.md) and [integration stages](PTV_INTEGRATION.md). Review [provider lifecycle](API_LIFECYCLE.md) before adding endpoints.
+
+## Next increment after PRs 6 and 7
+Both are merged with owner approval. Review the [national PTV directory](PTV_NATIONAL.md), then finish full-scale capture, retention and hosted execution gates. Implement [arrival and birth-country views](MIGRATION_ORIGINS.md) as separate measured source adapters; regional ages must not be fabricated at municipality level.

@@ -5,6 +5,7 @@ export function ptvTransport(
   reserve: () => Promise<void>,
   deadline: number,
   fetcher: typeof fetch = fetch,
+  query: (page: number) => URL = ptvQuery,
 ) {
   if (!key || /[\r\n]/.test(key)) throw Error("PTV_KEY_MISSING");
   let requests = 0,
@@ -18,7 +19,7 @@ export function ptvTransport(
       if (remaining <= 0) throw Error("PTV_RUN_BUDGET");
       let response: Response;
       try {
-        response = await fetcher(ptvQuery(page), {
+        response = await fetcher(query(page), {
           headers: { "x-api-key": key, Accept: "application/json" },
           redirect: "error",
           cache: "no-store",

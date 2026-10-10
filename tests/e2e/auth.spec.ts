@@ -118,7 +118,7 @@ test("verified admin can inspect jobs and queue one active run", async ({
       ? "statfin-age-import"
       : "statfin-language-import",
     testInfo.project.name === "desktop"
-      ? "ptv-helsinki-import"
+      ? "ptv-finland-import"
       : "statfin-languages-import",
   ]) {
     const demographic = page.getByRole("region", { name: key, exact: true });

@@ -1,3 +1,7 @@
+import {
+  NationalDirectory,
+  readNationalDirectory,
+} from "@/components/national-directory";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { withDatabase } from "@/lib/db";
@@ -5,22 +9,63 @@ import { readEnvironment } from "@/lib/config";
 import { isLocale } from "@/lib/i18n";
 import { ptvKey, publicServiceUrl } from "@/lib/ptv/contract";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Services in Helsinki" };
+export const metadata = { title: "Services across Finland" };
 export default async function Page({
   params,
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ q?: string; page?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    page?: string;
+    municipality?: string;
+    region?: string;
+    county?: string;
+  }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const input = await searchParams;
   const q = typeof input.q === "string" ? input.q.trim().slice(0, 100) : "";
   const page =
-    typeof input.page === "string" && /^\d{1,2}$/.test(input.page)
-      ? Math.max(1, Math.min(50, Number(input.page)))
+    typeof input.page === "string" && /^\d{1,4}$/.test(input.page)
+      ? Math.max(1, Math.min(5000, Number(input.page)))
       : 1;
+  const municipality =
+    typeof input.municipality === "string" && /^\d{3}$/.test(input.municipality)
+      ? input.municipality
+      : "";
+  const region =
+    typeof input.region === "string" && /^\d{2}$/.test(input.region)
+      ? input.region
+      : "";
+  const county =
+    typeof input.county === "string" && /^\d{2}$/.test(input.county)
+      ? input.county
+      : "";
+  const national = await withDatabase((db) =>
+    readNationalDirectory(
+      db,
+      readEnvironment(process.env).sourceMode,
+      q,
+      page,
+      municipality,
+      region,
+      county,
+    ),
+  ).catch(() => null);
+  if (national)
+    return (
+      <NationalDirectory
+        data={national}
+        locale={locale}
+        q={q}
+        page={page}
+        municipality={municipality}
+        region={region}
+        county={county}
+      />
+    );
   const data = await withDatabase(async (db) => {
     const catalogue = await db.serviceCatalogue.findUnique({
       where: { key: ptvKey(readEnvironment(process.env).sourceMode) },

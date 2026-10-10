@@ -1,0 +1,66 @@
+# Build roadmap
+
+M0 is this documentation handoff. M1–M7 are not implemented. Finish one milestone, record evidence, then obtain the owner's independent review before advancing.
+
+## M1 — Clean website and local foundation
+
+Read PRODUCT, ARCHITECTURE, REUSE_INVENTORY and LOCAL_DEVELOPMENT.
+1. Select supported compatible Node/Next/React/TypeScript/Prisma versions; record them, use npm, commit one lockfile.
+2. Scaffold Next App Router at root. Adapt minimal Barakah layout/theme/navigation; remove all story/subscriber assumptions.
+3. Add locale-ready Search, Statistics and Businesses navigation, responsive UI, accessible loading/error/not-found states and honest development placeholders.
+4. Add isolated Docker Postgres 17/pgvector with health check and Prisma connection test. Public shell must not require a cloud database.
+5. Validate env by feature; fixture mode by default. Missing email/Stripe/AI credentials must not break the shell.
+6. Add lint/typecheck/unit/integration/browser harnesses; CI uses a disposable DB and fake providers.
+7. Verify fresh startup/build in the owner's Windows/Docker workflow and document actual commands.
+
+Done: fresh install/start/build, DB round trip, mobile/keyboard navigation and tests pass; no secret exposure or external calls.
+Evidence: commands/results, screenshots, versions, DB target verification and limitations.
+Exclude: real auth, billing, live imports, AI, cloud migrations and deployment.
+
+## M2 — One statistic from source to chart
+
+Read DATA_MODEL, API_INTEGRATION and TESTING_AND_REVIEW.
+1. Inspect StatFin metadata; choose a small population slice, exact dimension codes and years/areas.
+2. Save a small permitted fixture; manually verify selected values against publisher table/export.
+3. Add dataset/version/dimension/observation migrations.
+4. Implement fixture import, explicit live mode, dry run, validation and idempotent atomic publishing.
+5. Build getStatistic plus one chart and accessible data table.
+6. Build a development-only/protected inspector: source values → normalized records → rendered values and refresh status.
+7. Configure refresh only after bounded manual live import and runner verification.
+
+Done: selected values match; units/periods correct; repeated import no-ops; revision handling correct; missing/suppressed remains non-numeric; failed/partial imports keep old snapshot; provenance visible.
+Exclude: all StatFin tables, new providers, AI SQL and full data warehouse.
+
+## M3 — One trustworthy search topic
+
+M3a: selected PTV/guidance fixtures, source registry, versioned documents, lexical+vector retrieval and source cards.
+M3b: fake-provider grounded answer contract, citations, genuine progress, cancellation and deadlines.
+M3c: durable shared spending/abuse limits and exact cache; then bounded live provider smoke test.
+Fix a reviewed multilingual question set before tuning. Include the old Kela child-benefit mismatch; directory records cannot prove missing fees/eligibility.
+
+Done: SEARCH evaluation gates pass; quote-only text excluded from prompts; stale/weak evidence cannot generate confident answers; shared concurrency/budget tests pass across processes; failures and cancellations settle safely.
+Exclude: unrestricted browsing, agents, semantic answer cache and broad crawling.
+
+## M4 — Sign-in and draft listings
+
+Adapt Auth.js sessions/email transport; add Google. Local mail capture/fake identity tests first; separate real dev credentials for provider checks.
+Create user/business/membership/draft models, server authorization, upload validation and operator moderation.
+Done: login/logout/expiry/reuse/account-link tests, cross-owner denial, safe rendering, draft privacy, no production dev-auth bypass.
+Exclude: real payments and client-controlled publication.
+
+## M5 — One paid slot in Stripe test mode
+
+Server-priced Checkout/portal; signed webhook with recoverable idempotency; canonical reconciliation; slot limits; moderation and cached public listings.
+Done: concurrent publication respects quantity, duplicate/out-of-order/crashed webhook recovers, cancel/failure/downgrade follow policy, cache removal works, client never sets price/paid status.
+EUR 20 remains proposed until final pricing/terms decision. No payouts.
+
+## M6 — Launch readiness
+
+Separate production DB/credentials; verified host deployment/migrations; remove docs-only build hold; restore/rollback rehearsal; source permissions, translations, privacy and terms; budget controls; mocked load and bounded live smoke tests.
+Upgrade Vercel before commercial announcement under the owner's plan; vendor eligibility still applies to hosting.
+Done: real-host user journeys verified; refresh/reconciliation operate without owner's laptop; no unresolved launch-critical bugs; recovery and alerts tested.
+Do not infer unlimited capacity from hosting autoscaling.
+
+## M7 — Controlled expansion
+
+Add one indicator, source or topic using the integration template and acceptance gates. Finlex requires version/effective-date handling. Increase spending/capacity only with measured need. Consider additional infrastructure after measuring real bottlenecks.

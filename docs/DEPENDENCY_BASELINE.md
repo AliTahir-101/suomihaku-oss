@@ -1,8 +1,16 @@
 # Verified dependency baseline
 
-Updated 10 October 2026. Use these exact versions when starting M1, plus the scoped overrides below. This is the dependency baseline for the standard Next.js/OpenNext path, not permission to copy the experiment into the product.
+Updated 10 October 2026. The M1 root package.json/package-lock.json now define the product pins. Use the M1 additions below; the original experiment versions remain recorded separately. Preserve the scoped overrides below. This is the dependency baseline for the standard Next.js/OpenNext path, not permission to copy the experiment into the product.
 
-## Direct versions
+## M1 product additions and tooling adjustment
+
+The product uses TypeScript **6.0.3** because typescript-eslint 8.71.1 supports TypeScript below 6.1; the isolated compatibility experiment still records TypeScript 7.0.2. Next/React/OpenNext/Prisma/pg/Wrangler pins are unchanged. The new root lockfile was generated independently.
+
+Added exact versions: Tailwind and @tailwindcss/postcss 4.3.3; @playwright/test 1.64.0; @axe-core/playwright 4.13.0; ESLint 10.12.0; typescript-eslint 8.71.1; eslint-plugin-react-hooks 7.1.1; tsx 4.23.15; prettier 3.9.10; @types/react-dom 19.3.0; server-only 0.0.1.
+
+The initial eslint-config-next 16.3.8 trial introduced an unpatched braces advisory ([GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm)). It was removed, not suppressed: the app uses maintained ESLint/TypeScript rules, React Hooks rules, no-floating-promises/no-misused-promises, Next compilation and browser axe checks. Next-specific lint rules are not currently installed; review Next conventions against the bundled documentation. No force/legacy-peer-deps install is used. Auth.js and Stripe are not installed in M1.
+
+## Original compatibility experiment direct versions
 
 | Package | Version |
 | --- | --- |
@@ -54,7 +62,7 @@ glob 10.5.0 still emits an upstream deprecation warning; the current audit repor
 
 ## Verification and upgrade rule
 
-See [the compatibility report](CLOUDFLARE_COMPATIBILITY.md) for runtime evidence and limitations. The experiment lockfile is reproducibility evidence, not the product lockfile. Create a fresh root product lockfile using these pins/overrides, and commit it.
+See [the compatibility report](CLOUDFLARE_COMPATIBILITY.md) for runtime evidence and limitations. The experiment lockfile is reproducibility evidence, not the product lockfile. The root product lockfile now exists and was generated independently with these pins/overrides. Use npm ci; regenerate only for deliberate dependency changes.
 
 For every dependency change:
 1. Run npm ci from a clean install, npm audit and npm audit --omit=dev. Do not use audit fix --force.

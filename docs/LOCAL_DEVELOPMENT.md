@@ -1,51 +1,94 @@
-# Local development contract
+# Local development
 
-The application does not exist yet. The commands below are requirements for M1, not commands that work today. The documentation checker and the isolated compatibility experiment run today; product commands still belong to M1.
+M1 is implemented. Install Node **22.23.3**, npm 10.9.9 and Docker Desktop with Linux containers. Work at the repository root, not in experiments/.
 
-## M1 setup to implement
+## First start (PowerShell)
 
-Use one recorded supported Node version (compatibility test used Node 22.23.3), npm with committed product lockfile, Docker Desktop and Git. The test has its own lockfile; exclude experiments/ from root compilation/tests. Vercel's retained Node 24.x setting is not the product runtime choice.
-Compose project name suomihaku-app; isolated Postgres 17/pgvector container, localhost-only port (proposed 5433 to avoid old app), its own volume and healthcheck. No reference repo volumes/networks reused.
-The documented flow must become: npm ci → copy safe env template → docker compose up -d db → npm run db:migrate:local → npm run dev.
-A convenience local startup script may orchestrate these, with explicit failure messages. Do not silently install Docker or reset a volume.
+```powershell
+npm ci
+npm run local:setup
+docker compose up -d --wait db
+npm run db:generate
+npm run types:worker
+npm run db:migrate:local
+npm run dev
+```
 
-Planned package scripts: dev, build, start, lint, typecheck, test, test:integration, test:e2e, db:generate, db:migrate:local, db:deploy, ingest:fixtures, ingest:dry-run. Add only scripts actually implemented; document arguments and safety checks.
-Production builds must not migrate/seed databases or contact live providers just to render public static pages.
+Open http://localhost:3000/en. Stop the dev server with Ctrl+C.
 
-## Cloudflare build/preview contract
-Native Next.js development may run on Windows. Worker build, preview and deployment run in one Linux workspace via Docker or Linux CI. Native Windows OpenNext/Prisma output failed in the experiment. Linux-built WASM paths cannot simply be previewed from Windows. Stop preview before rebuilding to release file locks.
-M1 must supply a documented Docker command that builds and previews the Worker against local Postgres, with no cloud login or cloud database needed. Use the Compose database service hostname from containers. Generate bindings with Wrangler. Keep direct migration credentials outside Worker runtime. Never copy the experiment's real Hyperdrive ID or branch credentials into product configuration.
+local:setup creates ignored .env.local only if it does not already exist. It never imports other projects' credentials. The template contains deliberately public local-only credentials. No provider key or cloud login is needed for M1. Environment values already set in the process take precedence over the local file; migration commands validate and print the host/database without credentials before writing.
 
-## Environment matrix
+Default database: localhost:5433 / suomihaku_local. Compose project suomihaku-app owns its volume and network. Other projects are not reused. Avoid docker compose down -v: it deletes the local data volume.
 
-Local: Docker DB; fake AI; small synthetic/approved source fixtures; captured email; Stripe test mode when M5 needs it; local/mock uploads.
-CI: disposable Postgres service, no production/provider credentials, fixed clock and fixtures.
-Retained Vercel fallback development: new Neon development branch configured; explicit opt-in instead of default local DB.
-Cloudflare product preview: not yet provisioned. Configure a separate Hyperdrive/Neon target with synthetic data after M1 review. The compatibility Worker is disabled and must not become the product. Separate temporary/schema-only branches before independent migration previews.
-Production: unconfigured at handoff. Separate branch/database and credentials at M6.
+## Normal daily use
 
-Pulling Vercel env must not overwrite the local Docker configuration unnoticed. Pull into an ignored separate file, inspect key names/target only, then deliberately select local or cloud development. Never print values.
+Start Docker, run docker compose up -d --wait db, then npm run dev. Keep the database running between sessions, or use docker compose stop when finished. Repeat db:migrate:local after pulling new reviewed migrations.
 
-## Env names to introduce by milestone
+Public pages do not require a database or any provider credentials. GET /api/health is a no-store liveness check. GET /api/ready is a local-only no-store database/schema check; it returns 503 without error details if unavailable. It returns 404 unless APP_ENV is explicitly local. It is not a deployed monitoring endpoint or a user-facing database inspector.
 
-M1: APP_ENV, DATABASE_URL (runtime), DIRECT_DATABASE_URL (migration only), NEXT_PUBLIC_APP_URL, SOURCE_MODE=fixture.
-M2: INGEST_LIVE=false, bounded source/run settings; PTV_API_KEY only at PTV integration.
-M3: AI_MODE=fake, selected provider credentials/model IDs, token/time/concurrency limits, daily/monthly budgets, optional challenge secret.
-M4: AUTH_SECRET, OAuth client credentials/callback configuration, email mode/provider/from; no secret prefixed NEXT_PUBLIC.
-M5: STRIPE_SECRET_KEY (test), STRIPE_WEBHOOK_SECRET, server STRIPE_PRICE_SLOT_MONTHLY, R2 endpoint/bucket/access keys; restricted public delivery origin.
-M6: CRON_SECRET/job credentials and production-specific values.
+## Tests
 
-No .env.example yet: M1 creates one reflecting actual code, with only safe local placeholders and comments. Optional absent values must not fail unrelated features.
+```powershell
+npm run lint
+npm run typecheck
+npm test
+npm run test:integration
+npx playwright install chromium
+npm run test:e2e
+npm audit
+npm audit --omit=dev
+npm run check:docs
+```
 
-## Database safety and tests
+Integration tests require local Docker Postgres. Each run creates a random suomihaku_test_ database, applies the same committed migrations, checks Prisma writes/reads, rollback and pgvector, and drops only that generated database. They do not clear the development database. Host, database name and URL options are validated before writes.
 
-Tests create a uniquely named disposable local database and drop only that verified database. Confirm host is local/service alias, name is test-prefixed, and it is not the configured development DB.
-Migration commands must display a redacted target/environment before writing; remote production requires explicit release procedure. Do not add db:reset as a casual setup step.
-Tests use the same migrations as runtime. Never mix fixture records into live-source publication. Production rejects fixture hosts/markers.
-Use a fake clock and provider fixtures to make deadlines/rate-limit/revision tests repeatable.
-Google/email/Stripe live test-mode smoke checks are additional to deterministic tests, with separate development credentials.
+Browser tests start their own Next dev server unless one already runs on port 3000. They cover desktop/mobile Chromium, keyboard skip links, navigation, language fallback, missing pages, security headers, reduced motion, no horizontal overflow, no external browser requests and axe checks on the three public pages. This is not a complete assistive-technology audit.
 
-## Troubleshooting expectations
+## Linux Cloudflare preview
 
-Document port conflicts, Docker not running, database not healthy, missing optional credentials, wrong Node version, migration drift and accidental env pull. Show actionable messages without secrets.
-Owner should be able to run one documented command sequence and see the current milestone's feature.
+Stop native Next development/build processes first: both paths write .next. Run:
+
+```powershell
+docker compose --profile worker up --build worker
+```
+
+This installs Linux dependencies in a separate named volume, generates types and Prisma, applies committed migrations to the local Docker DB, builds standard Next/OpenNext, then previews Workers at **http://localhost:18788/en**. The first build can take several minutes on a Windows bind mount. Wait for Wrangler's ready message.
+
+To test that preview in a second PowerShell terminal:
+
+```powershell
+$env:E2E_BASE_URL='http://127.0.0.1:18788'
+npm run test:e2e
+Remove-Item Env:E2E_BASE_URL
+```
+
+Stop with Ctrl+C, then docker compose stop worker. Do not run native Windows Wrangler against this Linux-built artifact. Keep build/preview at /app within the same Linux workspace. No cloud credentials are mounted into the container. Dependency installation and initial image/browser downloads require internet access; ordinary app browsing and database tests use only local resources.
+
+wrangler.jsonc is explicitly LOCAL: a placeholder Hyperdrive ID, localhost-only published port, public and preview cloud URLs disabled. Do not deploy it. A dedicated cloud configuration and isolated Neon/Hyperdrive resources are a post-review gate. Do not reuse the old compatibility Worker's IDs.
+
+## Environment separation
+
+| Target | Configuration | Data |
+| --- | --- | --- |
+| Local | ignored .env.local from .env.example | Docker Postgres, fixture mode, fake AI |
+| CI | generated local template and disposable Postgres service | synthetic test databases |
+| Cloud development/preview | separate future Worker configuration and secrets | isolated Neon dev/preview database |
+| Production | protected release environment and provider secrets | separate production Neon database and least-privilege runtime role |
+
+Do not manually replace local DB URLs with production credentials to publish a release. Production secrets belong in a separate deployment environment. Database migrations use a separate direct credential outside the Worker. Releases select the environment; they do not rewrite the developer's env file.
+
+The owner has authorized use of old Suomihaku credentials when needed. None are needed or copied for M1. Reuse later only after confirming service, target and scope; create separate dev credentials where isolation requires it. Never reuse the Barakah production database or accounts.
+
+Implemented settings: APP_ENV, SOURCE_MODE, AI_MODE, DATABASE_URL, DIRECT_DATABASE_URL and the reserved public URL in the template. No sign-in, mail, Stripe, R2, live ingestion or AI is activated. Future settings are added with their feature; missing unused credentials cannot break the public shell.
+
+## Troubleshooting
+
+- Docker unavailable: start Docker Desktop in Linux-container mode.
+- Port 5433 occupied: stop only the conflicting service you own, or change Compose's host port AND both local database URLs.
+- Port 18788 occupied: change only the Worker host port mapping and E2E_BASE_URL.
+- Database not healthy: docker compose logs db. Never reset the volume to hide migration errors.
+- DB guard failure: use APP_ENV=local and the allowed local database; remote migration commands are deliberately absent.
+- Type errors about bindings/client: npm run types:worker and npm run db:generate.
+- Windows EBUSY or inconsistent build: stop both servers before rebuilding; do not share Windows node_modules with Linux.
+- Wrong dependencies: use Node 22.23.3 and npm ci, not npm update or audit fix --force.
+- A missing cloud env variable is not a reason to add real credentials to local development.

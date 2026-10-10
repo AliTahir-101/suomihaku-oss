@@ -1,6 +1,6 @@
 # Build roadmap
 
-M0 is this documentation handoff. M1–M7 are not implemented. Finish one milestone, record evidence, then obtain the owner's independent review before advancing.
+M0 is complete. M1 is implemented and awaiting review; see [its report](reviews/M1.md). M2–M7 are not implemented. Finish one milestone, record evidence, then obtain the owner's independent review before advancing.
 
 ## M1 — Clean website and local foundation
 

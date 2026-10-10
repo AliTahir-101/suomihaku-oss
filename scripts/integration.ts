@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import pg from "pg";
+import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { loadLocalDatabase } from "./local-env";
+import { localDatabaseTarget } from "../src/lib/config";
+
+const base = loadLocalDatabase();
+const name = "suomihaku_test_" + randomUUID().replaceAll("-", "");
+const url = new URL(base.connectionString);
+url.pathname = "/" + name;
+const disposable = localDatabaseTarget(url.href);
+assert.notEqual(disposable.database, base.database);
+const admin = new pg.Client({ connectionString: base.connectionString });
+await admin.connect();
+let created = false;
+try {
+  await admin.query('CREATE DATABASE "' + name + '"');
+  created = true;
+  const migration = spawnSync(
+    process.execPath,
+    ["node_modules/prisma/build/index.js", "migrate", "deploy"],
+    {
+      env: { ...process.env, DIRECT_DATABASE_URL: url.href },
+      stdio: "inherit",
+    },
+  );
+  assert.equal(
+    migration.status,
+    0,
+    "committed migrations apply to an empty database",
+  );
+  const db = new PrismaClient({
+    adapter: new PrismaPg({ connectionString: url.href, max: 2 }),
+  });
+  try {
+    assert.equal(
+      (await db.appMetadata.findUnique({ where: { key: "schema" } }))?.value,
+      "m1",
+    );
+    await db.appMetadata.create({
+      data: { key: "integration-roundtrip", value: "local" },
+    });
+    assert.equal(
+      (
+        await db.appMetadata.findUnique({
+          where: { key: "integration-roundtrip" },
+        })
+      )?.value,
+      "local",
+    );
+    await assert.rejects(
+      db.$transaction(async (tx) => {
+        await tx.appMetadata.create({
+          data: { key: "rolled-back", value: "never committed" },
+        });
+        throw new Error("Intentional rollback");
+      }),
+    );
+    assert.equal(
+      await db.appMetadata.findUnique({ where: { key: "rolled-back" } }),
+      null,
+    );
+    const extension = await db.$queryRaw<
+      Array<{ extname: string }>
+    >`SELECT extname FROM pg_extension WHERE extname = 'vector'`;
+    assert.equal(extension[0]?.extname, "vector");
+  } finally {
+    await db.$disconnect();
+  }
+  console.log(
+    "PASS empty database migration, Prisma round trip, transaction rollback and pgvector",
+  );
+} finally {
+  if (created) {
+    // Only this invocation's strictly generated, local test database may be dropped.
+    assert.match(name, /^suomihaku_test_[a-f0-9]{32}$/);
+    assert.equal(localDatabaseTarget(url.href).database, name);
+    assert.notEqual(name, base.database);
+    await admin.query('DROP DATABASE "' + name + '"');
+  }
+  await admin.end();
+}

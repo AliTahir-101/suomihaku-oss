@@ -1,0 +1,30 @@
+import { defineConfig, devices } from "@playwright/test";
+const external = process.env.E2E_BASE_URL;
+export default defineConfig({
+  testDir: "./tests/e2e",
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: 0,
+  workers: 2,
+  reporter: [["list"], ["html", { open: "never" }]],
+  use: {
+    baseURL: external ?? "http://127.0.0.1:3000",
+    trace: "retain-on-failure",
+  },
+  projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "mobile",
+      use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" },
+    },
+  ],
+  webServer: external
+    ? undefined
+    : {
+        command: "npm run dev",
+        url: "http://127.0.0.1:3000/en",
+        reuseExistingServer: !process.env.CI,
+        timeout: 120000,
+        env: { APP_ENV: "local", SOURCE_MODE: "fixture", AI_MODE: "fake" },
+      },
+});

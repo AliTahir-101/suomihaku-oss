@@ -7,7 +7,7 @@ const problems = [];
 async function walk(dir) {
   const result = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (['.git', 'node_modules', '.next', '.vercel', '.open-next', '.wrangler', 'generated'].includes(entry.name)) continue;
+    if (['.git', 'node_modules', '.next', '.vercel', '.open-next', '.wrangler', 'generated', 'test-results', 'playwright-report'].includes(entry.name)) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) result.push(...await walk(full));
     else if (entry.name.endsWith('.md')) result.push(full);

@@ -2,34 +2,25 @@
 
 Updated 10 October 2026.
 
-## Ready for you
-M0 documentation and the requested Cloudflare compatibility experiment are complete.
-Start **M1 only** with [the updated Composer prompt](COMPOSER_HANDOFF.md).
-**Primary target: Cloudflare Workers via standard Next.js/OpenNext, using Linux/Docker builds.**
-Vercel is a retained fallback. [Read the evidence and limitations](CLOUDFLARE_COMPATIBILITY.md).
+## Ready for review
+M0 documentation and the separate Cloudflare compatibility experiment are complete.
+**M1 is implemented and awaiting review** on codex/m1-foundation. See [the M1 report](reviews/M1.md) and [local startup guide](LOCAL_DEVELOPMENT.md).
 
-There is no product application, package.json or schema at the repository root.
-The separate experiments/cloudflare-compat folder contains reproducible test code, not M1.
+The root app includes the website shell, local Postgres/Prisma foundation, environment guards and tests. Search, statistics imports, accounts and billing are not live features yet. The historical Composer scaffolding prompt should not be rerun.
 
-## Verified
+**Primary target: Cloudflare Workers via standard Next.js/OpenNext, using Linux/Docker builds.** Vercel is a retained fallback. The original [hosted compatibility results](CLOUDFLARE_COMPATIBILITY.md) remain separate from the product checks.
+
+## Infrastructure
 - Private GitHub repository: https://github.com/AliTahir-101/suomihaku-app
-- Standard Node baseline: 11 grouped compatibility checks passed.
-- Linux-built local Workers runtime: all 11 passed again with patched dependencies.
-- Hosted Cloudflare Worker → Hyperdrive → isolated Neon branch: all 11 passed again with patched dependencies.
-- Full and production-only dependency audits: zero known vulnerabilities on Windows and a clean Linux install; exact pins/overrides documented.
-- Synthetic database users/sessions/verification tokens cleaned up; zero rows verified.
-- Test Worker's public and preview URLs disabled after testing.
-- Neon development database remains separate; Vercel development/preview variables retained.
-- No paid-plan upgrade, real payment or AI call was performed.
+- Local Docker Postgres 17.11/pgvector and Linux Worker development image.
+- Root product dependencies audited separately from the experiment; see [baseline](DEPENDENCY_BASELINE.md).
+- Existing Neon development database and Vercel fallback settings retained, untouched by M1.
+- Compatibility Worker's public and preview URLs remain disabled.
+- No paid-plan upgrade, real payment or AI call.
+- No product cloud deployment, production database or custom domain yet.
 
-## Remaining work
-M1–M7 are planned. Real Google/email login, payment lifecycle, production data, caching, jobs,
-source correctness, load and security gates remain unverified.
-The dependency advisories have been resolved; see [verified pins and overrides](DEPENDENCY_BASELINE.md).
-M1 must create its own root lockfile, audit additional packages and test the actual product.
-A foundation-only hosted preview is required after M1 review; later milestones verify their own real flows.
-No production app/database/domain exists. Vercel Git linkage is pending and optional under the new choice.
-See [infrastructure](INFRASTRUCTURE.md) for actual resource state.
+## Next
+Review M1 and its evidence. Then verify the actual product in an isolated hosted Cloudflare preview with dedicated Neon/Hyperdrive resources before broad feature expansion.
+M2–M7 remain unstarted. Production security, real login/payment flows, source correctness, load, monitoring and restore gates remain outstanding.
 
-After each milestone record commit, commands/results, environment target and limitations in a
-[review report](templates/REVIEW_REPORT.md). Never mark a milestone complete merely because files exist.
+Use [release discipline](RELEASE_FOUNDATION.md) rather than swapping local env files to production. The owner authorized use of existing credentials when needed, but M1 needs none and defaults entirely to local resources.

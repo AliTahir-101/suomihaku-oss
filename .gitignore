@@ -20,3 +20,10 @@ test-results/
 *.sql.gz
 .DS_Store
 Thumbs.db
+
+.open-next/
+.wrangler/
+.dev.vars*
+cloudflare-env.d.ts
+*.tsbuildinfo
+audit-*.json

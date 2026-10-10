@@ -13,6 +13,14 @@ test("origin views distinguish arrivals, birth countries and unsupported municip
       .getByRole("region", { name: "Top ten origin countries" })
       .getByRole("listitem"),
   ).toHaveCount(10);
+  await expect(
+    page.getByText("Counts moves, so one person can appear more than once.", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("columnheader", { name: "Moves", exact: true }).first(),
+  ).toBeVisible();
   await page.getByLabel("Age group", { exact: true }).selectOption("25-34");
   await page.getByRole("button", { name: "Update view" }).click();
   await expect(page).toHaveURL(/age=25-34/);
@@ -30,6 +38,9 @@ test("origin views distinguish arrivals, birth countries and unsupported municip
   await page.getByLabel("Population view").selectOption("birth-municipalities");
   await page.getByRole("button", { name: "Update view" }).click();
   await expect(page.getByLabel("Age group", { exact: true })).toBeDisabled();
+  await expect(
+    page.getByRole("columnheader", { name: "People", exact: true }).first(),
+  ).toBeVisible();
   await page.getByLabel("Area", { exact: true }).selectOption("KU091");
   await page.getByRole("button", { name: "Update view" }).click();
   await expect(

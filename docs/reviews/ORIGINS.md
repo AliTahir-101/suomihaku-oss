@@ -25,3 +25,5 @@ Annual source snapshots publish independently under the existing provider/job le
 No hosted runner or deployment; no municipality arrival-by-country-by-age claim. Historical country categories are not merged. Annual publication is atomic per year, not one transaction across the entire history. The reviewed window remains fixed to 2020–2025. Storage/retention and cloud capacity require measurement before enabling recurring jobs. PTV full-capture verification is tracked separately.
 
 Fixture integrity: all 21 captured JSON files now use documented LF-normalized SHA-256 checks so Windows/Linux clones verify identically; 33 unit tests pass. Added a guarded read-only national PTV verifier for publication, relationship gaps, geographical queries and storage.
+
+Final source-definition review corrected arrivals from people to moves (including repeat moves by the same person). Age is age at the move. Resident views retain people units. Browser regressions check both labels. See the [source-definition note](../MIGRATION_ORIGINS.md). Latest-head CI is authoritative in [PR checks](https://github.com/AliTahir-101/suomihaku-app/pull/8/checks).

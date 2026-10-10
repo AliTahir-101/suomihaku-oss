@@ -43,3 +43,6 @@ All 18 annual slices have been imported through both fixture and live transports
 The expanded statistics table plus indexes measured 846 MB after the fixture origin import (including earlier statistics), before adding the live copy. This is not a promise of fitting a free Neon tier. Local fixture/live duplication, repeated canonical coordinates and immutable history add storage. Measure hosted retention, compact archival and query plans before cloud scheduling. Public origin reads fetch only a selected area/age/year and selected-country trends; the admin preview is limited to total country/all-age cells.
 
 See [origin review](reviews/ORIGINS.md) for test results and unresolved release gates.
+
+## Statistical units and age
+The arrival table counts **moves**, not distinct individuals; one person may appear more than once in a year. Age is age at the move. The resident tables count people at year end. The UI uses scope-specific table/chart units and preserves the distinction. See Statistics Finland's [migration quality report](https://stat.fi/en/documentation/documentation-of-statistics/muutl), sections SIMS 3.5 and 4 (checked 10 October 2026). Country of birth follows the registered historical source classification, not an inferred nationality or ethnicity.

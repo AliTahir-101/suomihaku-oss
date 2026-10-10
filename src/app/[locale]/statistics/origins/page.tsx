@@ -13,7 +13,7 @@ import {
 } from "@/lib/statistics/origins";
 import { area } from "@/lib/statistics/catalogue";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Where people come from · Suomihaku" };
+export const metadata = { title: "Where people come from" };
 const number = new Intl.NumberFormat("en");
 const display = (v: number | string | null) =>
   v === null ? "Not available" : number.format(Number(v));
@@ -41,6 +41,7 @@ export default async function Origins({
     ageCode = ages.some((a) => a.code === one("age")) ? one("age")! : "SSS";
   const year = originYears.includes(one("year") ?? "") ? one("year")! : "2025",
     foreignOnly = scope !== "arrivals" && one("includeFinland") !== "yes";
+  const unitLabel = scope === "arrivals" ? "Moves" : "People";
   const mode = readEnvironment(process.env).sourceMode;
   let data: Awaited<ReturnType<typeof readOrigins>> = null,
     unavailable = false;
@@ -180,8 +181,8 @@ export default async function Origins({
       </p>
       <p>
         {scope === "arrivals"
-          ? "Previous country of residence before immigration during the year. Includes Finnish citizens returning from abroad; this is not nationality."
-          : "Country of birth of residents on 31 December. This is not nationality, ethnicity or arrival year."}{" "}
+          ? "Previous country of residence before immigration during the year. Counts moves, so one person can appear more than once. Includes Finnish citizens returning from abroad. Age is measured at the time of the move."
+          : "Registered country of birth of residents on 31 December. This is not nationality, ethnicity or arrival year."}{" "}
         {scope === "birth-municipalities" &&
           "The municipality table does not publish age breakdowns."}
       </p>
@@ -264,7 +265,7 @@ export default async function Origins({
                   <thead>
                     <tr>
                       <th scope="col">Country</th>
-                      <th scope="col">People</th>
+                      <th scope="col">{unitLabel}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -317,7 +318,7 @@ export default async function Origins({
                 <thead>
                   <tr>
                     <th scope="col">Year</th>
-                    <th scope="col">People</th>
+                    <th scope="col">{unitLabel}</th>
                     <th scope="col">Source updated</th>
                   </tr>
                 </thead>
@@ -346,7 +347,7 @@ export default async function Origins({
                     <thead>
                       <tr>
                         <th scope="col">Age</th>
-                        <th scope="col">People</th>
+                        <th scope="col">{unitLabel}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -369,12 +370,22 @@ export default async function Origins({
           </div>
           <p className="origin-note">
             Source updated {data.sourceUpdatedAt.slice(0, 10)} · captured{" "}
-            {data.retrievedAt.slice(0, 10)} · counts of people · 2026 geographic
-            classification. Annual snapshots publish separately; revision dates
-            may differ. Historical country categories retain the source
-            definitions.
+            {data.retrievedAt.slice(0, 10)} · counts of{" "}
+            {unitLabel.toLowerCase()} · 2026 geographic classification. Annual
+            snapshots publish separately; revision dates may differ. Historical
+            country categories retain the source definitions.
           </p>
         </>
+      )}
+      {scope === "arrivals" && (
+        <p>
+          <a
+            className="text-link"
+            href="https://stat.fi/en/documentation/documentation-of-statistics/muutl"
+          >
+            How Statistics Finland counts migration moves ↗
+          </a>
+        </p>
       )}
       <p>
         <a href={source} className="text-link">

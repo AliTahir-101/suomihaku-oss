@@ -46,7 +46,7 @@ export default async function Page({
   const href = (p: number) =>
     `/${locale}/services?${new URLSearchParams({ q, page: String(p) })}`;
   return (
-    <section className="container secondary-page">
+    <section className="container secondary-page service-directory">
       <p className="eyebrow">FIND YOUR NEXT STEP</p>
       <h1>Services in Helsinki.</h1>
       <p>
@@ -61,7 +61,7 @@ export default async function Page({
         An English description does not guarantee service in English. Check the
         provider for current availability, fees and eligibility.
       </p>
-      <form role="search">
+      <form role="search" className="service-search">
         <label htmlFor="service-search">Search service names</label>
         <input id="service-search" name="q" maxLength={100} defaultValue={q} />
         <button className="primary-button">Search services</button>

@@ -1279,3 +1279,38 @@ td {
 .service-card details p {
   white-space: pre-wrap;
 }
+
+.service-directory > p {
+  margin: 1rem 0;
+  max-width: 75ch;
+}
+.service-directory .source-badge {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.service-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  max-width: 42rem;
+  margin: 1.5rem 0;
+}
+.service-search label {
+  grid-column: 1 / -1;
+}
+.service-search input {
+  min-width: 0;
+  width: 100%;
+  padding: 0.8rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+.service-card h2 {
+  font-size: 1.6rem;
+}
+.service-card p {
+  margin: 0.8rem 0;
+}

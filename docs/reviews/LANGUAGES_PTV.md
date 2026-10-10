@@ -14,9 +14,10 @@ Free native rendering and bundled maps; no added dependency, paid API or paid-pl
 - Production and full dependency audits: zero advisories.
 - Live imports to guarded local Postgres: PTV 751 services; language 31,518 observations with fixture-matching semantic hash.
 - Documentation links/basic credential-pattern check passes.
-- Final local Worker/browser verification and GitHub CI: pending when this draft was created. Update before requesting owner approval.
+- Linux/Docker OpenNext build and all 30 local Worker browser tests passed. Visual review found and corrected a directory search-field styling issue; the final cosmetic revision is covered by the subsequent CI run and focused Worker rerun.
+- GitHub CI is recorded on PR #7; owner approval requires its final revision to pass.
+- Visual evidence: chart composition and named-language trends were inspected in the local preview. The browser review tabs remain available to the owner.
 
 ## Material limits
 No production deployment or hosted scheduler; runner must be active locally. PTV v12 is beta. Pilot excludes national-only/region-only services and unresolved related entities. Raw directory counts do not establish availability, demand or quality. Public preview uses explicitly labelled fixtures by default.
 Data retention, shared read cache, hosted load/recovery tests and credential-expiry alerts remain launch gates. Language suppression is retained, not inferred. New migrations are additive; they have only been applied locally.
-

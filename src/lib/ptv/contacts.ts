@@ -50,7 +50,9 @@ export function channelView(
       : [],
     phones: phones
       .map((p) => ({
-        number: text(p.number),
+        number: text(p.number).startsWith("+")
+          ? text(p.number)
+          : [text(p.dialCode), text(p.number)].filter(Boolean).join(" "),
         charge: text(p.chargeDescription) || text(p.chargeType),
       }))
       .filter((p) => p.number),

@@ -15,7 +15,7 @@ Origin-statistics metadata discovery and proposed top-ten/age contract; these st
 - Both dependency audits: zero advisories.
 - Official source validation: 100 captured live records for each of the five resources validated; a live local batch saved 1,000 organisation records and checkpoint page 11. No full national live snapshot was published.
 - Linked fixture: three services, two organisations, three channels, four connections, one shared description. Source pages captured from the official PTV v12 API with local server credential, CC0. Sample pagination rewritten to describe only the sample.
-- Cloudflare runtime verification and CI results will be added before readiness.
+- Linux OpenNext/Cloudflare build passed. All 30 desktop/mobile browser checks passed against the local Worker, including the national directory and admin queueing. A visual review confirmed publisher labels, source-language names, visit addresses and provider links. Final GitHub CI remains a PR gate.
 
 ## Failures resolved
 New migration initially missed the required JobSchedule.updatedAt value on the local database. Corrected before commit; completed the missing local insert and reconciled the failed migration record. A fresh database then applied all nine migrations successfully.

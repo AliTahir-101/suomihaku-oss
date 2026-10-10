@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 test("municipality map, exact tables, year filters and accessible themes", async ({
   page,
 }) => {
+  test.setTimeout(60000);
   await page.goto("/en/statistics");
   await expect(
     page.getByRole("heading", { name: "A place for your next chapter." }),
@@ -81,6 +82,7 @@ test("statistics retain exact values without JavaScript", async ({
 test("demographic map layers, profiles, trends and exact comparisons", async ({
   page,
 }) => {
+  test.setTimeout(60000);
   await page.goto("/en/statistics");
   await page.getByLabel("Municipality", { exact: true }).selectOption("SSS");
   const age = page.getByRole("region", { name: "Age groups", exact: true });

@@ -31,3 +31,6 @@ Live imports to local Postgres succeeded (31,518 language observations and 751 p
 PRs #6 and #7 merged on 10 October 2026, main aa50af32ac0927bfe6aa71279cae104d183e38e7. Earlier review-gate statements above are historical.
 Branch codex/finland-services-migration adds resumable all-Finland PTV resource imports, linked organisation/channel cards and admin progress. See [national contract](PTV_NATIONAL.md). It is not yet owner-approved or deployed. Full live national capture remains unverified; the local preview is a linked sample.
 The owner requested both recent-arrival origins and residents' countries of birth. Exact source dimensions and a top-ten/age dashboard contract are documented in [migration discovery](MIGRATION_ORIGINS.md); those charts are not yet implemented.
+
+## Relocation dashboard discovery
+Community, climate, nature, events and safety sources are assessed in [living in Finland data](LIVING_IN_FINLAND_DATA.md). These are planned adapters, not implemented features; the build order preserves the national PTV and origin work first.

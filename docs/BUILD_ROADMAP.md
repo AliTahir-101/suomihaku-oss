@@ -87,3 +87,6 @@ Finish named language layers, free SVG interactive charts/tooltips and the bound
 
 ## Next increment after PRs 6 and 7
 Both are merged with owner approval. Review the [national PTV directory](PTV_NATIONAL.md), then finish full-scale capture, retention and hosted execution gates. Implement [arrival and birth-country views](MIGRATION_ORIGINS.md) as separate measured source adapters; regional ages must not be fabricated at municipality level.
+
+## Later city-comparison releases
+Follow the phased [living in Finland data plan](LIVING_IN_FINLAND_DATA.md): climate and recreation pilot, nature/community/events, then carefully defined safety comparisons. Validate each provider and its cost separately.

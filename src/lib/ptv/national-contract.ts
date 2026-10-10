@@ -105,8 +105,9 @@ export function normalizeEntity(entity: Entity, input: unknown) {
       (entity === "connection"
         ? "Service connection"
         : "Source title unavailable"),
-    searchText: Object.values(versions)
-      .map((v) => text(optionalObject(v).name))
+    searchText: Object.keys(versions)
+      .sort()
+      .map((language) => text(optionalObject(versions[language]).name))
       .join(" "),
     areaType,
     municipalities:
@@ -153,9 +154,21 @@ export function decodeNationalPage(
   )
     throw Error("PTV_PAGINATION");
   const records = raw.items.map((v) => normalizeEntity(entity, v));
-  if (new Set(records.map((r) => r.contentId)).size !== records.length)
-    throw Error("PTV_DUPLICATE");
-  return { total: total as number, pages: pages as number, records };
+  const unique = new Map<string, (typeof records)[number]>();
+  for (const record of records) {
+    const previous = unique.get(record.contentId);
+    if (
+      previous &&
+      nationalContent(previous.payload) !== nationalContent(record.payload)
+    )
+      throw Error("PTV_CHANGED_DURING_RUN");
+    unique.set(record.contentId, record);
+  }
+  return {
+    total: total as number,
+    pages: pages as number,
+    records: [...unique.values()],
+  };
 }
 export function safeWebUrl(input: unknown): string | null {
   if (typeof input !== "string" || input.length > 2048) return null;
@@ -186,4 +199,38 @@ export function nationalPageHash(part: ReturnType<typeof decodeNationalPage>) {
       .update(canonical({ ...part, records }))
       .digest("hex")
   );
+}
+
+export function nationalContent(payload: unknown) {
+  const content = { ...object(payload) };
+  delete content.migratedAt;
+  return canonical(content);
+}
+export function nationalChangesQuery(
+  entity: Entity,
+  kind: "published" | "archived",
+  since: Date,
+) {
+  const url = nationalQuery(entity, 1);
+  if (kind === "archived")
+    url.pathname = url.pathname.replace(/search$/, "archived");
+  url.searchParams.set(
+    kind === "published" ? "publishedAtOrAfter" : "archivedAtOrAfter",
+    since.toISOString(),
+  );
+  return url;
+}
+export function assertNoNationalChanges(input: unknown) {
+  const page = object(input);
+  if (
+    page.page !== 1 ||
+    page.pageSize !== 100 ||
+    !Number.isInteger(page.totalItems) ||
+    (page.totalItems as number) < 0 ||
+    page.totalPages !== Math.ceil((page.totalItems as number) / 100) ||
+    !Array.isArray(page.items) ||
+    page.items.length !== Math.min(100, page.totalItems as number)
+  )
+    throw Error("PTV_PAGINATION");
+  if (page.totalItems !== 0) throw Error("PTV_CHANGED_DURING_RUN");
 }

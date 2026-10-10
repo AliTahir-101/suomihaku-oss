@@ -96,16 +96,62 @@ export async function verifyNationalPtv(db: PrismaClient) {
       .currentBuildId,
     resumed.buildId,
   );
-  await assert.rejects(
-    importNationalPtv(db, {
+  // A reordered page repeats 100 IDs; the second sweep must recover every missing ID.
+  let servicePass = 0;
+  const overlapRead = async (e: Entity, page: number) => {
+    if (e === "service" && page === 1) servicePass++;
+    return e === "service" && page === 2 && servicePass === 1
+      ? { ...(await read(e, page)), items: services.slice(0, 100) }
+      : read(e, page);
+  };
+  let repaired = await importNationalPtv(db, {
+    mode: "fixture",
+    read: overlapRead,
+  });
+  while (repaired.pending)
+    repaired = await importNationalPtv(db, {
       mode: "fixture",
-      read: async (e, page) =>
-        e === "service" && page === 2
-          ? { ...(await read(e, page)), items: services.slice(0, 100) }
-          : read(e, page),
+      read: overlapRead,
+    });
+  assert.equal(repaired.buildId, resumed.buildId); // identical full capture no-ops
+  assert.equal(
+    await db.ptvEntity.count({
+      where: { buildId: resumed.buildId, entity: "service" },
     }),
-    /PTV_DUPLICATE/,
+    1100,
   );
+  // Persistent omissions must exhaust a bounded repair budget, preserving the publication.
+  const missingRead = async (e: Entity, page: number) =>
+    e === "service" && page === 2
+      ? { ...(await read(e, page)), items: services.slice(0, 100) }
+      : read(e, page);
+  await assert.rejects(async () => {
+    for (let tick = 0; tick < 10; tick++) {
+      const result = await importNationalPtv(db, {
+        mode: "fixture",
+        read: missingRead,
+      });
+      if (!result.pending) throw Error("Incomplete capture published");
+    }
+  }, /PTV_RECONCILIATION_EXHAUSTED/);
+  for (const changeKind of ["published", "archived"] as const) {
+    await assert.rejects(async () => {
+      for (let tick = 0; tick < 5; tick++) {
+        const result = await importNationalPtv(db, {
+          mode: "fixture",
+          read,
+          readChanges: async (_entity, kind) => ({
+            page: 1,
+            pageSize: 100,
+            totalItems: kind === changeKind ? 1 : 0,
+            totalPages: kind === changeKind ? 1 : 0,
+            items: kind === changeKind ? [{}] : [],
+          }),
+        });
+        if (!result.pending) throw Error("Changed capture published");
+      }
+    }, /PTV_CHANGED_DURING_RUN/);
+  }
   assert.equal(
     (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))
       .currentBuildId,

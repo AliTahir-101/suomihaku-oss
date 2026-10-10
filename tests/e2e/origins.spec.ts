@@ -74,3 +74,33 @@ test("origin counts and filters remain usable without JavaScript", async ({
   await expect(page).toHaveURL(/year=2020/);
   await context.close();
 });
+
+test("country chart selections preserve the reader's scroll position", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en/statistics/origins");
+  await expect(
+    page.getByRole("combobox", { name: "Appearance", exact: true }),
+  ).toBeEnabled();
+  const country = page
+    .getByRole("region", { name: "Top ten origin countries" })
+    .locator("ol a")
+    .nth(1);
+  await country.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(100);
+  const name = await country.locator(".origin-bar-label > span").innerText();
+  await country.click();
+  await expect(
+    page
+      .getByRole("region", { name: "Selected country trend" })
+      .getByRole("heading", { name: name.replace(/^\d+\. /, ""), exact: true }),
+  ).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(before - 50);
+  expect(
+    Math.abs((await page.evaluate(() => window.scrollY)) - before),
+  ).toBeLessThan(50);
+});

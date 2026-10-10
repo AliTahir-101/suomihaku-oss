@@ -175,7 +175,9 @@ export default async function AdminPage() {
         {data.nationalBuilds.map((b) => (
           <li key={b.id}>
             {b.catalogueKey} · {b.status} · {b._count.records} records saved ·
-            resource {Math.min(b.entityIndex + 1, 5)}/5 · next page {b.nextPage}
+            {b.entityIndex === 5
+              ? "Final source verification"
+              : `resource ${b.entityIndex + 1}/5 · pass ${b.reconciliationPass}/3 · next page ${b.nextPage}`}
             {b.expectedTotal !== null
               ? " · resource total " + b.expectedTotal
               : ""}{" "}

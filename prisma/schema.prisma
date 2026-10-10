@@ -258,6 +258,9 @@ model PtvBuild {
   nextPage      Int           @default(1)
   expectedTotal Int?
   firstPageHash String?
+  captureVersion Int @default(1)
+  reconciliationPass Int @default(1)
+  resourceTotals Json @default("{}")
   errorCode     String?
   startedAt     DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime      @updatedAt @db.Timestamptz(3)

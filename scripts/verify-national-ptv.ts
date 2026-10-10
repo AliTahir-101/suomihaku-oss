@@ -23,17 +23,22 @@ try {
   assert.ok(catalogue?.currentBuild, "No published national snapshot");
   const build = catalogue.currentBuild;
   assert.equal(build.status, "published");
+  assert.equal(build.captureVersion, 2, "Requires reconciled capture protocol");
   assert.equal(build.entityIndex, entities.length);
   const counts = await db.ptvEntity.groupBy({
     by: ["entity"],
     where: { buildId: build.id },
     _count: true,
   });
-  for (const entity of entities)
-    assert.ok(
-      counts.find((c) => c.entity === entity && c._count > 0),
-      entity,
+  for (const entity of entities) {
+    const count = counts.find((c) => c.entity === entity)?._count;
+    assert.ok(count && count > 0, entity);
+    assert.equal(
+      count,
+      (build.resourceTotals as Record<string, number>)[entity],
+      entity + " exact source total",
     );
+  }
   const missing = await db.$queryRaw<
     Array<{ relationship: string; missing: bigint }>
   >`
@@ -98,6 +103,8 @@ try {
         startedAt: build.startedAt,
         publishedAt: build.publishedAt,
         counts,
+        resourceTotals: build.resourceTotals,
+        captureVersion: build.captureVersion,
         missing,
         missingTitles,
         samples,

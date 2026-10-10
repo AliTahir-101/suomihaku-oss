@@ -25,19 +25,32 @@ void test("national PTV validates linked fixture, unfiltered fixed URLs and all 
   assert.throws(() =>
     decodeNationalPage("service", { ...fixture.service, totalItems: 999 }, 1),
   );
-  assert.throws(() =>
+  assert.equal(
     decodeNationalPage(
       "service",
       {
         ...fixture.service,
-        items: [
-          fixture.service.items[0],
-          fixture.service.items[0],
-          fixture.service.items[0],
-        ],
+        items: Array(3).fill(fixture.service.items[0]),
       },
       1,
-    ),
+    ).records.length,
+    1,
+  );
+  assert.throws(
+    () =>
+      decodeNationalPage(
+        "service",
+        {
+          ...fixture.service,
+          items: [
+            fixture.service.items[0],
+            { ...fixture.service.items[0], publishedAt: "changed" },
+            fixture.service.items[2],
+          ],
+        },
+        1,
+      ),
+    /PTV_CHANGED_DURING_RUN/,
   );
   const municipality = {
     ...fixture.organization.items[0],

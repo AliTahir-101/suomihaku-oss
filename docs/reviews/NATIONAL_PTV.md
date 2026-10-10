@@ -50,3 +50,8 @@ Read-only repeatable audit: `npx tsx scripts/verify-national-ptv.ts --live`. It 
 
 ## Combined local checks
 34 unit tests passed after the migration-timestamp regression was added. Fresh-database integration applied all 11 migrations and passed. Next browser suite: 34 passed. Local Linux Cloudflare Worker suite: 34 passed after the origin admin summary query was bounded. CI d33a7b3 passed in run 38081916489; the subsequent timestamp/duplicate-classification change must also pass CI before review completion.
+
+
+## Reconciliation follow-up (11 October 2026, verification in progress)
+Protocol 2 reconciles identical overlaps instead of rejecting them, rescans missing IDs within a three-pass resource budget, and fails on conflicting content or unrecovered counts. Final verification rechecks all resource totals/sample content and all published/archive feeds since capture start. Failed and partial builds remain invisible. New integration regressions recover a deliberately omitted 100-record page on a later pass, exhaust persistent omissions safely, and reject both publishing and archiving activity. The new migration was initially named before its prerequisite migrations; the fresh-database check caught this. Its uncommitted name and exact guarded local history entry were corrected without resetting data, and all 12 migrations subsequently applied to an empty test database.
+Live result and final browser/CI evidence will be recorded after completion. No merge or deployment authorized by this report.

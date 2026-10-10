@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Form from "next/form";
 import { isLocale } from "@/lib/i18n";
 import { withDatabase } from "@/lib/db";
 import { readEnvironment } from "@/lib/config";
@@ -94,7 +95,9 @@ export default async function Origins({
             : "Published source snapshot"}
         </span>
       </header>
-      <form
+      <Form
+        action=""
+        scroll={false}
         key={[
           scope,
           areaCode,
@@ -104,7 +107,6 @@ export default async function Origins({
           one("country"),
         ].join("|")}
         className="origin-filters"
-        method="get"
       >
         {one("country") && (
           <input type="hidden" name="country" value={one("country")} />
@@ -174,7 +176,7 @@ export default async function Origins({
         <button className="primary-button" type="submit">
           Update view
         </button>
-      </form>
+      </Form>
       <p className="origin-note">
         When switching between regions and municipalities, choose Update view
         first to load the matching area and age options.
@@ -237,6 +239,7 @@ export default async function Origins({
                   <li key={r.code}>
                     <Link
                       href={countryLink(r.code)}
+                      scroll={false}
                       aria-current={
                         data.chosen?.code === r.code ? "true" : undefined
                       }
@@ -272,7 +275,9 @@ export default async function Origins({
                     {data.countries.map((c) => (
                       <tr key={c.code}>
                         <th scope="row">
-                          <Link href={countryLink(c.code)}>{c.label}</Link>
+                          <Link href={countryLink(c.code)} scroll={false}>
+                            {c.label}
+                          </Link>
                         </th>
                         <td>{display(c.value)}</td>
                       </tr>

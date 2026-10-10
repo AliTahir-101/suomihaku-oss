@@ -229,6 +229,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
               ...([
                 "PTV_CHANGED_DURING_RUN",
                 "PTV_DUPLICATE",
+                "PTV_PAGINATION",
                 "PTV_COUNT",
                 "PTV_SCHEMA",
                 "PTV_NAME",

@@ -1,3 +1,10 @@
+import boundaries from "./municipalities-2026.json";
+export const municipalityJob = "statfin-municipalities-import";
+export type PopulationScope = "national" | "municipalities";
+export const municipalityCodes = [
+  "SSS",
+  ...boundaries.areas.map((a) => a.code),
+];
 export const endpoint =
   "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/vaerak/11ra.px";
 export const sourceUrl =
@@ -7,8 +14,15 @@ export const measure = "contentscode";
 export const time = "timeperiod_y";
 export const importJob = "statfin-population-import";
 export type SourceMode = "fixture" | "live";
-export function datasetKey(mode: SourceMode) {
-  return mode === "live" ? "population-fi" : "population-fi-fixture";
+export function datasetKey(
+  mode: SourceMode,
+  scope: PopulationScope = "national",
+) {
+  const key =
+    scope === "municipalities"
+      ? "population-municipalities-2026"
+      : "population-fi";
+  return mode === "live" ? key : key + "-fixture";
 }
 export function object(v: unknown): Record<string, unknown> {
   if (!v || typeof v !== "object" || Array.isArray(v))
@@ -20,7 +34,8 @@ export function strings(v: unknown): string[] {
     throw new Error("SCHEMA_CHANGED");
   return v;
 }
-export function plan(metadata: unknown) {
+export function plan(metadata: unknown, scope: PopulationScope = "national") {
+  const areas = scope === "municipalities" ? municipalityCodes : ["SSS"];
   const variables = object(metadata).variables;
   if (!Array.isArray(variables) || variables.length !== 3)
     throw new Error("SCHEMA_CHANGED");
@@ -30,7 +45,7 @@ export function plan(metadata: unknown) {
   const values = (code: string) =>
     strings(entries.find((v) => v.code === code)?.values);
   if (
-    !values(area).includes("SSS") ||
+    !areas.every((code) => values(area).includes(code)) ||
     !values(measure).includes("vaerak-vaesto")
   )
     throw new Error("SCHEMA_CHANGED");
@@ -48,9 +63,10 @@ export function plan(metadata: unknown) {
     throw new Error("PERIOD_POLICY");
   return {
     years,
+    areas,
     query: {
       query: [
-        { code: area, selection: { filter: "item", values: ["SSS"] } },
+        { code: area, selection: { filter: "item", values: areas } },
         {
           code: measure,
           selection: { filter: "item", values: ["vaerak-vaesto"] },

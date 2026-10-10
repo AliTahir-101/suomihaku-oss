@@ -12,7 +12,11 @@ export function orderedIndex(input: unknown): string[] {
   if (entries.some(([, n], i) => n !== i)) throw new Error("INDEX_INVALID");
   return entries.map(([key]) => key);
 }
-export function decode(input: unknown, years: string[]) {
+export function decode(
+  input: unknown,
+  years: string[],
+  areas: string[] = ["SSS"],
+) {
   const root = object(input),
     ids = strings(root.id),
     sizes = root.size;
@@ -31,7 +35,7 @@ export function decode(input: unknown, years: string[]) {
   const categories = ids.map((id) => object(object(dimensions[id]).category));
   const members = categories.map((c) => orderedIndex(c.index));
   const expected: Record<string, string[]> = {
-    [area]: ["SSS"],
+    [area]: areas,
     [measure]: ["vaerak-vaesto"],
     [time]: years,
   };

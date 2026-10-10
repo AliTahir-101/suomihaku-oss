@@ -126,6 +126,46 @@ export async function verifyStatistics(db: PrismaClient) {
   await runJobTick(db);
   const job = await db.jobRun.findUniqueOrThrow({ where: { id: id! } });
   assert.equal(job.status, "succeeded");
+
+  const municipal = await importPopulation(db, {
+    mode: "fixture",
+    scope: "municipalities",
+  });
+  assert.equal(municipal.cells, 1854);
+  assert.equal(
+    await db.statisticObservation.count({
+      where: { versionId: municipal.versionId! },
+    }),
+    1854,
+  );
+  const sample = await db.statisticObservation.findUniqueOrThrow({
+    where: {
+      versionId_areaCode_period: {
+        versionId: municipal.versionId!,
+        areaCode: "KU837",
+        period: "2025",
+      },
+    },
+  });
+  assert.equal(sample.value?.toString(), "263337");
+  assert.equal(
+    (await importPopulation(db, { mode: "fixture", scope: "municipalities" }))
+      .versionId,
+    municipal.versionId,
+  );
+  const municipalJob = await queueJob(
+    db,
+    "test-admin",
+    false,
+    "statfin-municipalities-import",
+    "fixture",
+  );
+  await runJobTick(db);
+  assert.equal(
+    (await db.jobRun.findUniqueOrThrow({ where: { id: municipalJob! } }))
+      .status,
+    "succeeded",
+  );
   console.log(
     "PASS StatFin exact values, revisions, no-op, failure preservation, fencing, concurrency, dry-run, mode isolation and queued importer",
   );

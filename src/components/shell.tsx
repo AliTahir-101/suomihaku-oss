@@ -33,7 +33,7 @@ export function Shell({
           <Navigation locale={locale} />
         </div>
       </header>
-      <div className="preview-bar">
+      <div className="preview-bar" role="region" aria-label="Development preview">
         <span className="status-dot" aria-hidden="true" />
         <span>{copy.preview}</span>
         <span className="preview-detail">

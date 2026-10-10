@@ -2,31 +2,23 @@
 
 Updated 10 October 2026.
 
-## Ready for review
-M0 documentation and the separate Cloudflare compatibility experiment are complete.
-**M1 is approved and merged** through PR #1 on 10 October 2026. Light/dark appearance and the brand review are being validated separately. See [the M1 report](reviews/M1.md) and [local startup guide](LOCAL_DEVELOPMENT.md).
+## Merged foundations
+PRs #1, #2, #3 and #4 are merged (the stacked identity/importer changes reached main through PR #2). The app has the website shell, light/dark themes, business magic-link sign-in, verified admin access, durable local job controls, the national StatFin importer and branded Enginemailer templates. The owner confirmed one authorized test email arrived and sign-in worked. Local email still defaults to capture mode.
 
-The root app includes the website shell, local Postgres/Prisma foundation, environment guards and tests. Search, statistics imports, accounts and billing are not live features yet. The historical Composer scaffolding prompt should not be rerun.
+See [local startup](LOCAL_DEVELOPMENT.md), [identity review](reviews/IDENTITY_ADMIN.md), [importer/email review](reviews/STATFIN_EMAIL.md) and [theme review](reviews/THEMES.md). Historical review reports describe the state when each increment was prepared.
 
-**Primary target: Cloudflare Workers via standard Next.js/OpenNext, using Linux/Docker builds.** Vercel is a retained fallback. The original [hosted compatibility results](CLOUDFLARE_COMPATIBILITY.md) remain separate from the product checks.
+## Current review increment
+The municipality explorer adds all 308 official 2026 boundaries, 2020-2025 population snapshots, map count/growth layers, year/area selection, trends and exact accessible tables. It has a separate admin import job and fixture/live dataset keys. See [contract and next layers](STATISTICS_DASHBOARD.md) and [review evidence](reviews/MUNICIPALITY_DASHBOARD.md). This new increment needs owner review before merge.
 
 ## Infrastructure
-- Private GitHub repository: https://github.com/AliTahir-101/suomihaku-app
-- Local Docker Postgres 17.11/pgvector and Linux Worker development image.
-- Root product dependencies audited separately from the experiment; see [baseline](DEPENDENCY_BASELINE.md).
-- Existing Neon development database and Vercel fallback settings retained, untouched by M1.
-- Compatibility Worker's public and preview URLs remain disabled.
-- No paid-plan upgrade, real payment or AI call.
-- No product cloud deployment, production database or custom domain yet.
+- Private repository: https://github.com/AliTahir-101/suomihaku-app
+- Primary target: Cloudflare Workers + Next.js/OpenNext + Neon; Linux/Docker builds.
+- Local Docker Postgres/pgvector and Worker preview.
+- Existing Neon development resources and Vercel fallback retained.
+- No product production deployment, cloud scheduler, paid upgrade, real payment or AI call.
+- Compatibility experiment remains distinct from product launch verification; see [compatibility](CLOUDFLARE_COMPATIBILITY.md).
 
-## Next
-Review [appearance and brand findings](reviews/THEMES.md). Then verify the actual product in an isolated hosted Cloudflare preview with dedicated Neon/Hyperdrive resources before broad feature expansion.
-M2 source discovery and [integration planning](STATISTICS_PLAN.md) have started, with a six-cell population capture checked against publisher CSV. The importer, migrations, chart and scheduler remain unimplemented. M3 and M5–M7 remain unstarted; the identity portion of M4 was brought forward at the owner's request. Production security, real login/payment flows, source correctness, load, monitoring and restore gates remain outstanding.
+## Next gates
+Complete owner review of the population explorer. Add reviewed demographic layers incrementally; do not ingest every discovered table automatically. Shared edge read caching, hosted execution, isolated cloud verification, load testing, monitoring and recovery remain outstanding. Search, business listings and billing are still later milestones.
 
-Use [release discipline](RELEASE_FOUNDATION.md) rather than swapping local env files to production. The owner authorized use of existing credentials when needed, but M1 needs none and defaults entirely to local resources.
-
-## Current work: identity and admin
-At the owner's request, business magic-link sign-in and admin job controls are implemented and locally validated before M2 ingestion. See [scope](IDENTITY_ADMIN.md) and [review evidence](reviews/IDENTITY_ADMIN.md). Theme PR #2 passed full CI and remains unmerged pending owner review. The auth work is PR #3, based on that branch. All 20 browser checks passed on local Cloudflare workerd; independent PR CI and owner review gate merging. No production email or cloud scheduler is configured.
-
-## Live importer and email
-PR #3 merged into codex/theme-and-brand-review with owner approval; PR #2 remains open. The next review branch implements M2b live population ingestion, admin integration and Suomihaku-branded Enginemailer templates. See [review](reviews/STATFIN_EMAIL.md). Local live import and no-op verification passed; no hosted scheduler or production deployment.
+Use [release discipline](RELEASE_FOUNDATION.md) and separate production resources. Do not rerun the historical Composer scaffolding prompt against this implemented application.

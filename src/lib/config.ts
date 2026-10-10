@@ -15,7 +15,11 @@ export function readEnvironment(values: Values) {
     (sourceMode !== "live" || aiMode !== "live")
   )
     throw new Error("Production cannot use fixture providers");
-  return { environment: environment as AppEnvironment, sourceMode, aiMode };
+  return {
+    environment: environment as AppEnvironment,
+    sourceMode: sourceMode as "fixture" | "live",
+    aiMode,
+  };
 }
 export function localDatabaseTarget(value: string | undefined) {
   if (!value)

@@ -153,11 +153,12 @@ model StatisticObservation {
   version    StatisticVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
   period     String
   coordinate String
+  areaCode   String @default("SSS")
   value      Decimal?         @db.Decimal(20, 0)
   status     String
 
   @@id([versionId, coordinate])
-  @@unique([versionId, period])
+  @@unique([versionId, areaCode, period])
 }
 
 model StatisticSync {

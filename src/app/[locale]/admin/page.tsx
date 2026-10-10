@@ -24,7 +24,12 @@ export default async function AdminPage() {
     datasets: await db.statisticDataset.findMany({
       include: {
         currentVersion: {
-          include: { observations: { orderBy: { period: "asc" } } },
+          include: {
+            observations: {
+              orderBy: [{ areaCode: "asc" }, { period: "asc" }],
+              take: 24,
+            },
+          },
         },
       },
     }),
@@ -50,7 +55,9 @@ export default async function AdminPage() {
           <h2>
             {schedule.key === populationJob
               ? "Statistics Finland: population validation"
-              : "Statistics Finland: population importer"}
+              : schedule.key === "statfin-municipalities-import"
+                ? "Statistics Finland: municipality importer"
+                : "Statistics Finland: population importer"}
           </h2>
           <p>
             {schedule.key === populationJob
@@ -123,8 +130,8 @@ export default async function AdminPage() {
         >
           Statistics Finland, population structure (11ra)
         </a>
-        . CC BY 4.0. Whole-country population on 31 December; regional
-        classification: 1 January 2026.
+        . CC BY 4.0. Population on 31 December; regional classification: 1
+        January 2026.
       </p>
       {data.datasets.map((dataset) => (
         <section key={dataset.key}>
@@ -141,9 +148,10 @@ export default async function AdminPage() {
                 Retrieved: {dataset.currentVersion.retrievedAt.toISOString()}
               </p>
               <table>
-                <caption>Population, people</caption>
+                <caption>Population, people (first 24 observations)</caption>
                 <thead>
                   <tr>
+                    <th>Area code</th>
                     <th>Year</th>
                     <th>Count</th>
                     <th>Status</th>
@@ -151,7 +159,8 @@ export default async function AdminPage() {
                 </thead>
                 <tbody>
                   {dataset.currentVersion.observations.map((row) => (
-                    <tr key={row.period}>
+                    <tr key={row.coordinate}>
+                      <td>{row.areaCode}</td>
                       <td>{row.period}</td>
                       <td>{row.value?.toString() ?? "Unavailable"}</td>
                       <td>{row.status}</td>

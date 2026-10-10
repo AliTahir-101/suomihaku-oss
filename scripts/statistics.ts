@@ -4,8 +4,8 @@ import { loadLocalDatabase } from "./local-env";
 import { importPopulation } from "../src/lib/statistics/import";
 const target = loadLocalDatabase();
 const args = process.argv.slice(2);
-if (args.some((a) => !["--live", "--dry-run"].includes(a)))
-  throw new Error("Use --live and/or --dry-run only");
+if (args.some((a) => !["--live", "--dry-run", "--municipalities"].includes(a)))
+  throw new Error("Use --live, --dry-run and/or --municipalities only");
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: target.connectionString, max: 2 }),
 });
@@ -15,6 +15,9 @@ try {
       await importPopulation(db, {
         mode: args.includes("--live") ? "live" : "fixture",
         dryRun: args.includes("--dry-run"),
+        scope: args.includes("--municipalities")
+          ? "municipalities"
+          : "national",
       }),
     ),
   );

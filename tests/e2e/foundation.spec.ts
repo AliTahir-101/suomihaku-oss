@@ -12,7 +12,7 @@ test("public navigation, accessibility and honest preview", async ({
   });
   for (const [path, heading] of [
     ["/en", "Life in Finland."],
-    ["/en/statistics", "Understand the numbers."],
+    ["/en/statistics", "A place for your next chapter."],
     ["/en/businesses", "Good things, close to home."],
   ]) {
     await page.goto(path);

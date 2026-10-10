@@ -61,7 +61,7 @@ export function JobControls({
           <input name="enabled" type="checkbox" defaultChecked={enabled} />{" "}
           Enable automatic runs
         </label>
-        {jobKey === "statfin-population-import" && (
+        {jobKey !== "statfin-population-validate" && (
           <label>
             Data source
             <select
@@ -97,7 +97,7 @@ export function JobControls({
           void submit({ action: "run" });
         }}
       >
-        {jobKey === "statfin-population-import"
+        {jobKey !== "statfin-population-validate"
           ? "Queue import now"
           : "Queue validation now"}
       </button>

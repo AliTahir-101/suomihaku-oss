@@ -2,12 +2,20 @@ import { createHash, randomUUID } from "node:crypto";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import metadata from "../../../tests/fixtures/statfin/metadata.json";
 import fixture from "../../../tests/fixtures/statfin/population-2020-2025.json";
-import { datasetKey, plan, type SourceMode } from "./catalogue";
+import municipalFixture from "../../../tests/fixtures/statfin/municipalities-2020-2025.json";
+import {
+  area,
+  datasetKey,
+  plan,
+  type PopulationScope,
+  type SourceMode,
+} from "./catalogue";
 import { canonical, decode } from "./jsonstat";
 import { transport } from "./transport";
 
 export type ImportOptions = {
   mode: SourceMode;
+  scope?: PopulationScope;
   dryRun?: boolean;
   job?: { id: string; claim: string };
   read?: (query?: unknown) => Promise<unknown>;
@@ -18,7 +26,7 @@ export async function importPopulation(
 ) {
   const token = randomUUID(),
     deadline = Date.now() + 120000,
-    key = datasetKey(options.mode);
+    key = datasetKey(options.mode, options.scope);
   const acquired = await db.$queryRaw<Array<{ key: string }>>`
     INSERT INTO "ProviderLease" ("key","token","expiresAt","nextCallAt") VALUES ('statfin',${token},NOW()+INTERVAL '150 seconds',NOW())
     ON CONFLICT ("key") DO UPDATE SET "token"=EXCLUDED."token","expiresAt"=EXCLUDED."expiresAt"
@@ -51,10 +59,15 @@ export async function importPopulation(
     const read =
       options.read ??
       (options.mode === "fixture"
-        ? async (query?: unknown) => (query ? fixture : metadata)
+        ? async (query?: unknown) =>
+            query
+              ? options.scope === "municipalities"
+                ? municipalFixture
+                : fixture
+              : metadata
         : transport(reserve, deadline));
-    const spec = plan(await read());
-    const decoded = decode(await read(spec.query), spec.years);
+    const spec = plan(await read(), options.scope);
+    const decoded = decode(await read(spec.query), spec.years, spec.areas);
     if (Date.now() >= deadline) throw new Error("RUN_BUDGET");
     const hash = createHash("sha256")
       .update(canonical({ rows: decoded.rows, semantic: decoded.semantic }))
@@ -123,7 +136,13 @@ export async function importPopulation(
             retrievedAt,
             metadata: decoded.semantic as Prisma.InputJsonValue,
             observations: {
-              create: decoded.rows.map((row) => ({ ...row, value: row.value })),
+              create: decoded.rows.map((row) => ({
+                ...row,
+                areaCode: Object.fromEntries(JSON.parse(row.coordinate))[
+                  area
+                ] as string,
+                value: row.value,
+              })),
             },
           },
         });

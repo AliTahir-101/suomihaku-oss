@@ -99,3 +99,6 @@ Queue a validation run in /en/admin, then run npm run jobs:tick or keep npm run 
 
 ## Live importer and email increment
 See [importer operations](STATFIN_IMPORTER.md) and [email setup](EMAIL_SETUP.md). The importer now supports explicit live mode into local Postgres, alongside fixture validation. Capture email remains the default. A real email smoke requires the explicit send command and recipient authorization.
+
+## Municipality dashboard
+After generating Prisma and applying local migrations, run `npm run stats:import -- --municipalities` to publish the captured official data. Open `/en/statistics`. The new municipality job also appears under admin controls. Use `npm run stats:import -- --municipalities --live` for an explicit local live import; fixture/live snapshots stay separate. The page selects by SOURCE_MODE and labels fixtures. Run `docker compose --profile worker restart worker` to rebuild the local Worker after source changes; avoid running a Next development build concurrently with the Worker build because both write `.next`. [Scope and source contract](STATISTICS_DASHBOARD.md).

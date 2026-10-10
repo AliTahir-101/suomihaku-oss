@@ -1,6 +1,6 @@
 # Build roadmap
 
-M0 is complete. M1 is approved and merged; see [its report](reviews/M1.md). M2–M7 are not implemented. Finish one milestone, record evidence, then obtain the owner's independent review before advancing.
+M0 is complete. M1 is approved and merged; see [its report](reviews/M1.md). M2 ingestion and the identity portion of M4 are merged; the municipality dashboard is in review. Other features remain staged below. Finish one milestone, record evidence, then obtain the owner's independent review before advancing.
 
 ## M1 — Clean website and local foundation
 
@@ -75,3 +75,6 @@ Before M2 live ingestion, implement the identity part of M4 plus a small admin j
 
 ## Current increment
 PR #3 identity/admin work is approved and merged into the parent review branch. M2b live population ingestion and branded transactional email are implemented for review; see [evidence](reviews/STATFIN_EMAIL.md). M2c public read API/charts and M2d hosted execution remain pending.
+
+## Updated delivery order after M2b
+PRs 2 and 4 are merged. M2c now includes the requested municipality explorer: population first, then reviewed age/language layers, then housing/employment and postal-code views. [Implementation and use cases](STATISTICS_DASHBOARD.md). Do not start adding demographic measures by copying population units; validate each measure, schema and suppression rules. Hosted scheduling, edge read cache and load/recovery checks remain launch gates.

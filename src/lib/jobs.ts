@@ -1,11 +1,15 @@
 import type { PrismaClient } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import population from "../../tests/fixtures/statfin/population-2020-2025.json";
-import { importJob, type SourceMode } from "./statistics/catalogue";
+import {
+  importJob,
+  municipalityJob,
+  type SourceMode,
+} from "./statistics/catalogue";
 import { importPopulation } from "./statistics/import";
 import { decode } from "./statistics/jsonstat";
 export const populationJob = "statfin-population-validate";
-export const jobKeys = [populationJob, importJob];
+export const jobKeys = [populationJob, importJob, municipalityJob];
 function checkJob(key: string) {
   if (!jobKeys.includes(key)) throw new Error("Unknown job");
 }
@@ -142,7 +146,7 @@ export async function runJobTick(db: PrismaClient) {
     Array<{ id: string; jobKey: string; sourceMode: SourceMode }>
   >`
     UPDATE "JobRun" SET "status"='running',"startedAt"=NOW(),"leaseUntil"=NOW()+INTERVAL '3 minutes',"claimToken"=${claim}
-    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${populationJob},${importJob})
+    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${populationJob},${importJob},${municipalityJob})
     ORDER BY "createdAt" FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING "id","jobKey","sourceMode"`;
   const run = rows[0];
   if (!run) return false;
@@ -152,6 +156,8 @@ export async function runJobTick(db: PrismaClient) {
         ? validatePopulationFixture()
         : await importPopulation(db, {
             mode: run.sourceMode,
+            scope:
+              run.jobKey === municipalityJob ? "municipalities" : "national",
             job: { id: run.id, claim },
           });
     await db.jobRun.updateMany({

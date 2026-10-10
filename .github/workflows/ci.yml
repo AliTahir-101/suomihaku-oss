@@ -36,6 +36,7 @@ jobs:
       - run: npm run db:migrate:local && npm run test:integration
       - run: npm audit && npm audit --omit=dev
       - run: npx playwright install --with-deps chromium
+      - run: npm run stats:import -- --municipalities
       - run: npm run test:e2e
       - run: npm run build:worker
       - run: node --env-file=.env.local scripts/worker-ci.mjs

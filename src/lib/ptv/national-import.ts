@@ -147,14 +147,15 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
             data: records.map((r) => ({ ...r, buildId: build!.id })),
             skipDuplicates: true,
           });
-          const uniqueCount = last
+          const checkCount = last || build!.reconciliationPass > 1;
+          const uniqueCount = checkCount
             ? await tx.ptvEntity.count({
                 where: { buildId: build!.id, entity },
               })
             : 0;
-          if (last && uniqueCount > part.total)
+          if (checkCount && uniqueCount > part.total)
             throw Error("PTV_CHANGED_DURING_RUN");
-          const complete = last && uniqueCount === part.total;
+          const complete = checkCount && uniqueCount === part.total;
           if (last && !complete && build!.reconciliationPass >= 3)
             throw Error("PTV_RECONCILIATION_EXHAUSTED");
           return tx.ptvBuild.update({

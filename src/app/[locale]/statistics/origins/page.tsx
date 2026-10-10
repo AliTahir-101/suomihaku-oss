@@ -211,21 +211,28 @@ export default async function Origins({
               <h2>
                 Top 10{" "}
                 {scope === "arrivals"
-                  ? "departure countries"
+                  ? "countries of previous residence"
                   : foreignOnly
                     ? "countries of birth outside Finland"
                     : "countries of birth"}
               </h2>
             </div>
             <p>
-              Unknown country: <strong>{display(data.unknown)}</strong>
+              {scope === "arrivals"
+                ? "Moves with unknown origin"
+                : "Residents with unknown birth country"}
+              : <strong>{display(data.unknown)}</strong>
               <br />
-              Total, all countries: <strong>{display(data.total)}</strong>
+              {scope === "arrivals"
+                ? "Total immigration moves"
+                : "Total residents (including Finland-born)"}
+              : <strong>{display(data.total)}</strong>
             </p>
           </div>
           <p>
-            Select a country to explore its trend and age profile. Continental
-            totals and unknown origins are excluded from the ranking.
+            Counts follow the selected area, year and age group. Select a
+            country to explore its trend and age profile. Continental totals and
+            unknown origins are excluded from the ranking.
             {data.missing > 0 &&
               ` ${data.missing} country values are unavailable and excluded.`}
           </p>

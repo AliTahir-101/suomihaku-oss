@@ -97,8 +97,10 @@ export async function verifyNationalPtv(db: PrismaClient) {
     resumed.buildId,
   );
   // A reordered page repeats 100 IDs; the second sweep must recover every missing ID.
-  let servicePass = 0;
+  let servicePass = 0,
+    overlapReads = 0;
   const overlapRead = async (e: Entity, page: number) => {
+    if (e === "service") overlapReads++;
     if (e === "service" && page === 1) servicePass++;
     return e === "service" && page === 2 && servicePass === 1
       ? { ...(await read(e, page)), items: services.slice(0, 100) }
@@ -113,6 +115,11 @@ export async function verifyNationalPtv(db: PrismaClient) {
       mode: "fixture",
       read: overlapRead,
     });
+  assert.equal(
+    overlapReads,
+    15,
+    "repair stops when all missing identities are recovered, then verifies source",
+  );
   assert.equal(repaired.buildId, resumed.buildId); // identical full capture no-ops
   assert.equal(
     await db.ptvEntity.count({

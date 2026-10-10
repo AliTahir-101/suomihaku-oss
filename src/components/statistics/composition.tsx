@@ -1,14 +1,19 @@
 "use client";
+import { ChartTooltip } from "./chart-tooltip";
 export function Composition({
   items,
   selected,
   onSelect,
   title,
+  context,
+  year,
 }: {
   items: Array<{ code: string; label: string; value: number | null }>;
   selected: string;
   onSelect: (code: string) => void;
   title: string;
+  context: string;
+  year: string;
 }) {
   if (items.some((i) => i.value === null))
     return (
@@ -22,60 +27,77 @@ export function Composition({
   let offset = 0;
   const active = items.find((i) => i.code === selected) ?? items[0];
   return (
-    <div className="composition">
-      <svg
-        viewBox="0 0 200 200"
-        role="group"
-        aria-label={
-          title + " composition; select a segment to change its trend"
-        }
-      >
-        {items.map((item, i) => {
-          const share = (item.value! / total) * 100,
-            start = offset;
-          offset += share;
-          return (
-            <circle
-              key={item.code}
-              cx="100"
-              cy="100"
-              r="70"
-              fill="none"
-              stroke={"var(--demographic-" + (i + 1) + ")"}
-              strokeWidth={item.code === selected ? 25 : 20}
-              pathLength="100"
-              strokeDasharray={share + " " + (100 - share)}
-              strokeDashoffset={-start}
-              transform="rotate(-90 100 100)"
-              tabIndex={0}
-              role="button"
-              aria-label={
-                item.label + ": " + item.value!.toFixed(2) + "%. Show trend"
-              }
-              aria-pressed={item.code === selected}
-              onClick={() => onSelect(item.code)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelect(item.code);
+    <ChartTooltip
+      describe={(code) => {
+        const item = items.find((item) => item.code === code)!;
+        return {
+          name: context,
+          metric: item.label,
+          year,
+          value: item.value!.toFixed(2) + "% of residents",
+        };
+      }}
+    >
+      <div className="composition">
+        <svg
+          viewBox="0 0 200 200"
+          role="group"
+          aria-label={
+            title + " composition; select a segment to change its trend"
+          }
+        >
+          {items.map((item, i) => {
+            const share = (item.value! / total) * 100,
+              start = offset;
+            offset += share;
+            return (
+              <circle
+                key={item.code}
+                data-point={item.code}
+                style={{ pointerEvents: "stroke" }}
+                cx="100"
+                cy="100"
+                r="70"
+                fill="none"
+                stroke={"var(--demographic-" + (i + 1) + ")"}
+                strokeWidth={item.code === selected ? 25 : 20}
+                pathLength="100"
+                strokeDasharray={share + " " + (100 - share)}
+                strokeDashoffset={-start}
+                transform="rotate(-90 100 100)"
+                tabIndex={0}
+                role="button"
+                aria-label={
+                  item.label + ": " + item.value!.toFixed(2) + "%. Show trend"
                 }
-              }}
-            >
-              <title>{item.label + ": " + item.value!.toFixed(2) + "%"}</title>
-            </circle>
-          );
-        })}
-        <text x="100" y="96" textAnchor="middle" className="composition-value">
-          {active.value!.toFixed(1)}%
-        </text>
-        <text x="100" y="118" textAnchor="middle">
-          {active.label}
-        </text>
-      </svg>
-      <p>
-        Select a ring segment to explore its trend. Exact source values appear
-        below; segment sizes use the rounded shares.
-      </p>
-    </div>
+                aria-pressed={item.code === selected}
+                onClick={() => onSelect(item.code)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelect(item.code);
+                  }
+                }}
+              />
+            );
+          })}
+          <text
+            x="100"
+            y="96"
+            textAnchor="middle"
+            className="composition-value"
+          >
+            {active.value!.toFixed(1)}%
+          </text>
+          <text x="100" y="118" textAnchor="middle">
+            {active.label}
+          </text>
+        </svg>
+        <p>
+          Select a ring segment to explore its trend. Exact source values appear
+          below; segment sizes use the rounded shares.
+        </p>
+      </div>
+    </ChartTooltip>
   );
 }

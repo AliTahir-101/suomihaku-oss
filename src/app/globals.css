@@ -1474,3 +1474,19 @@ td {
     width: 100%;
   }
 }
+
+.chart-interaction .map-tooltip {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.chart-interaction .trend-dot {
+  stroke: transparent;
+  stroke-width: 18px;
+  paint-order: stroke;
+  pointer-events: all;
+  cursor: crosshair;
+}
+.chart-interaction [data-point]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}

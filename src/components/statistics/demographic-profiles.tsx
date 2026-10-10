@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { ChartTooltip } from "./chart-tooltip";
 import { Composition } from "./composition";
 import {
   ageIndicators,
@@ -80,6 +81,8 @@ function Profile({
           )}
           <Composition
             title={title}
+            context={name}
+            year={year}
             selected={selected}
             onSelect={setSelected}
             items={items.map((item) => ({
@@ -164,52 +167,68 @@ function Profile({
             </select>
           </label>
           <h3>{groupName} over time</h3>
-          <svg
-            className="population-chart"
-            viewBox="0 0 560 195"
-            role="img"
-            aria-label={
-              groupName +
-              " share over time, from 0 to 100 percent. Exact values below."
-            }
+          <ChartTooltip
+            key={selected + area}
+            describe={(period) => ({
+              name,
+              metric: groupName,
+              year: period,
+              value:
+                shareText(
+                  points.find((p) => p.period === period)?.value ?? null,
+                  decimals,
+                ) + " of residents",
+            })}
           >
-            {[0, 50, 100].map((v) => (
-              <g key={v}>
-                <line
-                  className="chart-grid"
-                  x1="40"
-                  x2="530"
-                  y1={160 - v * 1.25}
-                  y2={160 - v * 1.25}
-                />
-                <text x="34" y={164 - v * 1.25} textAnchor="end">
-                  {v}%
-                </text>
-              </g>
-            ))}
-            {segments.map((d, i) => (
-              <path className="trend-line" d={d} key={i} />
-            ))}
-            {points.map((p, i) => (
-              <g key={p.period}>
-                {p.value !== null && (
-                  <circle
-                    className="trend-dot"
-                    r={p.period === year ? 5 : 3}
-                    cx={x(i)}
-                    cy={160 - p.value * 1.25}
-                  >
-                    <title>
-                      {p.period + ": " + shareText(p.value, decimals)}
-                    </title>
-                  </circle>
-                )}
-                <text x={x(i)} y="184" textAnchor="middle">
-                  {p.period}
-                </text>
-              </g>
-            ))}
-          </svg>
+            <svg
+              className="population-chart"
+              viewBox="0 0 560 195"
+              role="group"
+              aria-label={
+                groupName +
+                " share over time, from 0 to 100 percent. Exact values below."
+              }
+            >
+              {[0, 50, 100].map((v) => (
+                <g key={v}>
+                  <line
+                    className="chart-grid"
+                    x1="40"
+                    x2="530"
+                    y1={160 - v * 1.25}
+                    y2={160 - v * 1.25}
+                  />
+                  <text x="34" y={164 - v * 1.25} textAnchor="end">
+                    {v}%
+                  </text>
+                </g>
+              ))}
+              {segments.map((d, i) => (
+                <path className="trend-line" d={d} key={i} />
+              ))}
+              {points.map((p, i) => (
+                <g key={p.period}>
+                  {p.value !== null && (
+                    <circle
+                      data-point={p.period}
+                      tabIndex={0}
+                      role="img"
+                      aria-label={
+                        p.period + ": " + shareText(p.value, decimals)
+                      }
+                      className="trend-dot"
+                      r={p.period === year ? 5 : 3}
+                      cx={x(i)}
+                      cy={160 - p.value * 1.25}
+                    />
+                  )}
+                  <text x={x(i)} y="184" textAnchor="middle">
+                    {p.period}
+                  </text>
+                </g>
+              ))}
+            </svg>
+          </ChartTooltip>
           <details>
             <summary>{groupName}: exact trend values</summary>
             <table>

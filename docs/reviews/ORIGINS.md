@@ -27,3 +27,17 @@ No hosted runner or deployment; no municipality arrival-by-country-by-age claim.
 Fixture integrity: all 21 captured JSON files now use documented LF-normalized SHA-256 checks so Windows/Linux clones verify identically; 33 unit tests pass. Added a guarded read-only national PTV verifier for publication, relationship gaps, geographical queries and storage.
 
 Final source-definition review corrected arrivals from people to moves (including repeat moves by the same person). Age is age at the move. Resident views retain people units. Browser regressions check both labels. See the [source-definition note](../MIGRATION_ORIGINS.md). Latest-head CI is authoritative in [PR checks](https://github.com/AliTahir-101/suomihaku-app/pull/8/checks).
+
+
+## Label clarification — 11 October 2026
+Owner review correctly identified that “Unknown country: 117 / Total, all countries: 51,121” could be read as numbers of countries. These are observation values (moves), not category counts. The arrival labels now say “Moves with unknown origin” and “Total immigration moves”. Resident views explicitly say “Residents with unknown birth country” and “Total residents (including Finland-born)”. Values and source queries are unchanged. Country chart links and filter submissions now preserve scroll; desktop/mobile regressions passed in both local production Next and Cloudflare Worker runtimes.
+
+
+## Chart interaction review — 11 October 2026
+The municipality map, demographic rings and population/demographic trend points now share a styled tooltip. Native SVG title hover labels were removed. Details include place, reference year, measure and units; pointer hover, keyboard focus and touch activation are supported. Escape or an outside tap dismisses details. Trend markers have larger pointer hit areas. Accessible exact-value tables and the municipality selector remain available; the map does not add hundreds of keyboard stops.
+
+Origins now call the ranking “countries of previous residence” and explicitly state that counts follow the selected area, year and age group. Named language counts explain that they are residents with that registered mother tongue, and unavailable percentages no longer produce an incomplete sentence. Source values are unchanged.
+
+Validation: lint, TypeScript, 34 unit tests and 47-document checks passed. All 38 desktop/mobile browser tests passed against the rebuilt local Cloudflare Worker, including accessibility checks, no-JavaScript tables, scroll preservation and focus/hover/tap/Escape tooltip behavior. Browser review also confirmed the official arrivals values read “Moves with unknown origin: 117” and “Total immigration moves: 51,121”.
+
+Failures corrected before the passing rerun: an early test attempt could not connect during rebuild; SVG trend circles needed an explicit image role; removing a map tooltip under the pointer could immediately reopen it (now suppressed until re-entry or explicit activation). Local captured-mail test quotas were reset only for the test admin/local client; authentication policy was unchanged. National PTV verification is still running and PR #8 remains unmerged.

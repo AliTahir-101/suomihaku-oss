@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { ChartTooltip } from "./chart-tooltip";
 import { MapHover } from "./map-hover";
 import { NamedLanguages } from "./named-languages";
 import {
@@ -245,17 +246,7 @@ export function StatisticsDashboard({
                     a.code === code ? "municipality selected" : "municipality"
                   }
                   onClick={() => setCode(a.code)}
-                >
-                  <title>
-                    {a.name +
-                      ": " +
-                      (layer
-                        ? shareText(a.code)
-                        : metric === "growth"
-                          ? percent(areaGrowth(a.code))
-                          : count(indexed.get(a.code + ":" + year)))}
-                  </title>
-                </path>
+                ></path>
               ))}
             </svg>
           </MapHover>
@@ -338,49 +329,65 @@ export function StatisticsDashboard({
             </div>
           </div>
           <h3>Population over time</h3>
-          <svg
-            className="population-chart"
-            viewBox="0 0 570 235"
-            role="img"
-            aria-label={
-              name + " population trend. Exact values are in the table below."
-            }
+          <ChartTooltip
+            key={code}
+            describe={(period) => ({
+              name,
+              metric: "Population",
+              year: period,
+              value:
+                count(series.find((r) => r.period === period)?.value ?? null) +
+                " residents",
+            })}
           >
-            {[0, 0.5, 1].map((f) => (
-              <g key={f}>
-                <line
-                  x1="65"
-                  x2="540"
-                  y1={195 - f * 155}
-                  y2={195 - f * 155}
-                  className="chart-grid"
-                />
-                <text x="59" y={199 - f * 155} textAnchor="end">
-                  {Math.round(max * f).toLocaleString("en-GB")}
-                </text>
-              </g>
-            ))}
-            {segments.map((d, i) => (
-              <path key={i} d={d} className="trend-line" />
-            ))}
-            {series.map((r, i) => (
-              <g key={r.period}>
-                {r.value !== null && (
-                  <circle
-                    cx={chartX(i)}
-                    cy={chartY(r.value)}
-                    r={r.period === year ? 5 : 3}
-                    className="trend-dot"
-                  >
-                    <title>{r.period + ": " + count(r.value)}</title>
-                  </circle>
-                )}
-                <text x={chartX(i)} y="220" textAnchor="middle">
-                  {r.period}
-                </text>
-              </g>
-            ))}
-          </svg>
+            <svg
+              className="population-chart"
+              viewBox="0 0 570 235"
+              role="group"
+              aria-label={
+                name + " population trend. Exact values are in the table below."
+              }
+            >
+              {[0, 0.5, 1].map((f) => (
+                <g key={f}>
+                  <line
+                    x1="65"
+                    x2="540"
+                    y1={195 - f * 155}
+                    y2={195 - f * 155}
+                    className="chart-grid"
+                  />
+                  <text x="59" y={199 - f * 155} textAnchor="end">
+                    {Math.round(max * f).toLocaleString("en-GB")}
+                  </text>
+                </g>
+              ))}
+              {segments.map((d, i) => (
+                <path key={i} d={d} className="trend-line" />
+              ))}
+              {series.map((r, i) => (
+                <g key={r.period}>
+                  {r.value !== null && (
+                    <circle
+                      cx={chartX(i)}
+                      cy={chartY(r.value)}
+                      r={r.period === year ? 5 : 3}
+                      data-point={r.period}
+                      tabIndex={0}
+                      role="img"
+                      aria-label={
+                        r.period + ": " + count(r.value) + " residents"
+                      }
+                      className="trend-dot"
+                    />
+                  )}
+                  <text x={chartX(i)} y="220" textAnchor="middle">
+                    {r.period}
+                  </text>
+                </g>
+              ))}
+            </svg>
+          </ChartTooltip>
           <details open>
             <summary>Exact values for {name}</summary>
             <table>

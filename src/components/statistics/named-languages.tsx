@@ -76,16 +76,16 @@ export function NamedLanguages({
           <h3>
             {label} in {name}
           </h3>
+          <p>Residents with {label} as their registered mother tongue</p>
           <p className="population-number">
             {languageDisplay(snapshot, area, year, selected)}
           </p>
           <p>
             {languageShare(snapshot, area, year, selected) === null
-              ? "Share unavailable; percentage"
+              ? "Percentage unavailable"
               : languageShare(snapshot, area, year, selected)!.toFixed(2) +
-                "%"}{" "}
-            of residents. Population denominator comes from this same table and
-            year.
+                "% of residents"}
+            . Percentages use the population of the same area and year.
           </p>
           <div className="language-history">
             {snapshot.years.map((y) => {

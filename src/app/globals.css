@@ -1490,3 +1490,33 @@ td {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
+
+/* Details occupy their own space: never cover a municipality or data point. */
+.chart-detail-slot {
+  height: 112px;
+  margin-bottom: 12px;
+}
+.chart-detail-hint {
+  margin: 0;
+  padding: 16px;
+  color: var(--ink);
+  opacity: 0.7;
+  font-size: 0.8rem;
+}
+.chart-interaction .chart-tooltip-docked {
+  position: static;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  box-shadow: none;
+  align-content: center;
+}
+.chart-tooltip-docked::before {
+  display: none;
+}
+.chart-tooltip-docked b {
+  font-size: 1.1rem;
+}
+.chart-tooltip-docked strong {
+  font-size: 0.9rem;
+}

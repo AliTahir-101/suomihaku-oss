@@ -1,4 +1,5 @@
 "use client";
+import { ChartTooltip } from "./chart-tooltip";
 import { useState } from "react";
 import {
   namedLanguages,
@@ -87,32 +88,61 @@ export function NamedLanguages({
                 "% of residents"}
             . Percentages use the population of the same area and year.
           </p>
-          <div className="language-history">
-            {snapshot.years.map((y) => {
-              const share = languageShare(snapshot, area, y, selected),
-                status = languageCell(snapshot, area, y, selected)[1];
-              return (
-                <div key={y}>
-                  <span>{y}</span>
-                  <div className="demographic-track">
-                    <span
-                      style={{
-                        width: ((share ?? 0) / scaleMax) * 100 + "%",
-                        background: "var(--population-3)",
-                      }}
-                    />
-                  </div>
-                  <strong>
-                    {status === "suppressed"
-                      ? "Withheld"
-                      : share === null
-                        ? "Unavailable"
-                        : share.toFixed(2) + "%"}
-                  </strong>
-                </div>
-              );
+          <ChartTooltip
+            key={area + selected}
+            describe={(period) => ({
+              name,
+              metric: label + " registered mother tongue",
+              year: period,
+              value:
+                languageDisplay(snapshot, area, period, selected) +
+                (languageCell(snapshot, area, period, selected)[1] ===
+                "suppressed"
+                  ? " (confidential)"
+                  : languageShare(snapshot, area, period, selected) === null
+                    ? ""
+                    : " residents"),
             })}
-          </div>
+          >
+            <div className="language-history">
+              {snapshot.years.map((y) => {
+                const share = languageShare(snapshot, area, y, selected),
+                  status = languageCell(snapshot, area, y, selected)[1];
+                return (
+                  <div
+                    key={y}
+                    data-point={y}
+                    tabIndex={0}
+                    role="img"
+                    aria-label={
+                      label +
+                      ", " +
+                      y +
+                      ": " +
+                      languageDisplay(snapshot, area, y, selected)
+                    }
+                  >
+                    <span>{y}</span>
+                    <div className="demographic-track">
+                      <span
+                        style={{
+                          width: ((share ?? 0) / scaleMax) * 100 + "%",
+                          background: "var(--population-3)",
+                        }}
+                      />
+                    </div>
+                    <strong>
+                      {status === "suppressed"
+                        ? "Withheld"
+                        : share === null
+                          ? "Unavailable"
+                          : share.toFixed(2) + "%"}
+                    </strong>
+                  </div>
+                );
+              })}
+            </div>
+          </ChartTooltip>
           <p>
             Bars share a 0–{scaleMax}% scale for this language and area.
             Withheld values are never treated as zero.

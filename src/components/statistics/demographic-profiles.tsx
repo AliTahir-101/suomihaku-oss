@@ -90,36 +90,56 @@ function Profile({
               value: demographicShare(snapshot, area, year, item.code),
             }))}
           />
-          <div
-            className="demographic-bars"
-            role="img"
-            aria-label={
-              title +
-              " shares in " +
-              name +
-              ". Exact values follow in the table."
-            }
-          >
-            {items.map((item, i) => {
-              const value = demographicShare(snapshot, area, year, item.code);
-              return (
-                <div key={item.code} className="demographic-bar-row">
-                  <div>
-                    <span>{item.label}</span>
-                    <strong>{shareText(value, decimals)}</strong>
-                  </div>
-                  <div className="demographic-track">
-                    <span
-                      style={{
-                        width: (value ?? 0) + "%",
-                        background: "var(--demographic-" + (i + 1) + ")",
-                      }}
-                    />
-                  </div>
-                </div>
-              );
+          <ChartTooltip
+            describe={(code) => ({
+              name,
+              metric: items.find((item) => item.code === code)!.label,
+              year,
+              value:
+                shareText(
+                  demographicShare(snapshot, area, year, code),
+                  decimals,
+                ) + " of residents",
             })}
-          </div>
+          >
+            <div
+              className="demographic-bars"
+              role="group"
+              aria-label={
+                title +
+                " shares in " +
+                name +
+                ". Exact values follow in the table."
+              }
+            >
+              {items.map((item, i) => {
+                const value = demographicShare(snapshot, area, year, item.code);
+                return (
+                  <div
+                    key={item.code}
+                    className="demographic-bar-row"
+                    data-point={item.code}
+                    tabIndex={0}
+                    role="img"
+                    aria-label={item.label + ": " + shareText(value, decimals)}
+                  >
+                    <div>
+                      <span>{item.label}</span>
+                      <strong>{shareText(value, decimals)}</strong>
+                    </div>
+                    <div className="demographic-track">
+                      <span
+                        style={{
+                          width: (value ?? 0) + "%",
+                          background: "var(--demographic-" + (i + 1) + ")",
+                        }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </ChartTooltip>
           <table>
             <caption>
               {title} · {name} · {year}

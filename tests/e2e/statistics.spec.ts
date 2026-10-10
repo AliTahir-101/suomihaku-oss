@@ -170,3 +170,59 @@ test("chart details support focus, hover, tap and dismissal without native hover
     .click();
   await expect(page.getByRole("tooltip")).toHaveCount(0);
 });
+
+test("map and line details stay outside the plot; bars expose details", async ({
+  page,
+}, info) => {
+  await page.goto("/en/statistics");
+  await expect(
+    page.getByRole("combobox", { name: "Appearance", exact: true }),
+  ).toBeEnabled();
+  const map = page.getByRole("region", {
+    name: "Municipality map",
+    exact: true,
+  });
+  const municipality = map.locator('[data-area="KU148"]');
+  await municipality.click();
+  await expect(map.getByRole("tooltip")).toContainText("Inari");
+  const tip = await map.getByRole("tooltip").boundingBox();
+  const plot = await map.locator("svg").boundingBox();
+  expect(tip!.y + tip!.height).toBeLessThanOrEqual(plot!.y);
+  await map.locator('[data-area="KU091"]').click();
+  await expect(page.getByLabel("Municipality", { exact: true })).toHaveValue(
+    "KU091",
+  );
+  const area = page.getByRole("region", { name: "Selected area statistics" });
+  await area.locator(".trend-dot").last().focus();
+  // Read both rectangles in one frame: mobile focus can scroll between awaits.
+  const gap = await area.evaluate((element) => {
+    const tip = element
+      .querySelector('[role="tooltip"]')!
+      .getBoundingClientRect();
+    const plot = element.querySelector("svg")!.getBoundingClientRect();
+    return plot.top - tip.bottom;
+  });
+  expect(gap).toBeGreaterThanOrEqual(0);
+  const languages = page.getByRole("region", {
+    name: "Named mother tongues",
+    exact: true,
+  });
+  const bar = languages.locator(".language-history [data-point]").last();
+  if (info.project.name === "mobile") await bar.tap();
+  else await bar.hover();
+  await expect(languages.getByRole("tooltip")).toContainText("Urdu");
+  await expect(languages.getByRole("tooltip")).toContainText("1,883 residents");
+  await bar.focus();
+  await page.keyboard.press("Escape");
+  await expect(languages.getByRole("tooltip")).toHaveCount(0);
+  await page.goto("/en/statistics/origins");
+  const rank = page.locator(".origin-bars [data-point]").first();
+  await rank.focus();
+  await expect(page.getByRole("tooltip")).toContainText("moves");
+  await page.locator(".origin-trend [data-point]").last().focus();
+  await expect(
+    page
+      .getByRole("region", { name: "Selected country trend" })
+      .getByRole("tooltip"),
+  ).toContainText("2025");
+});

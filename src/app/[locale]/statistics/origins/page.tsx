@@ -1,3 +1,4 @@
+import { ChartTooltip } from "@/components/statistics/chart-tooltip";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Form from "next/form";
@@ -241,31 +242,49 @@ export default async function Origins({
               aria-label="Top ten origin countries"
               className="origin-panel"
             >
-              <ol className="origin-bars">
-                {data.top.map((r, i) => (
-                  <li key={r.code}>
-                    <Link
-                      href={countryLink(r.code)}
-                      scroll={false}
-                      aria-current={
-                        data.chosen?.code === r.code ? "true" : undefined
-                      }
-                    >
-                      <span className="origin-bar-label">
-                        <span>
-                          {i + 1}. {r.label}
+              <ChartTooltip
+                key={scope + year + areaCode + ageCode}
+                details={Object.fromEntries(
+                  data.top.map((r) => [
+                    r.code,
+                    {
+                      name: r.label,
+                      metric: label + " · " + unitLabel,
+                      year,
+                      value: display(r.value) + " " + unitLabel.toLowerCase(),
+                    },
+                  ]),
+                )}
+              >
+                <ol className="origin-bars">
+                  {data.top.map((r, i) => (
+                    <li key={r.code}>
+                      <Link
+                        data-point={r.code}
+                        href={countryLink(r.code)}
+                        scroll={false}
+                        aria-current={
+                          data.chosen?.code === r.code ? "true" : undefined
+                        }
+                      >
+                        <span className="origin-bar-label">
+                          <span>
+                            {i + 1}. {r.label}
+                          </span>
+                          <strong>{display(r.value)}</strong>
                         </span>
-                        <strong>{display(r.value)}</strong>
-                      </span>
-                      <span className="origin-track" aria-hidden="true">
-                        <span
-                          style={{ width: `${(100 * (r.value ?? 0)) / max}%` }}
-                        />
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
+                        <span className="origin-track" aria-hidden="true">
+                          <span
+                            style={{
+                              width: `${(100 * (r.value ?? 0)) / max}%`,
+                            }}
+                          />
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </ChartTooltip>
               <details>
                 <summary>All published country values</summary>
                 <table>
@@ -300,31 +319,58 @@ export default async function Origins({
               <p className="eyebrow">ONE COUNTRY THROUGH TIME</p>
               <h2>{data.chosen?.label ?? "No country values available"}</h2>
               <p>2020–2025 · same area and age selection</p>
-              <div className="origin-trend">
-                {data.trends.map((t) => (
-                  <div key={t.period}>
-                    <strong>{display(t.value)}</strong>
-                    <span
-                      className="origin-column"
-                      aria-hidden="true"
-                      style={{
-                        height:
-                          t.value === null || t.value === 0
-                            ? 0
-                            : Math.max(
-                                2,
-                                (110 * t.value) /
-                                  Math.max(
-                                    1,
-                                    ...data.trends.map((p) => p.value ?? 0),
-                                  ),
-                              ),
-                      }}
-                    />
-                    <span>{t.period}</span>
-                  </div>
-                ))}
-              </div>
+              <ChartTooltip
+                key={data.chosen?.code}
+                details={Object.fromEntries(
+                  data.trends.map((t) => [
+                    t.period,
+                    {
+                      name: data.chosen?.label ?? "Country",
+                      metric: label,
+                      year: t.period,
+                      value: display(t.value) + " " + unitLabel.toLowerCase(),
+                    },
+                  ]),
+                )}
+              >
+                <div className="origin-trend">
+                  {data.trends.map((t) => (
+                    <div
+                      key={t.period}
+                      data-point={t.period}
+                      tabIndex={0}
+                      role="img"
+                      aria-label={
+                        t.period +
+                        ": " +
+                        display(t.value) +
+                        " " +
+                        unitLabel.toLowerCase()
+                      }
+                    >
+                      <strong>{display(t.value)}</strong>
+                      <span
+                        className="origin-column"
+                        aria-hidden="true"
+                        style={{
+                          height:
+                            t.value === null || t.value === 0
+                              ? 0
+                              : Math.max(
+                                  2,
+                                  (110 * t.value) /
+                                    Math.max(
+                                      1,
+                                      ...data.trends.map((p) => p.value ?? 0),
+                                    ),
+                                ),
+                        }}
+                      />
+                      <span>{t.period}</span>
+                    </div>
+                  ))}
+                </div>
+              </ChartTooltip>
               <table>
                 <caption>Exact yearly values and source revisions</caption>
                 <thead>

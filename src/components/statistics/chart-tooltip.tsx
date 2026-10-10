@@ -5,10 +5,14 @@ type Detail = { name: string; metric: string; value: string; year: string };
 export function ChartTooltip({
   children,
   describe,
+  details,
+  floating = false,
   selector = "[data-point]",
 }: {
   children: ReactNode;
-  describe: (code: string) => Detail;
+  describe?: (code: string) => Detail;
+  details?: Record<string, Detail>;
+  floating?: boolean;
   selector?: string;
 }) {
   const id = useId();
@@ -65,7 +69,9 @@ export function ChartTooltip({
       ),
     });
   }
-  const detail = active ? describe(active.code) : null;
+  const detail = active
+    ? (describe?.(active.code) ?? details?.[active.code])
+    : null;
   return (
     <div
       ref={root}
@@ -83,21 +89,31 @@ export function ChartTooltip({
       }}
       onClick={(event) => show(event.target, true)}
     >
-      {children}
-      {active && detail && (
-        <div
-          id={id}
-          role="tooltip"
-          className="map-tooltip"
-          style={{ left: active.x, top: active.y }}
-        >
-          <strong>{detail.name}</strong>
-          <span>
-            {detail.metric} · {detail.year}
-          </span>
-          <b>{detail.value}</b>
-        </div>
-      )}
+      {floating && children}
+      <div className={floating ? undefined : "chart-detail-slot"}>
+        {!floating && !active && (
+          <p className="chart-detail-hint">
+            Hover, tap or focus a chart value to see details.
+          </p>
+        )}
+        {active && detail && (
+          <div
+            id={id}
+            role="tooltip"
+            className={
+              floating ? "map-tooltip" : "map-tooltip chart-tooltip-docked"
+            }
+            style={floating ? { left: active.x, top: active.y } : undefined}
+          >
+            <strong>{detail.name}</strong>
+            <span>
+              {detail.metric} · {detail.year}
+            </span>
+            <b>{detail.value}</b>
+          </div>
+        )}
+      </div>
+      {!floating && children}
     </div>
   );
 }

@@ -28,6 +28,7 @@ export function Composition({
   const active = items.find((i) => i.code === selected) ?? items[0];
   return (
     <ChartTooltip
+      floating
       describe={(code) => {
         const item = items.find((item) => item.code === code)!;
         return {

@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import manifest from "../fixtures/statfin/origins/manifest.json";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { originFixture } from "../../src/lib/statistics/origin-fixtures";
@@ -106,4 +109,18 @@ void test("published 2025 national source cells match the reviewed official tota
     "2025",
   );
   assert.equal(get(municipal.rows, "586"), get(residents.rows, "586"));
+});
+
+void test("origin capture hashes remain reproducible across Windows and Linux", async () => {
+  for (const [name, expected] of Object.entries(manifest.files)) {
+    const text = await readFile(
+      new URL(`../fixtures/statfin/origins/${name}`, import.meta.url),
+      "utf8",
+    );
+    assert.equal(
+      createHash("sha256").update(text.replace(/\r\n/g, "\n")).digest("hex"),
+      expected,
+      name,
+    );
+  }
 });

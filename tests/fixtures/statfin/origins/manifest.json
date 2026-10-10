@@ -10,20 +10,21 @@
     "arrivals-2023.json": "052d839d4e3a3b3928697fe35e1a1ff1edcde7bfacb89fb4e99af1fd5a90aab4",
     "arrivals-2024.json": "4c7d4a09706b0c2ca150571f997527b354e189d65ce8229fa4a7d27865b2be0e",
     "arrivals-2025.json": "e9f1516ed12be0b82150186fd94ce0f17749146ecf1280e7bf18c9037652618c",
-    "arrivals-metadata.json": "fa338f8b22294b2ac7e93d0b83406859d17a088a2b6e42202329fec5193f852d",
+    "arrivals-metadata.json": "1ef742bddf770cd49676bcdc0f342f9bf978d7be03fd3cd20a4185b2df03684b",
     "birth-municipalities-2020.json": "f34a4717ac526d57da194474e5d866ceb679153aa780b780f7c7793a07b207df",
     "birth-municipalities-2021.json": "b0fd8e7017b3bf9d74558eda3370aab335f6e6a2c9696407db599b1829ad2377",
     "birth-municipalities-2022.json": "4f203c952ec47a052d9388a3d6da8aa7c8331f15f033039cf1eef1eb51997af0",
     "birth-municipalities-2023.json": "cbc19c28271b280b5c40c0fa0fff9a91e73926e1d999b9de1fe44b9cce9297b9",
     "birth-municipalities-2024.json": "9261c58d356da5be4024fc732ec90ac9b586f1c4acea161be9324a4ba8899532",
     "birth-municipalities-2025.json": "76ad1717c14e6ba2b85be3dec753009c55b35ad8c0604d9bbfb85cef28698da5",
-    "birth-municipalities-metadata.json": "051f602799c5e527a5dae7f0fbf60a08d170cdaaa6127c5a179c24c4e5616a01",
+    "birth-municipalities-metadata.json": "1e76020447d473aa39e19d53e7dc7b7bddabd08e5b4d074e974d5de9e03a107c",
     "birth-regions-2020.json": "be171ca0b7df5b388d19cff0f1a1a942961070e1ab6298d55643de3f4240aef9",
     "birth-regions-2021.json": "48e945937d2e0056c880b3fa062b94b2b6ccdc32fd8b1a925d7b18f5e3675d29",
     "birth-regions-2022.json": "2921fd185cb264334f46b3aa835119453e72222de8fd86ef8f2d48b3de84dffc",
     "birth-regions-2023.json": "2927d32a4186cd33058fd309a20608a6c91328f557d83ae7b6b3a6e55e2208f2",
     "birth-regions-2024.json": "eeac8dd9d0ee89db44f9c081052f1a441e84af5d6d49ceca87922a2abd680a96",
     "birth-regions-2025.json": "50fff141dbf5cafdd07387b9423d513a12426f568ee4816d8ffea2ef7ae77e0d",
-    "birth-regions-metadata.json": "5d858f94d178666748d41e8fc922cec7918b66367ffe3336d7257cca5783468b"
-  }
+    "birth-regions-metadata.json": "227eee9a90b9f4d70dd2fb90444413f940a5df9ce746ac16c4d0436dfbe60acc"
+  },
+  "hashPolicy": "SHA-256 of UTF-8 fixture bytes after CRLF-to-LF normalization; matches repository text normalization."
 }

@@ -34,11 +34,23 @@ export default async function AdminPage() {
     catalogues: await db.serviceCatalogue.findMany({
       include: { currentVersion: true },
     }),
+    originDatasets: await db.statisticDataset.findMany({
+      where: { key: { startsWith: "origins-" } },
+      orderBy: { key: "asc" },
+      select: {
+        key: true,
+        lastCheckedAt: true,
+        currentVersion: {
+          select: { id: true, sourceUpdatedAt: true, retrievedAt: true },
+        },
+      },
+    }),
     syncs: await db.statisticSync.findMany({
       orderBy: { startedAt: "desc" },
       take: 10,
     }),
     datasets: await db.statisticDataset.findMany({
+      where: { NOT: { key: { startsWith: "origins-" } } },
       include: {
         currentVersion: {
           include: {
@@ -194,7 +206,26 @@ export default async function AdminPage() {
           {c.currentVersionId ?? "None"}
         </p>
       ))}
-      <h2>Published snapshots</h2>
+      <h2>Origin snapshots</h2>
+      <p>
+        <a className="text-link" href="/en/statistics/origins">
+          Explore arrivals and countries of birth
+        </a>
+        . Annual snapshots are listed independently; source revision dates can
+        differ.
+      </p>
+      <ul>
+        {data.originDatasets.map((dataset) => (
+          <li key={dataset.key}>
+            {dataset.key} · Last checked:{" "}
+            {dataset.lastCheckedAt?.toISOString() ?? "Never"} · Source updated:{" "}
+            {dataset.currentVersion?.sourceUpdatedAt.toISOString() ??
+              "Not published"}{" "}
+            · Version: {dataset.currentVersion?.id ?? "None"}
+          </li>
+        ))}
+      </ul>
+      <h2>Published population snapshots</h2>
       <p>
         Source:{" "}
         <a

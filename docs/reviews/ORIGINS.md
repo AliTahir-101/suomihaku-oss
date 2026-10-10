@@ -18,8 +18,10 @@ Annual source snapshots publish independently under the existing provider/job le
 - An editing encoding failure truncated the statistics page. Restored its tracked content and reapplied the small link change in UTF-8; typecheck and browser navigation passed.
 - Initial origin import rejected the new measure under an older database constraint. Added migration 011; no applied migrations were edited.
 - Browser tests exposed ambiguous implicit select labels. Added explicit accessible names; filters and no-JavaScript tests passed.
-- Full-data admin preview loaded excessive country/age rows. Bounded previews to total-country/all-age cells; the desktop admin flow then passed.
+- Full-data admin preview loaded excessive country/age rows. An initial total-country/all-age filter passed Next testing but still hit the three-second database statement limit in the local Worker with both source modes loaded. Origin admin summaries now read snapshot metadata only; selected public charts retain scoped observation queries. Worker rerun pending.
 - Concurrent desktop/mobile admin tests raced on the same captured sign-in token. Mobile now depends on desktop, retaining parallel independent tests. Local captured-mail test quotas were cleared only for the test admin and local client before the successful complete rerun. Authentication limits were not relaxed.
 
 ## Limits
 No hosted runner or deployment; no municipality arrival-by-country-by-age claim. Historical country categories are not merged. Annual publication is atomic per year, not one transaction across the entire history. The reviewed window remains fixed to 2020–2025. Storage/retention and cloud capacity require measurement before enabling recurring jobs. PTV full-capture verification is tracked separately.
+
+Fixture integrity: all 21 captured JSON files now use documented LF-normalized SHA-256 checks so Windows/Linux clones verify identically; 33 unit tests pass. Added a guarded read-only national PTV verifier for publication, relationship gaps, geographical queries and storage.

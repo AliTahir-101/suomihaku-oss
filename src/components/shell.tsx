@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeControl } from "./theme-control";
 import type { ReactNode } from "react";
 import { Navigation } from "./navigation";
 import { copy, type Locale } from "@/lib/i18n";
@@ -56,6 +57,10 @@ export function Shell({
           <p>{copy.footer}</p>
         </div>
         <div className="footer-meta">
+          <ThemeControl />
+          <p>
+            <Link href={`/${locale}/signin`}>Business sign-in</Link>
+          </p>
           <Link href={`/${locale}/about`}>About & source principles</Link>
           <p>Independent project · Not a government service</p>
         </div>

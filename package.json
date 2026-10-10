@@ -19,13 +19,19 @@
     "db:generate": "prisma generate",
     "db:migrate:local": "tsx scripts/migrate-local.ts",
     "local:setup": "node scripts/setup-local.mjs",
-    "check:docs": "node scripts/check-docs.mjs"
+    "check:docs": "node scripts/check-docs.mjs",
+    "jobs:tick": "tsx scripts/jobs.ts",
+    "jobs:work": "tsx scripts/jobs.ts --watch",
+    "stats:import": "tsx scripts/statistics.ts",
+    "email:smoke": "tsx scripts/email-smoke.ts"
   },
   "dependencies": {
+    "@auth/prisma-adapter": "2.11.3",
     "@opennextjs/cloudflare": "1.20.10",
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
     "next": "16.3.8",
+    "next-auth": "5.0.0-beta.32",
     "pg": "8.23.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",

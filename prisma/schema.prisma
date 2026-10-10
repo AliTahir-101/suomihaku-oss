@@ -13,3 +13,169 @@ model AppMetadata {
   value     String
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 }
+
+model User {
+  id            String    @id @default(uuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime? @db.Timestamptz(3)
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+}
+
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime @db.Timestamptz(3)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expires])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime @db.Timestamptz(3)
+
+  @@unique([identifier, token])
+  @@index([expires])
+}
+
+model RateBucket {
+  key     String   @id
+  count   Int
+  expires DateTime @db.Timestamptz(3)
+
+  @@index([expires])
+}
+
+model CapturedEmail {
+  id        String   @id @default(uuid())
+  recipient String
+  subject   String
+  link      String
+  expires   DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([expires])
+}
+
+model JobSchedule {
+  sourceMode    String   @default("fixture")
+  key           String   @id
+  enabled       Boolean  @default(false)
+  intervalHours Int      @default(168)
+  nextRunAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+  revision      Int      @default(0)
+  runs          JobRun[]
+}
+
+model JobRun {
+  sourceMode  String      @default("fixture")
+  id          String      @id @default(uuid())
+  jobKey      String
+  schedule    JobSchedule @relation(fields: [jobKey], references: [key])
+  status      String      @default("queued")
+  requestedBy String
+  createdAt   DateTime    @default(now()) @db.Timestamptz(3)
+  startedAt   DateTime?   @db.Timestamptz(3)
+  finishedAt  DateTime?   @db.Timestamptz(3)
+  leaseUntil  DateTime?   @db.Timestamptz(3)
+  claimToken  String?
+  result      Json?
+  errorCode   String?
+
+  @@index([jobKey, status])
+  @@index([status, createdAt])
+}
+
+model AuditEvent {
+  id        String   @id @default(uuid())
+  actorId   String
+  action    String
+  target    String
+  detail    Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
+model StatisticDataset {
+  key              String             @id
+  currentVersionId String?            @unique
+  currentVersion   StatisticVersion?  @relation("Current", fields: [currentVersionId], references: [id])
+  versions         StatisticVersion[] @relation("History")
+  lastCheckedAt    DateTime?          @db.Timestamptz(3)
+}
+
+model StatisticVersion {
+  id              String                 @id @default(uuid())
+  datasetKey      String
+  dataset         StatisticDataset       @relation("History", fields: [datasetKey], references: [key])
+  currentFor      StatisticDataset?      @relation("Current")
+  contentHash     String
+  sourceMode      String
+  sourceUpdatedAt DateTime               @db.Timestamptz(3)
+  retrievedAt     DateTime               @db.Timestamptz(3)
+  publishedAt     DateTime               @default(now()) @db.Timestamptz(3)
+  metadata        Json
+  observations    StatisticObservation[]
+
+  @@unique([datasetKey, contentHash])
+}
+
+model StatisticObservation {
+  versionId  String
+  version    StatisticVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  period     String
+  coordinate String
+  value      Decimal?         @db.Decimal(20, 0)
+  status     String
+
+  @@id([versionId, coordinate])
+  @@unique([versionId, period])
+}
+
+model StatisticSync {
+  id         String    @id @default(uuid())
+  datasetKey String
+  sourceMode String
+  status     String
+  startedAt  DateTime  @default(now()) @db.Timestamptz(3)
+  finishedAt DateTime? @db.Timestamptz(3)
+  errorCode  String?
+  versionId  String?
+
+  @@index([datasetKey, startedAt])
+}
+
+model ProviderLease {
+  key        String   @id
+  token      String?
+  expiresAt  DateTime @default(now()) @db.Timestamptz(3)
+  nextCallAt DateTime @default(now()) @db.Timestamptz(3)
+}

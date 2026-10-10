@@ -1,0 +1,186 @@
+import type { PrismaClient } from "@prisma/client";
+import { randomUUID } from "node:crypto";
+import population from "../../tests/fixtures/statfin/population-2020-2025.json";
+import { importJob, type SourceMode } from "./statistics/catalogue";
+import { importPopulation } from "./statistics/import";
+import { decode } from "./statistics/jsonstat";
+export const populationJob = "statfin-population-validate";
+export const jobKeys = [populationJob, importJob];
+function checkJob(key: string) {
+  if (!jobKeys.includes(key)) throw new Error("Unknown job");
+}
+export async function queueJob(
+  db: PrismaClient,
+  actorId: string,
+  scheduled = false,
+  jobKey = populationJob,
+  mode?: SourceMode,
+) {
+  checkJob(jobKey);
+  if (mode !== undefined && mode !== "fixture" && mode !== "live")
+    throw new Error("Invalid mode");
+  return db.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<
+      Array<{
+        key: string;
+        enabled: boolean;
+        nextRunAt: Date;
+        intervalHours: number;
+        sourceMode: string;
+      }>
+    >`SELECT * FROM "JobSchedule" WHERE "key"=${jobKey} FOR UPDATE`;
+    const schedule = rows[0];
+    if (!schedule) throw new Error("Unknown job");
+    if (scheduled && (!schedule.enabled || schedule.nextRunAt > new Date()))
+      return null;
+    const active = await tx.jobRun.findFirst({
+      where: { jobKey, status: { in: ["queued", "running"] } },
+    });
+
+    const sourceMode =
+      jobKey === populationJob ? "fixture" : (mode ?? schedule.sourceMode);
+    if (active) {
+      if (!scheduled && active.sourceMode !== sourceMode)
+        throw new Error("Active job has a different source mode");
+      return active.id;
+    }
+    const run = await tx.jobRun.create({
+      data: { jobKey, requestedBy: actorId, sourceMode },
+    });
+    if (scheduled)
+      await tx.jobSchedule.update({
+        where: { key: jobKey },
+        data: {
+          nextRunAt: new Date(Date.now() + schedule.intervalHours * 3600000),
+        },
+      });
+    await tx.auditEvent.create({
+      data: {
+        actorId,
+        action: "job.queued",
+        target: run.id,
+        detail: { jobKey, scheduled, sourceMode },
+      },
+    });
+    return run.id;
+  });
+}
+export async function configureJob(
+  db: PrismaClient,
+  actorId: string,
+  input: {
+    enabled: boolean;
+    intervalHours: number;
+    revision: number;
+    sourceMode?: SourceMode;
+  },
+  jobKey = populationJob,
+) {
+  checkJob(jobKey);
+  if (
+    typeof input.enabled !== "boolean" ||
+    ![24, 168, 720].includes(input.intervalHours) ||
+    !Number.isInteger(input.revision) ||
+    (input.sourceMode !== undefined &&
+      !["fixture", "live"].includes(input.sourceMode))
+  )
+    throw new Error("Invalid schedule");
+  return db.$transaction(async (tx) => {
+    const result = await tx.jobSchedule.updateMany({
+      where: { key: jobKey, revision: input.revision },
+      data: {
+        enabled: input.enabled,
+        intervalHours: input.intervalHours,
+        sourceMode:
+          jobKey === populationJob
+            ? "fixture"
+            : (input.sourceMode ?? "fixture"),
+        nextRunAt: new Date(Date.now() + input.intervalHours * 3600000),
+        revision: { increment: 1 },
+      },
+    });
+    if (result.count !== 1) throw new Error("Schedule changed; reload");
+    await tx.auditEvent.create({
+      data: {
+        actorId,
+        action: "job.schedule_changed",
+        target: jobKey,
+        detail: { ...input },
+      },
+    });
+  });
+}
+export function validatePopulationFixture() {
+  const result = decode(population, [
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+  ]);
+  return {
+    kind: "fixture-validation",
+    cells: result.rows.length,
+    latestPeriod: "2025",
+    published: false,
+  };
+}
+export async function runJobTick(db: PrismaClient) {
+  await db.jobRun.updateMany({
+    where: { status: "running", leaseUntil: { lt: new Date() } },
+    data: {
+      status: "failed",
+      errorCode: "LEASE_EXPIRED",
+      finishedAt: new Date(),
+      claimToken: null,
+    },
+  });
+  for (const key of jobKeys) await queueJob(db, "scheduler", true, key);
+  const claim = randomUUID();
+  const rows = await db.$queryRaw<
+    Array<{ id: string; jobKey: string; sourceMode: SourceMode }>
+  >`
+    UPDATE "JobRun" SET "status"='running',"startedAt"=NOW(),"leaseUntil"=NOW()+INTERVAL '3 minutes',"claimToken"=${claim}
+    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${populationJob},${importJob})
+    ORDER BY "createdAt" FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING "id","jobKey","sourceMode"`;
+  const run = rows[0];
+  if (!run) return false;
+  try {
+    const result =
+      run.jobKey === populationJob
+        ? validatePopulationFixture()
+        : await importPopulation(db, {
+            mode: run.sourceMode,
+            job: { id: run.id, claim },
+          });
+    await db.jobRun.updateMany({
+      where: {
+        id: run.id,
+        status: "running",
+        claimToken: claim,
+        leaseUntil: { gt: new Date() },
+      },
+      data: {
+        status: "succeeded",
+        result,
+        finishedAt: new Date(),
+        leaseUntil: null,
+        claimToken: null,
+      },
+    });
+  } catch {
+    await db.jobRun.updateMany({
+      where: { id: run.id, status: "running", claimToken: claim },
+      data: {
+        status: "failed",
+        errorCode:
+          run.jobKey === populationJob ? "VALIDATION_FAILED" : "IMPORT_FAILED",
+        finishedAt: new Date(),
+        leaseUntil: null,
+        claimToken: null,
+      },
+    });
+  }
+  return true;
+}

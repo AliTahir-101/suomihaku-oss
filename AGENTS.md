@@ -2,6 +2,7 @@
 
 Read README.md, docs/STATUS.md, docs/BUILD_ROADMAP.md and the assigned milestone first.
 
+- Self-validate each PR, then request owner review before merging. Approval of one PR does not authorize merging later PRs.
 - Implement only the requested milestone. At completion, produce evidence and stop for owner review.
 - Target Next.js App Router/React/TypeScript/Tailwind on Cloudflare Workers through standard Next.js/OpenNext with Linux/Docker builds; Prisma owns the new Postgres schema; Neon is the managed database. Auth.js patterns, Stripe and R2 follow at their milestones.
 - Read docs/CLOUDFLARE_COMPATIBILITY.md before platform changes. Vercel is a fallback; no automatic vinext migration. Exclude experiments/ from root compilation, tests and deployment.

@@ -19,11 +19,8 @@ Scheduling uses source release metadata where available; otherwise conservative 
 
 ## First: StatFin population slice (M2)
 
-Choose actual table and filters after examining current metadata; no hardcoded guessed table ID in this handoff.
-Store dimension codes/labels, unit, period, observation status, publication/revision metadata and selected values. Read through getStatistic(indicator, geography, period), validating all three against an allowlisted catalogue.
-Chart displays latest published reference period; never label it real-time population. No embeddings of numerical cubes. Calculations happen deterministically; record definitions and denominators.
+The first table, dimensions, source values and limits have now been inspected. Follow [the statistics integration plan](STATISTICS_PLAN.md) and [the population specification](integrations/STATFIN_POPULATION.md). This is captured evidence, not a working importer. Numerical statistics use deterministic queries and calculations, not embeddings.
 
-Rate documentation conflicts: older prose says 30/10 seconds while the supplied research quotes configuration 40/60 seconds and 120,000 values. A browser config fetch returned a catalogue, so the number was not independently confirmed. Verify the exact endpoint at implementation. Proposed conservative starting cap: 1 request per 3 seconds, one importer at a time, <=10,000 cells/request, strict run limits; lower these if provider config requires. Shared across jobs, not per visitor.
 Tests: dimension order permutation, decimal/zero/missing/suppressed, revisions to old periods, region boundary changes, metadata schema change, pagination/slicing, duplicate run and incomplete publication.
 Use licence/attribution from the exact dataset, including source, table and date.
 

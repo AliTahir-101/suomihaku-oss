@@ -1,0 +1,53 @@
+import { boundedBody } from "../auth-policy";
+import { endpoint } from "./catalogue";
+export function transport(
+  reserve: () => Promise<void>,
+  deadline: number,
+  fetcher: typeof fetch = fetch,
+) {
+  let requests = 0;
+  return async (query?: unknown): Promise<unknown> => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (++requests > 12 || Date.now() >= deadline)
+        throw new Error("RUN_BUDGET");
+      await reserve();
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) throw new Error("RUN_BUDGET");
+      let response: Response;
+      try {
+        response = await fetcher(endpoint, {
+          method: query ? "POST" : "GET",
+          redirect: "error",
+          cache: "no-store",
+          headers: query ? { "Content-Type": "application/json" } : undefined,
+          body: query ? JSON.stringify(query) : undefined,
+          signal: AbortSignal.timeout(Math.min(15000, remaining)),
+        });
+      } catch {
+        if (attempt === 2) throw new Error("SOURCE_NETWORK");
+        continue;
+      }
+      if (response.ok)
+        return JSON.parse(
+          await boundedBody(response, 2 * 1024 * 1024),
+        ) as unknown;
+      const retry = response.headers.get("retry-after");
+      await response.body?.cancel();
+      if (response.status !== 429 && response.status < 500)
+        throw new Error("SOURCE_HTTP");
+      if (attempt === 2) throw new Error("SOURCE_RETRY_EXHAUSTED");
+      const delay = retry
+        ? /^\d+$/.test(retry)
+          ? Number(retry) * 1000
+          : Date.parse(retry) - Date.now()
+        : 1000 * (attempt + 1) + Math.floor(Math.random() * 250);
+      if (
+        !Number.isFinite(delay) ||
+        Date.now() + Math.max(0, delay) >= deadline
+      )
+        throw new Error("SOURCE_DEFERRED");
+      await new Promise((resolve) => setTimeout(resolve, Math.max(0, delay)));
+    }
+    throw new Error("SOURCE_RETRY_EXHAUSTED");
+  };
+}

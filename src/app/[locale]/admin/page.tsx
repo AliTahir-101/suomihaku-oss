@@ -1,0 +1,169 @@
+import { notFound, redirect } from "next/navigation";
+import { currentIdentity } from "@/lib/auth";
+import { withDatabase } from "@/lib/db";
+import { JobControls } from "@/components/job-controls";
+import { populationJob, jobKeys } from "@/lib/jobs";
+export default async function AdminPage() {
+  const user = await currentIdentity();
+  if (!user) redirect("/en/signin");
+  if (!user.admin) notFound();
+  const data = await withDatabase(async (db) => ({
+    schedules: await db.jobSchedule.findMany({
+      where: { key: { in: jobKeys } },
+      orderBy: { key: "desc" },
+    }),
+    runs: await db.jobRun.findMany({
+      where: { jobKey: { in: jobKeys } },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    }),
+    syncs: await db.statisticSync.findMany({
+      orderBy: { startedAt: "desc" },
+      take: 10,
+    }),
+    datasets: await db.statisticDataset.findMany({
+      include: {
+        currentVersion: {
+          include: { observations: { orderBy: { period: "asc" } } },
+        },
+      },
+    }),
+  }));
+  return (
+    <section className="container secondary-page">
+      <p className="eyebrow">ADMINISTRATION</p>
+      <h1>Keep Suomihaku healthy.</h1>
+      <p>
+        Signed in as {user.email}. Admin permissions are checked on every
+        request.
+      </p>
+      <p>
+        Schedules run while the separate background runner is active. No cloud
+        scheduler is deployed yet.
+      </p>
+      {data.schedules.map((schedule) => (
+        <section
+          className="coming-panel"
+          key={schedule.key}
+          aria-label={schedule.key}
+        >
+          <h2>
+            {schedule.key === populationJob
+              ? "Statistics Finland: population validation"
+              : "Statistics Finland: population importer"}
+          </h2>
+          <p>
+            {schedule.key === populationJob
+              ? "Checks the captured sample without publishing data."
+              : "Imports the complete approved year-end population series. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot."}
+          </p>
+          <p>
+            Next due (UTC):{" "}
+            {schedule.enabled ? schedule.nextRunAt.toISOString() : "Disabled"}
+          </p>
+          <JobControls
+            jobKey={schedule.key}
+            sourceMode={schedule.sourceMode === "live" ? "live" : "fixture"}
+            enabled={schedule.enabled}
+            intervalHours={schedule.intervalHours}
+            revision={schedule.revision}
+          />
+        </section>
+      ))}
+      <h2>Recent runs</h2>
+      <div
+        className="table-scroll"
+        role="region"
+        aria-label="Job run history"
+        tabIndex={0}
+      >
+        <table>
+          <caption>Most recent jobs</caption>
+          <thead>
+            <tr>
+              <th>Requested (UTC)</th>
+              <th>Job / source</th>
+              <th>Status</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.runs.map((run) => (
+              <tr key={run.id}>
+                <td>{run.createdAt.toISOString()}</td>
+                <td>
+                  {run.jobKey} / {run.sourceMode}
+                </td>
+                <td>{run.status}</td>
+                <td>
+                  {run.result
+                    ? JSON.stringify(run.result)
+                    : (run.errorCode ?? "Awaiting runner")}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <h2>Import checks</h2>
+      <ul>
+        {data.syncs.map((sync) => (
+          <li key={sync.id}>
+            {sync.startedAt.toISOString()} · {sync.sourceMode} · {sync.status}
+            {sync.errorCode ? " · " + sync.errorCode : ""}
+          </li>
+        ))}
+      </ul>
+      <h2>Published snapshots</h2>
+      <p>
+        Source:{" "}
+        <a
+          className="text-link"
+          href="https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11ra.px/"
+        >
+          Statistics Finland, population structure (11ra)
+        </a>
+        . CC BY 4.0. Whole-country population on 31 December; regional
+        classification: 1 January 2026.
+      </p>
+      {data.datasets.map((dataset) => (
+        <section key={dataset.key}>
+          <h3>{dataset.key}</h3>
+          <p>
+            Last checked: {dataset.lastCheckedAt?.toISOString() ?? "Never"} ·
+            Version: {dataset.currentVersionId ?? "None"}
+          </p>
+          {dataset.currentVersion && (
+            <>
+              <p>
+                Source updated:{" "}
+                {dataset.currentVersion.sourceUpdatedAt.toISOString()} ·
+                Retrieved: {dataset.currentVersion.retrievedAt.toISOString()}
+              </p>
+              <table>
+                <caption>Population, people</caption>
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Count</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {dataset.currentVersion.observations.map((row) => (
+                    <tr key={row.period}>
+                      <td>{row.period}</td>
+                      <td>{row.value?.toString() ?? "Unavailable"}</td>
+                      <td>{row.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+        </section>
+      ))}
+      {!data.datasets.length && <p>No snapshot published yet.</p>}
+    </section>
+  );
+}

@@ -21,10 +21,12 @@ export default defineConfig({
   webServer: external
     ? undefined
     : {
-        command: "npm run dev",
+        command: process.env.CI
+          ? "npm run build && npm run start"
+          : "npm run dev",
         url: "http://127.0.0.1:3000/en",
         reuseExistingServer: !process.env.CI,
-        timeout: 120000,
+        timeout: 240000,
         env: { APP_ENV: "local", SOURCE_MODE: "fixture", AI_MODE: "fake" },
       },
 });

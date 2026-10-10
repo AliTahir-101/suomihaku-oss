@@ -1,0 +1,39 @@
+{
+  "response": {
+    "format": "json-stat2"
+  },
+  "query": [
+    {
+      "selection": {
+        "values": [
+          "SSS"
+        ],
+        "filter": "item"
+      },
+      "code": "alue_23_20260101"
+    },
+    {
+      "selection": {
+        "values": [
+          "vaerak-vaesto"
+        ],
+        "filter": "item"
+      },
+      "code": "contentscode"
+    },
+    {
+      "selection": {
+        "values": [
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "filter": "item"
+      },
+      "code": "timeperiod_y"
+    }
+  ]
+}

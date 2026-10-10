@@ -1,0 +1,13 @@
+{
+  "sha256": {
+    "population-2020-2025.json": "2ead07cec869213c357e3e853e4b39950c54be2d260c5380adaa782755fae463",
+    "metadata.json": "5740c10a70fe22740b8887a09d5b2f10769d8236045f842a4abd38b2a03d18ce",
+    "population-publisher.csv": "bbce44fac76c7f342e0b3b35867f1ee75efdaa940f676a137db43c438381cb2e",
+    "population-query.json": "1c0cd46833928e9ca8d175d59e072d227a27e24c89dca789e7abdde90ce1cbdf"
+  },
+  "source": "Statistics Finland, population structure",
+  "kind": "real public source capture; text normalized to LF",
+  "licence": "CC BY 4.0",
+  "endpoint": "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/vaerak/11ra.px",
+  "capturedDate": "2026-10-10"
+}

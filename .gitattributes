@@ -15,3 +15,4 @@
 *.example text eol=lf
 Dockerfile.local text eol=lf
 .nvmrc text eol=lf
+*.csv text eol=lf

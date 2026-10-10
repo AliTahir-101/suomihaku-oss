@@ -1,0 +1,189 @@
+import { createHash, randomUUID } from "node:crypto";
+import type { Prisma, PrismaClient } from "@prisma/client";
+import metadata from "../../../tests/fixtures/statfin/metadata.json";
+import fixture from "../../../tests/fixtures/statfin/population-2020-2025.json";
+import { datasetKey, plan, type SourceMode } from "./catalogue";
+import { canonical, decode } from "./jsonstat";
+import { transport } from "./transport";
+
+export type ImportOptions = {
+  mode: SourceMode;
+  dryRun?: boolean;
+  job?: { id: string; claim: string };
+  read?: (query?: unknown) => Promise<unknown>;
+};
+export async function importPopulation(
+  db: PrismaClient,
+  options: ImportOptions,
+) {
+  const token = randomUUID(),
+    deadline = Date.now() + 120000,
+    key = datasetKey(options.mode);
+  const acquired = await db.$queryRaw<Array<{ key: string }>>`
+    INSERT INTO "ProviderLease" ("key","token","expiresAt","nextCallAt") VALUES ('statfin',${token},NOW()+INTERVAL '150 seconds',NOW())
+    ON CONFLICT ("key") DO UPDATE SET "token"=EXCLUDED."token","expiresAt"=EXCLUDED."expiresAt"
+    WHERE "ProviderLease"."expiresAt"<=NOW() OR "ProviderLease"."token" IS NULL RETURNING "key"`;
+  if (!acquired.length) throw new Error("PROVIDER_BUSY");
+  let syncId: string | undefined;
+  try {
+    await db.statisticSync.updateMany({
+      where: { status: "running" },
+      data: {
+        status: "failed",
+        errorCode: "LEASE_EXPIRED",
+        finishedAt: new Date(),
+      },
+    });
+    const sync = await db.statisticSync.create({
+      data: { datasetKey: key, sourceMode: options.mode, status: "running" },
+    });
+    syncId = sync.id;
+    const reserve = async () => {
+      const slots = await db.$queryRaw<Array<{ slot: Date }>>`
+        UPDATE "ProviderLease" SET "nextCallAt"=GREATEST("nextCallAt",NOW())+INTERVAL '3 seconds'
+        WHERE "key"='statfin' AND "token"=${token} AND "expiresAt">NOW()
+        RETURNING "nextCallAt"-INTERVAL '3 seconds' AS slot`;
+      if (!slots[0]) throw new Error("LEASE_LOST");
+      const delay = Math.max(0, slots[0].slot.getTime() - Date.now());
+      if (Date.now() + delay >= deadline) throw new Error("RUN_BUDGET");
+      if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+    };
+    const read =
+      options.read ??
+      (options.mode === "fixture"
+        ? async (query?: unknown) => (query ? fixture : metadata)
+        : transport(reserve, deadline));
+    const spec = plan(await read());
+    const decoded = decode(await read(spec.query), spec.years);
+    if (Date.now() >= deadline) throw new Error("RUN_BUDGET");
+    const hash = createHash("sha256")
+      .update(canonical({ rows: decoded.rows, semantic: decoded.semantic }))
+      .digest("hex");
+    const retrievedAt = new Date();
+    return await db.$transaction(async (tx) => {
+      const lease = await tx.$queryRaw<
+        Array<{ key: string }>
+      >`SELECT "key" FROM "ProviderLease"
+        WHERE "key"='statfin' AND "token"=${token} AND "expiresAt">NOW() FOR UPDATE`;
+      if (!lease.length) throw new Error("LEASE_LOST");
+      if (Date.now() >= deadline) throw new Error("RUN_BUDGET");
+      if (options.job) {
+        const claims = await tx.$queryRaw<
+          Array<{ id: string }>
+        >`SELECT "id" FROM "JobRun" WHERE "id"=${options.job.id}
+          AND "status"='running' AND "claimToken"=${options.job.claim} AND "leaseUntil">NOW() FOR UPDATE`;
+        if (!claims.length) throw new Error("JOB_LEASE_LOST");
+      }
+      if (options.dryRun) {
+        await tx.statisticSync.update({
+          where: { id: sync.id },
+          data: { status: "dry-run", finishedAt: new Date() },
+        });
+        return {
+          kind: "statistics-import",
+          mode: options.mode,
+          dryRun: true,
+          published: false,
+          cells: decoded.rows.length,
+          hash,
+          versionId: null,
+        };
+      }
+      const dataset = await tx.statisticDataset.upsert({
+        where: { key },
+        create: { key },
+        update: {},
+      });
+      const previous = dataset.currentVersionId
+        ? await tx.statisticVersion.findUniqueOrThrow({
+            where: { id: dataset.currentVersionId },
+            include: { observations: true },
+          })
+        : null;
+      if (
+        previous &&
+        previous.observations.some(
+          (row) =>
+            !decoded.rows.some((next) => next.coordinate === row.coordinate),
+        )
+      )
+        throw new Error("PERIOD_REMOVED");
+      let version = await tx.statisticVersion.findUnique({
+        where: {
+          datasetKey_contentHash: { datasetKey: key, contentHash: hash },
+        },
+      });
+      if (!version)
+        version = await tx.statisticVersion.create({
+          data: {
+            datasetKey: key,
+            contentHash: hash,
+            sourceMode: options.mode,
+            sourceUpdatedAt: decoded.updated,
+            retrievedAt,
+            metadata: decoded.semantic as Prisma.InputJsonValue,
+            observations: {
+              create: decoded.rows.map((row) => ({ ...row, value: row.value })),
+            },
+          },
+        });
+      await tx.statisticDataset.update({
+        where: { key },
+        data: { currentVersionId: version.id, lastCheckedAt: new Date() },
+      });
+      await tx.statisticSync.update({
+        where: { id: sync.id },
+        data: {
+          status: previous?.id === version.id ? "unchanged" : "published",
+          versionId: version.id,
+          finishedAt: new Date(),
+        },
+      });
+      return {
+        kind: "statistics-import",
+        mode: options.mode,
+        dryRun: false,
+        published: previous?.id !== version.id,
+        cells: decoded.rows.length,
+        hash,
+        versionId: version.id,
+      };
+    });
+  } catch (error) {
+    const known = [
+      "SCHEMA_CHANGED",
+      "PERIOD_POLICY",
+      "COORDINATE_MISMATCH",
+      "UNIT_CHANGED",
+      "VALUES_INVALID",
+      "CELL_COUNT",
+      "STATUS_UNKNOWN",
+      "VALUE_INVALID",
+      "REVISION_INVALID",
+      "INDEX_INVALID",
+      "RUN_BUDGET",
+      "SOURCE_NETWORK",
+      "SOURCE_HTTP",
+      "SOURCE_RETRY_EXHAUSTED",
+      "SOURCE_DEFERRED",
+      "LEASE_LOST",
+      "JOB_LEASE_LOST",
+      "PERIOD_REMOVED",
+    ];
+    const code =
+      error instanceof Error && known.includes(error.message)
+        ? error.message
+        : "IMPORT_FAILED";
+    if (syncId)
+      await db.statisticSync.update({
+        where: { id: syncId },
+        data: { status: "failed", errorCode: code, finishedAt: new Date() },
+      });
+    throw new Error(code);
+  } finally {
+    await db.providerLease.updateMany({
+      where: { key: "statfin", token },
+      data: { token: null, expiresAt: new Date() },
+    });
+  }
+}

@@ -8,6 +8,14 @@
   --line: #dce4e5;
   --soft: #eaf1f2;
   --white: #fff;
+  --accent: #396779;
+  --preview-ink: #38545f;
+  --card-border: #ccdadd;
+  --button-bg: #154f70;
+  --button-disabled: #385c70;
+  --on-button: #fff;
+  --selection: #c8e3e7;
+  --focus: #087d9a;
   color-scheme: light;
 }
 * {
@@ -46,10 +54,10 @@ button:disabled {
   cursor: not-allowed;
 }
 ::selection {
-  background: #c8e3e7;
+  background: var(--selection);
 }
 :focus-visible {
-  outline: 3px solid #087d9a;
+  outline: 3px solid var(--focus);
   outline-offset: 5px;
   border-radius: 3px;
 }
@@ -64,8 +72,8 @@ main:focus {
   position: fixed;
   left: 16px;
   top: -100px;
-  background: var(--ink);
-  color: white;
+  background: var(--button-bg);
+  color: var(--on-button);
   padding: 12px 20px;
   z-index: 100;
 }
@@ -95,8 +103,8 @@ main:focus {
   place-items: center;
   width: 34px;
   height: 36px;
-  background: var(--ink);
-  color: white;
+  background: var(--button-bg);
+  color: var(--on-button);
   border-radius: 9px;
   font-family: Georgia, serif;
   font-size: 27px;
@@ -153,7 +161,7 @@ main:focus {
   gap: 9px;
   padding: 9px 20px;
   background: var(--soft);
-  color: #38545f;
+  color: var(--preview-ink);
   font-size: 11px;
   letter-spacing: 0.5px;
 }
@@ -195,7 +203,7 @@ main:focus {
   margin: 0 0 24px;
 }
 .hero h1 span {
-  color: #396779;
+  color: var(--accent);
   font-style: italic;
 }
 .lead {
@@ -286,7 +294,7 @@ main:focus {
 .search-card {
   grid-column: 1/-1;
   background: var(--white);
-  border: 1px solid #ccdadd;
+  border: 1px solid var(--card-border);
   border-radius: 14px;
   padding: 26px 30px 18px;
   margin-top: 26px;
@@ -303,14 +311,14 @@ main:focus {
   resize: none;
   border: 0;
   border-bottom: 1px solid var(--line);
-  background: white;
+  background: var(--white);
   color: var(--muted);
   padding: 0 0 14px;
   font-size: 16px;
   opacity: 1;
 }
 .search-card textarea::placeholder {
-  color: #596c76;
+  color: var(--muted);
   opacity: 1;
 }
 .search-bottom {
@@ -338,13 +346,13 @@ main:focus {
   padding: 11px 22px;
   border: 0;
   border-radius: 7px;
-  background: var(--blue);
-  color: white;
+  background: var(--button-bg);
+  color: var(--on-button);
   font-size: 13px;
   font-weight: 600;
 }
 .primary-button:disabled {
-  background: #385c70;
+  background: var(--button-disabled);
 }
 .search-note {
   font-size: 11px;
@@ -397,7 +405,7 @@ h2 {
 }
 .trust-card {
   padding: 24px;
-  background: #fff;
+  background: var(--white);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
@@ -426,7 +434,7 @@ h2 {
   color: #775315;
 }
 .card-number {
-  color: #526671;
+  color: var(--muted);
   font-size: 11px;
 }
 .trust-card h3 {
@@ -465,7 +473,7 @@ h2 {
   padding: 13px 18px;
   border-radius: 7px;
   font-size: 12px;
-  background: #fff;
+  background: var(--white);
 }
 .explore-links span {
   margin-left: 18px;
@@ -506,7 +514,7 @@ h2 {
 .coming-panel {
   max-width: 800px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--white);
   border-radius: 14px;
   padding: 48px;
   margin-block: 40px 30px;
@@ -708,4 +716,128 @@ h2 {
     animation: none !important;
     transition: none !important;
   }
+}
+
+:root[data-theme="dark"] {
+  --ink: #e6eef1;
+  --muted: #b4c5ce;
+  --blue: #98cddd;
+  --paper: #101e27;
+  --line: #3c515d;
+  --soft: #20343e;
+  --white: #192c36;
+  --accent: #a4ced6;
+  --preview-ink: #c0d4dc;
+  --card-border: #49616b;
+  --button-bg: #235e77;
+  --button-disabled: #34586b;
+  --selection: #355a69;
+  --focus: #79d5eb;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #e6eef1;
+    --muted: #b4c5ce;
+    --blue: #98cddd;
+    --paper: #101e27;
+    --line: #3c515d;
+    --soft: #20343e;
+    --white: #192c36;
+    --accent: #a4ced6;
+    --preview-ink: #c0d4dc;
+    --card-border: #49616b;
+    --button-bg: #235e77;
+    --button-disabled: #34586b;
+    --selection: #355a69;
+    --focus: #79d5eb;
+    color-scheme: dark;
+  }
+}
+.theme-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.theme-control select {
+  font: inherit;
+  min-height: 44px;
+  padding: 8px 28px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--white);
+  color: var(--ink);
+}
+@media (max-width: 760px) {
+  .theme-control {
+    justify-content: flex-start;
+  }
+}
+/* Keep the approved brand tile identical in both themes. */
+.brand-mark {
+  background: #142e3d;
+  color: #fff;
+  border: 1px solid #49616b;
+}
+.account-page {
+  max-width: 760px;
+}
+.account-form {
+  max-width: 520px;
+  display: grid;
+  gap: 16px;
+  margin-block: 28px;
+}
+.account-form form {
+  display: grid;
+  gap: 16px;
+}
+.account-form label {
+  font-weight: 600;
+}
+.account-form input:not([type="hidden"]):not([type="checkbox"]),
+.account-form select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  font: inherit;
+  border: 1px solid var(--card-border);
+  border-radius: 7px;
+  color: var(--ink);
+  background: var(--white);
+}
+.account-form input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  margin-right: 10px;
+}
+.account-form button {
+  cursor: pointer;
+}
+.account-form button:disabled {
+  cursor: wait;
+}
+.table-scroll {
+  overflow-x: auto;
+  margin-block: 24px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+caption {
+  text-align: left;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 12px;
+  font-size: 14px;
 }

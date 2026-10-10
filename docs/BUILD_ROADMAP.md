@@ -1,6 +1,6 @@
 # Build roadmap
 
-M0 is complete. M1 is implemented and awaiting review; see [its report](reviews/M1.md). M2–M7 are not implemented. Finish one milestone, record evidence, then obtain the owner's independent review before advancing.
+M0 is complete. M1 is approved and merged; see [its report](reviews/M1.md). M2–M7 are not implemented. Finish one milestone, record evidence, then obtain the owner's independent review before advancing.
 
 ## M1 — Clean website and local foundation
 
@@ -24,7 +24,7 @@ Before broad feature work, verify the actual foundation in an isolated Cloudflar
 
 ## M2 — One statistic from source to chart
 
-Read DATA_MODEL, API_INTEGRATION and TESTING_AND_REVIEW.
+Read DATA_MODEL, API_INTEGRATION, TESTING_AND_REVIEW and [the detailed statistics plan](STATISTICS_PLAN.md). M2a source discovery is captured; M2b–M2d remain to build.
 1. Inspect StatFin metadata; choose a small population slice, exact dimension codes and years/areas.
 2. Save a small permitted fixture; manually verify selected values against publisher table/export.
 3. Add dataset/version/dimension/observation migrations.
@@ -69,3 +69,9 @@ Do not infer unlimited capacity from hosting autoscaling.
 ## M7 — Controlled expansion
 
 Add one indicator, source or topic using the integration template and acceptance gates. Finlex requires version/effective-date handling. Increase spending/capacity only with measured need. Consider additional infrastructure after measuring real bottlenecks.
+
+## Owner-approved sequencing update (10 October 2026)
+Before M2 live ingestion, implement the identity part of M4 plus a small admin job-control foundation. See [identity/admin scope](IDENTITY_ADMIN.md). This does not mark all of M4 complete or authorize billing/live publication. M2 source discovery is prepared; its transactional live importer and dashboard remain next.
+
+## Current increment
+PR #3 identity/admin work is approved and merged into the parent review branch. M2b live population ingestion and branded transactional email are implemented for review; see [evidence](reviews/STATFIN_EMAIL.md). M2c public read API/charts and M2d hosted execution remain pending.

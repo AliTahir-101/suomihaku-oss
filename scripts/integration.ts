@@ -1,3 +1,5 @@
+import { verifyStatistics } from "../tests/integration/statistics";
+import { verifyIdentityJobs } from "../tests/integration/identity-jobs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -67,6 +69,8 @@ try {
       Array<{ extname: string }>
     >`SELECT extname FROM pg_extension WHERE extname = 'vector'`;
     assert.equal(extension[0]?.extname, "vector");
+    await verifyIdentityJobs(db);
+    await verifyStatistics(db);
   } finally {
     await db.$disconnect();
   }

@@ -1,0 +1,63 @@
+export const endpoint =
+  "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/vaerak/11ra.px";
+export const sourceUrl =
+  "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11ra.px/";
+export const area = "alue_23_20260101";
+export const measure = "contentscode";
+export const time = "timeperiod_y";
+export const importJob = "statfin-population-import";
+export type SourceMode = "fixture" | "live";
+export function datasetKey(mode: SourceMode) {
+  return mode === "live" ? "population-fi" : "population-fi-fixture";
+}
+export function object(v: unknown): Record<string, unknown> {
+  if (!v || typeof v !== "object" || Array.isArray(v))
+    throw new Error("SCHEMA_CHANGED");
+  return v as Record<string, unknown>;
+}
+export function strings(v: unknown): string[] {
+  if (!Array.isArray(v) || !v.every((x) => typeof x === "string"))
+    throw new Error("SCHEMA_CHANGED");
+  return v;
+}
+export function plan(metadata: unknown) {
+  const variables = object(metadata).variables;
+  if (!Array.isArray(variables) || variables.length !== 3)
+    throw new Error("SCHEMA_CHANGED");
+  const entries = variables.map(object);
+  if (new Set(entries.map((v) => v.code)).size !== 3)
+    throw new Error("SCHEMA_CHANGED");
+  const values = (code: string) =>
+    strings(entries.find((v) => v.code === code)?.values);
+  if (
+    !values(area).includes("SSS") ||
+    !values(measure).includes("vaerak-vaesto")
+  )
+    throw new Error("SCHEMA_CHANGED");
+  const years = values(time)
+    .filter((v) => /^\d{4}$/.test(v) && Number(v) >= 2020)
+    .sort();
+  if (
+    years.length < 6 ||
+    years.length > 20 ||
+    years.some(
+      (v, i) =>
+        Number(v) !== 2020 + i || Number(v) >= new Date().getUTCFullYear(),
+    )
+  )
+    throw new Error("PERIOD_POLICY");
+  return {
+    years,
+    query: {
+      query: [
+        { code: area, selection: { filter: "item", values: ["SSS"] } },
+        {
+          code: measure,
+          selection: { filter: "item", values: ["vaerak-vaesto"] },
+        },
+        { code: time, selection: { filter: "item", values: years } },
+      ],
+      response: { format: "json-stat2" },
+    },
+  };
+}

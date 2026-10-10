@@ -1,12 +1,22 @@
-import { copyFile, access } from "node:fs/promises";
+import { copyFile, access, readFile, appendFile } from "node:fs/promises";
 import { constants } from "node:fs";
+import { randomBytes } from "node:crypto";
 try {
   await access(".env.local");
-  console.log(".env.local already exists; left unchanged.");
 } catch {
   await copyFile(".env.example", ".env.local", constants.COPYFILE_EXCL);
-  console.log("Created .env.local with local-only settings.");
+}
+const text = await readFile(".env.local", "utf8");
+const defaults = {
+  AUTH_SECRET: randomBytes(32).toString("hex"),
+  MAIL_MODE: "capture",
+  ADMIN_EMAILS: "admin@example.test",
+  EMAIL_SENDER_EMAIL: "noreply@suomihaku.fi",
+};
+for (const [key, value] of Object.entries(defaults)) {
+  if (!new RegExp("^" + key + "=", "m").test(text))
+    await appendFile(".env.local", "\n" + key + "=" + value + "\n");
 }
 console.log(
-  "Next: docker compose up -d --wait db; npm run db:generate; npm run db:migrate:local; npm run dev",
+  "Local configuration ready; existing settings preserved. Secrets are not displayed.",
 );

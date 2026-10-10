@@ -80,3 +80,5 @@ Do not upgrade Next to 16.4 with OpenNext 1.20.10: the prior runtime check faile
 [mysql2 authentication](https://github.com/advisories/GHSA-3f6p-5ww8-9rcr),
 [mysql2 inflate](https://github.com/advisories/GHSA-rgwj-5xj2-c3m3),
 [sharp](https://github.com/advisories/GHSA-wq5f-xc86-pv6w).
+
+Identity/admin increment adds next-auth 5.0.0-beta.32 and @auth/prisma-adapter 2.11.3, matching the earlier compatibility experiment; resolved @auth/core is 0.41.3. Auth.js is still prerelease. Root npm install reports zero advisories; product runtime verification belongs to the identity/admin PR, not the old experiment.

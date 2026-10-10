@@ -92,3 +92,10 @@ Implemented settings: APP_ENV, SOURCE_MODE, AI_MODE, DATABASE_URL, DIRECT_DATABA
 - Windows EBUSY or inconsistent build: stop both servers before rebuilding; do not share Windows node_modules with Linux.
 - Wrong dependencies: use Node 22.23.3 and npm ci, not npm update or audit fix --force.
 - A missing cloud env variable is not a reason to add real credentials to local development.
+
+## Sign-in and admin development
+local:setup now generates an ignored AUTH_SECRET if missing and adds capture-mode settings without replacing existing values. The owner-specific admin allowlist stays in .env.local. Open /en/signin, request a link and read it at /en/dev/mail; nothing is emailed externally. See [identity/admin instructions](IDENTITY_ADMIN.md).
+Queue a validation run in /en/admin, then run npm run jobs:tick or keep npm run jobs:work running separately. The current job validates the saved sample only; it is not live statistics ingestion. Do not run the job runner during concurrency browser tests.
+
+## Live importer and email increment
+See [importer operations](STATFIN_IMPORTER.md) and [email setup](EMAIL_SETUP.md). The importer now supports explicit live mode into local Postgres, alongside fixture validation. Capture email remains the default. A real email smoke requires the explicit send command and recipient authorization.

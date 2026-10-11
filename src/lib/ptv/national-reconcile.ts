@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { PtvBuild, Prisma, PrismaClient } from "@prisma/client";
 import {
   decodeArchivedPage,
@@ -7,6 +8,7 @@ import {
   type Entity,
 } from "./national-contract";
 export type SyncState = {
+  delta?: DeltaState | null;
   since?: Record<string, string>;
   connectionArchives?: string[];
   epochs?: Record<string, number>;
@@ -71,7 +73,41 @@ export async function saveRecords(
     data: { scanEpoch: epoch },
   });
 }
+type DeltaState = {
+  step: "archived" | "published" | "remove" | "upsert" | "current";
+  page: number;
+  total?: number;
+  after?: string;
+  changed: boolean;
+  retries: number;
+};
+const initialDelta = (): DeltaState => ({
+  step: "archived",
+  page: 1,
+  changed: false,
+  retries: 0,
+});
+// At most eight bounded operations per lease. Both network and database work
+// resume from a checkpoint committed atomically with each inbox/data batch.
 export async function reconcileResource(
+  db: PrismaClient,
+  build: PtvBuild,
+  read: (e: Entity, p: number) => Promise<unknown>,
+  changes: ChangeReader,
+  fence: (tx: Prisma.TransactionClient) => Promise<void>,
+) {
+  const index = (build.syncState as SyncState).index ?? 0;
+  for (let work = 0; work < 8; work++) {
+    build = await reconcileStep(db, build, read, changes, fence);
+    if (
+      build.entityIndex !== entities.length ||
+      (build.syncState as SyncState).index !== index
+    )
+      break;
+  }
+  return build;
+}
+async function reconcileStep(
   db: PrismaClient,
   build: PtvBuild,
   read: (e: Entity, p: number) => Promise<unknown>,
@@ -81,47 +117,61 @@ export async function reconcileResource(
   const state = build.syncState as SyncState;
   const index = state.index ?? 0,
     entity = entities[index];
-  // Replay the whole capture window plus a two-hour visibility/clock buffer.
-  // Advancing wall-clock cursors can miss late-visible provider publications.
+  const delta = state.delta ?? initialDelta();
+  const scope = { buildId: build.id, entity };
   const since = new Date(build.startedAt.getTime() - 2 * 3600000);
   const watermark = new Date().toISOString();
-  const archived = new Set<string>(),
-    published = new Map<string, RecordRow>();
-  for (const kind of ["archived", "published"] as const) {
-    let expected: number | undefined;
-    for (let page = 1; page <= 8; page++) {
-      const raw = await changes(entity, kind, since, page);
-      const decoded =
-        kind === "archived"
-          ? decodeArchivedPage(raw, page)
-          : decodeNationalPage(entity, raw, page);
-      if (expected !== undefined && decoded.total !== expected)
-        throw Error("PTV_DELTA_MOVED");
-      expected = decoded.total;
-      if (decoded.pages > 8) throw Error("PTV_CHANGE_WINDOW_LIMIT");
-      if ("ids" in decoded) for (const id of decoded.ids) archived.add(id);
-      else
-        for (const r of decoded.records) {
-          const old = published.get(r.contentId);
-          if (
-            old &&
-            nationalContent(old.payload) !== nationalContent(r.payload)
-          )
-            throw Error("PTV_DELTA_MOVED");
-          published.set(r.contentId, r);
-        }
-      if (page >= decoded.pages) break;
-    }
-    if ((kind === "archived" ? archived.size : published.size) !== expected)
-      throw Error("PTV_DELTA_MOVED");
-  }
-  const current = decodeNationalPage(entity, await read(entity, 1), 1);
+  const part =
+    delta.step === "archived" || delta.step === "published"
+      ? await changes(entity, delta.step, since, delta.page)
+      : null;
+  const decoded =
+    part === null
+      ? null
+      : delta.step === "archived"
+        ? decodeArchivedPage(part, delta.page)
+        : decodeNationalPage(entity, part, delta.page);
+  const current =
+    delta.step === "current"
+      ? decodeNationalPage(entity, await read(entity, 1), 1)
+      : null;
   return db.$transaction(
     async (tx) => {
       await fence(tx);
+      const checkpoint = (
+        next: DeltaState | null,
+        extra: Partial<SyncState> = {},
+      ) =>
+        tx.ptvBuild.update({
+          where: { id: build.id },
+          data: {
+            syncState: { ...state, ...extra, delta: next },
+            errorCode: null,
+          },
+        });
+      // Clear only this resource's temporary inbox, preserving archive receipts.
+      if (!state.delta)
+        await tx.ptvChange.deleteMany({
+          where: { ...scope, kind: { in: ["archived", "published"] } },
+        });
+      const retry = async () => {
+        if (delta.retries >= 3) throw Error("PTV_RECONCILIATION_EXHAUSTED");
+        await tx.ptvChange.deleteMany({
+          where: { ...scope, kind: { in: ["archived", "published"] } },
+        });
+        return checkpoint({ ...initialDelta(), retries: delta.retries + 1 });
+      };
       const restart = async (fresh = true) => {
         const repairs = (state.repairs?.[entity] ?? 0) + 1;
         if (repairs > 3) throw Error("PTV_RECONCILIATION_EXHAUSTED");
+        if (entity === "connection") {
+          // Archive UUIDs do not identify active service/channel pairs. A complete
+          // census covers these receipts; never guess which relationship to delete.
+          await tx.$executeRaw`INSERT INTO "PtvChange" ("buildId",entity,kind,"contentId",fingerprint,record)
+          SELECT "buildId",entity,'covered',"contentId",fingerprint,record FROM "PtvChange"
+          WHERE "buildId"=${build.id} AND entity=${entity} AND kind='archived'
+          ON CONFLICT DO NOTHING`;
+        }
         return tx.ptvBuild.update({
           where: { id: build.id },
           data: {
@@ -131,6 +181,7 @@ export async function reconcileResource(
             reconciliationPass: repairs,
             syncState: {
               ...state,
+              delta: null,
               phase: "catchup",
               index: 0,
               scanOnly: true,
@@ -141,15 +192,6 @@ export async function reconcileResource(
                 ...state.epochs,
                 [entity]: (state.epochs?.[entity] ?? 1) + (fresh ? 1 : 0),
               },
-              connectionArchives:
-                entity === "connection"
-                  ? [
-                      ...new Set([
-                        ...(state.connectionArchives ?? []),
-                        ...archived,
-                      ]),
-                    ]
-                  : (state.connectionArchives ?? []),
               since: fresh
                 ? { ...state.since, [entity]: watermark }
                 : (state.since ?? {}),
@@ -157,71 +199,192 @@ export async function reconcileResource(
           },
         });
       };
-      // Archive UUIDs cannot be joined to published service/channel pairs. Never guess.
-      // Remember tombstones covered by a subsequent complete census so overlap replay
-      // does not repeatedly rescan the same archive event.
-      const coveredArchives = new Set(state.connectionArchives ?? []);
-      if (
-        entity === "connection" &&
-        [...archived].some((id) => !coveredArchives.has(id))
-      )
-        return restart();
-      const epoch = state.epochs?.[entity] ?? 1;
-      const active = new Map(published);
-      for (const r of current.records) active.set(r.contentId, r);
-      const removed =
-        entity === "connection"
-          ? []
-          : [...archived].filter((id) => !active.has(id));
-      const stored = await tx.ptvEntity.findMany({
-        where: {
-          buildId: build.id,
-          entity,
-          contentId: { in: [...active.keys(), ...removed] },
-        },
-        select: { contentId: true, payload: true },
-      });
-      const known = new Map(
-        stored.map((r) => [r.contentId, nationalContent(r.payload)]),
-      );
-      const changed =
-        removed.some((id) => known.has(id)) ||
-        [...active.values()].some(
-          (r) => known.get(r.contentId) !== nationalContent(r.payload),
-        );
-      const rounds =
-        (state.rounds ?? 0) + (state.phase === "verify" && changed ? 1 : 0);
-      if (rounds > 6) throw Error("PTV_RECONCILIATION_EXHAUSTED");
-      if (removed.length)
-        await tx.ptvEntity.deleteMany({
+      if (decoded) {
+        if (delta.total !== undefined && decoded.total !== delta.total)
+          return retry();
+        const rows =
+          "ids" in decoded
+            ? decoded.ids.map((contentId) => ({
+                ...scope,
+                kind: "archived",
+                contentId,
+                fingerprint: "",
+                record: {},
+              }))
+            : decoded.records.map((record) => ({
+                ...scope,
+                kind: "published",
+                contentId: record.contentId,
+                fingerprint: createHash("sha256")
+                  .update(nationalContent(record.payload))
+                  .digest("hex"),
+                record: record as unknown as Prisma.InputJsonValue,
+              }));
+        const old = await tx.ptvChange.findMany({
           where: {
-            buildId: build.id,
-            entity,
-            contentId: { in: removed },
+            ...scope,
+            kind: delta.step,
+            contentId: { in: rows.map((r) => r.contentId) },
           },
+          select: { contentId: true, fingerprint: true },
+          take: 100,
         });
-      await saveRecords(tx, build.id, [...published.values()], epoch);
-      // Active search takes precedence over an earlier archive (republished identities).
-      await saveRecords(tx, build.id, current.records, epoch);
-      const count = await tx.ptvEntity.count({
-        where: { buildId: build.id, entity },
-      });
-      if (count !== current.total) {
-        const mismatches = (state.mismatches?.[entity] ?? 0) + 1;
-        if (mismatches >= 3) return restart(count > current.total);
-        return tx.ptvBuild.update({
-          where: { id: build.id },
-          data: {
-            syncState: {
-              ...state,
-              phase: "catchup",
-              mismatches: { ...state.mismatches, [entity]: mismatches },
+        const hashes = new Map(old.map((r) => [r.contentId, r.fingerprint]));
+        if (
+          rows.some(
+            (r) =>
+              hashes.has(r.contentId) &&
+              hashes.get(r.contentId) !== r.fingerprint,
+          )
+        )
+          return retry();
+        await tx.ptvChange.createMany({ data: rows, skipDuplicates: true });
+        if (delta.page < decoded.pages)
+          return checkpoint({
+            ...delta,
+            page: delta.page + 1,
+            total: decoded.total,
+          });
+        if (
+          (await tx.ptvChange.count({
+            where: { ...scope, kind: delta.step },
+          })) !== decoded.total
+        )
+          return retry();
+        if (delta.step === "archived")
+          return checkpoint({
+            ...delta,
+            step: "published",
+            page: 1,
+            total: undefined,
+          });
+        return checkpoint({
+          ...delta,
+          step: "remove",
+          after: undefined,
+          total: undefined,
+        });
+      }
+      if (delta.step === "remove") {
+        if (entity === "connection") {
+          // Migrate older protocol-3 receipts without loading the whole inbox.
+          if (state.connectionArchives?.length)
+            await tx.ptvChange.createMany({
+              data: state.connectionArchives.map((contentId) => ({
+                ...scope,
+                kind: "covered",
+                contentId,
+                fingerprint: "",
+                record: {},
+              })),
+              skipDuplicates: true,
+            });
+          const unknown = await tx.$queryRaw<
+            Array<{ contentId: string }>
+          >`SELECT a."contentId" FROM "PtvChange" a
+          WHERE a."buildId"=${build.id} AND a.entity=${entity} AND a.kind='archived'
+          AND NOT EXISTS (SELECT 1 FROM "PtvChange" c WHERE c."buildId"=a."buildId" AND c.entity=a.entity AND c.kind='covered' AND c."contentId"=a."contentId") LIMIT 1`;
+          if (unknown.length) return restart();
+          return checkpoint(
+            { ...delta, step: "upsert", after: undefined },
+            { connectionArchives: [] },
+          );
+        }
+        const rows = await tx.ptvChange.findMany({
+          where: {
+            ...scope,
+            kind: "archived",
+            ...(delta.after ? { contentId: { gt: delta.after } } : {}),
+          },
+          orderBy: { contentId: "asc" },
+          take: 100,
+          select: { contentId: true },
+        });
+        if (!rows.length)
+          return checkpoint({ ...delta, step: "upsert", after: undefined });
+        const republished = await tx.ptvChange.findMany({
+          where: {
+            ...scope,
+            kind: "published",
+            contentId: { in: rows.map((r) => r.contentId) },
+          },
+          take: 100,
+          select: { contentId: true },
+        });
+        const active = new Set(republished.map((r) => r.contentId));
+        const removed = await tx.ptvEntity.deleteMany({
+          where: {
+            ...scope,
+            contentId: {
+              in: rows
+                .filter((r) => !active.has(r.contentId))
+                .map((r) => r.contentId),
             },
           },
         });
+        return checkpoint({
+          ...delta,
+          after: rows.at(-1)!.contentId,
+          changed: delta.changed || removed.count > 0,
+        });
       }
-      const next = index + 1;
-      const repeat = state.phase === "verify" && changed;
+      const epoch = state.epochs?.[entity] ?? 1;
+      const apply = async (records: RecordRow[]) => {
+        const stored = await tx.ptvEntity.findMany({
+          where: {
+            ...scope,
+            contentId: { in: records.map((r) => r.contentId) },
+          },
+          select: { contentId: true, payload: true },
+          take: 100,
+        });
+        const known = new Map(
+          stored.map((r) => [r.contentId, nationalContent(r.payload)]),
+        );
+        const changed = records.some(
+          (r) => known.get(r.contentId) !== nationalContent(r.payload),
+        );
+        await saveRecords(tx, build.id, records, epoch);
+        return changed;
+      };
+      if (delta.step === "upsert") {
+        const rows = await tx.ptvChange.findMany({
+          where: {
+            ...scope,
+            kind: "published",
+            ...(delta.after ? { contentId: { gt: delta.after } } : {}),
+          },
+          orderBy: { contentId: "asc" },
+          take: 10,
+          select: { contentId: true, record: true },
+        });
+        if (!rows.length)
+          return checkpoint({ ...delta, step: "current", after: undefined });
+        const changed = await apply(
+          rows.map((r) => r.record as unknown as RecordRow),
+        );
+        return checkpoint({
+          ...delta,
+          after: rows.at(-1)!.contentId,
+          changed: delta.changed || changed,
+        });
+      }
+      if (!current) throw Error("PTV_SCHEMA");
+      const changed = (await apply(current.records)) || delta.changed;
+      const rounds =
+        (state.rounds ?? 0) + (state.phase === "verify" && changed ? 1 : 0);
+      if (rounds > 6) throw Error("PTV_RECONCILIATION_EXHAUSTED");
+      const count = await tx.ptvEntity.count({ where: scope });
+      if (count !== current.total) {
+        const mismatches = (state.mismatches?.[entity] ?? 0) + 1;
+        if (mismatches >= 3) return restart(count > current.total);
+        return checkpoint(null, {
+          phase: "catchup",
+          mismatches: { ...state.mismatches, [entity]: mismatches },
+        });
+      }
+      const next = index + 1,
+        repeat = state.phase === "verify" && changed;
       return tx.ptvBuild.update({
         where: { id: build.id },
         data: {
@@ -231,6 +394,7 @@ export async function reconcileResource(
           },
           syncState: {
             ...state,
+            delta: null,
             since: { ...state.since, [entity]: watermark },
             mismatches: { ...state.mismatches, [entity]: 0 },
             rounds,

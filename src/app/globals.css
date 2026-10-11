@@ -1847,3 +1847,11 @@ td {
     height: 480px;
   }
 }
+
+@media (min-width: 851px) {
+  .connected-workspace .connected-detail {
+    max-height: 622px;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+}

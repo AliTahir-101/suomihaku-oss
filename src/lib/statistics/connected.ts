@@ -153,7 +153,14 @@ export function connectedGraph(data: ConnectedData, places: NetworkPlace[]) {
         kind: "observation",
         metric: metric.id,
         year: value.year,
-        summary: String(value.value) + " " + metric.unit + " · " + data.name,
+        summary:
+          new Intl.NumberFormat("en", {
+            maximumFractionDigits: metric.unit === "residents" ? 0 : 1,
+          }).format(value.value) +
+          " " +
+          metric.unit +
+          " · " +
+          data.name,
       });
       edge(metric.id, id, "has annual value");
     }

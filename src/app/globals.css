@@ -2050,3 +2050,11 @@ td {
 
 /* Optical alignment of the terminal brand dot beside the upper part of u. */
 .brand-dot { display: inline-block; width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: #33758b; font-size: 0; align-self: center; transform: translateY(-3px); }
+
+/* Compact brand spacing; comparison views remain optional. */
+.brand-mark { margin-right: -4px; }
+.comparison-toggle { margin-block: 18px 10px; padding: 10px 14px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--soft); cursor: pointer; }
+.comparison-legend { display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 0; list-style: none; }
+.comparison-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.comparison-table { overflow-x: auto; }
+.comparison-year:focus { outline: 2px solid var(--ink); outline-offset: 1px; }

@@ -50,7 +50,11 @@ try {
     process.execPath,
     ["node_modules/@playwright/test/cli.js", "test"],
     {
-      env: { ...env, E2E_BASE_URL: "http://127.0.0.1:18788" },
+      env: {
+        ...env,
+        E2E_BASE_URL: "http://127.0.0.1:18788",
+        E2E_ADMIN_EMAIL: "admin-worker@example.test",
+      },
       stdio: "inherit",
     },
   );

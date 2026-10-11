@@ -36,7 +36,7 @@ test("verified admin sign-in, scanner protection, logout and token reuse", async
 }) => {
   await page.goto("/en/dashboard");
   await expect(page).toHaveURL(/signin$/);
-  const email = "admin@example.test";
+  const email = process.env.E2E_ADMIN_EMAIL ?? "admin@example.test";
   const link = await login(page, email);
   await expect(
     page.getByRole("heading", { name: "Your workspace." }),
@@ -75,7 +75,7 @@ test("verified admin sign-in, scanner protection, logout and token reuse", async
 test("verified admin can inspect jobs and queue one active run", async ({
   page,
 }, testInfo) => {
-  await login(page, "admin@example.test");
+  await login(page, process.env.E2E_ADMIN_EMAIL ?? "admin@example.test");
   await page.getByRole("link", { name: "Open admin dashboard" }).click();
   await expect(
     page.getByRole("heading", { name: "Keep Suomihaku healthy." }),

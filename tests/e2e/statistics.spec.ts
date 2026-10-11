@@ -255,3 +255,58 @@ test("map measures expose different units and age shares disclose count limitati
     page.getByRole("region", { name: "Age groups", exact: true }),
   ).toContainText("not exact counts");
 });
+
+test("optional group comparisons preserve default trends and accessible yearly details", async ({
+  page,
+}) => {
+  await page.goto("/en/statistics");
+  for (const title of ["Age groups", "Registered mother tongue"]) {
+    const section = page.getByRole("region", { name: title, exact: true });
+    await expect(
+      section.getByRole("group", {
+        name: "Compare group shares over time",
+        exact: true,
+      }),
+    ).toHaveCount(0);
+    await section
+      .getByRole("button", { name: "Compare groups with a line chart" })
+      .click();
+    const comparison = section.getByRole("group", {
+      name: "Compare group shares over time",
+      exact: true,
+    });
+    await expect(comparison).toBeVisible();
+    const year = comparison.locator("[data-point]").first();
+    await year.focus();
+    await expect(section.getByRole("tooltip")).toContainText(
+      "Share of residents",
+    );
+    await expect(section.getByRole("tooltip")).toContainText(
+      title === "Age groups" ? "Under 15" : "Finnish",
+    );
+    await page.keyboard.press("Escape");
+    await expect(section.getByRole("tooltip")).toHaveCount(0);
+    await section.getByLabel("Focus the scale on these values").check();
+    await expect(section).toContainText("(focused range)");
+    await section
+      .getByText("Compare groups: exact yearly values", { exact: true })
+      .click();
+    await expect(
+      section.getByRole("table", { name: /Share of residents/ }),
+    ).toBeVisible();
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    expect(
+      (await new AxeBuilder({ page }).include(".comparison-trends").analyze())
+        .violations,
+    ).toEqual([]);
+    await page.emulateMedia({ colorScheme: "light" });
+    expect(
+      (await new AxeBuilder({ page }).include(".comparison-trends").analyze())
+        .violations,
+    ).toEqual([]);
+    await section
+      .getByRole("button", { name: "Show single-group trend" })
+      .click();
+    await expect(comparison).toHaveCount(0);
+  }
+});

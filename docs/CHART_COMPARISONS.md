@@ -1,6 +1,6 @@
 # Useful multi-line comparisons
 
-Reviewed 11 October 2026. Recommendations based on existing components and imported datasets; not yet implemented. No new data imports or chart dependency are required for the first two proposals.
+Reviewed 11 October 2026. Recommendations based on existing components and imported datasets. Optional age and broad language-group comparisons are now implemented; see the implementation note below. No new data imports or chart dependency are required for the first two proposals.
 
 ## 1. Age structure: compare three life stages together
 Replace the single selected-age trend in demographic-profiles.tsx with three lines: Under 15, 15–64, 65+. Same municipality, years, published snapshot and percentage unit. Reader question: is this area's age mix changing? Keep the donut for one selected year's composition, collapse the duplicate bar display, and keep the exact values table accessible. The donut can highlight a series without hiding its peers. State that these are shares, not exact age counts or employment status. A rise in share alone does not establish a rise in people.
@@ -26,3 +26,8 @@ Allow up to three country series within recent arrivals, or within residents' co
 
 ## Recommended next increment
 Implement age comparison first, then a three-language comparison. They offer clear value with data already present. Keep the network explorer as optional discovery; ordinary comparison charts should answer the question without requiring users to navigate a graph.
+
+## Optional comparison implementation — 11 October 2026
+Age groups and the four broad language groups now offer “Compare groups with a line chart” beside the existing single-group trend. The existing composition, exact current-year table and single trend remain the default. Comparison replaces the single trend in place; “Show single-group trend” restores it. Rankings and unrelated charts are unchanged.
+
+The comparison uses already-loaded, same-snapshot percentage observations, distinct line patterns and a visible key, docked per-year keyboard/tap/pointer details, exact yearly table, missing-value gaps and a default 0–100% axis. An explicitly labelled focused-scale option is available. A larger share does not imply more people. Named-language, municipality and origin comparisons remain planned.

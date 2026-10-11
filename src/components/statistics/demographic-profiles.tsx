@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ChartTooltip } from "./chart-tooltip";
+import { CompareShares } from "./compare-shares";
 import { Composition } from "./composition";
 import {
   ageIndicators,
@@ -33,6 +34,7 @@ function Profile({
 }) {
   const items = kind === "age" ? ageIndicators : languageIndicators;
   const [selected, setSelected] = useState<string>(items.at(-1)!.code);
+  const [compare, setCompare] = useState(false);
   const title = kind === "age" ? "Age groups" : "Registered mother tongue";
   const groupName = items.find((i) => i.code === selected)!.label;
   const decimals = kind === "age" ? 1 : 2;
@@ -180,103 +182,125 @@ function Profile({
               ))}
             </tbody>
           </table>
-          <label className="demographic-trend-label">
-            {kind === "age" ? "Age trend" : "Language trend"}
-            <select
-              aria-label={kind === "age" ? "Age trend" : "Language trend"}
-              value={selected}
-              onChange={(e) => setSelected(e.target.value)}
-            >
-              {items.map((i) => (
-                <option key={i.code} value={i.code}>
-                  {i.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <h3>{groupName} over time</h3>
-          <ChartTooltip
-            key={selected + area}
-            describe={(period) => ({
-              name,
-              metric: groupName,
-              year: period,
-              value:
-                shareText(
-                  points.find((p) => p.period === period)?.value ?? null,
-                  decimals,
-                ) + " of residents",
-            })}
+          <button
+            type="button"
+            className="comparison-toggle"
+            aria-pressed={compare}
+            onClick={() => setCompare(!compare)}
           >
-            <svg
-              className="population-chart"
-              viewBox="0 0 560 195"
-              role="group"
-              aria-label={
-                groupName +
-                " share over time, from 0 to 100 percent. Exact values below."
-              }
-            >
-              {[0, 50, 100].map((v) => (
-                <g key={v}>
-                  <line
-                    className="chart-grid"
-                    x1="40"
-                    x2="530"
-                    y1={160 - v * 1.25}
-                    y2={160 - v * 1.25}
-                  />
-                  <text x="34" y={164 - v * 1.25} textAnchor="end">
-                    {v}%
-                  </text>
-                </g>
-              ))}
-              {segments.map((d, i) => (
-                <path className="trend-line" d={d} key={i} />
-              ))}
-              {points.map((p, i) => (
-                <g key={p.period}>
-                  {p.value !== null && (
-                    <circle
-                      data-point={p.period}
-                      tabIndex={0}
-                      role="img"
-                      aria-label={
-                        p.period + ": " + shareText(p.value, decimals)
-                      }
-                      className="trend-dot"
-                      r={p.period === year ? 5 : 3}
-                      cx={x(i)}
-                      cy={160 - p.value * 1.25}
-                    />
-                  )}
-                  <text x={x(i)} y="184" textAnchor="middle">
-                    {p.period}
-                  </text>
-                </g>
-              ))}
-            </svg>
-          </ChartTooltip>
-          <details>
-            <summary>{groupName}: exact trend values</summary>
-            <table>
-              <caption>{groupName} · share of residents</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Year</th>
-                  <th scope="col">Share</th>
-                </tr>
-              </thead>
-              <tbody>
-                {points.map((p) => (
-                  <tr key={p.period}>
-                    <th scope="row">{p.period}</th>
-                    <td>{shareText(p.value, decimals)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </details>
+            {compare
+              ? "Show single-group trend"
+              : "Compare groups with a line chart"}
+          </button>
+          {compare ? (
+            <CompareShares
+              snapshot={snapshot}
+              area={area}
+              name={name}
+              items={items}
+              digits={decimals}
+            />
+          ) : (
+            <>
+              <label className="demographic-trend-label">
+                {kind === "age" ? "Age trend" : "Language trend"}
+                <select
+                  aria-label={kind === "age" ? "Age trend" : "Language trend"}
+                  value={selected}
+                  onChange={(e) => setSelected(e.target.value)}
+                >
+                  {items.map((i) => (
+                    <option key={i.code} value={i.code}>
+                      {i.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <h3>{groupName} over time</h3>
+              <ChartTooltip
+                key={selected + area}
+                describe={(period) => ({
+                  name,
+                  metric: groupName,
+                  year: period,
+                  value:
+                    shareText(
+                      points.find((p) => p.period === period)?.value ?? null,
+                      decimals,
+                    ) + " of residents",
+                })}
+              >
+                <svg
+                  className="population-chart"
+                  viewBox="0 0 560 195"
+                  role="group"
+                  aria-label={
+                    groupName +
+                    " share over time, from 0 to 100 percent. Exact values below."
+                  }
+                >
+                  {[0, 50, 100].map((v) => (
+                    <g key={v}>
+                      <line
+                        className="chart-grid"
+                        x1="40"
+                        x2="530"
+                        y1={160 - v * 1.25}
+                        y2={160 - v * 1.25}
+                      />
+                      <text x="34" y={164 - v * 1.25} textAnchor="end">
+                        {v}%
+                      </text>
+                    </g>
+                  ))}
+                  {segments.map((d, i) => (
+                    <path className="trend-line" d={d} key={i} />
+                  ))}
+                  {points.map((p, i) => (
+                    <g key={p.period}>
+                      {p.value !== null && (
+                        <circle
+                          data-point={p.period}
+                          tabIndex={0}
+                          role="img"
+                          aria-label={
+                            p.period + ": " + shareText(p.value, decimals)
+                          }
+                          className="trend-dot"
+                          r={p.period === year ? 5 : 3}
+                          cx={x(i)}
+                          cy={160 - p.value * 1.25}
+                        />
+                      )}
+                      <text x={x(i)} y="184" textAnchor="middle">
+                        {p.period}
+                      </text>
+                    </g>
+                  ))}
+                </svg>
+              </ChartTooltip>
+              <details>
+                <summary>{groupName}: exact trend values</summary>
+                <table>
+                  <caption>{groupName} · share of residents</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Year</th>
+                      <th scope="col">Share</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {points.map((p) => (
+                      <tr key={p.period}>
+                        <th scope="row">{p.period}</th>
+                        <td>{shareText(p.value, decimals)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
+            </>
+          )}
           <p className="chart-description">
             {kind === "age"
               ? "Age in completed years at 31 December. Published shares are rounded to one decimal place and may total 99.9% or 100.1%. Age bands do not describe employment status."

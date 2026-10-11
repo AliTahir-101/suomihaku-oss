@@ -75,3 +75,9 @@ During the local Cloudflare browser run, the admin page timed out on its statist
 
 ## Systematic read-budget prevention
 At the owner's request, expanded the fix into shared SQL-limited population/demographic/language readers, origin overflow sentinels, and a parameterized indexed LATERAL query with a per-service contact budget. Added an integration guard that inspects executed SQL for LIMIT, exercises the large named-language fixture and selected-area isolation, and tests skewed relationship fan-out. Added persistent coding requirements in AGENTS.md and the explicit launch gates in LARGE_DATA_READS.md. The national verification now reports payload budgets and admin-summary timing. Final head CI and national evidence remain pending.
+
+
+### Durable large-feed correction (11 October)
+The base census reached its last page, then catch-up stopped at 1,268 channel updates because the old implementation capped a change feed at eight pages. No candidate was published. Migration 014 replaces the in-memory window with a durable inbox and atomic data/checkpoint batches. Unit tests (35 on PR #8), typecheck, lint and a fresh 14-migration integration run passed, including over 1,000 changes, moving totals, overlapping pages, interruption at page nine, resume, and unchanged-candidate cleanup.
+
+The guarded local recovery retained the exact original start time and private candidate. It checked the provider lock, expected failure, no concurrent staging build, no published live pointer, empty new inbox and actual saved counts. The connection census had 175,220 unique identities versus 175,961 advertised; this is explicitly unresolved and still subject to normal reconciliation/exact-count gates. Recovery only restored staging status; it did not mark the data verified. The full live run and CI remain merge gates.

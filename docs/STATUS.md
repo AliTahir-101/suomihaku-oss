@@ -1,3 +1,7 @@
+## Production runtime verified — 11 October 2026
+
+Workers Paid was enabled by the owner. Requests still reported exceededCpu immediately afterward; setting an explicit 5,000 ms per-request CPU limit resolved the observed failures. The precise provider-side propagation/default cause is not confirmed. All 24 HTTP route/security checks and 24 additional bounded concurrent requests passed, with no errors in the latter run (three simultaneous requests, maximum 3.28 seconds). This is a smoke check, not a capacity guarantee. Real data is published in Neon; scheduled source refresh remains a follow-up. Production deploys only from main after Cloudflare build checks; GitHub Actions remains billing-blocked.
+
 ## Production release in verification — 11 October 2026
 
 Production data is verified in the dedicated Neon database. The restricted Hyperdrive connection and runtime secrets are configured; the Worker is deployed. `dev` exists on GitHub; Cloudflare Builds watches only main and runs checks before production deployment. Compact copyright/attribution footer and hosted indexing-header correction are in this release. Domain cutover and automatic-deployment evidence are pending final verification. No automatic source-refresh runner is deployed.

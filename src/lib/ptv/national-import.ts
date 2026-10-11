@@ -1,11 +1,14 @@
+import {
+  reconcileResource,
+  saveRecords,
+  type SyncState,
+} from "./national-reconcile";
 import { randomUUID } from "node:crypto";
 import type { PrismaClient, Prisma, PtvBuild } from "@prisma/client";
 import { ptvTransport } from "./transport";
 import {
   decodeNationalPage,
-  nationalContent,
   nationalChangesQuery,
-  assertNoNationalChanges,
   entities,
   nationalKey,
   nationalQuery,
@@ -20,6 +23,7 @@ type Options = {
     entity: Entity,
     kind: "published" | "archived",
     since: Date,
+    page: number,
   ) => Promise<unknown>;
 };
 export async function importNationalPtv(db: PrismaClient, options: Options) {
@@ -55,7 +59,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
     });
     if (
       existing &&
-      (existing.captureVersion !== 2 ||
+      (existing.captureVersion !== 3 ||
         Date.now() - existing.startedAt.getTime() > 24 * 3600000)
     ) {
       await db.ptvBuild.update({
@@ -63,7 +67,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
         data: {
           status: "failed",
           errorCode:
-            existing.captureVersion !== 2
+            existing.captureVersion !== 3
               ? "PTV_CAPTURE_VERSION"
               : "PTV_CAPTURE_EXPIRED",
         },
@@ -73,7 +77,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
     let build: PtvBuild =
       existing ??
       (await db.ptvBuild.create({
-        data: { catalogueKey: key, captureVersion: 2 },
+        data: { catalogueKey: key, captureVersion: 3 },
       }));
     buildId = build.id;
     let entity: Entity = entities[build.entityIndex] ?? "connection";
@@ -100,8 +104,11 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
       options.read ??
       (options.mode === "fixture"
         ? async (e: Entity) => fixtures[e]
-        : async (_e: Entity, p: number) => transport!(p));
-    const startedWithCompleteResources = build.entityIndex === entities.length;
+        : async (e: Entity, p: number) => {
+            entity = e;
+            return transport!(p);
+          });
+
     for (
       let work = 0;
       work < 10 && build.entityIndex < entities.length;
@@ -110,59 +117,33 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
       entity = entities[build.entityIndex];
       const page: number = build.nextPage;
       const part = decodeNationalPage(entity, await read(entity, page), page);
-      if (build.expectedTotal !== null && part.total !== build.expectedTotal)
-        throw Error("PTV_CHANGED_DURING_RUN");
+
       const last: boolean = page >= part.pages;
-      const check = last
-        ? decodeNationalPage(entity, await read(entity, 1), 1)
-        : null;
-      if (check && check.total !== part.total)
-        throw Error("PTV_CHANGED_DURING_RUN");
-      const records = [...part.records, ...(check?.records ?? [])];
+      const records = part.records;
       build = await db.$transaction(
         async (tx) => {
           await fence(tx);
-          // Compare before deduplicating: an overlap is safe only if published content agrees.
-          const saved = await tx.ptvEntity.findMany({
-            where: {
-              buildId: build!.id,
-              entity,
-              contentId: { in: records.map((r) => r.contentId) },
-            },
-            select: { contentId: true, payload: true },
-          });
-          const content = new Map(
-            saved.map((r) => [r.contentId, nationalContent(r.payload)]),
-          );
-          for (const record of records) {
-            const hash = nationalContent(record.payload);
-            if (
-              content.has(record.contentId) &&
-              content.get(record.contentId) !== hash
-            )
-              throw Error("PTV_CHANGED_DURING_RUN");
-            content.set(record.contentId, hash);
-          }
-          await tx.ptvEntity.createMany({
-            data: records.map((r) => ({ ...r, buildId: build!.id })),
-            skipDuplicates: true,
-          });
-          const checkCount = last || build!.reconciliationPass > 1;
-          const uniqueCount = checkCount
-            ? await tx.ptvEntity.count({
-                where: { buildId: build!.id, entity },
-              })
-            : 0;
-          if (checkCount && uniqueCount > part.total)
-            throw Error("PTV_CHANGED_DURING_RUN");
-          const complete = checkCount && uniqueCount === part.total;
-          if (last && !complete && build!.reconciliationPass >= 3)
-            throw Error("PTV_RECONCILIATION_EXHAUSTED");
+          const sync = build!.syncState as SyncState;
+          const epoch = sync.epochs?.[entity] ?? 1;
+          await saveRecords(tx, build!.id, records, epoch);
+          const complete = last;
+          if (complete)
+            await tx.ptvEntity.deleteMany({
+              where: { buildId: build!.id, entity, scanEpoch: { not: epoch } },
+            });
           return tx.ptvBuild.update({
             where: { id: build!.id },
             data: complete
               ? {
-                  entityIndex: build!.entityIndex + 1,
+                  entityIndex: sync.scanOnly
+                    ? entities.length
+                    : build!.entityIndex + 1,
+                  syncState: {
+                    ...sync,
+                    scanOnly: false,
+                    phase: "catchup",
+                    index: 0,
+                  },
                   nextPage: 1,
                   expectedTotal: null,
                   firstPageHash: null,
@@ -188,26 +169,10 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
         { timeout: 15000 },
       );
     }
-    if (
-      build.entityIndex === entities.length &&
-      options.mode === "live" &&
-      !startedWithCompleteResources
-    ) {
-      return {
-        kind: "ptv-national",
-        pending: true,
-        published: false,
-        buildId: build.id,
-        entity: "verification",
-        nextPage: 1,
-      };
-    }
     if (build.entityIndex === entities.length) {
-      // A separate live tick checks publisher change feeds before atomic publication.
-      // Never infer completeness from a union count if records were added/archived mid-capture.
       let verificationUrl = nationalQuery("organization", 1);
       const verifyRead =
-        options.mode === "live" && (!options.readChanges || !options.read)
+        options.mode === "live" && !options.readChanges
           ? ptvTransport(
               process.env.PTV_API_KEY ?? "",
               reserve,
@@ -216,55 +181,44 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
               () => verificationUrl,
             )
           : null;
-      for (const resource of entities) {
-        entity = resource;
-        const current = decodeNationalPage(
-          resource,
-          await read(resource, 1),
-          1,
-        );
-        if (
-          current.total !==
-          (build.resourceTotals as Record<string, number>)[resource]
-        )
-          throw Error("PTV_CHANGED_DURING_RUN");
-        const saved = await db.ptvEntity.findMany({
-          where: {
-            buildId: build.id,
-            entity: resource,
-            contentId: { in: current.records.map((r) => r.contentId) },
+      if ((build.syncState as SyncState).index !== entities.length)
+        build = await reconcileResource(
+          db,
+          build,
+          read,
+          async (resource, kind, since, page) => {
+            if (options.readChanges)
+              return options.readChanges(resource, kind, since, page);
+            if (options.mode === "fixture")
+              return {
+                page,
+                pageSize: 100,
+                totalItems: 0,
+                totalPages: 0,
+                items: [],
+              };
+            verificationUrl = nationalChangesQuery(resource, kind, since, page);
+            return verifyRead!(page);
           },
-          select: { contentId: true, payload: true },
-        });
-        const known = new Map(
-          saved.map((r) => [r.contentId, nationalContent(r.payload)]),
+          fence,
         );
-        if (
-          current.records.some(
-            (r) => known.get(r.contentId) !== nationalContent(r.payload),
-          )
-        )
-          throw Error("PTV_CHANGED_DURING_RUN");
-        for (const kind of ["published", "archived"] as const) {
-          verificationUrl = nationalChangesQuery(
-            resource,
-            kind,
-            build.startedAt,
-          );
-          const changes = options.readChanges
-            ? await options.readChanges(resource, kind, build.startedAt)
-            : options.mode === "fixture"
-              ? {
-                  page: 1,
-                  pageSize: 100,
-                  totalItems: 0,
-                  totalPages: 0,
-                  items: [],
-                }
-              : await verifyRead!(1);
-          assertNoNationalChanges(changes);
-        }
-      }
+      const sync = build.syncState as SyncState;
+      if (
+        build.entityIndex !== entities.length ||
+        sync.phase !== "verify" ||
+        sync.index !== entities.length
+      )
+        return {
+          kind: "ptv-national",
+          pending: true,
+          published: false,
+          buildId: build.id,
+          entity:
+            build.entityIndex < entities.length
+              ? entities[build.entityIndex]
+              : (sync.phase ?? "catchup"),
+          nextPage: build.nextPage,
+        };
 
       const publication = await db.$transaction(
         async (tx) => {
@@ -321,7 +275,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
             if (
               !changed[0].changed &&
               before === after &&
-              previous.currentBuild?.captureVersion === 2
+              previous.currentBuild?.captureVersion === 3
             ) {
               await tx.ptvBuild.delete({ where: { id: build!.id } });
               return { published: false, buildId: previous.currentBuildId };
@@ -380,6 +334,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
                 "PTV_CHANGED_DURING_RUN",
                 "PTV_DUPLICATE",
                 "PTV_RECONCILIATION_EXHAUSTED",
+                "PTV_CHANGE_WINDOW_LIMIT",
                 "PTV_PAGINATION",
                 "PTV_COUNT",
                 "PTV_SCHEMA",

@@ -210,8 +210,9 @@ export function nationalChangesQuery(
   entity: Entity,
   kind: "published" | "archived",
   since: Date,
+  page = 1,
 ) {
-  const url = nationalQuery(entity, 1);
+  const url = nationalQuery(entity, page);
   if (kind === "archived")
     url.pathname = url.pathname.replace(/search$/, "archived");
   url.searchParams.set(
@@ -233,4 +234,25 @@ export function assertNoNationalChanges(input: unknown) {
   )
     throw Error("PTV_PAGINATION");
   if (page.totalItems !== 0) throw Error("PTV_CHANGED_DURING_RUN");
+}
+
+export function decodeArchivedPage(input: unknown, page: number) {
+  const raw = object(input);
+  if (
+    !Number.isInteger(raw.totalItems) ||
+    (raw.totalItems as number) < 0 ||
+    (raw.totalItems as number) > 500000 ||
+    raw.page !== page ||
+    raw.pageSize !== 100 ||
+    raw.totalPages !== Math.ceil((raw.totalItems as number) / 100) ||
+    !Array.isArray(raw.items) ||
+    raw.items.length !==
+      Math.min(100, Math.max(0, (raw.totalItems as number) - (page - 1) * 100))
+  )
+    throw Error("PTV_PAGINATION");
+  return {
+    total: raw.totalItems as number,
+    pages: raw.totalPages as number,
+    ids: raw.items.map((item) => uuid(object(item).contentId)),
+  };
 }

@@ -261,6 +261,7 @@ model PtvBuild {
   captureVersion Int @default(1)
   reconciliationPass Int @default(1)
   resourceTotals Json @default("{}")
+  syncState Json @default("{}")
   errorCode     String?
   startedAt     DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
@@ -285,6 +286,7 @@ model PtvEntity {
   regions        String[]
   counties       String[]
   payload        Json
+  scanEpoch      Int @default(1)
 
   @@id([buildId, entity, contentId])
   @@index([buildId, entity, name, contentId])

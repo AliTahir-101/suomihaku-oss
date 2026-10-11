@@ -3,67 +3,63 @@ import type { PrismaClient } from "@prisma/client";
 import fixture from "../fixtures/ptv/national.json";
 import { importNationalPtv } from "../../src/lib/ptv/national-import";
 import { nationalKey, type Entity } from "../../src/lib/ptv/national-contract";
+type Options = Parameters<typeof importNationalPtv>[1];
+const envelope = (items: unknown[], page = 1) => ({
+  page,
+  pageSize: 100,
+  totalItems: items.length,
+  totalPages: Math.ceil(items.length / 100),
+  items: items.slice((page - 1) * 100, page * 100),
+});
 export async function verifyNationalPtv(db: PrismaClient) {
-  const first = await importNationalPtv(db, { mode: "fixture" });
-  assert.equal(first.published, true);
-  const repeated = await importNationalPtv(db, { mode: "fixture" });
-  assert.equal(repeated.published, false);
-  assert.equal(repeated.buildId, first.buildId);
-  let migrations = 0;
-  const migrationOnly = await importNationalPtv(db, {
-    mode: "fixture",
-    read: async (e) => ({
-      ...fixture[e],
-      items: fixture[e].items.map((r) => ({
-        ...r,
-        migratedAt: new Date(1791676800000 + ++migrations * 1000).toISOString(),
-      })),
-    }),
-  });
-  assert.equal(migrationOnly.published, false);
-  assert.equal(migrationOnly.buildId, first.buildId);
-  let reads = 0;
-  await assert.rejects(
-    importNationalPtv(db, {
-      mode: "fixture",
-      read: async (e) => ({
-        ...fixture[e],
-        items: fixture[e].items.map((r) => ({
-          ...r,
-          publishedAt: new Date(1791676800000 + ++reads * 1000).toISOString(),
-        })),
-      }),
-    }),
-    /PTV_CHANGED_DURING_RUN/,
-  );
+  const drain = async (options: Options) => {
+    for (let i = 0; i < 80; i++) {
+      const r = await importNationalPtv(db, options);
+      if (!r.pending) return r;
+    }
+    throw Error("Test exceeded ticks");
+  };
   const key = nationalKey("fixture");
-  const previous = (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))
-    .currentBuildId;
-  const services = Array.from({ length: 1100 }, (_, i) => ({
+  const first = await drain({ mode: "fixture" });
+  assert.equal(first.published, true);
+  assert.equal((await drain({ mode: "fixture" })).buildId, first.buildId);
+  let remigrations = 0;
+  assert.equal(
+    (
+      await drain({
+        mode: "fixture",
+        read: async (e) => ({
+          ...fixture[e],
+          items: fixture[e].items.map((r) => ({
+            ...r,
+            migratedAt: String(++remigrations),
+          })),
+        }),
+      })
+    ).published,
+    false,
+  );
+  // Growing pages during the base scan are allowed. A transient failure resumes the checkpoint.
+  const services: Array<{
+    contentId: string;
+    languageVersions: Record<string, Record<string, unknown> | undefined>;
+    [key: string]: unknown;
+  }> = Array.from({ length: 1100 }, (_, i) => ({
     ...fixture.service.items[0],
     contentId: "00000000-0000-4000-8000-" + String(i).padStart(12, "0"),
   }));
   const read = async (e: Entity, page: number) =>
-    e === "service"
-      ? {
-          page,
-          pageSize: 100,
-          totalItems: 1100,
-          totalPages: 11,
-          items: services.slice((page - 1) * 100, page * 100),
-        }
-      : fixture[e];
+    e === "service" ? envelope(services, page) : fixture[e];
   const pending = await importNationalPtv(db, { mode: "fixture", read });
   assert.equal(pending.pending, true);
   assert.equal(
     (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))
       .currentBuildId,
-    previous,
+    first.buildId,
   );
-  const staged = await db.ptvBuild.findUniqueOrThrow({
+  const before = await db.ptvBuild.findUniqueOrThrow({
     where: { id: pending.buildId },
   });
-  assert.equal(staged.nextPage, 9);
   await assert.rejects(
     importNationalPtv(db, {
       mode: "fixture",
@@ -76,93 +72,177 @@ export async function verifyNationalPtv(db: PrismaClient) {
   assert.equal(
     (await db.ptvBuild.findUniqueOrThrow({ where: { id: pending.buildId } }))
       .nextPage,
-    9,
+    before.nextPage,
   );
-  const resumed = await importNationalPtv(db, { mode: "fixture", read });
-  assert.equal(resumed.buildId, pending.buildId);
-  assert.equal(resumed.published, true);
+  services.push({
+    ...services[0],
+    contentId: "00000000-0000-4000-8000-999999999999",
+  });
+  const grown = await drain({ mode: "fixture", read });
+  assert.equal(grown.published, true);
   assert.equal(
     await db.ptvEntity.count({
-      where: { buildId: resumed.buildId, entity: "service" },
+      where: { buildId: grown.buildId, entity: "service" },
     }),
-    1100,
+    1101,
   );
-  await assert.rejects(
-    importNationalPtv(db, { mode: "fixture" }),
-    /PTV_REMOVAL_REVIEW/,
+  // Equal-count replacement and changed content arrive via a paginated published feed.
+  let changed = false;
+  let eventTime = new Date();
+  const retired = services[0].contentId;
+  const replacement = {
+    ...services[0],
+    contentId: "00000000-0000-4000-8000-888888888888",
+  };
+  const changedRead = async (e: Entity, page: number) => read(e, page);
+  const changes: NonNullable<Options["readChanges"]> = async (
+    e,
+    kind,
+    since,
+    page,
+  ) => {
+    if (e !== "service") return envelope([], page);
+    if (!changed) {
+      changed = true;
+      eventTime = new Date();
+      services[0] = replacement;
+      services[1] = {
+        ...services[1],
+        languageVersions: {
+          ...services[1].languageVersions,
+          en: { ...services[1].languageVersions.en, name: "Updated service" },
+        },
+      };
+    }
+    return envelope(
+      since <= eventTime
+        ? kind === "archived"
+          ? [{ contentId: retired }]
+          : services.slice(0, 105)
+        : [],
+      page,
+    );
+  };
+  const updated = await drain({
+    mode: "fixture",
+    read: changedRead,
+    readChanges: changes,
+  });
+  assert.equal(
+    await db.ptvEntity.count({
+      where: {
+        buildId: updated.buildId,
+        entity: "service",
+        contentId: retired,
+      },
+    }),
+    0,
   );
   assert.equal(
-    (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))
-      .currentBuildId,
-    resumed.buildId,
+    (
+      await db.ptvEntity.findUniqueOrThrow({
+        where: {
+          buildId_entity_contentId: {
+            buildId: updated.buildId,
+            entity: "service",
+            contentId: services[1].contentId,
+          },
+        },
+      })
+    ).name,
+    "Updated service",
   );
-  // A reordered page repeats 100 IDs; the second sweep must recover every missing ID.
-  let servicePass = 0,
-    overlapReads = 0;
+  // Overlapping base pages recover through a fresh resource-only sweep.
+  let pass = 0;
   const overlapRead = async (e: Entity, page: number) => {
-    if (e === "service") overlapReads++;
-    if (e === "service" && page === 1) servicePass++;
-    return e === "service" && page === 2 && servicePass === 1
+    if (e === "service" && page === 1) pass++;
+    return e === "service" && page === 2 && pass === 1
       ? { ...(await read(e, page)), items: services.slice(0, 100) }
       : read(e, page);
   };
-  let repaired = await importNationalPtv(db, {
+  assert.equal(
+    (await drain({ mode: "fixture", read: overlapRead })).buildId,
+    updated.buildId,
+  );
+  // An archive UUID cannot identify a published connection pair: require a full connection rescan.
+  let archived = false;
+  let archiveTime = new Date();
+  let connectionReads = 0;
+  const connectionRead = async (e: Entity, page: number) => {
+    if (e === "connection") connectionReads++;
+    return read(e, page);
+  };
+  await drain({
     mode: "fixture",
-    read: overlapRead,
-  });
-  while (repaired.pending)
-    repaired = await importNationalPtv(db, {
-      mode: "fixture",
-      read: overlapRead,
-    });
-  assert.equal(
-    overlapReads,
-    15,
-    "repair stops when all missing identities are recovered, then verifies source",
-  );
-  assert.equal(repaired.buildId, resumed.buildId); // identical full capture no-ops
-  assert.equal(
-    await db.ptvEntity.count({
-      where: { buildId: resumed.buildId, entity: "service" },
-    }),
-    1100,
-  );
-  // Persistent omissions must exhaust a bounded repair budget, preserving the publication.
-  const missingRead = async (e: Entity, page: number) =>
-    e === "service" && page === 2
-      ? { ...(await read(e, page)), items: services.slice(0, 100) }
-      : read(e, page);
-  await assert.rejects(async () => {
-    for (let tick = 0; tick < 10; tick++) {
-      const result = await importNationalPtv(db, {
-        mode: "fixture",
-        read: missingRead,
-      });
-      if (!result.pending) throw Error("Incomplete capture published");
-    }
-  }, /PTV_RECONCILIATION_EXHAUSTED/);
-  for (const changeKind of ["published", "archived"] as const) {
-    await assert.rejects(async () => {
-      for (let tick = 0; tick < 5; tick++) {
-        const result = await importNationalPtv(db, {
-          mode: "fixture",
-          read,
-          readChanges: async (_entity, kind) => ({
-            page: 1,
-            pageSize: 100,
-            totalItems: kind === changeKind ? 1 : 0,
-            totalPages: kind === changeKind ? 1 : 0,
-            items: kind === changeKind ? [{}] : [],
-          }),
-        });
-        if (!result.pending) throw Error("Changed capture published");
+    read: connectionRead,
+    readChanges: async (e, kind, since, page) => {
+      if (e === "connection" && kind === "archived" && !archived) {
+        archived = true;
+        archiveTime = new Date();
       }
-    }, /PTV_CHANGED_DURING_RUN/);
-  }
+      return envelope(
+        e === "connection" && kind === "archived" && since <= archiveTime
+          ? [{ contentId: "00000000-0000-4000-8000-777777777777" }]
+          : [],
+        page,
+      );
+    },
+  });
+  assert.ok(
+    connectionReads >= 4,
+    "connection archive causes a rescan, not guessed deletion",
+  );
+  // Repeated omissions are bounded and never replace the existing publication.
+  const last = (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))
+    .currentBuildId;
+  await assert.rejects(
+    drain({
+      mode: "fixture",
+      read: async (e, p) =>
+        e === "service" && p === 2
+          ? { ...(await read(e, p)), items: services.slice(0, 100) }
+          : read(e, p),
+    }),
+    /PTV_RECONCILIATION_EXHAUSTED/,
+  );
   assert.equal(
     (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))
       .currentBuildId,
-    resumed.buildId,
+    last,
+  );
+  await assert.rejects(drain({ mode: "fixture" }), /PTV_REMOVAL_REVIEW/);
+  // A perpetually moving tail must not loop forever or publish an unverified build.
+  await assert.rejects(
+    drain({
+      mode: "fixture",
+      read,
+      readChanges: async (e, kind, _since, page) =>
+        envelope(
+          e === "service" && kind === "published" ? [services[1]] : [],
+          page,
+        ),
+    }),
+    /PTV_RECONCILIATION_EXHAUSTED/,
+  );
+  assert.equal(
+    (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))
+      .currentBuildId,
+    last,
+  );
+  // Malformed archives cannot silently delete records.
+  await assert.rejects(
+    drain({
+      mode: "fixture",
+      read,
+      readChanges: async (_e, kind, _s, p) =>
+        envelope(kind === "archived" ? [{}] : [], p),
+    }),
+    /PTV_ID/,
+  );
+  assert.equal(
+    (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))
+      .currentBuildId,
+    last,
   );
   await assert.rejects(
     importNationalPtv(db, {
@@ -181,6 +261,6 @@ export async function verifyNationalPtv(db: PrismaClient) {
     null,
   );
   console.log(
-    "PASS national PTV checkpoint/resume, transient failures, partial publication, removals, mode isolation and stale-job fencing",
+    "PASS national PTV moving totals, paginated update/archive catch-up, same-count replacement, resumable checkpoints, overlap recovery, connection rescan, bounded failure and fencing",
   );
 }

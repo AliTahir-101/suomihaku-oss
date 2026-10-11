@@ -1,3 +1,4 @@
+import type { SyncState } from "@/lib/ptv/national-reconcile";
 import {
   isAgeMeasure,
   ageIndicators,
@@ -176,7 +177,7 @@ export default async function AdminPage() {
           <li key={b.id}>
             {b.catalogueKey} · {b.status} · {b._count.records} records saved ·
             {b.entityIndex === 5
-              ? "Final source verification"
+              ? `${(b.syncState as SyncState).phase === "verify" ? "Final source verification" : "Catching up source changes"} · resource ${Math.min(5, ((b.syncState as SyncState).index ?? 0) + 1)}/5`
               : `resource ${b.entityIndex + 1}/5 · pass ${b.reconciliationPass}/3 · next page ${b.nextPage}`}
             {b.expectedTotal !== null
               ? " · resource total " + b.expectedTotal

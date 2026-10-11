@@ -18,6 +18,7 @@ process.on("SIGTERM", () => {
 });
 try {
   let transientFailures = 0;
+  let completed = false;
   // Explicit complete mode remains bounded to 2,500 batches and a 24-hour capture.
   for (let i = 0; i < (args.includes("--complete") ? 2500 : 1) && !stop; i++) {
     try {
@@ -26,7 +27,10 @@ try {
       });
       transientFailures = 0;
       console.log(JSON.stringify(result));
-      if (!result.pending) break;
+      if (!result.pending) {
+        completed = true;
+        break;
+      }
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
       if (
@@ -34,6 +38,7 @@ try {
         ++transientFailures > 10 ||
         ![
           "PTV_BUSY",
+          "PTV_DELTA_MOVED",
           "PTV_NETWORK",
           "PTV_RUN_BUDGET",
           "PTV_BYTE_BUDGET",
@@ -52,6 +57,8 @@ try {
       if (!stop) await new Promise((resolve) => setTimeout(resolve, 30000));
     }
   }
+  if (args.includes("--complete") && !completed && !stop)
+    throw Error("PTV_COMPLETE_BUDGET_EXHAUSTED");
 } catch (error) {
   console.error(error instanceof Error ? error.message : "PTV_IMPORT_FAILED");
   process.exitCode = 1;

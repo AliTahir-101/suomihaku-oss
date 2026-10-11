@@ -55,3 +55,15 @@ Read-only repeatable audit: `npx tsx scripts/verify-national-ptv.ts --live`. It 
 ## Reconciliation follow-up (11 October 2026, verification in progress)
 Protocol 2 reconciles identical overlaps instead of rejecting them, rescans missing IDs within a three-pass resource budget, and fails on conflicting content or unrecovered counts. Final verification rechecks all resource totals/sample content and all published/archive feeds since capture start. Failed and partial builds remain invisible. New integration regressions recover a deliberately omitted 100-record page on a later pass, exhaust persistent omissions safely, and reject both publishing and archiving activity. The new migration was initially named before its prerequisite migrations; the fresh-database check caught this. Its uncommitted name and exact guarded local history entry were corrected without resetting data, and all 12 migrations subsequently applied to an empty test database.
 Live result and final browser/CI evidence will be recorded after completion. No merge or deployment authorized by this report.
+
+
+## Protocol 3 change catch-up — 11 October 2026
+Owner authorized fixing the moving-source capture, full verification, and merging PR #8 only after checks pass. The previous protocol-2 run failed at connection page 1604: expected 175,949 versus a later source total of 175,961. It had completed all 72,998 channels. This was source churn, not a reason to disable integrity checks.
+
+Implemented additive migration 013 (`syncState`, `scanEpoch`). Capture accepts moving totals and revised published records; bounded per-resource archive/published catch-up reconciles changes, with exact-count repair and a final empty-tail verification phase. Archive UUIDs for connections cannot be joined to public pair identities (confirmed by official schema and a bounded live archive response). Connection archives therefore require a new complete connection sweep. This limitation is documented in the runbook.
+
+Fresh-database tests cover growing base totals, paginated published feeds, same-count replacement, content update, archive removal, overlap recovery, connection archive rescan, continuously moving tails, retry checkpoints, malformed archives, mode isolation and stale-job fencing. Existing public snapshots remain unchanged until publication. Migration, lint, types and unit tests were exercised; latest CI and full live results still need recording.
+
+Local recovery: under provider-row lock, verified failed build `e2876a83-68c1-4f2c-bd9c-779123e331e1`, its protocol/status/error, live catalogue, age under 24 hours, lack of another staging build and four completed resource counts. Upgraded only this staging candidate, retained its original capture timestamp, restarted connections at page 1 with epoch 2 and a new connection watermark. Every retained resource still must pass protocol-3 catch-up and verification. The one-use recovery/probe scripts were removed. No public pointer was changed by recovery.
+
+The full live verification is running. This section does not claim it has passed and does not authorize bypassing a failed gate.

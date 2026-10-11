@@ -1856,33 +1856,6 @@ td {
   }
 }
 
-/* Ambient motion is decorative; stop it whenever someone targets the graph. */
-@keyframes explorer-drift {
-  0%,
-  100% {
-    transform: translate(0, 0);
-  }
-  35% {
-    transform: translate(2px, -3px);
-  }
-  70% {
-    transform: translate(-2px, 2px);
-  }
-}
-.motion-enabled .network-canvas {
-  animation: explorer-drift 9s ease-in-out infinite;
-}
-.network-canvas-shell:hover .network-canvas,
-.network-canvas-shell:focus-within .network-canvas,
-.network-canvas-shell[data-page-hidden="true"] .network-canvas,
-.network-canvas-shell[data-offscreen="true"] .network-canvas {
-  animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  .motion-enabled .network-canvas {
-    animation: none;
-  }
-}
 .explorer-intro {
   max-width: 75ch;
   color: var(--muted);
@@ -1937,4 +1910,41 @@ td {
   .connected-bars rect {
     animation: none;
   }
+}
+
+/* The graph uses the same theme preference as the surrounding application. */
+.network-canvas-shell {
+  background: var(--graph-bg);
+  color: var(--graph-text);
+  border-color: var(--graph-line);
+}
+:root {
+  --graph-bg: #f1f7fa;
+  --graph-text: #254555;
+  --graph-line: #a9c2cf;
+  --graph-control: #ffffff;
+}
+:root[data-theme="dark"] {
+  --graph-bg: #05080d;
+  --graph-text: #c4d7e5;
+  --graph-line: #354455;
+  --graph-control: #121c29;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --graph-bg: #05080d;
+    --graph-text: #c4d7e5;
+    --graph-line: #354455;
+    --graph-control: #121c29;
+  }
+}
+.network-caption,
+.network-navigation {
+  color: var(--graph-text);
+}
+.network-navigation button,
+.network-point-tooltip {
+  background: var(--graph-control);
+  color: var(--graph-text);
+  border-color: var(--graph-line);
 }

@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 test("connected explorer links nodes, years and municipality values accessibly", async ({
   page,
+  isMobile,
 }) => {
   test.setTimeout(90000);
   const errors: string[] = [];
@@ -41,21 +42,31 @@ test("connected explorer links nodes, years and municipality values accessibly",
     zoomBefore * 1.5,
   );
   const motion = graph.getByRole("button", { name: "Gentle motion" });
+  await expect(canvas).toHaveAttribute("data-motion-sample", /.+/);
+  const moving = await canvas.getAttribute("data-motion-sample");
+  await expect
+    .poll(() => canvas.getAttribute("data-motion-sample"))
+    .not.toBe(moving);
   await motion.click();
   await expect(motion).toHaveAttribute("aria-pressed", "false");
+  const stopped = await canvas.getAttribute("data-motion-sample");
+  await page.waitForTimeout(200);
+  expect(await canvas.getAttribute("data-motion-sample")).toBe(stopped);
   await motion.click();
   await expect(motion).toHaveAttribute("aria-pressed", "true");
   await graph.getByRole("button", { name: "Fit network" }).click();
-  const wheelStart = Number(await canvas.getAttribute("data-zoom"));
-  await canvas.hover();
-  // The renderer ignores wheel input while the page itself is scrolling and
-  // samples initial wheel deltas. Exercise a short real wheel gesture.
-  await expect
-    .poll(async () => {
-      await page.mouse.wheel(0, -100);
-      return Number(await canvas.getAttribute("data-zoom"));
-    })
-    .toBeGreaterThan(wheelStart * 1.1);
+  if (!isMobile) {
+    await canvas.hover();
+    await page.waitForTimeout(300);
+    const wheelStart = Number(await canvas.getAttribute("data-zoom"));
+    await page.mouse.wheel(0, -100);
+    await expect
+      .poll(async () => Number(await canvas.getAttribute("data-zoom")))
+      .toBeGreaterThan(wheelStart * 2);
+  }
+  for (let step = 0; step < 3; step++)
+    await graph.getByRole("button", { name: "Zoom in" }).click();
+  await expect(canvas).toHaveAttribute("data-labels", "visible");
   await graph.getByRole("button", { name: "Fit network" }).click();
   await panel
     .getByRole("button", { name: "Display options", exact: true })
@@ -89,7 +100,12 @@ test("connected explorer links nodes, years and municipality values accessibly",
     panel.locator(".service-connections article").first(),
   ).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByLabel("Appearance").selectOption("light");
+  await expect(canvas).toHaveAttribute("data-graph-theme", "light");
+  await expect(graph).toHaveCSS("background-color", "rgb(241, 247, 250)");
   await page.getByLabel("Appearance").selectOption("dark");
+  await expect(canvas).toHaveAttribute("data-graph-theme", "dark");
+  await expect(graph).toHaveCSS("background-color", "rgb(5, 8, 13)");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(motion).toBeDisabled();
   await expect(motion).toHaveAttribute("aria-pressed", "false");

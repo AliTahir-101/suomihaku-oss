@@ -66,19 +66,10 @@ export function ForceNetwork({
   useEffect(() => {
     let cancelled = false;
     let resize: ResizeObserver | undefined;
-    let visibility: IntersectionObserver | undefined;
-    const shell = host.current?.parentElement;
-    const pageVisibility = () => {
-      if (shell) shell.dataset.pageHidden = String(document.hidden);
-    };
-    pageVisibility();
-    document.addEventListener("visibilitychange", pageVisibility);
-    if (shell) {
-      visibility = new IntersectionObserver(([entry]) => {
-        shell.dataset.offscreen = String(!entry.isIntersecting);
-      });
-      visibility.observe(shell);
-    }
+    let detachWheel: (() => void) | undefined;
+    let themeObserver: MutationObserver | undefined;
+    let themeMedia: MediaQueryList | undefined;
+    let syncTheme: (() => void) | undefined;
     const nodes = new Map(model.nodes.map((n) => [n.id, n]));
     void import("cytoscape")
       .then(({ default: cytoscape }) => {
@@ -89,7 +80,6 @@ export function ForceNetwork({
           pixelRatio: 1,
           minZoom: 0.1,
           maxZoom: 20,
-          wheelSensitivity: 0.6,
           elements: [
             ...model.nodes.map((n, i) => ({
               data: {
@@ -139,7 +129,7 @@ export function ForceNetwork({
                 width: 0.55,
                 "line-color": "#8496a8",
                 opacity: 0.21,
-                "curve-style": "haystack",
+                "curve-style": "straight",
               },
             },
             {
@@ -167,14 +157,120 @@ export function ForceNetwork({
                 "z-index": 20,
               },
             },
+            {
+              selector: "node.readable",
+              style: {
+                label: "data(label)",
+                shape: "round-rectangle",
+                width: 22,
+                height: 12,
+                "font-size": 2.8,
+                "text-valign": "center",
+                "text-halign": "center",
+                "text-margin-y": 0,
+                "text-max-width": "20px",
+                "text-background-opacity": 0,
+                color: "#10212b",
+                "text-wrap": "wrap",
+              },
+            },
             { selector: ".filtered", style: { display: "none" } },
             { selector: ".search-dim", style: { opacity: 0.12 } },
           ],
           layout: { name: "preset", fit: false },
         });
         core.current = cy;
+        const element = host.current;
+        const surface = element.parentElement!;
+        const wheel = (event: WheelEvent) => {
+          if (
+            !(event.target instanceof Node) ||
+            !element.contains(event.target)
+          )
+            return;
+          event.preventDefault();
+          event.stopPropagation();
+          const bounds = element.getBoundingClientRect();
+          const delta =
+            event.deltaY *
+            (event.deltaMode === 1
+              ? 32
+              : event.deltaMode === 2
+                ? bounds.height
+                : 1);
+          const factor = Math.exp(
+            -Math.max(-120, Math.min(120, delta)) * 0.008,
+          );
+          cy.zoom({
+            level: Math.max(0.1, Math.min(20, cy.zoom() * factor)),
+            renderedPosition: {
+              x: event.clientX - bounds.left,
+              y: event.clientY - bounds.top,
+            },
+          });
+        };
+        surface.addEventListener("wheel", wheel, {
+          capture: true,
+          passive: false,
+        });
+        detachWheel = () => surface.removeEventListener("wheel", wheel, true);
+        syncTheme = () => {
+          const explicit = document.documentElement.dataset.theme;
+          const dark =
+            explicit === "dark" ||
+            (explicit !== "light" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          cy.style()
+            .selector("node")
+            .style({
+              color: dark ? "#e8eff5" : "#152d3b",
+              "text-background-color": dark ? "#080d14" : "#ffffff",
+            })
+            .selector("edge")
+            .style({
+              "line-color": dark ? "#8496a8" : "#526b7b",
+              opacity: dark ? 0.21 : 0.35,
+            })
+            .selector(".focused, .hovered")
+            .style({ "border-color": dark ? "#ffffff" : "#193b4c" })
+            .selector("edge.connected")
+            .style({ "line-color": dark ? "#72d6ee" : "#187088" })
+            .selector("node.readable")
+            .style({ color: "#10212b" })
+            .update();
+          if (host.current)
+            host.current.dataset.graphTheme = dark ? "dark" : "light";
+        };
+        syncTheme();
+        themeObserver = new MutationObserver(syncTheme);
+        themeObserver.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["data-theme"],
+        });
+        themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
+        themeMedia.addEventListener("change", syncTheme);
+        let styledZoom = -1;
         const reportZoom = () => {
-          if (host.current) host.current.dataset.zoom = String(cy.zoom());
+          setHover(null);
+          if (styledZoom === cy.zoom()) return;
+          styledZoom = cy.zoom();
+          const readable = cy.zoom() >= 2.2;
+          if (host.current) {
+            host.current.dataset.zoom = String(cy.zoom());
+            host.current.dataset.labels = readable ? "visible" : "overview";
+          }
+          cy.batch(() => {
+            cy.nodes().toggleClass("readable", readable);
+            if (readable) {
+              cy.nodes().style({
+                width: Math.min(22, 80 / cy.zoom()),
+                height: Math.min(12, 40 / cy.zoom()),
+                "font-size": Math.min(2.8, 12 / cy.zoom()),
+                "text-max-width": `${Math.min(20, 72 / cy.zoom())}px`,
+              });
+            } else
+              cy.nodes().removeStyle("width height font-size text-max-width");
+          });
           setHover(null);
         };
         cy.on("zoom pan", reportZoom);
@@ -248,8 +344,10 @@ export function ForceNetwork({
     return () => {
       cancelled = true;
       resize?.disconnect();
-      visibility?.disconnect();
-      document.removeEventListener("visibilitychange", pageVisibility);
+      detachWheel?.();
+      themeObserver?.disconnect();
+      if (themeMedia && syncTheme)
+        themeMedia.removeEventListener("change", syncTheme);
       if (core.current) {
         const cy = core.current;
         saved.current = {
@@ -300,6 +398,71 @@ export function ForceNetwork({
       }
     });
   }, [model, selected, visible, query, generation]);
+  useEffect(() => {
+    const cy = core.current,
+      element = host.current;
+    if (!cy || !element || !motion || reducedMotion) return;
+    let frame = 0,
+      last = 0,
+      phase = 0,
+      visible = false;
+    let anchors = cy
+      .nodes()
+      .map((n) => ({ node: n, position: { ...n.position() } }));
+    const rebase = () => {
+      anchors = cy
+        .nodes()
+        .map((n) => ({ node: n, position: { ...n.position() } }));
+      phase = 0;
+    };
+    const animate = (now: number) => {
+      if (cy.destroyed() || document.hidden || !visible) return;
+      frame = requestAnimationFrame(animate);
+      if (now - last < 42) return;
+      last = now;
+      phase += 0.025;
+      const amplitude = 6 / Math.max(0.5, cy.zoom());
+      cy.batch(() =>
+        anchors.forEach(({ node, position }, i) => {
+          if (
+            node.grabbed() ||
+            node.hasClass("hovered") ||
+            node.hasClass("focused") ||
+            node.hasClass("filtered")
+          )
+            return;
+          node.position({
+            x:
+              position.x +
+              amplitude * (Math.sin(phase + i * 0.7) - Math.sin(i * 0.7)),
+            y:
+              position.y +
+              amplitude * (Math.cos(phase * 0.8 + i * 0.5) - Math.cos(i * 0.5)),
+          });
+        }),
+      );
+      // Diagnostics expose actual rendered positions, not a synthetic animation counter.
+      element.dataset.motionSample = String(cy.nodes()[0]?.position().x);
+    };
+    const resume = () => {
+      cancelAnimationFrame(frame);
+      last = 0;
+      if (!document.hidden && visible) frame = requestAnimationFrame(animate);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      resume();
+    });
+    observer.observe(element);
+    document.addEventListener("visibilitychange", resume);
+    cy.on("dragfree layoutstop", rebase);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", resume);
+      cy.off("dragfree layoutstop", rebase);
+    };
+  }, [generation, motion, reducedMotion]);
   return (
     <section
       className={
@@ -331,8 +494,8 @@ export function ForceNetwork({
             cy.panBy(offsets[event.key]);
           }
           if (event.key === "+" || event.key === "=")
-            controller.current?.zoom(1.6);
-          if (event.key === "-") controller.current?.zoom(0.625);
+            controller.current?.zoom(2);
+          if (event.key === "-") controller.current?.zoom(0.5);
           if (event.key === "Escape") controller.current?.fit();
         }}
       />
@@ -377,7 +540,7 @@ export function ForceNetwork({
           <button
             type="button"
             aria-label="Zoom out"
-            onClick={() => controller.current?.zoom(0.625)}
+            onClick={() => controller.current?.zoom(0.5)}
           >
             −
           </button>
@@ -391,7 +554,7 @@ export function ForceNetwork({
           <button
             type="button"
             aria-label="Zoom in"
-            onClick={() => controller.current?.zoom(1.6)}
+            onClick={() => controller.current?.zoom(2)}
           >
             +
           </button>

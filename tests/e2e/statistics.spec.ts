@@ -62,6 +62,11 @@ test("statistics retain exact values without JavaScript", async ({
   await page.goto(
     (process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000") + "/en/statistics",
   );
+  await page
+    .getByRole("link", {
+      name: "View this page without animations or JavaScript",
+    })
+    .click();
   await page.getByText(/^Exact values for /).click();
   await expect(
     page.getByRole("table", { name: /Population and annual change/ }),

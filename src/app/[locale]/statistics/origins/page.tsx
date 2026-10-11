@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { SectionLoading } from "@/components/section-loading";
 import { serverLocale } from "@/lib/i18n-server";
 import { getTranslator } from "@/lib/i18n-server";
 import { SearchableSelect } from "@/components/searchable-select";
@@ -22,7 +24,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   return pageMetadata("/en/statistics/origins", await serverLocale());
 }
-export default async function Origins({
+async function OriginsContent({
   params,
   searchParams,
 }: {
@@ -491,5 +493,26 @@ export default async function Origins({
         </a>
       </p>
     </section>
+  );
+}
+
+export default async function Origins(
+  props: Parameters<typeof OriginsContent>[0],
+) {
+  const { locale } = await props.params;
+  if (!isLocale(locale)) notFound();
+  const query = await props.searchParams;
+  if (query.plain === "1") return await OriginsContent(props);
+  return (
+    <Suspense
+      key={JSON.stringify(query)}
+      fallback={
+        <section className="container statistics-page">
+          <SectionLoading />
+        </section>
+      }
+    >
+      <OriginsContent {...props} />
+    </Suspense>
   );
 }

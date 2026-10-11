@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { SectionLoading } from "@/components/section-loading";
 import { serverLocale } from "@/lib/i18n-server";
 import { getTranslator } from "@/lib/i18n-server";
 import { pageMetadata } from "@/lib/site-metadata";
@@ -18,30 +20,22 @@ export async function generateMetadata() {
 export const dynamic = "force-dynamic";
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const tr = await getTranslator();
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  let snapshot: PopulationSnapshot | null = null,
-    unavailable = false;
-  let age: DemographicSnapshot | null = null,
-    language: DemographicSnapshot | null = null;
-  let languages: LanguageSnapshot | null = null;
-  try {
-    [snapshot, age, language, languages] = await withDatabase((db) => {
-      const mode = readEnvironment(process.env).sourceMode;
-      return Promise.all([
-        readMunicipalities(db, mode),
-        readDemographics(db, mode, "age"),
-        readDemographics(db, mode, "language"),
-        readLanguages(db, mode),
-      ]);
-    });
-  } catch {
-    unavailable = true;
-  }
+  const plain = (await searchParams).plain === "1";
+  const content = plain ? (
+    await StatisticsContent()
+  ) : (
+    <Suspense fallback={<SectionLoading kind="statistics" />}>
+      <StatisticsContent />
+    </Suspense>
+  );
   return (
     <section className="container statistics-page">
       <header className="statistics-intro">
@@ -56,31 +50,7 @@ export default async function Page({
           {tr("Official source · Statistics Finland")}
         </span>
       </header>
-      {snapshot ? (
-        <StatisticsDashboard
-          snapshot={snapshot}
-          age={age}
-          language={language}
-          languages={languages}
-        />
-      ) : (
-        <div className="coming-panel">
-          <h2>
-            {unavailable
-              ? tr("Statistics are temporarily unavailable")
-              : tr("The first snapshot is being prepared")}
-          </h2>
-          <p>
-            {unavailable
-              ? tr(
-                  "Please try again shortly. Missing values have not been replaced with estimates.",
-                )
-              : tr(
-                  "Population charts will appear after the municipality import is published.",
-                )}
-          </p>
-        </div>
-      )}
+      {content}
       <section className="statistics-uses">
         <article>
           <p className="eyebrow">{tr("FOR EVERYDAY DECISIONS")}</p>
@@ -102,5 +72,52 @@ export default async function Page({
         </article>
       </section>
     </section>
+  );
+}
+
+async function StatisticsContent() {
+  const tr = await getTranslator();
+  let snapshot: PopulationSnapshot | null = null,
+    unavailable = false;
+  let age: DemographicSnapshot | null = null,
+    language: DemographicSnapshot | null = null;
+  let languages: LanguageSnapshot | null = null;
+  try {
+    [snapshot, age, language, languages] = await withDatabase((db) => {
+      const mode = readEnvironment(process.env).sourceMode;
+      return Promise.all([
+        readMunicipalities(db, mode),
+        readDemographics(db, mode, "age"),
+        readDemographics(db, mode, "language"),
+        readLanguages(db, mode),
+      ]);
+    });
+  } catch {
+    unavailable = true;
+  }
+  return snapshot ? (
+    <StatisticsDashboard
+      snapshot={snapshot}
+      age={age}
+      language={language}
+      languages={languages}
+    />
+  ) : (
+    <div className="coming-panel">
+      <h2>
+        {unavailable
+          ? tr("Statistics are temporarily unavailable")
+          : tr("The first snapshot is being prepared")}
+      </h2>
+      <p>
+        {unavailable
+          ? tr(
+              "Please try again shortly. Missing values have not been replaced with estimates.",
+            )
+          : tr(
+              "Population charts will appear after the municipality import is published.",
+            )}
+      </p>
+    </div>
   );
 }

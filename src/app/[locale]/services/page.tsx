@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { SectionLoading } from "@/components/section-loading";
 import { serverLocale } from "@/lib/i18n-server";
 import { getTranslator } from "@/lib/i18n-server";
 import { ServicePagination } from "@/components/service-pagination";
@@ -16,7 +18,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   return pageMetadata("/en/services", await serverLocale());
 }
-export default async function Page({
+async function ServicesContent({
   params,
   searchParams,
 }: {
@@ -229,5 +231,27 @@ export default async function Page({
         </>
       )}
     </section>
+  );
+}
+
+export default async function Page(
+  props: Parameters<typeof ServicesContent>[0],
+) {
+  const { locale } = await props.params;
+  if (!isLocale(locale)) notFound();
+  const query = await props.searchParams;
+  if ("plain" in query && query.plain === "1")
+    return await ServicesContent(props);
+  return (
+    <Suspense
+      key={JSON.stringify(query)}
+      fallback={
+        <section className="container statistics-page">
+          <SectionLoading kind="services" />
+        </section>
+      }
+    >
+      <ServicesContent {...props} />
+    </Suspense>
   );
 }

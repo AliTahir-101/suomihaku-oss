@@ -2198,3 +2198,19 @@ select:not([multiple]):not([size]) { appearance: none; padding-right: 2.75rem; b
   vector-effect: non-scaling-stroke;
   paint-order: stroke;
 }
+
+.section-loading { padding-block: 1rem; }
+.loading-caption { color: var(--muted); margin: 0 0 1rem; }
+.loading-controls, .loading-panels { display: grid; gap: 1rem; }
+.loading-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 1.5rem; }
+.loading-controls .loading-shape { height: 3rem; }
+.loading-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.loading-panel { border: 1px solid var(--line); background: var(--white); border-radius: 20px; padding: 1.5rem; }
+.loading-shape { display: block; border-radius: 8px; background: var(--soft); animation: section-breathe 1.8s ease-in-out infinite; }
+.loading-heading { height: 1.6rem; width: 60%; margin-bottom: 1rem; }
+.loading-line { height: .8rem; width: 85%; margin-bottom: 2rem; }
+.loading-chart { height: 25rem; }
+.section-loading--services .loading-chart { height: 6rem; }
+@keyframes section-breathe { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+@media (max-width: 700px) { .loading-controls, .loading-panels { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .loading-shape { animation: none; } }

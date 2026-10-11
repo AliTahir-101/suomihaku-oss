@@ -32,3 +32,24 @@ test("map filters preserve a shareable view without server navigation", async ({
   await expect(page.getByLabel("Reference year")).toHaveValue("2024");
   await expect(page.getByLabel("Map measure")).toHaveValue("Population count");
 });
+
+test("public data pages remain available without JavaScript", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    baseURL,
+  });
+  const page = await context.newPage();
+  for (const route of ["/en/services", "/en/statistics/origins"]) {
+    await page.goto(route);
+    const plain = page.getByRole("link", {
+      name: "View this page without animations or JavaScript",
+    });
+    if (await plain.isVisible()) await plain.click();
+    await expect(page.locator("main h1")).toBeVisible();
+    await expect(page.locator(".section-loading")).toHaveCount(0);
+  }
+  await context.close();
+});

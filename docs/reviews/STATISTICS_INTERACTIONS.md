@@ -22,3 +22,8 @@ A future shared public-data cache should key by published dataset version and no
 - An initial browser invocation unintentionally included the full desktop dependency suite; it was stopped after unrelated admin-job and named-language failures. Full-suite success is not claimed. Focused tests were then rerun with --no-deps.
 
 Review locally: http://127.0.0.1:18790/en/statistics
+
+## Section loading follow-up
+Adapted Barakah Stories' Suspense/skeleton pattern. Statistics renders its introduction before the data boundary; public service and origin navigation have keyed loading boundaries. Theme-aware placeholders use a gentle opacity animation, a translated status in all four languages, and reduced-motion opt-out. No artificial delays or progress percentages. In-browser statistics filter changes retain their charts and do not show fake loading.
+
+Streaming requires JavaScript to reveal the completed boundary. A noscript link preserves query filters and requests plain=1, which awaits the data before rendering without a loading boundary. The existing no-JavaScript statistics table check passed through this fallback. A temporary local-only preview was used to inspect the design and removed before commit. Initial checks found and fixed the no-JavaScript streaming regression; source data and database read contracts are unchanged.

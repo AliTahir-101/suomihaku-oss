@@ -164,6 +164,19 @@ export async function verifyNationalPtv(db: PrismaClient) {
     (await drain({ mode: "fixture", read: overlapRead })).buildId,
     updated.buildId,
   );
+  // Different omitted pages on successive scans require a union when no archive occurred.
+  let secondPages = 0;
+  const shiftingRead = async (e: Entity, p: number) => {
+    if (e === "service" && p === 2) secondPages++;
+    return e === "service" &&
+      ((p === 2 && secondPages === 1) || (p === 3 && secondPages > 1))
+      ? { ...(await read(e, p)), items: services.slice(0, 100) }
+      : read(e, p);
+  };
+  assert.equal(
+    (await drain({ mode: "fixture", read: shiftingRead })).buildId,
+    updated.buildId,
+  );
   // An archive UUID cannot identify a published connection pair: require a full connection rescan.
   let archived = false;
   let archiveTime = new Date();

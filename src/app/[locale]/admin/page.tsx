@@ -178,7 +178,7 @@ export default async function AdminPage() {
             {b.catalogueKey} · {b.status} · {b._count.records} records saved ·
             {b.entityIndex === 5
               ? `${(b.syncState as SyncState).phase === "verify" ? "Final source verification" : "Catching up source changes"} · resource ${Math.min(5, ((b.syncState as SyncState).index ?? 0) + 1)}/5`
-              : `resource ${b.entityIndex + 1}/5 · pass ${b.reconciliationPass}/3 · next page ${b.nextPage}`}
+              : `resource ${b.entityIndex + 1}/5 · next page ${b.nextPage}`}
             {b.expectedTotal !== null
               ? " · resource total " + b.expectedTotal
               : ""}{" "}

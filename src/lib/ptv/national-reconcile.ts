@@ -14,6 +14,7 @@ export type SyncState = {
   phase?: "catchup" | "verify";
   rounds?: number;
   scanOnly?: boolean;
+  unionRepair?: boolean;
   mismatches?: Record<string, number>;
 };
 export type ChangeReader = (
@@ -117,7 +118,7 @@ export async function reconcileResource(
   return db.$transaction(
     async (tx) => {
       await fence(tx);
-      const restart = async () => {
+      const restart = async (fresh = true) => {
         const repairs = (state.repairs?.[entity] ?? 0) + 1;
         if (repairs > 3) throw Error("PTV_RECONCILIATION_EXHAUSTED");
         return tx.ptvBuild.update({
@@ -132,13 +133,16 @@ export async function reconcileResource(
               phase: "catchup",
               index: 0,
               scanOnly: true,
+              unionRepair: !fresh,
               repairs: { ...state.repairs, [entity]: repairs },
               mismatches: { ...state.mismatches, [entity]: 0 },
               epochs: {
                 ...state.epochs,
-                [entity]: (state.epochs?.[entity] ?? 1) + 1,
+                [entity]: (state.epochs?.[entity] ?? 1) + (fresh ? 1 : 0),
               },
-              since: { ...state.since, [entity]: watermark },
+              since: fresh
+                ? { ...state.since, [entity]: watermark }
+                : (state.since ?? {}),
             },
           },
         });
@@ -170,7 +174,7 @@ export async function reconcileResource(
       });
       if (count !== current.total) {
         const mismatches = (state.mismatches?.[entity] ?? 0) + 1;
-        if (mismatches >= 3) return restart();
+        if (mismatches >= 3) return restart(count > current.total);
         return tx.ptvBuild.update({
           where: { id: build.id },
           data: {

@@ -126,7 +126,12 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
           const sync = build!.syncState as SyncState;
           const epoch = sync.epochs?.[entity] ?? 1;
           await saveRecords(tx, build!.id, records, epoch);
-          const complete = last;
+          const complete =
+            last ||
+            (sync.unionRepair === true &&
+              (await tx.ptvEntity.count({
+                where: { buildId: build!.id, entity },
+              })) === part.total);
           if (complete)
             await tx.ptvEntity.deleteMany({
               where: { buildId: build!.id, entity, scanEpoch: { not: epoch } },
@@ -140,6 +145,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
                     : build!.entityIndex + 1,
                   syncState: {
                     ...sync,
+                    unionRepair: false,
                     scanOnly: false,
                     phase: "catchup",
                     index: 0,

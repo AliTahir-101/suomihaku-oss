@@ -1,3 +1,5 @@
+import { datasetKey } from "../../src/lib/statistics/catalogue";
+import { readAdminStatistics } from "../../src/lib/statistics/admin-summary";
 import assert from "node:assert/strict";
 import type { PrismaClient } from "@prisma/client";
 import { importPtv } from "../../src/lib/ptv/import";
@@ -106,6 +108,17 @@ export async function verifyDirectoryLanguages(db: PrismaClient) {
       "succeeded",
     );
   }
+  const adminSnapshots = await readAdminStatistics(db);
+  const languagePreview = adminSnapshots.find(
+    (d) => d.key === datasetKey("fixture", "languages"),
+  );
+  assert.ok(languagePreview?.currentVersion);
+  assert.equal(languagePreview.currentVersion.observations.length, 24);
+  assert.ok(
+    adminSnapshots.every(
+      (d) => (d.currentVersion?.observations.length ?? 0) <= 24,
+    ),
+  );
   console.log(
     "PASS PTV atomic publication, revisions, deletion guard, stale claim, mode-aware dispatch and exact named-language storage",
   );

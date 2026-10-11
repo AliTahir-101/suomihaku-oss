@@ -1,3 +1,4 @@
+import { readAdminStatistics } from "@/lib/statistics/admin-summary";
 import type { SyncState } from "@/lib/ptv/national-reconcile";
 import {
   isAgeMeasure,
@@ -50,20 +51,7 @@ export default async function AdminPage() {
       orderBy: { startedAt: "desc" },
       take: 10,
     }),
-    datasets: await db.statisticDataset.findMany({
-      where: { NOT: { key: { startsWith: "origins-" } } },
-      include: {
-        currentVersion: {
-          include: {
-            observations: {
-              where: { countryCode: "SSS", ageCode: "SSS" },
-              orderBy: [{ areaCode: "asc" }, { period: "asc" }],
-              take: 24,
-            },
-          },
-        },
-      },
-    }),
+    datasets: await readAdminStatistics(db),
   }));
   return (
     <section className="container secondary-page">

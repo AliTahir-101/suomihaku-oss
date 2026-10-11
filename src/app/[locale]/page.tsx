@@ -1,3 +1,5 @@
+import { pageMetadata } from "@/lib/site-metadata";
+export const metadata = pageMetadata("/en");
 import Link from "next/link";
 import { copy } from "@/lib/i18n";
 import { TrustCards } from "@/components/trust-cards";
@@ -70,8 +72,8 @@ export default async function SearchPage({
           <Link href={`/${locale}/statistics`}>
             Explore statistics <span aria-hidden="true">↗</span>
           </Link>
-          <Link href={`/${locale}/businesses`}>
-            Discover businesses <span aria-hidden="true">↗</span>
+          <Link href={`/${locale}/services`}>
+            Find services <span aria-hidden="true">↗</span>
           </Link>
         </div>
       </section>

@@ -41,7 +41,7 @@ test("public navigation, accessibility and honest preview", async ({
     }),
   ).toBeDisabled();
   await expect(
-    page.getByRole("button", { name: "Search is being built" }),
+    page.getByRole("button", { name: "Something helpful is brewing" }),
   ).toBeDisabled();
   await page.screenshot({
     path: `test-results/${testInfo.project.name}-search.png`,
@@ -104,3 +104,4 @@ test("floating back-to-top link returns to the header", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
   await expect(page.locator("#page-top")).toBeFocused();
 });
+

@@ -1,15 +1,17 @@
+import { ServicePagination } from "@/components/service-pagination";
+import { pageMetadata } from "@/lib/site-metadata";
 import {
   NationalDirectory,
   readNationalDirectory,
 } from "@/components/national-directory";
-import Link from "next/link";
+
 import { notFound } from "next/navigation";
 import { withDatabase } from "@/lib/db";
 import { readEnvironment } from "@/lib/config";
 import { isLocale } from "@/lib/i18n";
 import { ptvKey, publicServiceUrl } from "@/lib/ptv/contract";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Services across Finland" };
+export const metadata = pageMetadata("/en/services");
 export default async function Page({
   params,
   searchParams,
@@ -21,6 +23,8 @@ export default async function Page({
     municipality?: string;
     region?: string;
     county?: string;
+    service?: string;
+    related?: string;
   }>;
 }) {
   const { locale } = await params;
@@ -43,6 +47,13 @@ export default async function Page({
     typeof input.county === "string" && /^\d{2}$/.test(input.county)
       ? input.county
       : "";
+  const validId = (v: unknown) =>
+    typeof v === "string" &&
+    /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v)
+      ? v
+      : "";
+  const focusedId = validId(input.service);
+  const relatedId = validId(input.related);
   const national = await withDatabase((db) =>
     readNationalDirectory(
       db,
@@ -52,6 +63,7 @@ export default async function Page({
       municipality,
       region,
       county,
+      relatedId,
     ),
   ).catch(() => null);
   if (national)
@@ -64,7 +76,18 @@ export default async function Page({
         municipality={municipality}
         region={region}
         county={county}
+        focusedId={focusedId}
       />
+    );
+  if (relatedId)
+    return (
+      <section className="container secondary-page">
+        <h1>Find services</h1>
+        <p>
+          This organisation connection is unavailable in the current snapshot.
+        </p>
+        <a href={`/${locale}/services`}>Return to Find services</a>
+      </section>
     );
   const data = await withDatabase(async (db) => {
     const catalogue = await db.serviceCatalogue.findUnique({
@@ -183,18 +206,7 @@ export default async function Page({
               page one.
             </p>
           )}
-          <nav aria-label="Service results pages">
-            {page > 1 && (
-              <Link className="text-link" href={href(page - 1)}>
-                Previous page
-              </Link>
-            )}{" "}
-            {page * 20 < data.count && (
-              <Link className="text-link" href={href(page + 1)}>
-                Next page
-              </Link>
-            )}
-          </nav>
+          <ServicePagination page={page} count={data.count} href={href} />
           <p>
             Source: Suomi.fi PTV v12 · CC0 · Retrieved{" "}
             {data.version.retrievedAt.toISOString()} · Last checked{" "}
@@ -204,11 +216,6 @@ export default async function Page({
           </p>
         </>
       )}
-      <p>
-        <Link className="text-link" href={`/${locale}/statistics`}>
-          Explore municipality statistics →
-        </Link>
-      </p>
     </section>
   );
 }

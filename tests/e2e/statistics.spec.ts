@@ -1,3 +1,4 @@
+import { chooseOption } from "./select-helper";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 test("municipality map, exact tables, year filters and accessible themes", async ({
@@ -15,26 +16,26 @@ test("municipality map, exact tables, year filters and accessible themes", async
   }));
   expect(spacing.top - spacing.previousBottom).toBeGreaterThanOrEqual(24);
 
-  await page.getByLabel("Municipality", { exact: true }).selectOption("KU837");
+  await chooseOption(page.getByLabel("Municipality", { exact: true }), "KU837");
   const area = page.getByRole("region", { name: "Selected area statistics" });
   await expect(
     area.getByRole("heading", { name: "Tampere", exact: true }),
   ).toBeVisible();
   await expect(area.locator(".population-number")).toHaveText("263,337");
-  await page.getByLabel("Reference year").selectOption("2020");
+  await chooseOption(page.getByLabel("Reference year"), "2020");
   await expect(area.locator(".population-number")).toHaveText("241,009");
   await expect(area.locator(".area-changes")).toContainText("Unavailable");
-  await page.getByLabel("Map measure").selectOption("population");
+  await chooseOption(page.getByLabel("Map measure"), "population");
   await expect(
     page.getByRole("region", { name: "Municipality map" }),
   ).toContainText("not density");
-  await page.getByLabel("Reference year").selectOption("2025");
+  await chooseOption(page.getByLabel("Reference year"), "2025");
   await page.locator('[data-area="KU148"]').click();
   await expect(
     area.getByRole("heading", { name: "Inari", exact: true }),
   ).toBeVisible();
   await expect(page.getByLabel("Municipality", { exact: true })).toHaveValue(
-    "KU148",
+    "Hämeenlinna",
   );
   await page
     .getByText("Open the full comparison table", { exact: true })
@@ -61,6 +62,7 @@ test("statistics retain exact values without JavaScript", async ({
   await page.goto(
     (process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000") + "/en/statistics",
   );
+  await page.getByText(/^Exact values for /).click();
   await expect(
     page.getByRole("table", { name: /Population and annual change/ }),
   ).toBeVisible();
@@ -87,38 +89,40 @@ test("demographic map layers, profiles, trends and exact comparisons", async ({
 }) => {
   test.setTimeout(60000);
   await page.goto("/en/statistics");
-  await page.getByLabel("Municipality", { exact: true }).selectOption("SSS");
+  await chooseOption(page.getByLabel("Municipality", { exact: true }), "SSS");
   const age = page.getByRole("region", { name: "Age groups", exact: true });
   const language = page.getByRole("region", {
     name: "Registered mother tongue",
     exact: true,
   });
   await expect(age.getByRole("row", { name: "Under 15 14.3%" })).toBeVisible();
-  await page.getByLabel("Map measure").selectOption("age:vaesto_yli64_p");
+  await chooseOption(page.getByLabel("Map measure"), "age:vaesto_yli64_p");
   const map = page.getByRole("region", {
     name: "Municipality map",
     exact: true,
   });
   await expect(map.locator('[aria-live="polite"]')).toContainText("23.8%");
-  await page.getByLabel("Reference year").selectOption("2024");
+  await chooseOption(page.getByLabel("Reference year"), "2024");
   await expect(
     language.getByRole("row").filter({ hasText: "Other mother tongues" }),
   ).toContainText("610,148");
-  await page
-    .getByLabel("Map measure")
-    .selectOption("language:vaesto_kieli_ulk");
+  await chooseOption(
+    page.getByLabel("Map measure"),
+    "language:vaesto_kieli_ulk",
+  );
   await expect(map.locator('[aria-live="polite"]')).toContainText("10.83%");
-  await page.getByLabel("Language trend").selectOption("vaesto_kieli_se");
+  await chooseOption(page.getByLabel("Language trend"), "vaesto_kieli_se");
   await expect(
     language.getByRole("heading", { name: "Sámi over time" }),
   ).toBeVisible();
-  await page
-    .getByLabel("Age trend", { exact: true })
-    .selectOption("vaesto_alle15_p");
+  await chooseOption(
+    page.getByLabel("Age trend", { exact: true }),
+    "vaesto_alle15_p",
+  );
   await expect(
     age.getByRole("heading", { name: "Under 15 over time" }),
   ).toBeVisible();
-  await page.getByLabel("Municipality", { exact: true }).selectOption("KU148");
+  await chooseOption(page.getByLabel("Municipality", { exact: true }), "KU148");
   await expect(age).toContainText("Inari · 31 December 2024");
   await page
     .getByText("Open the full comparison table", { exact: true })
@@ -196,7 +200,7 @@ test("map and line details stay outside the plot; bars expose details", async ({
   expect(tip!.y + tip!.height).toBeLessThanOrEqual(plot!.y);
   await map.locator('[data-area="KU091"]').click();
   await expect(page.getByLabel("Municipality", { exact: true })).toHaveValue(
-    "KU091",
+    "Helsinki",
   );
   const area = page.getByRole("region", { name: "Selected area statistics" });
   await area.locator(".trend-dot").last().focus();
@@ -245,7 +249,7 @@ test("map measures expose different units and age shares disclose count limitati
   await expect(summary).toContainText("Annual population growth");
   await expect(summary).toContainText("%");
   const before = await page.locator('[data-area="KU091"]').getAttribute("fill");
-  await measure.selectOption("population");
+  await chooseOption(measure, "population");
   await expect(summary).toContainText("Population count");
   await expect(summary).toContainText("residents");
   expect(

@@ -76,3 +76,5 @@ export function channelView(
       .filter(Boolean),
   };
 }
+
+export type ChannelView = ReturnType<typeof channelView>;

@@ -14,7 +14,11 @@ export type ConnectedService = {
   url: string;
   organization: string | null;
   organizationId?: string | null;
-  channels: { id: string; name: string; type: string }[];
+  summary?: string;
+  instructions?: string;
+  conditions?: string;
+  channelsTruncated?: boolean;
+  channels: { id: string; name: string; type: string; contact?: import("../ptv/contacts").ChannelView }[];
 };
 export type ConnectedData = {
   area: string;
@@ -25,6 +29,10 @@ export type ConnectedData = {
   comparisons?: Record<string, Record<string, Record<string, number | null>>>;
   services: ConnectedService[];
   serviceCount: number | null;
+  serviceQuery?: string;
+  servicePage?: number;
+  buildId?: string;
+  relatedTo?: { id: string; name: string; organization: string };
   serviceUpdated: string | null;
 };
 export type Branch = "population" | "age" | "language" | "services";
@@ -70,14 +78,14 @@ export const networkGroups: {
   label: string;
   color: string;
 }[] = [
-  { kind: "place", label: "Municipalities", color: "#51c7e4" },
-  { kind: "region", label: "Regions & Finland", color: "#ad8cfa" },
-  { kind: "statistic", label: "Measures", color: "#ecc362" },
-  { kind: "observation", label: "Annual values", color: "#9dc67a" },
-  { kind: "service", label: "Services", color: "#df8e91" },
-  { kind: "channel", label: "Service channels", color: "#61d4ad" },
-  { kind: "organization", label: "Organisations", color: "#bb9bd6" },
-  { kind: "source", label: "Sources", color: "#d5dfe5" },
+  { kind: "place", label: "Municipalities", color: "#5896a5" },
+  { kind: "region", label: "Regions & Finland", color: "#83b8aa" },
+  { kind: "statistic", label: "Measures", color: "#396779" },
+  { kind: "observation", label: "Annual values", color: "#8bbeb0" },
+  { kind: "service", label: "Services", color: "#628d94" },
+  { kind: "channel", label: "Service channels", color: "#8bbeb0" },
+  { kind: "organization", label: "Organisations", color: "#396779" },
+  { kind: "source", label: "Sources", color: "#a6c7c4" },
 ];
 export function connectedGraph(data: ConnectedData, places: NetworkPlace[]) {
   const nodes = new Map<string, NetworkNode>();
@@ -174,7 +182,7 @@ export function connectedGraph(data: ConnectedData, places: NetworkPlace[]) {
       summary:
         "Publisher-provided service information. Coverage is not necessarily an office location.",
     });
-  for (const service of data.services.slice(0, 5)) {
+  for (const service of data.services.slice(0, 10)) {
     add({
       id: service.id,
       label: service.name,
@@ -200,7 +208,7 @@ export function connectedGraph(data: ConnectedData, places: NetworkPlace[]) {
       });
       edge(id, service.id, "publishes service");
     }
-    for (const channel of service.channels.slice(0, 2)) {
+    for (const channel of service.channels.slice(0, 5)) {
       const id = "channel:" + channel.id;
       add({
         id,
@@ -231,8 +239,8 @@ export function measureScale(values: Record<string, number | null>) {
       return { fill: "#444444", text: "#ffffff", missing: true };
     const t =
       max === min ? 0.5 : Math.max(0, Math.min(1, (value - min) / (max - min)));
-    const start = [17, 17, 17],
-      end = [198, 164, 83];
+    const start = [20, 46, 61],
+      end = [139, 190, 176];
     const fill =
       "#" +
       start

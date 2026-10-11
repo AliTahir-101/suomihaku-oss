@@ -1,83 +1,14 @@
-import { readServiceConnections } from "@/lib/ptv/read-connections";
-import { coverageFor } from "@/lib/ptv/coverage";
+import { ConnectedDashboard } from "@/components/statistics/connected-dashboard";
+import type { ConnectedData } from "@/lib/statistics/connected";
+import { SearchableSelect } from "@/components/searchable-select";
+import { ServicePagination } from "@/components/service-pagination";
+import { readNationalDirectory } from "@/lib/ptv/read-directory";
+export { readNationalDirectory } from "@/lib/ptv/read-directory";
 import areas from "@/lib/ptv/area-labels.json";
-import Link from "next/link";
-import type { PrismaClient } from "@prisma/client";
-import {
-  nationalKey,
-  localized,
-  optionalObject,
-  text,
-} from "@/lib/ptv/national-contract";
+
+import { localized, optionalObject, text } from "@/lib/ptv/national-contract";
 import { publicServiceUrl } from "@/lib/ptv/contract";
 import { channelView } from "@/lib/ptv/contacts";
-export async function readNationalDirectory(
-  db: PrismaClient,
-  mode: "fixture" | "live",
-  q: string,
-  page: number,
-  municipality: string,
-  region: string,
-  county: string,
-) {
-  const catalogue = await db.ptvCatalogue.findUnique({
-    where: { key: nationalKey(mode) },
-    include: { currentBuild: true },
-  });
-  if (!catalogue?.currentBuild) return null;
-  const buildId = catalogue.currentBuild.id;
-  const coverage = coverageFor(municipality, region, county);
-  const where = {
-    buildId,
-    entity: "service",
-    ...(q ? { searchText: { contains: q, mode: "insensitive" as const } } : {}),
-    ...coverage,
-  };
-  const [count, services] = await Promise.all([
-    db.ptvEntity.count({ where }),
-    db.ptvEntity.findMany({
-      where,
-      orderBy: [{ name: "asc" }, { contentId: "asc" }],
-      take: 20,
-      skip: (page - 1) * 20,
-    }),
-  ]);
-  const expansion = await readServiceConnections(
-    db,
-    buildId,
-    services.map((s) => s.contentId),
-  );
-  const visible = expansion.connections;
-  const ids = [
-    ...new Set(
-      visible.map((c) => c.channelId).filter((id): id is string => !!id),
-    ),
-  ];
-  const [channels, organizations] = await Promise.all([
-    db.ptvEntity.findMany({
-      where: { buildId, entity: "service-channel", contentId: { in: ids } },
-    }),
-    db.ptvEntity.findMany({
-      where: {
-        buildId,
-        entity: "organization",
-        contentId: {
-          in: services.map((s) => s.organizationId!).filter(Boolean),
-        },
-      },
-    }),
-  ]);
-  return {
-    build: catalogue.currentBuild,
-    count,
-    services,
-    connections: visible,
-    channels,
-    organizations,
-    mode,
-    truncated: expansion.truncated,
-  };
-}
 const channelLabels: Record<string, string> = {
   ServiceLocation: "Visit in person",
   WebPage: "Website",
@@ -110,6 +41,7 @@ export function NationalDirectory({
   municipality,
   region,
   county,
+  focusedId = "",
 }: {
   data: Data;
   locale: string;
@@ -118,19 +50,86 @@ export function NationalDirectory({
   municipality: string;
   region: string;
   county: string;
+  focusedId?: string;
 }) {
   const next = (p: number) =>
     "/" +
     locale +
     "/services?" +
-    new URLSearchParams({ q, page: String(p), municipality, region, county });
+    new URLSearchParams({
+      q,
+      page: String(p),
+      municipality,
+      region,
+      county,
+      ...(data.relatedTo ? { related: data.relatedTo.id } : {}),
+    });
+  const focused = data.services.find((s) => s.contentId === focusedId);
+  const graphData: ConnectedData | undefined = focused
+    ? {
+        area: municipality ? "KU" + municipality : "SSS",
+        name: "your selected area",
+        mode: data.mode,
+        metrics: [],
+        serviceCount: 1,
+        serviceUpdated: data.build.publishedAt?.toISOString() ?? null,
+        services: [
+          (() => {
+            const translated = localized(
+              optionalObject(focused.payload).languageVersions,
+              locale,
+            );
+            const org = data.organizations.find(
+              (o) => o.contentId === focused.organizationId,
+            );
+            return {
+              id: "service:" + focused.contentId,
+              name: text(translated.value.name) || focused.name,
+              language: translated.language,
+              url: publicServiceUrl(focused.contentId),
+              summary: text(translated.value.summary),
+              instructions: text(translated.value.userInstructions),
+              conditions: text(translated.value.conditions),
+              organizationId: org?.contentId ?? null,
+              organization: org
+                ? text(
+                    localized(
+                      optionalObject(org.payload).languageVersions,
+                      locale,
+                    ).value.name,
+                  ) || org.name
+                : null,
+              channelsTruncated: data.truncated,
+              channels: data.connections
+                .filter((c) => c.serviceId === focused.contentId)
+                .flatMap((c) => {
+                  const channel = data.channels.find(
+                    (ch) => ch.contentId === c.channelId,
+                  );
+                  if (!channel) return [];
+                  const info = channelView(channel.payload, c.payload, locale);
+                  return [
+                    {
+                      id: channel.contentId,
+                      name: info.name || channel.name,
+                      type: info.type,
+                      contact: info,
+                    },
+                  ];
+                }),
+            };
+          })(),
+        ],
+      }
+    : undefined;
   return (
     <section className="container secondary-page service-directory">
       <p className="eyebrow">FIND YOUR NEXT STEP</p>
       <h1>Find help across Finland.</h1>
       <p>
         Services, their organisations and the ways to reach them, from Suomi.fi
-        PTV.
+        PTV. Open a service’s connections to see who publishes it and which
+        contact options belong to it.
       </p>
       <span className="source-badge">
         Suomi.fi PTV · Publisher-provided information · CC0
@@ -150,7 +149,7 @@ export function NationalDirectory({
         <label htmlFor="service-search">Search service names</label>
         <input id="service-search" name="q" maxLength={100} defaultValue={q} />
         <label htmlFor="service-municipality">Municipality</label>
-        <select
+        <SearchableSelect
           id="service-municipality"
           name="municipality"
           defaultValue={municipality}
@@ -164,11 +163,15 @@ export function NationalDirectory({
                 {a.name.en || a.name.fi}
               </option>
             ))}
-        </select>
+        </SearchableSelect>
         <label htmlFor="service-region">
           Region (when no municipality is selected)
         </label>
-        <select id="service-region" name="region" defaultValue={region}>
+        <SearchableSelect
+          id="service-region"
+          name="region"
+          defaultValue={region}
+        >
           <option value="">All regions</option>
           {areas["region-codes"]
             .filter((a) => a.isValid)
@@ -178,7 +181,7 @@ export function NationalDirectory({
                 {a.name.en || a.name.fi}
               </option>
             ))}
-        </select>
+        </SearchableSelect>
         <button className="primary-button">Search services</button>
       </form>
       <p>
@@ -190,7 +193,53 @@ export function NationalDirectory({
         {data.count} matching services · Page {page} of{" "}
         {Math.max(1, Math.ceil(data.count / 20))}
       </p>
-      <div className="service-grid">
+      {data.relatedTo && (
+        <div className="discovery-related">
+          <h2>More from {data.relatedTo.organization}</h2>
+          <p>
+            These services share the publisher of “{data.relatedTo.name}” and
+            respect your area filters. This is not a recommendation or a promise
+            of eligibility.
+          </p>
+          <a
+            className="text-link"
+            href={"?" + new URLSearchParams({ municipality, region, county })}
+          >
+            Browse all publishers
+          </a>
+        </div>
+      )}
+      {focusedId && !focused && (
+        <p role="status">
+          This service is not in the current results. Choose View connections on
+          a service below.
+        </p>
+      )}
+      {graphData && focused && (
+        <section
+          id="service-connections"
+          className="service-connections-view"
+          aria-label="Service connections"
+        >
+          <a className="text-link" href={next(page) + "#service-results"}>
+            Close connections and return to results
+          </a>
+          <ConnectedDashboard
+            key={focusedId}
+            data={graphData}
+            relatedHref={
+              "?" +
+              new URLSearchParams({
+                municipality,
+                region,
+                county,
+                related: focused.contentId,
+              })
+            }
+          />
+        </section>
+      )}
+      <div className="service-grid" id="service-results">
         {data.services.map((service) => {
           const raw = optionalObject(service.payload),
             chosen = localized(raw.languageVersions, locale),
@@ -208,6 +257,17 @@ export function NationalDirectory({
           return (
             <article className="service-card" key={service.contentId}>
               <h2>{text(v.name) || service.name}</h2>
+              <a
+                className="text-link"
+                href={
+                  next(page) +
+                  "&service=" +
+                  service.contentId +
+                  "#service-connections"
+                }
+              >
+                View connections →
+              </a>
               <p>{text(v.summary)}</p>
               <p>
                 <strong>Published by:</strong>{" "}
@@ -334,18 +394,7 @@ export function NationalDirectory({
           available on the official service pages.
         </p>
       )}
-      <nav aria-label="Service results pages">
-        {page > 1 && (
-          <Link className="text-link" href={next(page - 1)}>
-            Previous page
-          </Link>
-        )}{" "}
-        {page * 20 < data.count && (
-          <Link className="text-link" href={next(page + 1)}>
-            Next page
-          </Link>
-        )}
-      </nav>
+      <ServicePagination page={page} count={data.count} href={next} />
       <p>
         Capture started {data.build.startedAt.toISOString()} · Published locally{" "}
         {data.build.publishedAt?.toISOString()}. Directory information can

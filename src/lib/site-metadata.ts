@@ -1,0 +1,41 @@
+import type { Metadata } from "next";
+export const siteUrl = "https://suomihaku.fi";
+export const publicPages = {
+  "/en": [
+    "Feel more at home in Finland",
+    "Get to know Finland through its people, places and public services. Explore clear statistics and find practical ways to get help.",
+  ],
+  "/en/statistics": [
+    "Get to know Finland",
+    "Explore your home town or somewhere new through population, age and language statistics, with clear sources and dates.",
+  ],
+  "/en/statistics/origins": [
+    "Where people come from",
+    "Explore the journeys that connect Finland to the world through official statistics on arrivals and countries of birth.",
+  ],
+  "/en/services": [
+    "Find help across Finland",
+    "Find services, the organisations behind them and ways to get in touch. Browse by municipality or search by name.",
+  ],
+  "/en/about": [
+    "Meet Suomihaku & our sources",
+    "Meet Suomihaku, an independent project helping you explore life in Finland with visible sources and understandable information.",
+  ],
+} as const;
+export function pageMetadata(path: keyof typeof publicPages): Metadata {
+  const [title, description] = publicPages[path];
+  return {
+    title,
+    description,
+    alternates: { canonical: siteUrl + path },
+    openGraph: {
+      title: title + " · Suomihaku",
+      description,
+      url: siteUrl + path,
+      siteName: "Suomihaku",
+      locale: "en_GB",
+      type: "website",
+    },
+    twitter: { card: "summary", title, description },
+  };
+}

@@ -4,7 +4,7 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { loadLocalDatabase } from "./local-env";
 import { entities, nationalKey } from "../src/lib/ptv/national-contract";
-import { readNationalDirectory } from "../src/components/national-directory";
+import { readNationalDirectory } from "../src/lib/ptv/read-directory";
 const target = loadLocalDatabase();
 const mode = process.argv.includes("--live") ? "live" : "fixture";
 if (process.argv.slice(2).some((a) => a !== "--live"))

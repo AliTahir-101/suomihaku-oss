@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/site-metadata";
 import { readLanguages } from "@/lib/statistics/read-languages";
 import type { LanguageSnapshot } from "@/lib/statistics/languages";
 import { readDemographics } from "@/lib/statistics/read-demographics";
@@ -9,7 +10,7 @@ import { readEnvironment } from "@/lib/config";
 import { readMunicipalities } from "@/lib/statistics/read";
 import { StatisticsDashboard } from "@/components/statistics/dashboard";
 import type { PopulationSnapshot } from "@/lib/statistics/dashboard";
-export const metadata = { title: "Explore Finland" };
+export const metadata = pageMetadata("/en/statistics");
 export const dynamic = "force-dynamic";
 export default async function Page({
   params,
@@ -39,22 +40,12 @@ export default async function Page({
   return (
     <section className="container statistics-page">
       <header className="statistics-intro">
-        <p>
-          <a className="text-link" href={"/" + locale + "/statistics/explore"}>
-            Open Connected Finland · interactive explorer →
-          </a>
-        </p>
         <p className="eyebrow">FINLAND, IN PERSPECTIVE</p>
         <h1>A place for your next chapter.</h1>
         <p>
-          Explore the people and places behind Finland&apos;s numbers. Select a
+          Start with somewhere you know, or discover somewhere new. Choose a
           municipality to explore population, age groups, registered mother
           tongues and change over time.
-        </p>
-        <p>
-          <a className="text-link" href={"/" + locale + "/statistics/origins"}>
-            Explore arrivals and countries of birth →
-          </a>
         </p>
         <span className="source-badge">
           Official source · Statistics Finland
@@ -81,11 +72,6 @@ export default async function Page({
           </p>
         </div>
       )}
-      <p>
-        <a className="text-link" href={"/" + locale + "/services"}>
-          Explore services across Finland →
-        </a>
-      </p>
       <section className="statistics-uses">
         <article>
           <p className="eyebrow">FOR EVERYDAY DECISIONS</p>
@@ -98,7 +84,7 @@ export default async function Page({
         </article>
         <article>
           <p className="eyebrow">FOR LOCAL BUSINESSES</p>
-          <h2>Understand the local context.</h2>
+          <h2>Get closer to your community.</h2>
           <p>
             See the scale and direction of population change. Combine this with
             research into customers, competition and footfall; population growth

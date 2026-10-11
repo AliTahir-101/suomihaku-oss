@@ -1,4 +1,6 @@
 "use client";
+import { SearchableSelect } from "@/components/searchable-select";
+
 import { ChartTooltip } from "./chart-tooltip";
 import { useState } from "react";
 import {
@@ -19,7 +21,7 @@ export function NamedLanguages({
   name: string;
   year: string;
 }) {
-  const [selected, setSelected] = useState("ur");
+  const [selected, setSelected] = useState("fi");
   if (!snapshot)
     return (
       <section className="statistics-card">
@@ -40,6 +42,11 @@ export function NamedLanguages({
       ),
     ),
   );
+  const sortedLanguages = [...namedLanguages].sort((a, b) => {
+    const left = languageShare(snapshot, area, year, a.code);
+    const right = languageShare(snapshot, area, year, b.code);
+    return (right ?? -1) - (left ?? -1) || a.label.localeCompare(b.label, "en");
+  });
   const label = namedLanguages.find((l) => l.code === selected)!.label;
   return (
     <section
@@ -62,7 +69,7 @@ export function NamedLanguages({
         <div>
           <label>
             Language history
-            <select
+            <SearchableSelect
               aria-label="Language history"
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
@@ -72,7 +79,7 @@ export function NamedLanguages({
                   {l.label}
                 </option>
               ))}
-            </select>
+            </SearchableSelect>
           </label>
           <h3>
             {label} in {name}
@@ -161,7 +168,7 @@ export function NamedLanguages({
         >
           <table>
             <caption>
-              Registered mother tongues · {name} · {year}
+              Registered mother tongues · {name} · {year} · Highest share first
             </caption>
             <thead>
               <tr>
@@ -171,7 +178,7 @@ export function NamedLanguages({
               </tr>
             </thead>
             <tbody>
-              {namedLanguages.map((l) => {
+              {sortedLanguages.map((l) => {
                 const value = languageShare(snapshot, area, year, l.code),
                   status = languageCell(snapshot, area, year, l.code)[1];
                 return (

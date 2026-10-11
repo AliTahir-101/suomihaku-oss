@@ -1,20 +1,29 @@
+import { chooseOption } from "./select-helper";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 test("named languages, donut keyboard selection and immediate map tooltip", async ({
   page,
 }, info) => {
   await page.goto("/en/statistics");
-  await page.getByLabel("Municipality", { exact: true }).selectOption("SSS");
+  await chooseOption(page.getByLabel("Municipality", { exact: true }), "SSS");
   const section = page.getByRole("region", {
     name: "Named mother tongues",
     exact: true,
   });
+  await expect(section.getByLabel("Language history")).toHaveValue("Finnish");
+  const shares = await section
+    .locator("tbody tr td:last-child")
+    .allTextContents();
+  const observed = shares
+    .filter((value) => value.endsWith("%"))
+    .map(parseFloat);
+  expect(observed).toEqual([...observed].sort((a, b) => b - a));
   await expect(section.getByRole("row", { name: /Urdu 9,512/ })).toBeVisible();
-  await section.getByLabel("Language history").selectOption("hi");
+  await chooseOption(section.getByLabel("Language history"), "hi");
   await expect(
     section.getByRole("heading", { name: /Hindi in/ }),
   ).toBeVisible();
-  await page.getByLabel("Map measure").selectOption("named:en");
+  await chooseOption(page.getByLabel("Map measure"), "named:en");
   if (info.project.name === "desktop") {
     await page.locator('[data-area="KU091"]').hover({ force: true });
     await expect(page.getByRole("tooltip")).toContainText("Helsinki");
@@ -27,8 +36,8 @@ test("named languages, donut keyboard selection and immediate map tooltip", asyn
   await segment.focus();
   await page.keyboard.press("Enter");
   await expect(segment).toHaveAttribute("aria-pressed", "true");
-  await page.getByLabel("Municipality", { exact: true }).selectOption("KU020");
-  await section.getByLabel("Language history").selectOption("ur");
+  await chooseOption(page.getByLabel("Municipality", { exact: true }), "KU020");
+  await chooseOption(section.getByLabel("Language history"), "ur");
   await expect(section.locator(".population-number")).toHaveText("Withheld");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
@@ -47,7 +56,7 @@ test("PTV directory labels sample coverage and safely links to source", async ({
   await expect(
     page.locator(".service-card a[href*=\'suomi.fi/services/\']").first(),
   ).toHaveAttribute("href", /^https:\/\/www.suomi.fi\/services\/[a-f0-9-]+$/);
-  await page.getByLabel("Municipality", { exact: true }).selectOption("091");
+  await chooseOption(page.getByLabel("Municipality", { exact: true }), "091");
   await page.getByRole("button", { name: "Search services" }).click();
   await expect(page.locator(".service-card")).toHaveCount(3);
   await page.locator(".service-channel summary").first().click();

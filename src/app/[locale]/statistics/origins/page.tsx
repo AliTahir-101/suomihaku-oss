@@ -1,3 +1,5 @@
+import { SearchableSelect } from "@/components/searchable-select";
+import { pageMetadata } from "@/lib/site-metadata";
 import { ChartTooltip } from "@/components/statistics/chart-tooltip";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -15,7 +17,7 @@ import {
 } from "@/lib/statistics/origins";
 import { area } from "@/lib/statistics/catalogue";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Where people come from" };
+export const metadata = pageMetadata("/en/statistics/origins");
 const number = new Intl.NumberFormat("en");
 const display = (v: number | string | null) =>
   v === null ? "Not available" : number.format(Number(v));
@@ -79,9 +81,6 @@ export default async function Origins({
   const max = Math.max(1, ...(data?.top.map((r) => r.value ?? 0) ?? []));
   return (
     <section className="container statistics-page origin-page">
-      <Link href={`/${locale}/statistics`} className="text-link">
-        ← Explore Finland
-      </Link>
       <header className="statistics-intro">
         <p className="eyebrow">PEOPLE, PLACES & CONNECTIONS</p>
         <h1>Where people come from.</h1>
@@ -114,7 +113,11 @@ export default async function Origins({
         )}
         <label>
           Population view
-          <select aria-label="Population view" name="view" defaultValue={scope}>
+          <SearchableSelect
+            aria-label="Population view"
+            name="view"
+            defaultValue={scope}
+          >
             <option value="arrivals">
               Recent arrivals · Finland and regions
             </option>
@@ -124,29 +127,33 @@ export default async function Origins({
             <option value="birth-municipalities">
               Residents’ countries of birth · municipalities
             </option>
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           Area
-          <select aria-label="Area" name="area" defaultValue={areaCode}>
+          <SearchableSelect
+            aria-label="Area"
+            name="area"
+            defaultValue={areaCode}
+          >
             {areas.map((a) => (
               <option key={a.code} value={a.code}>
                 {a.label}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           Year
-          <select aria-label="Year" name="year" defaultValue={year}>
+          <SearchableSelect aria-label="Year" name="year" defaultValue={year}>
             {[...originYears].reverse().map((y) => (
               <option key={y}>{y}</option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           Age group
-          <select
+          <SearchableSelect
             aria-label="Age group"
             name="age"
             defaultValue={ageCode}
@@ -161,7 +168,7 @@ export default async function Origins({
             ) : (
               <option>All ages · breakdown unavailable</option>
             )}
-          </select>
+          </SearchableSelect>
         </label>
         {scope !== "arrivals" && (
           <label className="origin-checkbox">

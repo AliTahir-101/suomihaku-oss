@@ -1,4 +1,6 @@
 "use client";
+import { SearchableSelect } from "@/components/searchable-select";
+
 import { useState } from "react";
 import { ChartTooltip } from "./chart-tooltip";
 import { CompareShares } from "./compare-shares";
@@ -204,7 +206,7 @@ function Profile({
             <>
               <label className="demographic-trend-label">
                 {kind === "age" ? "Age trend" : "Language trend"}
-                <select
+                <SearchableSelect
                   aria-label={kind === "age" ? "Age trend" : "Language trend"}
                   value={selected}
                   onChange={(e) => setSelected(e.target.value)}
@@ -214,7 +216,7 @@ function Profile({
                       {i.label}
                     </option>
                   ))}
-                </select>
+                </SearchableSelect>
               </label>
               <h3>{groupName} over time</h3>
               <ChartTooltip

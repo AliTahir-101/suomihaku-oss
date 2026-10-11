@@ -1,4 +1,6 @@
 "use client";
+import { SearchableSelect } from "@/components/searchable-select";
+
 import { useHydrated } from "./use-hydrated";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -64,7 +66,7 @@ export function JobControls({
         {jobKey !== "statfin-population-validate" && (
           <label>
             Data source
-            <select
+            <SearchableSelect
               aria-label="Import data source"
               value={mode}
               onChange={(event) =>
@@ -77,11 +79,11 @@ export function JobControls({
                   ? "Live Suomi.fi PTV"
                   : "Live Statistics Finland"}
               </option>
-            </select>
+            </SearchableSelect>
           </label>
         )}
         <label htmlFor={jobKey + "-frequency"}>Frequency</label>
-        <select
+        <SearchableSelect
           name="intervalHours"
           id={jobKey + "-frequency"}
           defaultValue={intervalHours}
@@ -89,7 +91,7 @@ export function JobControls({
           <option value="24">Daily</option>
           <option value="168">Weekly</option>
           <option value="720">Every 30 days</option>
-        </select>
+        </SearchableSelect>
         <button className="primary-button" disabled={!hydrated || pending}>
           Save schedule
         </button>

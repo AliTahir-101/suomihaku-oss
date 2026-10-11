@@ -37,6 +37,7 @@ export function ForceNetwork({
   controller,
   comparison,
   measureLabel,
+  serviceOverview = false,
 }: {
   model: ReturnType<typeof connectedGraph>;
   selected: string;
@@ -46,6 +47,7 @@ export function ForceNetwork({
   controller: RefObject<NetworkController | null>;
   comparison: Record<string, number | null>;
   measureLabel: string | null;
+  serviceOverview?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const tooltipValues = useRef({ comparison, measureLabel });
@@ -95,6 +97,9 @@ export function ForceNetwork({
                 id: n.id,
                 label:
                   n.label.length > 72 ? n.label.slice(0, 69) + "…" : n.label,
+                selectedLabel:
+                  "Selected · " +
+                  (n.label.length > 62 ? n.label.slice(0, 59) + "…" : n.label),
                 kind: n.kind,
                 color: networkGroups.find((g) => g.kind === n.kind)!.color,
                 size:
@@ -117,9 +122,9 @@ export function ForceNetwork({
             {
               selector: "node",
               style: {
-                "background-color": "#111111",
+                "background-color": "#142e3d",
                 "border-width": 0.6,
-                "border-color": "#ffffff",
+                "border-color": "#f3f7f5",
                 width: "data(size)",
                 height: "data(size)",
                 label: "",
@@ -127,7 +132,7 @@ export function ForceNetwork({
                 color: "#e8eff5",
                 "text-valign": "top",
                 "text-margin-y": -18,
-                "text-background-color": "#080d14",
+                "text-background-color": "#142e3d",
                 "text-background-opacity": 0.9,
                 "text-background-padding": "3px",
                 "text-wrap": "wrap",
@@ -147,7 +152,7 @@ export function ForceNetwork({
               selector: ".focused",
               style: {
                 "border-width": 2,
-                "border-color": "#ffffff",
+                "border-color": "#f3f7f5",
                 label: "data(label)",
                 "z-index": 10,
               },
@@ -158,13 +163,13 @@ export function ForceNetwork({
             },
             {
               selector: "edge.connected",
-              style: { width: 1.5, opacity: 0.85, "line-color": "#72d6ee" },
+              style: { width: 1.5, opacity: 0.85, "line-color": "#83b8aa" },
             },
             {
               selector: ".hovered",
               style: {
                 "border-width": 2,
-                "border-color": "#ffffff",
+                "border-color": "#f3f7f5",
                 "z-index": 20,
               },
             },
@@ -181,7 +186,7 @@ export function ForceNetwork({
                 "text-margin-y": 0,
                 "text-max-width": "20px",
                 "text-background-opacity": 0,
-                color: "#ffffff",
+                color: "#f3f7f5",
                 "text-wrap": "wrap",
               },
             },
@@ -191,6 +196,19 @@ export function ForceNetwork({
           layout: { name: "preset", fit: false },
         });
         core.current = cy;
+        if (serviceOverview)
+          cy.style()
+            .selector("edge")
+            .style({
+              label: "data(relation)",
+              "font-size": 10,
+              "text-background-color": "#142e3d",
+              "text-background-opacity": 1,
+              "text-background-padding": "3px",
+              color: "#f3f7f5",
+              "text-rotation": "autorotate",
+            })
+            .update();
         const element = host.current;
         const surface = element.parentElement!;
         const wheel = (event: WheelEvent) => {
@@ -234,20 +252,30 @@ export function ForceNetwork({
           cy.style()
             .selector("node")
             .style({
-              color: "#ffffff",
-              "text-background-color": "#111111",
+              color: "#f3f7f5",
+              "text-background-color": "#142e3d",
             })
             .selector("edge")
             .style({
               "line-color": dark ? "#8496a8" : "#526b7b",
-              opacity: dark ? 0.21 : 0.35,
+              opacity: serviceOverview ? 0.9 : dark ? 0.21 : 0.35,
             })
-            .selector(".focused, .hovered")
-            .style({ "border-color": "#ffffff" })
+            .selector(".hovered")
+            .style({ "border-color": "#f3f7f5" })
+            .selector("node.focused")
+            .style({
+              "border-color": dark ? "#a8e0cf" : "#ffffff",
+              "outline-color": dark ? "#a8e0cf" : "#176455",
+              "outline-width": 4,
+              "outline-offset": 3,
+              "outline-opacity": 1,
+            })
             .selector("edge.connected")
-            .style({ "line-color": dark ? "#e7c77c" : "#80631d" })
+            .style({ "line-color": dark ? "#9bcaba" : "#396779" })
             .selector("node.readable")
-            .style({ color: "#ffffff" })
+            .style({ color: "#f3f7f5" })
+            .selector("node.focused")
+            .style({ label: "data(selectedLabel)", "font-weight": "bold" })
             .update();
           if (host.current)
             host.current.dataset.graphTheme = dark ? "dark" : "light";
@@ -265,19 +293,31 @@ export function ForceNetwork({
           setHover(null);
           if (styledZoom === cy.zoom()) return;
           styledZoom = cy.zoom();
-          const readable = cy.zoom() >= 2.2;
+          const readable = serviceOverview || cy.zoom() >= 2.2;
           if (host.current) {
             host.current.dataset.zoom = String(cy.zoom());
+            host.current.dataset.renderedEdges = String(cy.edges().length);
+            cy.nodes().style("outline-width", 0);
+            cy.nodes(".focused").style({
+              "outline-width": 4 / cy.zoom(),
+              "outline-offset": 3 / cy.zoom(),
+            });
             host.current.dataset.labels = readable ? "visible" : "overview";
           }
           cy.batch(() => {
             cy.nodes().toggleClass("readable", readable);
             if (readable) {
               cy.nodes().style({
-                width: Math.min(22, 80 / cy.zoom()),
-                height: Math.min(12, 40 / cy.zoom()),
-                "font-size": Math.min(2.8, 12 / cy.zoom()),
-                "text-max-width": `${Math.min(20, 72 / cy.zoom())}px`,
+                width: serviceOverview
+                  ? 135 / cy.zoom()
+                  : Math.min(22, 80 / cy.zoom()),
+                height: serviceOverview
+                  ? 62 / cy.zoom()
+                  : Math.min(12, 40 / cy.zoom()),
+                "font-size": serviceOverview
+                  ? 11 / cy.zoom()
+                  : Math.min(2.8, 12 / cy.zoom()),
+                "text-max-width": `${serviceOverview ? 125 / cy.zoom() : Math.min(20, 72 / cy.zoom())}px`,
               });
             } else
               cy.nodes().removeStyle("width height font-size text-max-width");
@@ -286,6 +326,23 @@ export function ForceNetwork({
         };
         cy.on("zoom pan", reportZoom);
         const arrange = (repulsion: number, length: number) => {
+          if (serviceOverview) {
+            const center = cy
+              .nodes()
+              .filter((n) => n.data("kind") === "service");
+            center.position({ x: 0, y: 0 });
+            const others = cy.nodes().not(center);
+            others.forEach((n, i) => {
+              const angle =
+                (i * 2 * Math.PI) / Math.max(1, others.length) - Math.PI / 2;
+              n.position({
+                x: 240 * Math.cos(angle),
+                y: 240 * Math.sin(angle),
+              });
+            });
+            cy.fit(cy.elements(), 80);
+            return;
+          }
           cy.layout({
             name: "cose",
             animate: false,
@@ -380,7 +437,7 @@ export function ForceNetwork({
       }
       controller.current = null;
     };
-  }, [model, onSelect, controller]);
+  }, [model, onSelect, controller, serviceOverview]);
   useEffect(() => {
     const cy = core.current;
     if (!cy) return;
@@ -400,6 +457,15 @@ export function ForceNetwork({
       });
       const active = cy.getElementById(selected);
       active.addClass("focused");
+      cy.nodes().style("outline-width", 0);
+      active.style({
+        "outline-width": 4 / cy.zoom(),
+        "outline-offset": 3 / cy.zoom(),
+      });
+      if (host.current) {
+        host.current.dataset.selectedNode = selected;
+        host.current.dataset.selectionOutline = String(4);
+      }
       active.neighborhood("node").addClass("neighbor");
       active.connectedEdges().addClass("connected");
       if (query.trim()) {
@@ -428,7 +494,7 @@ export function ForceNetwork({
         const paint =
           item?.area && measureLabel
             ? scale.paint(comparison[item.area])
-            : { fill: "#111111", text: "#ffffff", missing: false };
+            : { fill: "#142e3d", text: "#f3f7f5", missing: false };
         node.style({
           "background-color": paint.fill,
           color: paint.text,
@@ -481,7 +547,9 @@ export function ForceNetwork({
         }),
       );
       // Diagnostics expose actual rendered positions, not a synthetic animation counter.
-      element.dataset.motionSample = String(cy.nodes()[0]?.position().x);
+      element.dataset.motionSample = String(
+        cy.nodes().not(".focused, .hovered, .filtered")[0]?.position().x,
+      );
     };
     const resume = () => {
       cancelAnimationFrame(frame);

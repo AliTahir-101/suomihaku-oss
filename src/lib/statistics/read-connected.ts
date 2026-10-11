@@ -1,3 +1,5 @@
+import { readServiceConnections } from "../ptv/read-connections";
+import { channelView } from "../ptv/contacts";
 import { readPublishedSnapshot } from "./read-snapshot";
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
@@ -18,7 +20,13 @@ export async function readConnected(
   area: string,
   name: string,
   locale: string,
+  query = "",
+  page = 1,
+  relatedId = "",
 ): Promise<ConnectedData> {
+  query = query.trim().slice(0, 100);
+  if (!Number.isInteger(page) || page < 1 || page > 5000)
+    throw Error("Invalid service page");
   const [datasets, catalogue] = await Promise.all([
     Promise.all(
       (["municipalities", "age", "language"] as const).map((scope) =>
@@ -85,6 +93,8 @@ export async function readConnected(
     metrics,
     services: [],
     serviceCount: null,
+    serviceQuery: query,
+    servicePage: page,
     serviceUpdated: catalogue?.currentBuild?.publishedAt?.toISOString() ?? null,
   };
   const population = datasets.find(
@@ -164,80 +174,140 @@ export async function readConnected(
   );
   if (!catalogue?.currentBuild) return result;
   const buildId = catalogue.currentBuild.id;
+  result.buildId = buildId;
+  let relatedOrganization: string | null = null;
+  if (relatedId) {
+    if (!/^[a-f0-9-]{36}$/i.test(relatedId))
+      throw Error("Invalid related service");
+    const original = await db.ptvEntity.findFirst({
+      where: {
+        buildId,
+        entity: "service",
+        contentId: relatedId,
+        ...coverageFor(area.replace(/^KU/, ""), "", ""),
+      },
+      select: { contentId: true, name: true, organizationId: true },
+    });
+    if (!original?.organizationId) throw Error("Related service unavailable");
+    relatedOrganization = original.organizationId;
+    const publisher = await db.ptvEntity.findUnique({
+      where: {
+        buildId_entity_contentId: {
+          buildId,
+          entity: "organization",
+          contentId: relatedOrganization,
+        },
+      },
+      select: { name: true },
+    });
+    result.relatedTo = {
+      id: original.contentId,
+      name: original.name,
+      organization: publisher?.name ?? "the same organisation",
+    };
+  }
   const where = {
     buildId,
     entity: "service",
+    ...(relatedOrganization
+      ? { organizationId: relatedOrganization, contentId: { not: relatedId } }
+      : {}),
     ...coverageFor(area.replace(/^KU/, ""), "", ""),
+    ...(query
+      ? { searchText: { contains: query, mode: "insensitive" as const } }
+      : {}),
   };
   const [count, services] = await Promise.all([
     db.ptvEntity.count({ where }),
     db.ptvEntity.findMany({
       where,
       orderBy: [{ name: "asc" }, { contentId: "asc" }],
-      take: 5,
+      take: 10,
+      skip: (page - 1) * 10,
     }),
   ]);
   result.serviceCount = count;
-  result.services = await Promise.all(
-    services.map(async (s) => {
-      const [connections, organization] = await Promise.all([
-        db.ptvEntity.findMany({
-          where: { buildId, entity: "connection", serviceId: s.contentId },
-          orderBy: { contentId: "asc" },
-          take: 2,
-        }),
-        s.organizationId
-          ? db.ptvEntity.findUnique({
-              where: {
-                buildId_entity_contentId: {
-                  buildId,
-                  entity: "organization",
-                  contentId: s.organizationId,
-                },
-              },
-            })
-          : null,
-      ]);
-      const channels = await db.ptvEntity.findMany({
-        where: {
-          buildId,
-          entity: "service-channel",
-          contentId: {
-            in: connections.flatMap((c) => (c.channelId ? [c.channelId] : [])),
-          },
-        },
-        orderBy: { contentId: "asc" },
-        take: 2,
-      });
-      const translated = localized(
-        optionalObject(s.payload).languageVersions,
-        locale,
-      );
-      return {
-        id: "service:" + s.contentId,
-        name: text(translated.value.name) || s.name,
-        language: translated.language,
-        url: publicServiceUrl(s.contentId),
-        organizationId: organization?.contentId ?? null,
-        organization: organization
-          ? text(
-              localized(
-                optionalObject(organization.payload).languageVersions,
-                locale,
-              ).value.name,
-            ) || organization.name
-          : null,
-        channels: channels.map((c) => ({
-          id: c.contentId,
-          name:
-            text(
-              localized(optionalObject(c.payload).languageVersions, locale)
-                .value.name,
-            ) || c.name,
-          type: text(optionalObject(c.payload).serviceChannelType),
-        })),
-      };
-    }),
+  const expansion = await readServiceConnections(
+    db,
+    buildId,
+    services.map((s) => s.contentId),
   );
+  const channelIds = [
+    ...new Set(
+      expansion.connections.flatMap((c) => (c.channelId ? [c.channelId] : [])),
+    ),
+  ];
+  const organizationIds = [
+    ...new Set(
+      services.flatMap((s) => (s.organizationId ? [s.organizationId] : [])),
+    ),
+  ];
+  const [channels, organizations] = await Promise.all([
+    db.ptvEntity.findMany({
+      where: {
+        buildId,
+        entity: "service-channel",
+        contentId: { in: channelIds },
+      },
+      take: 50,
+    }),
+    db.ptvEntity.findMany({
+      where: {
+        buildId,
+        entity: "organization",
+        contentId: { in: organizationIds },
+      },
+      take: 10,
+    }),
+  ]);
+  result.services = services.map((s) => {
+    const translated = localized(
+      optionalObject(s.payload).languageVersions,
+      locale,
+    );
+    const organization = organizations.find(
+      (o) => o.contentId === s.organizationId,
+    );
+    return {
+      id: "service:" + s.contentId,
+      name: text(translated.value.name) || s.name,
+      language: translated.language,
+      url: publicServiceUrl(s.contentId),
+      summary: text(translated.value.summary),
+      instructions: text(translated.value.userInstructions),
+      conditions: text(translated.value.conditions),
+      organizationId: organization?.contentId ?? null,
+      organization: organization
+        ? text(
+            localized(
+              optionalObject(organization.payload).languageVersions,
+              locale,
+            ).value.name,
+          ) || organization.name
+        : null,
+      channelsTruncated: expansion.truncated,
+      channels: expansion.connections
+        .filter((c) => c.serviceId === s.contentId)
+        .flatMap((connection) => {
+          const channel = channels.find(
+            (c) => c.contentId === connection.channelId,
+          );
+          if (!channel) return [];
+          const contact = channelView(
+            channel.payload,
+            connection.payload,
+            locale,
+          );
+          return [
+            {
+              id: channel.contentId,
+              name: contact.name || channel.name,
+              type: contact.type,
+              contact,
+            },
+          ];
+        }),
+    };
+  });
   return result;
 }

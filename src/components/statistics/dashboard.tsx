@@ -1,4 +1,6 @@
 "use client";
+import { SearchableSelect } from "@/components/searchable-select";
+
 import { useState } from "react";
 import { ChartTooltip } from "./chart-tooltip";
 import { MapHover } from "./map-hover";
@@ -131,7 +133,7 @@ export function StatisticsDashboard({
       <div className="statistics-toolbar">
         <label>
           Municipality
-          <select
+          <SearchableSelect
             aria-label="Municipality"
             value={code}
             onChange={(e) => setCode(e.target.value)}
@@ -142,11 +144,11 @@ export function StatisticsDashboard({
                 {a.name}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           Reference year
-          <select
+          <SearchableSelect
             aria-label="Reference year"
             value={year}
             onChange={(e) => setYear(e.target.value)}
@@ -154,11 +156,11 @@ export function StatisticsDashboard({
             {years.map((y) => (
               <option key={y}>{y}</option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
         <label>
           Map measure
-          <select
+          <SearchableSelect
             aria-label="Map measure"
             value={metric}
             onChange={(e) => setMetric(e.target.value)}
@@ -185,7 +187,7 @@ export function StatisticsDashboard({
                 {l.label}
               </option>
             ))}
-          </select>
+          </SearchableSelect>
         </label>
       </div>
       {snapshot.sourceMode === "fixture" && (
@@ -202,7 +204,7 @@ export function StatisticsDashboard({
           <div className="chart-heading">
             <div>
               <p className="eyebrow">EXPLORE THE MAP</p>
-              <h2>One country. Many places.</h2>
+              <h2>Get to know your corner of Finland.</h2>
             </div>
             <span>{year}</span>
           </div>
@@ -410,7 +412,7 @@ export function StatisticsDashboard({
               ))}
             </svg>
           </ChartTooltip>
-          <details open>
+          <details>
             <summary>Exact values for {name}</summary>
             <table>
               <caption>Population and annual change · {name}</caption>

@@ -1,6 +1,7 @@
+import { pageMetadata } from "@/lib/site-metadata";
 import { TrustCards } from "@/components/trust-cards";
 import { copy } from "@/lib/i18n";
-export const metadata = { title: "About & source principles" };
+export const metadata = pageMetadata("/en/about");
 export default function About() {
   return (
     <>

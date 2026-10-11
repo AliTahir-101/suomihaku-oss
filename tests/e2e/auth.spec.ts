@@ -1,3 +1,4 @@
+import { chooseOption } from "./select-helper";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
@@ -104,9 +105,11 @@ test("verified admin can inspect jobs and queue one active run", async ({
     name: "statfin-population-import",
     exact: true,
   });
-  await importer.getByLabel("Import data source").selectOption("live");
-  await expect(importer.getByLabel("Import data source")).toHaveValue("live");
-  await importer.getByLabel("Import data source").selectOption("fixture");
+  await chooseOption(importer.getByLabel("Import data source"), "live");
+  await expect(importer.getByLabel("Import data source")).toHaveValue(
+    "Live Statistics Finland",
+  );
+  await chooseOption(importer.getByLabel("Import data source"), "fixture");
   await importer.getByRole("button", { name: "Queue import now" }).click();
   await expect(importer.getByRole("status")).toContainText("Run queued");
   for (const key of [
@@ -121,8 +124,8 @@ test("verified admin can inspect jobs and queue one active run", async ({
       : "statfin-languages-import",
   ]) {
     const demographic = page.getByRole("region", { name: key, exact: true });
-    await demographic.getByLabel("Import data source").selectOption("fixture");
-    await demographic.getByLabel("Frequency").selectOption("168");
+    await chooseOption(demographic.getByLabel("Import data source"), "fixture");
+    await chooseOption(demographic.getByLabel("Frequency"), "168");
     await demographic.getByRole("button", { name: "Save schedule" }).click();
     await expect(demographic.getByRole("status")).toContainText(
       "Schedule saved",

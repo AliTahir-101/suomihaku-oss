@@ -47,3 +47,6 @@ Community, climate, nature, events and safety sources are assessed in [living in
 
 ## Origin views implementation
 Both origin views and annual admin imports are implemented and locally exercised. See [origin contract](MIGRATION_ORIGINS.md) and [review evidence](reviews/ORIGINS.md). All 34 local Cloudflare browser tests passed and CI d33a7b3 passed. Follow-up PTV comparison fixes and scope-specific migration units have regression coverage; consult the [current PR checks](https://github.com/AliTahir-101/suomihaku-app/pull/8/checks) for the latest head result. Owner review and the national pagination blocker remain; nothing has been merged or deployed by this increment.
+
+## Local service experience consolidation — 11 October 2026
+Find services now contains the optional service connections graph; the old explorer route redirects and is absent from navigation and sitemap. Shared searchable selectors replace all dropdown call sites. Twenty focused desktop/mobile checks and the national live integrity/read-budget audit passed locally. Awaiting owner review; not merged or deployed. See reviews/SEARCHABLE_SERVICES.md.

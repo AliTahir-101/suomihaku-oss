@@ -23,7 +23,7 @@ void test("connected graph caps service examples and every edge has a real endpo
     })),
   };
   const graph = connectedGraph(data, []);
-  assert.equal(graph.nodes.filter((n) => n.kind === "service").length, 5);
+  assert.equal(graph.nodes.filter((n) => n.kind === "service").length, 10);
   const ids = new Set(graph.nodes.map((n) => n.id));
   assert.equal(ids.size, graph.nodes.length);
   for (const edge of graph.edges) {
@@ -128,8 +128,8 @@ void test("network bounds annual series and deduplicates shared provider entitie
   assert.equal(graph.nodes.filter((n) => n.kind === "place").length, 308);
   assert.equal(graph.nodes.filter((n) => n.kind === "statistic").length, 8);
   assert.equal(graph.nodes.filter((n) => n.kind === "observation").length, 48);
-  assert.equal(graph.nodes.filter((n) => n.kind === "service").length, 5);
-  assert.equal(graph.nodes.filter((n) => n.kind === "channel").length, 2);
+  assert.equal(graph.nodes.filter((n) => n.kind === "service").length, 10);
+  assert.equal(graph.nodes.filter((n) => n.kind === "channel").length, 3);
   assert.equal(graph.nodes.filter((n) => n.kind === "organization").length, 1);
   const ids = new Set(graph.nodes.map((n) => n.id));
   assert.ok(graph.edges.every((e) => ids.has(e.source) && ids.has(e.target)));
@@ -146,8 +146,8 @@ void test("measure colors distinguish zero, missing, equal and non-finite values
   assert.equal(scale.count, 2);
   assert.equal(scale.min, 0);
   assert.equal(scale.max, 100);
-  assert.equal(scale.paint(0).fill, "#111111");
-  assert.equal(scale.paint(100).fill, "#c6a453");
+  assert.equal(scale.paint(0).fill, "#142e3d");
+  assert.equal(scale.paint(100).fill, "#8bbeb0");
   assert.equal(scale.paint(100).text, "#000000");
   assert.equal(scale.paint(null).missing, true);
   assert.equal(scale.paint(undefined).missing, true);
@@ -156,7 +156,7 @@ void test("measure colors distinguish zero, missing, equal and non-finite values
   assert.equal(measureScale({ a: null }).min, null);
 });
 
-void test("gold scale labels meet 4.5 to 1 contrast across the ramp", () => {
+void test("theme scale labels meet 4.5 to 1 contrast across the ramp", () => {
   const scale = measureScale({ low: 0, high: 100 });
   const luminance = (hex: string) => {
     const values = hex

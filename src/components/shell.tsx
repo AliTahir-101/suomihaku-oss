@@ -1,3 +1,4 @@
+import { ExploreNavigation } from "./explore-navigation";
 import Link from "next/link";
 import { BrandIcon } from "./brand-icon";
 import { ThemeControl } from "./theme-control";
@@ -43,18 +44,25 @@ export function Shell({
         <span className="status-dot" aria-hidden="true" />
         <span>{copy.preview}</span>
         <span className="preview-detail">
-          A foundation for something useful.
+          A little curiosity. A closer connection.
         </span>
       </div>
       {locale !== "en" && (
         <p className="translation-note container">{copy.translation}</p>
       )}
       <main id="main" tabIndex={-1}>
-        {children}
+        <ExploreNavigation locale={locale}>{children}</ExploreNavigation>
       </main>
       <footer className="site-footer container">
         <div>
-          <Link className="brand footer-brand" href={`/${locale}`}>
+          <Link
+            className="brand footer-brand"
+            href={`/${locale}`}
+            aria-label="Suomihaku home"
+          >
+            <span className="brand-mark" aria-hidden="true">
+              <BrandIcon />
+            </span>
             {copy.brand}
             <span className="brand-dot" aria-hidden="true">
               •
@@ -65,6 +73,12 @@ export function Shell({
         <div className="footer-meta">
           <Link href={`/${locale}/about`}>About & source principles</Link>
           <p>Independent project · Not a government service</p>
+          <p className="business-interest-note">
+            Have a business in Finland? Interested in future promotions or deal
+            listings? Say hello at{" "}
+            <a href="mailto:contributor@example.test">contributor@example.test</a>. Listings
+            are not available yet.
+          </p>
         </div>
       </footer>
       <nav aria-label="Page tools">

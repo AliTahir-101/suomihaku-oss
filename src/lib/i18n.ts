@@ -11,7 +11,7 @@ export function isLocale(value: string): value is Locale {
 // Finnish and Swedish routes deliberately use marked English fallback until native review.
 export const copy = {
   brand: "suomihaku",
-  tagline: "A clearer way to life in Finland.",
+  tagline: "Feel more at home in Finland.",
   nav: { search: "Search", statistics: "Statistics", businesses: "Businesses" },
   preview: "Development preview",
   translation:
@@ -21,11 +21,11 @@ export const copy = {
     title: "Life in Finland.",
     emphasis: "A little clearer.",
     intro:
-      "A place to find reliable guidance, understand the numbers, and discover local businesses. Built around the questions that matter to you.",
+      "Already at home here, planning a move, or simply curious? Get to know Finland’s people and places, and find services to help with your next step.",
     label: "What would you like to know about Finland?",
     placeholder: "For example, how do I register my right of residence?",
-    pending: "Search is being built",
-    note: "Questions aren't sent or saved in this preview. Verified answers are coming in a later release.",
+    pending: "Something helpful is brewing",
+    note: "We’re working behind the scenes on a helpful way to ask about Finland. Search isn’t available yet, and questions aren’t sent or saved. In the meantime, explore the statistics and services.",
     topics: [
       "Moving to Finland",
       "Work & study",
@@ -81,7 +81,7 @@ export const copy = {
     intro:
       "Suomihaku is an independent project for people living in or moving to Finland. We are not a government service.",
   },
-  footer: "Independent by design. Built for life in Finland.",
+  footer: "Feel more at home in Finland.",
   loading: "Loading this page…",
   error: "We couldn't load this page.",
   retry: "Try again",

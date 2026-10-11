@@ -1,3 +1,4 @@
+import { chooseOption } from "./select-helper";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 test("origin views distinguish arrivals, birth countries and unsupported municipality ages", async ({
@@ -21,7 +22,7 @@ test("origin views distinguish arrivals, birth countries and unsupported municip
   await expect(
     page.getByRole("columnheader", { name: "Moves", exact: true }).first(),
   ).toBeVisible();
-  await page.getByLabel("Age group", { exact: true }).selectOption("25-34");
+  await chooseOption(page.getByLabel("Age group", { exact: true }), "25-34");
   await page.getByRole("button", { name: "Update view" }).click();
   await expect(page).toHaveURL(/age=25-34/);
   const ranking = page.getByRole("region", {
@@ -35,13 +36,16 @@ test("origin views distinguish arrivals, birth countries and unsupported municip
       .getByRole("table")
       .first(),
   ).toBeVisible();
-  await page.getByLabel("Population view").selectOption("birth-municipalities");
+  await chooseOption(
+    page.getByLabel("Population view"),
+    "birth-municipalities",
+  );
   await page.getByRole("button", { name: "Update view" }).click();
   await expect(page.getByLabel("Age group", { exact: true })).toBeDisabled();
   await expect(
     page.getByRole("columnheader", { name: "People", exact: true }).first(),
   ).toBeVisible();
-  await page.getByLabel("Area", { exact: true }).selectOption("KU091");
+  await chooseOption(page.getByLabel("Area", { exact: true }), "KU091");
   await page.getByRole("button", { name: "Update view" }).click();
   await expect(
     page.locator(".origin-heading").getByText(/Helsinki/),

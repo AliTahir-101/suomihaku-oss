@@ -15,5 +15,8 @@
 - All six desktop/mobile auth checks passed against a newly migrated isolated local test database with captured email: admin login, scanner-safe redemption, logout, one-use token, job controls, and non-admin rejection. This rerun used Next development runtime on port 18790, not Worker runtime; it does not replace CI's full Worker checks.
 - React review: no new dependencies, data fetching, hooks, client secrets or unbounded reads. Server-side access is checked independently of hidden navigation; decorative logo SVG has an accessible parent link, language hints support keyboard focus.
 
+- Final OpenNext/Worker rebuild passed. All 26 targeted foundation/statistics/theme browser checks passed on desktop/mobile using `--no-deps`. An earlier invocation expanded desktop dependencies and again hit the existing admin email limit (20 passed, one failed, 15 not run); no limits were reset or weakened.
+- Visual review confirmed the logo in light/dark mode and an approximately 28px gap above More voices. A fuller picture. Language controls remain separated and unavailable.
+
 ## Limits
 Production availability, data transfer and trademark clearance remain outstanding. National PTV publication/audit is still a separate PR #8 gate. PR #9 must merge only after #8. This increment needs its own owner review and CI.

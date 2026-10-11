@@ -49,3 +49,9 @@ Final result: Linux OpenNext/Cloudflare build passed and all **4/4 targeted desk
 
 ### Owner-approved slower zoom follow-up
 On 11 October the owner approved PR #9 conditional on successful verification and requested half the zoom speed. Wheel sensitivity is now 0.004 (formerly 0.008); buttons/keyboard use square-root-of-two increments. Two gestures cover the previous single gesture distance. Lint, typecheck and Linux Worker build passed, followed by **4/4 focused desktop/mobile browser checks** (11.6 seconds), including upper and lower zoom bounds. PR #9 still awaits exact-head CI and prerequisite PR #8 full national audit/merge; this approval does not bypass either gate.
+
+
+### Fixed panel controls and monochrome styling
+Owner requested another modest zoom reduction, persistent panel controls and black tiles with white borders/text in both themes. Wheel sensitivity is 0.0034, button/keyboard factor 1.34. The panel header holds both buttons and the topic selector; only the focusable lower details/settings region scrolls. Muted gold marks focus/connected edges; group labels no longer imply colored points.
+
+Lint/typecheck, documentation checks and the local Linux Worker build passed. All **4/4 focused desktop/mobile checks passed** (9.5 seconds), including scrolling the lower panel while measuring control position relative to the panel, zoom upper/lower bounds, theme/accessibility and no-JavaScript content. The initial control-position test measured viewport movement from page scrolling; it was corrected to measure the relevant panel-relative position. Screenshots: `explorer-monochrome-light.png` and `explorer-monochrome-dark.png`. A final copy-only removal of “coloured” from the intro followed the preview build; CI builds that final source. Owner authorized recurring monitoring and ordered merge of #8 then #9 after all gates pass.

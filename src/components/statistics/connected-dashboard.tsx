@@ -187,7 +187,7 @@ export function ConnectedDashboard({
       </div>
       <p className="explorer-intro">
         Start with a place, then choose a topic to see its people, trends or
-        ways to get help. Each coloured point is a place, fact or service.
+        ways to get help. Each point is a place, fact or service.
         Select one to see what connects it.
       </p>
       <div className="connected-workspace" aria-busy={pending}>
@@ -203,269 +203,287 @@ export function ConnectedDashboard({
           className="connected-detail"
           aria-label="Selected connection details"
         >
-          <div className="network-tabs" aria-label="Network panel">
-            <button
-              type="button"
-              aria-pressed={panel === "filters"}
-              onClick={() => setPanel("filters")}
-            >
-              Display options
-            </button>
-            <button
-              type="button"
-              aria-pressed={panel === "details"}
-              onClick={() => setPanel("details")}
-            >
-              Facts & help
-            </button>
+          <div className="network-panel-controls">
+            <div className="network-tabs" aria-label="Network panel">
+              <button
+                type="button"
+                aria-pressed={panel === "filters"}
+                onClick={() => setPanel("filters")}
+              >
+                Display options
+              </button>
+              <button
+                type="button"
+                aria-pressed={panel === "details"}
+                onClick={() => setPanel("details")}
+              >
+                Facts & help
+              </button>
+            </div>
+            <label className="network-field">
+              What would you like to know?
+              <select
+                value={
+                  graph.nodes.some(
+                    (n) =>
+                      n.id === selection &&
+                      (n.kind === "statistic" || n.kind === "service"),
+                  )
+                    ? selection
+                    : ""
+                }
+                onChange={(e) => {
+                  const n = graph.nodes.find((n) => n.id === e.target.value);
+                  if (n) chooseNode(n);
+                }}
+              >
+                <option value="">Choose a topic…</option>
+                <optgroup label="People and demographics">
+                  {graph.nodes
+                    .filter((n) => n.kind === "statistic")
+                    .map((n) => (
+                      <option key={n.id} value={n.id}>
+                        {n.label}
+                      </option>
+                    ))}
+                </optgroup>
+                <optgroup label="Local service examples">
+                  {graph.nodes
+                    .filter((n) => n.kind === "service")
+                    .map((n) => (
+                      <option key={n.id} value={n.id}>
+                        {n.label}
+                      </option>
+                    ))}
+                </optgroup>
+              </select>
+            </label>
           </div>
-          <label className="network-field">
-            What would you like to know?
-            <select
-              value={
-                graph.nodes.some(
-                  (n) =>
-                    n.id === selection &&
-                    (n.kind === "statistic" || n.kind === "service"),
-                )
-                  ? selection
-                  : ""
-              }
-              onChange={(e) => {
-                const n = graph.nodes.find((n) => n.id === e.target.value);
-                if (n) chooseNode(n);
-              }}
-            >
-              <option value="">Choose a topic…</option>
-              <optgroup label="People and demographics">
-                {graph.nodes
-                  .filter((n) => n.kind === "statistic")
-                  .map((n) => (
-                    <option key={n.id} value={n.id}>
-                      {n.label}
-                    </option>
+          <div
+            className="network-panel-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="Explorer details"
+          >
+            {panel === "filters" ? (
+              <>
+                <h2 className="network-panel-title">Show on the explorer</h2>
+                <div className="network-groups">
+                  {networkGroups.map((group) => (
+                    <label key={group.kind}>
+                      <input
+                        type="checkbox"
+                        checked={visible.includes(group.kind)}
+                        onChange={(e) =>
+                          setVisible((v) =>
+                            e.target.checked
+                              ? [...v, group.kind]
+                              : v.filter((k) => k !== group.kind),
+                          )
+                        }
+                      />
+                      <span
+                        className="network-swatch"
+                        style={{
+                          background: "#111111",
+                          border: "1px solid #ffffff",
+                        }}
+                      />
+                      <span>{group.label}</span>
+                      <small>
+                        {
+                          graph.nodes.filter((n) => n.kind === group.kind)
+                            .length
+                        }
+                      </small>
+                    </label>
                   ))}
-              </optgroup>
-              <optgroup label="Local service examples">
-                {graph.nodes
-                  .filter((n) => n.kind === "service")
-                  .map((n) => (
-                    <option key={n.id} value={n.id}>
-                      {n.label}
-                    </option>
-                  ))}
-              </optgroup>
-            </select>
-          </label>
-          {panel === "filters" ? (
-            <>
-              <h2 className="network-panel-title">Show on the explorer</h2>
-              <div className="network-groups">
-                {networkGroups.map((group) => (
-                  <label key={group.kind}>
+                </div>
+                <details className="network-forces">
+                  <summary>Adjust spacing</summary>
+                  <label>
+                    Spread points apart
                     <input
-                      type="checkbox"
-                      checked={visible.includes(group.kind)}
-                      onChange={(e) =>
-                        setVisible((v) =>
-                          e.target.checked
-                            ? [...v, group.kind]
-                            : v.filter((k) => k !== group.kind),
-                        )
-                      }
+                      type="range"
+                      min="1000"
+                      max="20000"
+                      step="1000"
+                      value={repulsion}
+                      onChange={(e) => setRepulsion(Number(e.target.value))}
                     />
-                    <span
-                      className="network-swatch"
-                      style={{ background: group.color }}
-                    />
-                    <span>{group.label}</span>
-                    <small>
-                      {graph.nodes.filter((n) => n.kind === group.kind).length}
-                    </small>
                   </label>
-                ))}
-              </div>
-              <details className="network-forces">
-                <summary>Adjust spacing</summary>
-                <label>
-                  Spread points apart
-                  <input
-                    type="range"
-                    min="1000"
-                    max="20000"
-                    step="1000"
-                    value={repulsion}
-                    onChange={(e) => setRepulsion(Number(e.target.value))}
-                  />
-                </label>
-                <label>
-                  Connection length
-                  <input
-                    type="range"
-                    min="20"
-                    max="160"
-                    step="10"
-                    value={distance}
-                    onChange={(e) => setDistance(Number(e.target.value))}
-                  />
-                </label>
-                <button
-                  type="button"
-                  onClick={() =>
-                    controller.current?.layout(repulsion, distance)
-                  }
-                >
-                  Rearrange points
-                </button>
-              </details>
-              <p className="connected-note">
-                Select a point to follow its connections. Places open their
-                statistics; measures open charts; services show ways to get
-                help.
-              </p>
-            </>
-          ) : (
-            <>
-              {activeNode && (
-                <p className="connected-note">{activeNode.summary}</p>
-              )}
-              <p className="eyebrow">
-                {branches.find((b) => b.id === branch)?.label}
-              </p>
-              <h2>
-                {metric?.label ??
-                  service?.name ??
-                  activeNode?.label ??
-                  "Explore a connection"}
-              </h2>
-              {metric ? (
-                <>
-                  <p className="connected-value" aria-live="polite">
-                    {number(current, metric.unit)}
-                  </p>
-                  <p>
-                    {metric.unit} · {data.name} · {year}
-                  </p>
-                  <ChartTooltip details={details}>
-                    <svg
-                      key={metric.id}
-                      viewBox="0 0 320 180"
-                      className="connected-bars"
-                      role="group"
-                      aria-label={metric.label + " over time"}
-                    >
-                      {points.map((p, i) => (
-                        <g key={p.year}>
-                          <rect
-                            x={18 + i * 50}
-                            y={140 - ((p.value ?? 0) / max) * 110}
-                            width="32"
-                            height={
-                              p.value === null
-                                ? 4
-                                : Math.max(2, (p.value / max) * 110)
-                            }
-                            tabIndex={0}
-                            role="button"
-                            onClick={() => setYear(p.year)}
-                            onKeyDown={(event) => {
-                              if (event.key === "Enter" || event.key === " ") {
-                                event.preventDefault();
-                                setYear(p.year);
-                              }
-                            }}
-                            aria-label={`${p.year}: ${number(p.value, metric.unit)}`}
-                            data-point={p.year}
-                            className={
-                              p.value === null
-                                ? "missing"
-                                : p.year === year
-                                  ? "selected"
-                                  : ""
-                            }
-                          />
-                          <text x={34 + i * 50} y="167" textAnchor="middle">
-                            {p.year}
-                          </text>
-                        </g>
-                      ))}
-                    </svg>
-                  </ChartTooltip>
-                  <p className="connected-note">
-                    Percentages rounded to one decimal. Hollow markers mean
-                    unavailable.
-                  </p>
-                  <p className="connected-note">
-                    {branch === "age"
-                      ? "Age bands describe residents; they do not measure employment."
-                      : branch === "language"
-                        ? "Registered mother tongue is not nationality, ethnicity or every language someone speaks."
-                        : "Population at year-end; not a count of visits or available homes."}
-                  </p>
-                  <a
-                    className="text-link"
-                    href={metric.source}
-                    target="_blank"
-                    rel="noreferrer"
+                  <label>
+                    Connection length
+                    <input
+                      type="range"
+                      min="20"
+                      max="160"
+                      step="10"
+                      value={distance}
+                      onChange={(e) => setDistance(Number(e.target.value))}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      controller.current?.layout(repulsion, distance)
+                    }
                   >
-                    Statistics Finland · source table ↗
-                  </a>
-                  <p className="connected-note">
-                    Source updated {metric.updated.slice(0, 10)}
-                  </p>
-                </>
-              ) : service ? (
-                <>
-                  <p>
-                    Service information in {service.language}. Publisher:{" "}
-                    {service.organization ??
-                      "Organisation unavailable in this snapshot"}
-                    .
-                  </p>
-                  <div className="service-connections">
-                    <p className="eyebrow">CONNECTED WAYS TO GET HELP</p>
-                    {service.channels.length ? (
-                      service.channels.map((c) => (
-                        <article key={c.id}>
-                          <span aria-hidden="true">↳</span>
-                          <div>
-                            <strong>
-                              {channelNames[c.type] ?? "Service channel"}
-                            </strong>
-                            <p>{c.name}</p>
-                          </div>
-                        </article>
-                      ))
-                    ) : (
-                      <p>
-                        No connected channels are available in this snapshot.
-                      </p>
-                    )}
-                  </div>
-                  <p className="connected-note">
-                    Up to two channel examples. Follow the official service for
-                    all contacts, instructions and eligibility.
-                  </p>
-                  <a
-                    className="text-link"
-                    href={service.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Open official service ↗
-                  </a>
-                </>
-              ) : (
-                <p>
-                  {activeNode?.kind === "region"
-                    ? "The connected blue points are places in this region. Select a place to see its population and service examples."
-                    : activeNode?.kind === "source"
-                      ? "This source publishes the connected information. Choose a topic above to see its values and official source link."
-                      : "No published values are available for this selection yet."}
+                    Rearrange points
+                  </button>
+                </details>
+                <p className="connected-note">
+                  Select a point to follow its connections. Places open their
+                  statistics; measures open charts; services show ways to get
+                  help.
                 </p>
-              )}
-            </>
-          )}
+              </>
+            ) : (
+              <>
+                {activeNode && (
+                  <p className="connected-note">{activeNode.summary}</p>
+                )}
+                <p className="eyebrow">
+                  {branches.find((b) => b.id === branch)?.label}
+                </p>
+                <h2>
+                  {metric?.label ??
+                    service?.name ??
+                    activeNode?.label ??
+                    "Explore a connection"}
+                </h2>
+                {metric ? (
+                  <>
+                    <p className="connected-value" aria-live="polite">
+                      {number(current, metric.unit)}
+                    </p>
+                    <p>
+                      {metric.unit} · {data.name} · {year}
+                    </p>
+                    <ChartTooltip details={details}>
+                      <svg
+                        key={metric.id}
+                        viewBox="0 0 320 180"
+                        className="connected-bars"
+                        role="group"
+                        aria-label={metric.label + " over time"}
+                      >
+                        {points.map((p, i) => (
+                          <g key={p.year}>
+                            <rect
+                              x={18 + i * 50}
+                              y={140 - ((p.value ?? 0) / max) * 110}
+                              width="32"
+                              height={
+                                p.value === null
+                                  ? 4
+                                  : Math.max(2, (p.value / max) * 110)
+                              }
+                              tabIndex={0}
+                              role="button"
+                              onClick={() => setYear(p.year)}
+                              onKeyDown={(event) => {
+                                if (
+                                  event.key === "Enter" ||
+                                  event.key === " "
+                                ) {
+                                  event.preventDefault();
+                                  setYear(p.year);
+                                }
+                              }}
+                              aria-label={`${p.year}: ${number(p.value, metric.unit)}`}
+                              data-point={p.year}
+                              className={
+                                p.value === null
+                                  ? "missing"
+                                  : p.year === year
+                                    ? "selected"
+                                    : ""
+                              }
+                            />
+                            <text x={34 + i * 50} y="167" textAnchor="middle">
+                              {p.year}
+                            </text>
+                          </g>
+                        ))}
+                      </svg>
+                    </ChartTooltip>
+                    <p className="connected-note">
+                      Percentages rounded to one decimal. Hollow markers mean
+                      unavailable.
+                    </p>
+                    <p className="connected-note">
+                      {branch === "age"
+                        ? "Age bands describe residents; they do not measure employment."
+                        : branch === "language"
+                          ? "Registered mother tongue is not nationality, ethnicity or every language someone speaks."
+                          : "Population at year-end; not a count of visits or available homes."}
+                    </p>
+                    <a
+                      className="text-link"
+                      href={metric.source}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Statistics Finland · source table ↗
+                    </a>
+                    <p className="connected-note">
+                      Source updated {metric.updated.slice(0, 10)}
+                    </p>
+                  </>
+                ) : service ? (
+                  <>
+                    <p>
+                      Service information in {service.language}. Publisher:{" "}
+                      {service.organization ??
+                        "Organisation unavailable in this snapshot"}
+                      .
+                    </p>
+                    <div className="service-connections">
+                      <p className="eyebrow">CONNECTED WAYS TO GET HELP</p>
+                      {service.channels.length ? (
+                        service.channels.map((c) => (
+                          <article key={c.id}>
+                            <span aria-hidden="true">↳</span>
+                            <div>
+                              <strong>
+                                {channelNames[c.type] ?? "Service channel"}
+                              </strong>
+                              <p>{c.name}</p>
+                            </div>
+                          </article>
+                        ))
+                      ) : (
+                        <p>
+                          No connected channels are available in this snapshot.
+                        </p>
+                      )}
+                    </div>
+                    <p className="connected-note">
+                      Up to two channel examples. Follow the official service
+                      for all contacts, instructions and eligibility.
+                    </p>
+                    <a
+                      className="text-link"
+                      href={service.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Open official service ↗
+                    </a>
+                  </>
+                ) : (
+                  <p>
+                    {activeNode?.kind === "region"
+                      ? "The connected points are places in this region. Select a place to see its population and service examples."
+                      : activeNode?.kind === "source"
+                        ? "This source publishes the connected information. Choose a topic above to see its values and official source link."
+                        : "No published values are available for this selection yet."}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
         </aside>
       </div>
       <p className="connected-note">

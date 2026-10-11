@@ -108,7 +108,9 @@ export function ForceNetwork({
             {
               selector: "node",
               style: {
-                "background-color": "data(color)",
+                "background-color": "#111111",
+                "border-width": 0.6,
+                "border-color": "#ffffff",
                 width: "data(size)",
                 height: "data(size)",
                 label: "",
@@ -170,7 +172,7 @@ export function ForceNetwork({
                 "text-margin-y": 0,
                 "text-max-width": "20px",
                 "text-background-opacity": 0,
-                color: "#10212b",
+                color: "#ffffff",
                 "text-wrap": "wrap",
               },
             },
@@ -199,7 +201,7 @@ export function ForceNetwork({
                 ? bounds.height
                 : 1);
           const factor = Math.exp(
-            -Math.max(-120, Math.min(120, delta)) * 0.004,
+            -Math.max(-120, Math.min(120, delta)) * 0.0034,
           );
           cy.zoom({
             level: Math.max(0.1, Math.min(20, cy.zoom() * factor)),
@@ -223,8 +225,8 @@ export function ForceNetwork({
           cy.style()
             .selector("node")
             .style({
-              color: dark ? "#e8eff5" : "#152d3b",
-              "text-background-color": dark ? "#080d14" : "#ffffff",
+              color: "#ffffff",
+              "text-background-color": "#111111",
             })
             .selector("edge")
             .style({
@@ -232,11 +234,11 @@ export function ForceNetwork({
               opacity: dark ? 0.21 : 0.35,
             })
             .selector(".focused, .hovered")
-            .style({ "border-color": dark ? "#ffffff" : "#193b4c" })
+            .style({ "border-color": "#e7c77c" })
             .selector("edge.connected")
-            .style({ "line-color": dark ? "#72d6ee" : "#187088" })
+            .style({ "line-color": dark ? "#e7c77c" : "#80631d" })
             .selector("node.readable")
-            .style({ color: "#10212b" })
+            .style({ color: "#ffffff" })
             .update();
           if (host.current)
             host.current.dataset.graphTheme = dark ? "dark" : "light";
@@ -494,8 +496,8 @@ export function ForceNetwork({
             cy.panBy(offsets[event.key]);
           }
           if (event.key === "+" || event.key === "=")
-            controller.current?.zoom(Math.SQRT2);
-          if (event.key === "-") controller.current?.zoom(1 / Math.SQRT2);
+            controller.current?.zoom(1.34);
+          if (event.key === "-") controller.current?.zoom(1 / 1.34);
           if (event.key === "Escape") controller.current?.fit();
         }}
       />
@@ -540,7 +542,7 @@ export function ForceNetwork({
           <button
             type="button"
             aria-label="Zoom out"
-            onClick={() => controller.current?.zoom(1 / Math.SQRT2)}
+            onClick={() => controller.current?.zoom(1 / 1.34)}
           >
             −
           </button>
@@ -554,7 +556,7 @@ export function ForceNetwork({
           <button
             type="button"
             aria-label="Zoom in"
-            onClick={() => controller.current?.zoom(Math.SQRT2)}
+            onClick={() => controller.current?.zoom(1.34)}
           >
             +
           </button>

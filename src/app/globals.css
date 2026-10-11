@@ -1848,12 +1848,30 @@ td {
   }
 }
 
-@media (min-width: 851px) {
-  .connected-workspace .connected-detail {
-    max-height: 622px;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-  }
+.connected-workspace .connected-detail {
+  height: 622px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.network-panel-controls {
+  flex: 0 0 auto;
+  padding: 22px 22px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+}
+.network-panel-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 16px 22px 22px;
+}
+.network-panel-scroll:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
 }
 
 .explorer-intro {

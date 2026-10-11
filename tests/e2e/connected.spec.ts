@@ -36,6 +36,23 @@ test("connected explorer links nodes, years and municipality values accessibly",
   await expect(panel.getByRole("tooltip")).toBeVisible();
   await panel.locator("[data-point]").last().press("Enter");
   await expect(page.getByLabel("Statistics year")).toHaveValue("2025");
+  const controls = panel.locator(".network-panel-controls");
+  const controlOffset = () =>
+    controls.evaluate(
+      (el) =>
+        el.getBoundingClientRect().top -
+        el.parentElement!.getBoundingClientRect().top,
+    );
+  const controlTop = await controlOffset();
+  const scrollable = panel.getByRole("region", { name: "Explorer details" });
+  await scrollable.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  expect(await controlOffset()).toBeCloseTo(controlTop, 0);
+  expect(await scrollable.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await scrollable.evaluate((el) => {
+    el.scrollTop = 0;
+  });
   const zoomBefore = Number(await canvas.getAttribute("data-zoom"));
   await graph.getByRole("button", { name: "Zoom in" }).click();
   expect(Number(await canvas.getAttribute("data-zoom"))).toBeGreaterThan(
@@ -65,12 +82,12 @@ test("connected explorer links nodes, years and municipality values accessibly",
     await page.mouse.wheel(0, -100);
     await expect
       .poll(async () => Number(await canvas.getAttribute("data-zoom")))
-      .toBeGreaterThan(wheelStart * 1.4);
+      .toBeGreaterThan(wheelStart * 1.35);
     expect(Number(await canvas.getAttribute("data-zoom"))).toBeLessThan(
-      wheelStart * 1.6,
+      wheelStart * 1.48,
     );
   }
-  for (let step = 0; step < 5; step++)
+  for (let step = 0; step < 7; step++)
     await graph.getByRole("button", { name: "Zoom in" }).click();
   await expect(canvas).toHaveAttribute("data-labels", "visible");
   await graph.getByRole("button", { name: "Fit network" }).click();

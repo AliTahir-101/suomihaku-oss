@@ -3,6 +3,8 @@
 Updated 11 October 2026.
 
 ## Current verification state
+Latest evidence (11 October, 13:13 UTC): PR #8 and PR #9 are merged after successful exact-head CI. The preserved national PTV capture published with all 175,961 connections and passed the full live integrity/read-budget audit. PR #10 is updated on these prerequisites and awaits fresh CI before its authorized merge. Earlier pending and staging statements below are historical. No production deployment or data transfer has occurred.
+
 PRs #6 and #7 are merged. PR #8 includes origin dashboards and the national PTV importer; the owner has authorized its merge only after full national verification and CI pass. The current capture is still private staging. Read-budget safeguards now enforce SQL limits and per-service channel expansion; see [large-data safeguards](LARGE_DATA_READS.md). Earlier review/approval statements below are historical.
 
 PR #9 adds the owner-requested Obsidian-style [Connected Finland network](CONNECTED_FINLAND.md), with actual municipality/region/source relationships and selected-area charts/service details. The owner approved its merge on 11 October 2026, subject to the slower zoom adjustment, exact-head CI and the prerequisite PR #8 verification/merge. It remains unmerged until those gates pass. Its [review report](reviews/CONNECTED_FINLAND.md) distinguishes superseded tree checks from the new renderer. No production deployment or hosted capacity claim is made.

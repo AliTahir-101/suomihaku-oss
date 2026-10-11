@@ -53,3 +53,7 @@ The previous remote PR10 run failed because Next and Worker browser suites consu
 
 ## Floating back-to-top correction
 Replaced the footer-row control with a fixed 48px circular up-arrow at bottom-right, in its own accessible Page tools landmark. Safe-area offsets, keyboard label/focus, hover label, footer clearance and reduced-motion anchor behavior remain. The optional line charts are unchanged. Tooltip Escape now handles focused keyboard events directly, avoiding effect-registration timing; comparison tests move the pointer away before keyboard interaction. All 22 focused desktop/mobile foundation and statistics checks passed in the local Worker, including light/dark accessibility. Lint and typecheck passed.
+
+## Ordered merge validation
+PR #8 passed the full national live audit and exact-head CI, then merged. PR #9 passed refreshed CI and merged as 46f02882265213646ede81e55e33f87d55e62843. PR #10 has incorporated main without conflicts; its approved UI changes are preserved. The previous PR #10 CI run 38133813117 passed all checks, including separate Worker test identity. Fresh CI on this updated head remains the final merge gate. Production launch and data transfer remain separate.
+

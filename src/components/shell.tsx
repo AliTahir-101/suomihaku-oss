@@ -23,33 +23,8 @@ export function Shell({
             aria-label="Suomihaku home"
           >
             <span className="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 34 36" width="34" height="36" focusable="false">
-                <text
-                  x="7"
-                  y="28"
-                  fill="currentColor"
-                  fontFamily="Georgia, serif"
-                  fontSize="32"
-                  fontWeight="700"
-                >
-                  s
-                </text>
-                <circle
-                  cx="16"
-                  cy="23"
-                  r="3.3"
-                  fill="#142e3d"
-                  stroke="currentColor"
-                  strokeWidth="1.3"
-                />
-                <path
-                  d="M18.5 25.5L22 29"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-                <circle cx="27" cy="28" r="1.5" fill="currentColor" />
-              </svg>
+              {/* Shared vector also serves as the browser icon. */}
+              <img src="/suomihaku-icon.svg" width="40" height="40" alt="" />
             </span>
             {copy.brand}
             <span className="brand-dot" aria-hidden="true">

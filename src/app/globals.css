@@ -2034,10 +2034,12 @@ td {
   display: block;
 }
 
-.brand-mark:has(svg) {
+.brand-mark {
+  width: 40px;
+  height: 40px;
   padding: 0;
-  overflow: hidden;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
 }
-.brand-mark svg {
-  display: block;
-}
+.brand-mark img { display: block; width: 100%; height: 100%; }

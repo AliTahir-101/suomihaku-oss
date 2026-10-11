@@ -6,7 +6,7 @@
 - Admin-only email requests, Auth.js sign-in callback and session checks enforce the configured allowlist. Existing non-admin sessions no longer authorize access.
 - Business links and route removed from the public MVP. English only; FI/SV have hover and keyboard-focus availability hints.
 - Stacked statistics cards and the named-language section have separation without adding gaps inside side-by-side grids.
-- Small magnifying glass incorporated into the existing S/dot tile; wordmark retained. See [legal limits](../LOGO_REVIEW.md).
+- Corrected logo: magnifying glass encloses the s and dot in its lens; wordmark retained. Header and favicon share public/suomihaku-icon.svg. See [legal limits](../LOGO_REVIEW.md).
 - [Live-data bootstrap](../LIGHT_MVP_LAUNCH.md) is documented only, not executed.
 
 ## Validation

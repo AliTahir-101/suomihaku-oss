@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   },
   description:
     "An independent project for reliable guidance, understandable statistics and local businesses in Finland.",
+  icons: { icon: { url: "/suomihaku-icon.svg", type: "image/svg+xml", sizes: "any" } },
   robots: { index: false, follow: false },
 };
 export default function RootLayout({ children }: { children: ReactNode }) {

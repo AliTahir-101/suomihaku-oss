@@ -58,3 +58,28 @@ await test("local Worker config cannot select a real cloud database", async () =
     "suomihaku_local",
   );
 });
+
+await test("production can explicitly disable AI without permitting fake data", () => {
+  assert.equal(
+    readEnvironment({
+      APP_ENV: "production",
+      SOURCE_MODE: "live",
+      AI_MODE: "disabled",
+    }).aiMode,
+    "disabled",
+  );
+  assert.throws(() =>
+    readEnvironment({
+      APP_ENV: "production",
+      SOURCE_MODE: "fixture",
+      AI_MODE: "disabled",
+    }),
+  );
+  assert.throws(() =>
+    readEnvironment({
+      APP_ENV: "production",
+      SOURCE_MODE: "live",
+      AI_MODE: "fake",
+    }),
+  );
+});

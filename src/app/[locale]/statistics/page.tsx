@@ -1,3 +1,5 @@
+import { serverLocale } from "@/lib/i18n-server";
+import { getTranslator } from "@/lib/i18n-server";
 import { pageMetadata } from "@/lib/site-metadata";
 import { readLanguages } from "@/lib/statistics/read-languages";
 import type { LanguageSnapshot } from "@/lib/statistics/languages";
@@ -10,13 +12,16 @@ import { readEnvironment } from "@/lib/config";
 import { readMunicipalities } from "@/lib/statistics/read";
 import { StatisticsDashboard } from "@/components/statistics/dashboard";
 import type { PopulationSnapshot } from "@/lib/statistics/dashboard";
-export const metadata = pageMetadata("/en/statistics");
+export async function generateMetadata() {
+  return pageMetadata("/en/statistics", await serverLocale());
+}
 export const dynamic = "force-dynamic";
 export default async function Page({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }) {
+  const tr = await getTranslator();
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   let snapshot: PopulationSnapshot | null = null,
@@ -40,15 +45,15 @@ export default async function Page({
   return (
     <section className="container statistics-page">
       <header className="statistics-intro">
-        <p className="eyebrow">FINLAND, IN PERSPECTIVE</p>
-        <h1>A place for your next chapter.</h1>
+        <p className="eyebrow">{tr("FINLAND, IN PERSPECTIVE")}</p>
+        <h1>{tr("A place for your next chapter.")}</h1>
         <p>
-          Start with somewhere you know, or discover somewhere new. Choose a
-          municipality to explore population, age groups, registered mother
-          tongues and change over time.
+          {tr(
+            "Start with somewhere you know, or discover somewhere new. Choose a municipality to explore population, age groups, registered mother tongues and change over time.",
+          )}
         </p>
         <span className="source-badge">
-          Official source · Statistics Finland
+          {tr("Official source · Statistics Finland")}
         </span>
       </header>
       {snapshot ? (
@@ -62,33 +67,37 @@ export default async function Page({
         <div className="coming-panel">
           <h2>
             {unavailable
-              ? "Statistics are temporarily unavailable"
-              : "The first snapshot is being prepared"}
+              ? tr("Statistics are temporarily unavailable")
+              : tr("The first snapshot is being prepared")}
           </h2>
           <p>
             {unavailable
-              ? "Please try again shortly. Missing values have not been replaced with estimates."
-              : "Population charts will appear after the municipality import is published."}
+              ? tr(
+                  "Please try again shortly. Missing values have not been replaced with estimates.",
+                )
+              : tr(
+                  "Population charts will appear after the municipality import is published.",
+                )}
           </p>
         </div>
       )}
       <section className="statistics-uses">
         <article>
-          <p className="eyebrow">FOR EVERYDAY DECISIONS</p>
-          <h2>Get to know an area.</h2>
+          <p className="eyebrow">{tr("FOR EVERYDAY DECISIONS")}</p>
+          <h2>{tr("Get to know an area.")}</h2>
           <p>
-            Compare population size and growth when exploring places to live.
-            These figures describe residents, not housing availability or
-            quality of life.
+            {tr(
+              "Compare population size and growth when exploring places to live. These figures describe residents, not housing availability or quality of life.",
+            )}
           </p>
         </article>
         <article>
-          <p className="eyebrow">FOR LOCAL BUSINESSES</p>
-          <h2>Get closer to your community.</h2>
+          <p className="eyebrow">{tr("FOR LOCAL BUSINESSES")}</p>
+          <h2>{tr("Get closer to your community.")}</h2>
           <p>
-            See the scale and direction of population change. Combine this with
-            research into customers, competition and footfall; population growth
-            alone does not measure demand.
+            {tr(
+              "See the scale and direction of population change. Combine this with research into customers, competition and footfall; population growth alone does not measure demand.",
+            )}
           </p>
         </article>
       </section>

@@ -1,14 +1,15 @@
-export const locales = ["en", "fi", "sv"] as const;
+export const locales = ["en", "fi", "sv", "ru"] as const;
 export type Locale = (typeof locales)[number];
 export const localeNames: Record<Locale, string> = {
   en: "English",
   fi: "Suomi",
   sv: "Svenska",
+  ru: "Русский",
 };
 export function isLocale(value: string): value is Locale {
   return locales.some((locale) => locale === value);
 }
-// Finnish and Swedish routes deliberately use marked English fallback until native review.
+// English source copy. Interface translations live in messages/{fi,sv,ru}.json.
 export const copy = {
   brand: "suomihaku",
   tagline: "Feel more at home in Finland.",

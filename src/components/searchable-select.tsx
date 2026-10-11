@@ -1,4 +1,6 @@
 "use client";
+import { useTranslation } from "@/components/language-provider";
+
 import {
   Children,
   isValidElement,
@@ -61,6 +63,7 @@ const normalize = (s: string) =>
 export function SearchableSelect(
   props: SelectHTMLAttributes<HTMLSelectElement>,
 ) {
+  const tr = useTranslation();
   const hydrated = useSyncExternalStore(subscribe, client, server);
   const generated = useId();
   const id = props.id ?? generated;
@@ -194,7 +197,7 @@ export function SearchableSelect(
         }
         disabled={props.disabled}
         value={open ? query : (selected?.label ?? "")}
-        placeholder={open ? "Type to search…" : undefined}
+        placeholder={open ? tr("Type to search…") : undefined}
         onClick={() => {
           if (!open) show();
         }}
@@ -265,14 +268,14 @@ export function SearchableSelect(
             className="searchable-popup"
             role="region"
             tabIndex={0}
-            aria-label="Search options"
+            aria-label={tr("Search options")}
             style={{ position: "fixed", ...position }}
             onPointerDown={(e) => e.preventDefault()}
           >
             <ul
               id={listId}
               role="listbox"
-              aria-label={props["aria-label"] ?? "Available options"}
+              aria-label={props["aria-label"] ?? tr("Available options")}
             >
               {matches.map((o) => (
                 <li
@@ -285,8 +288,7 @@ export function SearchableSelect(
                   className={o === activeItem ? "active" : ""}
                   onClick={() => choose(o)}
                 >
-                  <span>{o.label}</span>
-                  {o.group && <small>{o.group}</small>}
+                  <span>{o.label}</span> {o.group && <small>{o.group}</small>}{" "}
                   {o.value === selected?.value && (
                     <span aria-hidden="true"> ✓</span>
                   )}
@@ -294,7 +296,7 @@ export function SearchableSelect(
               ))}
             </ul>
             {!matches.length && (
-              <p role="status">No matches. Try another word.</p>
+              <p role="status">{tr("No matches. Try another word.")}</p>
             )}
           </div>,
           document.body,

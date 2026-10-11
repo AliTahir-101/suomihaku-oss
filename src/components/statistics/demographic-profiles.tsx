@@ -1,4 +1,6 @@
 "use client";
+import { useTranslation, useLocale } from "@/components/language-provider";
+
 import { SearchableSelect } from "@/components/searchable-select";
 
 import { useState } from "react";
@@ -15,12 +17,6 @@ import {
   demographicValue,
   type DemographicSnapshot,
 } from "@/lib/statistics/demographics";
-const shareText = (v: number | null, digits = 1) =>
-  v === null ? "Unavailable" : v.toFixed(digits) + "%";
-const numberText = (v: string | null) =>
-  v === null
-    ? "Unavailable"
-    : Number(v).toLocaleString("en-GB", { maximumFractionDigits: 0 });
 function Profile({
   kind,
   snapshot,
@@ -34,10 +30,27 @@ function Profile({
   name: string;
   year: string;
 }) {
-  const items = kind === "age" ? ageIndicators : languageIndicators;
+  const tr = useTranslation();
+  const uiLocale = useLocale();
+  const shareText = (v: number | null, digits = 1) =>
+    v === null
+      ? tr("Unavailable")
+      : v.toLocaleString(uiLocale, {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+        }) + "%";
+  const numberText = (v: string | null) =>
+    v === null
+      ? tr("Unavailable")
+      : Number(v).toLocaleString(uiLocale, { maximumFractionDigits: 0 });
+
+  const items = (kind === "age" ? ageIndicators : languageIndicators).map(
+    (item) => ({ ...item, label: tr(item.label) }),
+  );
   const [selected, setSelected] = useState<string>(items.at(-1)!.code);
   const [compare, setCompare] = useState(false);
-  const title = kind === "age" ? "Age groups" : "Registered mother tongue";
+  const title =
+    kind === "age" ? tr("Age groups") : tr("Registered mother tongue");
   const groupName = items.find((i) => i.code === selected)!.label;
   const decimals = kind === "age" ? 1 : 2;
   const available = snapshot?.years.includes(year);
@@ -60,29 +73,30 @@ function Profile({
     <section className="statistics-card demographic-profile" aria-label={title}>
       <p className="eyebrow">
         {kind === "age"
-          ? "PEOPLE AT DIFFERENT LIFE STAGES"
-          : "LANGUAGE IN THE COMMUNITY"}
+          ? tr("PEOPLE AT DIFFERENT LIFE STAGES")
+          : tr("LANGUAGE IN THE COMMUNITY")}
       </p>
       <h2>{title}</h2>
       <p className="chart-description">
-        {name} · 31 December {year}
+        {name} {tr("· 31 December")} {year}
       </p>
       {!snapshot ? (
         <p role="status">
-          This demographic snapshot has not been published yet. Population data
-          remains available.
+          {tr(
+            "This demographic snapshot has not been published yet. Population data remains available.",
+          )}
         </p>
       ) : (
         <>
           {!available && (
             <p role="status">
-              This dataset has no published figures for {year}. Choose another
-              reference year.
+              {tr("This dataset has no published figures for")} {year}
+              {tr(". Choose another reference year.")}
             </p>
           )}
           {snapshot.sourceMode === "fixture" && (
             <p className="fixture-notice">
-              Captured official data · local preview
+              {tr("Captured official data · local preview")}
             </p>
           )}
           <Composition
@@ -105,7 +119,7 @@ function Profile({
                 shareText(
                   demographicShare(snapshot, area, year, code),
                   decimals,
-                ) + " of residents",
+                ) + tr(" of residents"),
             })}
           >
             <div
@@ -113,9 +127,9 @@ function Profile({
               role="group"
               aria-label={
                 title +
-                " shares in " +
+                tr(" shares in ") +
                 name +
-                ". Exact values follow in the table."
+                tr(". Exact values follow in the table.")
               }
             >
               {items.map((item, i) => {
@@ -148,8 +162,9 @@ function Profile({
           </ChartTooltip>
           {kind === "age" && (
             <p className="chart-description">
-              This source publishes age-group percentages, not exact counts.
-              Counts cannot be recovered exactly from these rounded shares.
+              {tr(
+                "This source publishes age-group percentages, not exact counts. Counts cannot be recovered exactly from these rounded shares.",
+              )}
             </p>
           )}
           <table>
@@ -158,9 +173,9 @@ function Profile({
             </caption>
             <thead>
               <tr>
-                <th scope="col">Group</th>
-                {kind === "language" && <th scope="col">People</th>}
-                <th scope="col">Share</th>
+                <th scope="col">{tr("Group")}</th>
+                {kind === "language" && <th scope="col">{tr("People")}</th>}
+                <th scope="col">{tr("Share")}</th>
               </tr>
             </thead>
             <tbody>
@@ -191,8 +206,8 @@ function Profile({
             onClick={() => setCompare(!compare)}
           >
             {compare
-              ? "Show single-group trend"
-              : "Compare groups with a line chart"}
+              ? tr("Show single-group trend")
+              : tr("Compare groups with a line chart")}
           </button>
           {compare ? (
             <CompareShares
@@ -205,9 +220,11 @@ function Profile({
           ) : (
             <>
               <label className="demographic-trend-label">
-                {kind === "age" ? "Age trend" : "Language trend"}
+                {kind === "age" ? tr("Age trend") : tr("Language trend")}
                 <SearchableSelect
-                  aria-label={kind === "age" ? "Age trend" : "Language trend"}
+                  aria-label={
+                    kind === "age" ? tr("Age trend") : tr("Language trend")
+                  }
                   value={selected}
                   onChange={(e) => setSelected(e.target.value)}
                 >
@@ -218,7 +235,9 @@ function Profile({
                   ))}
                 </SearchableSelect>
               </label>
-              <h3>{groupName} over time</h3>
+              <h3>
+                {groupName} {tr("over time")}
+              </h3>
               <ChartTooltip
                 key={selected + area}
                 describe={(period) => ({
@@ -229,7 +248,7 @@ function Profile({
                     shareText(
                       points.find((p) => p.period === period)?.value ?? null,
                       decimals,
-                    ) + " of residents",
+                    ) + tr(" of residents"),
                 })}
               >
                 <svg
@@ -238,7 +257,9 @@ function Profile({
                   role="group"
                   aria-label={
                     groupName +
-                    " share over time, from 0 to 100 percent. Exact values below."
+                    tr(
+                      " share over time, from 0 to 100 percent. Exact values below.",
+                    )
                   }
                 >
                   {[0, 50, 100].map((v) => (
@@ -282,13 +303,18 @@ function Profile({
                 </svg>
               </ChartTooltip>
               <details>
-                <summary>{groupName}: exact trend values</summary>
+                <summary>
+                  {groupName}
+                  {tr(": exact trend values")}
+                </summary>
                 <table>
-                  <caption>{groupName} · share of residents</caption>
+                  <caption>
+                    {groupName} {tr("· share of residents")}
+                  </caption>
                   <thead>
                     <tr>
-                      <th scope="col">Year</th>
-                      <th scope="col">Share</th>
+                      <th scope="col">{tr("Year")}</th>
+                      <th scope="col">{tr("Share")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -305,18 +331,25 @@ function Profile({
           )}
           <p className="chart-description">
             {kind === "age"
-              ? "Age in completed years at 31 December. Published shares are rounded to one decimal place and may total 99.9% or 100.1%. Age bands do not describe employment status."
-              : "Registered mother tongue, not all languages a person speaks, proficiency, nationality or ethnicity. Other mother tongues means languages other than Finnish, Swedish and Sámi. Shares use the population total from this same language snapshot; missing categories are never inferred."}
+              ? tr(
+                  "Age in completed years at 31 December. Published shares are rounded to one decimal place and may total 99.9% or 100.1%. Age bands do not describe employment status.",
+                )
+              : tr(
+                  "Registered mother tongue, not all languages a person speaks, proficiency, nationality or ethnicity. Other mother tongues means languages other than Finnish, Swedish and Sámi. Shares use the population total from this same language snapshot; missing categories are never inferred.",
+                )}
           </p>
           <p className="demographic-source">
-            Statistics Finland · 11ra · CC BY 4.0
+            {tr("Statistics Finland · 11ra · CC BY 4.0")}
             <br />
-            Source updated {snapshot.sourceUpdatedAt.slice(0, 10)} · Retrieved{" "}
-            {snapshot.retrievedAt.slice(0, 10)} · Checked{" "}
-            {snapshot.lastCheckedAt?.slice(0, 10) ?? "Unknown"}
+            {tr("Source updated")} {snapshot.sourceUpdatedAt.slice(0, 10)}{" "}
+            {tr("· Retrieved")} {snapshot.retrievedAt.slice(0, 10)}{" "}
+            {tr("· Checked")}{" "}
+            {snapshot.lastCheckedAt?.slice(0, 10) ?? tr("Unknown")}
           </p>
           <details>
-            <summary>{title} snapshot reference</summary>
+            <summary>
+              {title} {tr("snapshot reference")}
+            </summary>
             <code>{snapshot.versionId}</code>
           </details>
         </>

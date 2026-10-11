@@ -8,11 +8,11 @@ export function readEnvironment(values: Values) {
   const aiMode = values.AI_MODE ?? "fake";
   if (sourceMode !== "fixture" && sourceMode !== "live")
     throw new Error("SOURCE_MODE is invalid");
-  if (aiMode !== "fake" && aiMode !== "live")
+  if (!["fake", "live", "disabled"].includes(aiMode))
     throw new Error("AI_MODE is invalid");
   if (
     environment === "production" &&
-    (sourceMode !== "live" || aiMode !== "live")
+    (sourceMode != "live" || aiMode === "fake")
   )
     throw new Error("Production cannot use fixture providers");
   return {

@@ -1,3 +1,5 @@
+import { serverLocale } from "@/lib/i18n-server";
+import { getTranslator } from "@/lib/i18n-server";
 import { SearchableSelect } from "@/components/searchable-select";
 import { pageMetadata } from "@/lib/site-metadata";
 import { ChartTooltip } from "@/components/statistics/chart-tooltip";
@@ -17,10 +19,9 @@ import {
 } from "@/lib/statistics/origins";
 import { area } from "@/lib/statistics/catalogue";
 export const dynamic = "force-dynamic";
-export const metadata = pageMetadata("/en/statistics/origins");
-const number = new Intl.NumberFormat("en");
-const display = (v: number | string | null) =>
-  v === null ? "Not available" : number.format(Number(v));
+export async function generateMetadata() {
+  return pageMetadata("/en/statistics/origins", await serverLocale());
+}
 export default async function Origins({
   params,
   searchParams,
@@ -28,6 +29,11 @@ export default async function Origins({
   params: Promise<{ locale: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const tr = await getTranslator();
+  const uiLocale = await serverLocale();
+  const number = new Intl.NumberFormat(uiLocale);
+  const display = (v: number | string | null) =>
+    v === null ? tr("Not available") : number.format(Number(v));
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const query = await searchParams,
@@ -45,7 +51,7 @@ export default async function Origins({
     ageCode = ages.some((a) => a.code === one("age")) ? one("age")! : "SSS";
   const year = originYears.includes(one("year") ?? "") ? one("year")! : "2025",
     foreignOnly = scope !== "arrivals" && one("includeFinland") !== "yes";
-  const unitLabel = scope === "arrivals" ? "Moves" : "People";
+  const unitLabel = scope === "arrivals" ? tr("Moves") : tr("People");
   const mode = readEnvironment(process.env).sourceMode;
   let data: Awaited<ReturnType<typeof readOrigins>> = null,
     unavailable = false;
@@ -65,7 +71,7 @@ export default async function Origins({
   } catch {
     unavailable = true;
   }
-  const label = areas.find((a) => a.code === areaCode)?.label ?? "Finland";
+  const label = tr(areas.find((a) => a.code === areaCode)?.label ?? "Finland");
   const source = `https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__${scope === "arrivals" ? "muutl" : "vaerak"}/${originTables[scope]}.px/`;
   function countryLink(code: string) {
     const q = new URLSearchParams({
@@ -82,17 +88,18 @@ export default async function Origins({
   return (
     <section className="container statistics-page origin-page">
       <header className="statistics-intro">
-        <p className="eyebrow">PEOPLE, PLACES & CONNECTIONS</p>
-        <h1>Where people come from.</h1>
+        <p className="eyebrow">{tr("PEOPLE, PLACES & CONNECTIONS")}</p>
+        <h1>{tr("Where people come from.")}</h1>
         <p>
-          Explore new arrivals and the countries where today’s residents were
-          born. Two different stories, from official statistics.
+          {tr(
+            "Explore new arrivals and the countries where today’s residents were born. Two different stories, from official statistics.",
+          )}
         </p>
         <span className="source-badge">
-          Statistics Finland ·{" "}
+          {tr("Statistics Finland ·")}{" "}
           {mode === "fixture"
-            ? "Captured official data for local testing"
-            : "Published source snapshot"}
+            ? tr("Captured official data for local testing")
+            : tr("Published source snapshot")}
         </span>
       </header>
       <Form
@@ -112,49 +119,53 @@ export default async function Origins({
           <input type="hidden" name="country" value={one("country")} />
         )}
         <label>
-          Population view
+          {tr("Population view")}
           <SearchableSelect
-            aria-label="Population view"
+            aria-label={tr("Population view")}
             name="view"
             defaultValue={scope}
           >
             <option value="arrivals">
-              Recent arrivals · Finland and regions
+              {tr("Recent arrivals · Finland and regions")}
             </option>
             <option value="birth-regions">
-              Residents’ countries of birth · Finland and regions
+              {tr("Residents’ countries of birth · Finland and regions")}
             </option>
             <option value="birth-municipalities">
-              Residents’ countries of birth · municipalities
+              {tr("Residents’ countries of birth · municipalities")}
             </option>
           </SearchableSelect>
         </label>
         <label>
-          Area
+          {tr("Area")}
           <SearchableSelect
-            aria-label="Area"
+            aria-label={tr("Area")}
             name="area"
             defaultValue={areaCode}
           >
             {areas.map((a) => (
               <option key={a.code} value={a.code}>
-                {a.label}
+                {tr(a.label)}
               </option>
             ))}
           </SearchableSelect>
         </label>
         <label>
-          Year
-          <SearchableSelect aria-label="Year" name="year" defaultValue={year}>
+          {tr("Year")}
+          <SearchableSelect
+            aria-label={tr("Year")}
+            name="year"
+            defaultValue={year}
+          >
             {[...originYears].reverse().map((y) => (
               <option key={y}>{y}</option>
             ))}
           </SearchableSelect>
         </label>
         <label>
-          Age group
+          {tr("Age group")}
           <SearchableSelect
-            aria-label="Age group"
+            aria-label={tr("Age group")}
             name="age"
             defaultValue={ageCode}
             disabled={!ages.length}
@@ -162,11 +173,11 @@ export default async function Origins({
             {ages.length ? (
               ages.map((a) => (
                 <option key={a.code} value={a.code}>
-                  {a.label}
+                  {tr(a.label)}
                 </option>
               ))
             ) : (
-              <option>All ages · breakdown unavailable</option>
+              <option>{tr("All ages · breakdown unavailable")}</option>
             )}
           </SearchableSelect>
         </label>
@@ -178,34 +189,40 @@ export default async function Origins({
               value="yes"
               defaultChecked={!foreignOnly}
             />{" "}
-            Include Finland-born residents
+            {tr("Include Finland-born residents")}
           </label>
         )}
         <button className="primary-button" type="submit">
-          Update view
+          {tr("Update view")}
         </button>
       </Form>
       <p className="origin-note">
-        When switching between regions and municipalities, choose Update view
-        first to load the matching area and age options.
+        {tr(
+          "When switching between regions and municipalities, choose Update view first to load the matching area and age options.",
+        )}
       </p>
       <p>
         {scope === "arrivals"
-          ? "Previous country of residence before immigration during the year. Counts moves, so one person can appear more than once. Includes Finnish citizens returning from abroad. Age is measured at the time of the move."
-          : "Registered country of birth of residents on 31 December. This is not nationality, ethnicity or arrival year."}{" "}
+          ? tr(
+              "Previous country of residence before immigration during the year. Counts moves, so one person can appear more than once. Includes Finnish citizens returning from abroad. Age is measured at the time of the move.",
+            )
+          : tr(
+              "Registered country of birth of residents on 31 December. This is not nationality, ethnicity or arrival year.",
+            )}{" "}
         {scope === "birth-municipalities" &&
-          "The municipality table does not publish age breakdowns."}
+          tr("The municipality table does not publish age breakdowns.")}
       </p>
       {!data ? (
         <div className="coming-panel">
           <h2>
             {unavailable
-              ? "Origin statistics are temporarily unavailable"
-              : "This annual snapshot has not been imported yet"}
+              ? tr("Origin statistics are temporarily unavailable")
+              : tr("This annual snapshot has not been imported yet")}
           </h2>
           <p>
-            Existing statistics remain available. Missing values are never
-            replaced with estimates.
+            {tr(
+              "Existing statistics remain available. Missing values are never replaced with estimates.",
+            )}
           </p>
         </div>
       ) : (
@@ -214,39 +231,40 @@ export default async function Origins({
             <div>
               <p className="eyebrow">
                 {label} · {year} ·{" "}
-                {ages.find((a) => a.code === ageCode)?.label ?? "All ages"}
+                {tr(ages.find((a) => a.code === ageCode)?.label ?? "All ages")}
               </p>
               <h2>
-                Top 10{" "}
                 {scope === "arrivals"
-                  ? "countries of previous residence"
+                  ? tr("Top 10 countries of previous residence")
                   : foreignOnly
-                    ? "countries of birth outside Finland"
-                    : "countries of birth"}
+                    ? tr("Top 10 countries of birth outside Finland")
+                    : tr("Top 10 countries of birth")}
               </h2>
             </div>
             <p>
               {scope === "arrivals"
-                ? "Moves with unknown origin"
-                : "Residents with unknown birth country"}
+                ? tr("Moves with unknown origin")
+                : tr("Residents with unknown birth country")}
               : <strong>{display(data.unknown)}</strong>
               <br />
               {scope === "arrivals"
-                ? "Total immigration moves"
-                : "Total residents (including Finland-born)"}
+                ? tr("Total immigration moves")
+                : tr("Total residents (including Finland-born)")}
               : <strong>{display(data.total)}</strong>
             </p>
           </div>
           <p>
-            Counts follow the selected area, year and age group. Select a
-            country to explore its trend and age profile. Continental totals and
-            unknown origins are excluded from the ranking.
+            {tr(
+              "Counts follow the selected area, year and age group. Select a country to explore its trend and age profile. Continental totals and unknown origins are excluded from the ranking.",
+            )}{" "}
             {data.missing > 0 &&
-              ` ${data.missing} country values are unavailable and excluded.`}
+              tr("Unavailable country values excluded: {count}.", {
+                count: display(data.missing),
+              })}
           </p>
           <div className="origin-grid">
             <section
-              aria-label="Top ten origin countries"
+              aria-label={tr("Top ten origin countries")}
               className="origin-panel"
             >
               <ChartTooltip
@@ -277,7 +295,7 @@ export default async function Origins({
                         <span className="origin-bar-label">
                           <span>
                             {i + 1}. {r.label}
-                          </span>
+                          </span>{" "}
                           <strong>{display(r.value)}</strong>
                         </span>
                         <span className="origin-track" aria-hidden="true">
@@ -293,14 +311,15 @@ export default async function Origins({
                 </ol>
               </ChartTooltip>
               <details>
-                <summary>All published country values</summary>
+                <summary>{tr("All published country values")}</summary>
                 <table>
                   <caption>
-                    {label}, {year}, selected age group
+                    {label}, {year}
+                    {tr(", selected age group")}
                   </caption>
                   <thead>
                     <tr>
-                      <th scope="col">Country</th>
+                      <th scope="col">{tr("Country")}</th>
                       <th scope="col">{unitLabel}</th>
                     </tr>
                   </thead>
@@ -321,18 +340,18 @@ export default async function Origins({
             </section>
             <section
               className="origin-panel"
-              aria-label="Selected country trend"
+              aria-label={tr("Selected country trend")}
             >
-              <p className="eyebrow">ONE COUNTRY THROUGH TIME</p>
-              <h2>{data.chosen?.label ?? "No country values available"}</h2>
-              <p>2020–2025 · same area and age selection</p>
+              <p className="eyebrow">{tr("ONE COUNTRY THROUGH TIME")}</p>
+              <h2>{data.chosen?.label ?? tr("No country values available")}</h2>
+              <p>{tr("2020–2025 · same area and age selection")}</p>
               <ChartTooltip
                 key={data.chosen?.code}
                 details={Object.fromEntries(
                   data.trends.map((t) => [
                     t.period,
                     {
-                      name: data.chosen?.label ?? "Country",
+                      name: data.chosen?.label ?? tr("Country"),
                       metric: label,
                       year: t.period,
                       value: display(t.value) + " " + unitLabel.toLowerCase(),
@@ -379,12 +398,14 @@ export default async function Origins({
                 </div>
               </ChartTooltip>
               <table>
-                <caption>Exact yearly values and source revisions</caption>
+                <caption>
+                  {tr("Exact yearly values and source revisions")}
+                </caption>
                 <thead>
                   <tr>
-                    <th scope="col">Year</th>
+                    <th scope="col">{tr("Year")}</th>
                     <th scope="col">{unitLabel}</th>
-                    <th scope="col">Source updated</th>
+                    <th scope="col">{tr("Source updated")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -393,7 +414,7 @@ export default async function Origins({
                       <th scope="row">{t.period}</th>
                       <td>{display(t.value)}</td>
                       <td>
-                        {t.sourceUpdatedAt?.slice(0, 10) ?? "Not imported"}
+                        {t.sourceUpdatedAt?.slice(0, 10) ?? tr("Not imported")}
                       </td>
                     </tr>
                   ))}
@@ -402,23 +423,24 @@ export default async function Origins({
               {ages.length > 0 && (
                 <details>
                   <summary>
-                    Age profile in {year} · all published age bands
+                    {tr("Age profile in")} {year}{" "}
+                    {tr("· all published age bands")}
                   </summary>
                   <table>
                     <caption>
-                      {data.chosen?.label}, {label}. Independent of the age
-                      filter above.
+                      {data.chosen?.label}, {label}
+                      {tr(". Independent of the age filter above.")}
                     </caption>
                     <thead>
                       <tr>
-                        <th scope="col">Age</th>
+                        <th scope="col">{tr("Age")}</th>
                         <th scope="col">{unitLabel}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {ages.map((a) => (
                         <tr key={a.code}>
-                          <th scope="row">{a.label}</th>
+                          <th scope="row">{tr(a.label)}</th>
                           <td>
                             {display(
                               data.ageRows.find((r) => r.code === a.code)
@@ -434,11 +456,12 @@ export default async function Origins({
             </section>
           </div>
           <p className="origin-note">
-            Source updated {data.sourceUpdatedAt.slice(0, 10)} · captured{" "}
-            {data.retrievedAt.slice(0, 10)} · counts of{" "}
-            {unitLabel.toLowerCase()} · 2026 geographic classification. Annual
-            snapshots publish separately; revision dates may differ. Historical
-            country categories retain the source definitions.
+            {tr("Source updated")} {data.sourceUpdatedAt.slice(0, 10)}{" "}
+            {tr("· captured")} {data.retrievedAt.slice(0, 10)}{" "}
+            {tr("· counts of")} {unitLabel.toLowerCase()}{" "}
+            {tr(
+              "· 2026 geographic classification. Annual snapshots publish separately; revision dates may differ. Historical country categories retain the source definitions.",
+            )}
           </p>
         </>
       )}
@@ -448,23 +471,23 @@ export default async function Origins({
             className="text-link"
             href="https://stat.fi/en/documentation/documentation-of-statistics/muutl"
           >
-            How Statistics Finland counts migration moves ↗
+            {tr("How Statistics Finland counts migration moves ↗")}
           </a>
         </p>
       )}
       <p>
-        Source: Statistics Finland ·{" "}
+        {tr("Source: Statistics Finland ·")}{" "}
         <a
           className="text-link"
           href="https://creativecommons.org/licenses/by/4.0/"
         >
-          CC BY 4.0
+          {tr("CC BY 4.0")}
         </a>
-        . Suomihaku selects and visualises the published data.
+        {tr(". Suomihaku selects and visualises the published data.")}
       </p>
       <p>
         <a href={source} className="text-link">
-          Open Statistics Finland table {originTables[scope]} ↗
+          {tr("Open Statistics Finland table")} {originTables[scope]} ↗
         </a>
       </p>
     </section>

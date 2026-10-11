@@ -50,7 +50,7 @@ test("public navigation, accessibility and honest preview", async ({
   expect(browserErrors).toEqual([]);
   expect(externalRequests).toEqual([]);
 });
-test("keyboard skip link, locale fallback, not found and headers", async ({
+test("keyboard skip link, locale selection, not found and headers", async ({
   page,
   request,
 }) => {
@@ -61,9 +61,9 @@ test("keyboard skip link, locale fallback, not found and headers", async ({
   ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("#main")).toBeFocused();
-  const finnish = page.getByLabel("Suomi — Not yet available", { exact: true });
-  await finnish.focus();
-  await expect(finnish.getByRole("tooltip")).toHaveText("Not yet available");
+  await page.getByRole("link", { name: "Suomi", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "fi");
+  await page.getByRole("link", { name: "English", exact: true }).click();
   await expect(
     page.getByRole("link", { name: "Businesses", exact: true }),
   ).toHaveCount(0);
@@ -71,7 +71,7 @@ test("keyboard skip link, locale fallback, not found and headers", async ({
     page.getByRole("link", { name: "Business sign-in", exact: true }),
   ).toHaveCount(0);
   expect((await request.get("/en/businesses")).status()).toBe(404);
-  expect((await request.get("/fi")).status()).toBe(404);
+  expect((await request.get("/fi")).status()).toBe(200);
   const missing = await request.get("/en/does-not-exist");
   expect(missing.status()).toBe(404);
   const health = await request.get("/api/health");
@@ -104,4 +104,3 @@ test("floating back-to-top link returns to the header", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
   await expect(page.locator("#page-top")).toBeFocused();
 });
-

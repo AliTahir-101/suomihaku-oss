@@ -1,4 +1,6 @@
 "use client";
+import { useTranslation } from "@/components/language-provider";
+
 import { SearchableSelect } from "@/components/searchable-select";
 
 import { useHydrated } from "./use-hydrated";
@@ -17,6 +19,7 @@ export function JobControls({
   intervalHours: number;
   revision: number;
 }) {
+  const tr = useTranslation();
   const [mode, setMode] = useState(sourceMode);
   const hydrated = useHydrated();
   const [pending, setPending] = useState(false);
@@ -31,15 +34,17 @@ export function JobControls({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...body, jobKey, sourceMode: mode }),
       });
-      if (!response.ok) throw new Error("Failed");
+      if (!response.ok) throw new Error(tr("Failed"));
       setMessage(
         "action" in body && body.action === "run"
-          ? "Run queued. The background runner will process it."
-          : "Schedule saved.",
+          ? tr("Run queued. The background runner will process it.")
+          : tr("Schedule saved."),
       );
       router.refresh();
     } catch {
-      setMessage("Could not update this job. Reload the page and try again.");
+      setMessage(
+        tr("Could not update this job. Reload the page and try again."),
+      );
     } finally {
       setPending(false);
     }
@@ -61,39 +66,41 @@ export function JobControls({
       >
         <label>
           <input name="enabled" type="checkbox" defaultChecked={enabled} />{" "}
-          Enable automatic runs
+          {tr("Enable automatic runs")}
         </label>
         {jobKey !== "statfin-population-validate" && (
           <label>
-            Data source
+            {tr("Data source")}
             <SearchableSelect
-              aria-label="Import data source"
+              aria-label={tr("Import data source")}
               value={mode}
               onChange={(event) =>
                 setMode(event.target.value === "live" ? "live" : "fixture")
               }
             >
-              <option value="fixture">Captured fixture (local testing)</option>
+              <option value="fixture">
+                {tr("Captured fixture (local testing)")}
+              </option>
               <option value="live">
                 {jobKey.startsWith("ptv-")
-                  ? "Live Suomi.fi PTV"
-                  : "Live Statistics Finland"}
+                  ? tr("Live Suomi.fi PTV")
+                  : tr("Live Statistics Finland")}
               </option>
             </SearchableSelect>
           </label>
         )}
-        <label htmlFor={jobKey + "-frequency"}>Frequency</label>
+        <label htmlFor={jobKey + "-frequency"}>{tr("Frequency")}</label>
         <SearchableSelect
           name="intervalHours"
           id={jobKey + "-frequency"}
           defaultValue={intervalHours}
         >
-          <option value="24">Daily</option>
-          <option value="168">Weekly</option>
-          <option value="720">Every 30 days</option>
+          <option value="24">{tr("Daily")}</option>
+          <option value="168">{tr("Weekly")}</option>
+          <option value="720">{tr("Every 30 days")}</option>
         </SearchableSelect>
         <button className="primary-button" disabled={!hydrated || pending}>
-          Save schedule
+          {tr("Save schedule")}
         </button>
       </form>
       <button
@@ -104,15 +111,15 @@ export function JobControls({
         }}
       >
         {jobKey !== "statfin-population-validate"
-          ? "Queue import now"
-          : "Queue validation now"}
+          ? tr("Queue import now")
+          : tr("Queue validation now")}
       </button>
       <button
         disabled={!hydrated}
         className="text-link"
         onClick={() => router.refresh()}
       >
-        Refresh run status
+        {tr("Refresh run status")}
       </button>
       <p role="status">{message}</p>
     </div>

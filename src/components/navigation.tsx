@@ -2,12 +2,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { copy, locales, localeNames, type Locale } from "@/lib/i18n";
+import { useTranslation } from "./language-provider";
 export function Navigation({ locale }: { locale: Locale }) {
+  const tr = useTranslation();
   const pathname = usePathname();
   const suffix = pathname.split("/").slice(2).join("/");
   return (
     <>
-      <nav aria-label="Main navigation" className="primary-nav">
+      <nav aria-label={tr("Main navigation")} className="primary-nav">
         {Object.entries(copy.nav)
           .filter(([key]) => key !== "businesses")
           .map(([key, label]) => {
@@ -18,38 +20,33 @@ export function Navigation({ locale }: { locale: Locale }) {
                 href={href}
                 aria-current={pathname === href ? "page" : undefined}
               >
-                {label}
+                {tr(label)}
               </Link>
             );
           })}
       </nav>
-      <nav aria-label="Language" className="languages">
-        {locales.map((value) =>
-          value !== "en" ? (
-            <span
-              className="unavailable-language"
-              key={value}
-              tabIndex={0}
-              aria-disabled="true"
-              aria-label={localeNames[value] + " — Not yet available"}
-            >
-              {value.toUpperCase()}
-              <span role="tooltip">Not yet available</span>
-            </span>
-          ) : (
-            <Link
-              key={value}
-              href={`/${value}${suffix ? "/" + suffix : ""}`}
-              aria-label={
-                localeNames[value] +
-                (value === "en" ? "" : " — English preview")
-              }
-              aria-current={locale === value ? "page" : undefined}
-            >
-              {value.toUpperCase()}
-            </Link>
-          ),
-        )}
+      <nav aria-label={tr("Language")} className="languages">
+        {locales.map((value) => (
+          <a
+            key={value}
+            href={`/${value}${suffix ? "/" + suffix : ""}`}
+            lang={value}
+            hrefLang={value}
+            aria-label={localeNames[value]}
+            title={localeNames[value]}
+            aria-current={locale === value ? "page" : undefined}
+            onClick={(event) => {
+              const href =
+                `/${value}${suffix ? "/" + suffix : ""}` +
+                window.location.search +
+                window.location.hash;
+              document.cookie = `suomihaku-language=${value}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
+              event.currentTarget.href = href;
+            }}
+          >
+            {value.toUpperCase()}
+          </a>
+        ))}
       </nav>
     </>
   );

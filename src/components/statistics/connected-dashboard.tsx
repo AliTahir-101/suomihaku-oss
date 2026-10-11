@@ -1,4 +1,5 @@
 "use client";
+import { useTranslation } from "@/components/language-provider";
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import type {
@@ -22,6 +23,7 @@ export function ConnectedDashboard({
   data: ConnectedData;
   relatedHref: string;
 }) {
+  const tr = useTranslation();
   const service = data.services[0];
   const [focus, setFocus] = useState(service?.id ?? "");
   const controller = useRef<NetworkController | null>(null);
@@ -34,7 +36,7 @@ export function ConnectedDashboard({
         label: service.name,
         kind: "service",
         service: service.id,
-        summary: "The service you selected",
+        summary: tr("The service you selected"),
       },
     ];
     const edges: {
@@ -50,33 +52,35 @@ export function ConnectedDashboard({
         label: service.organization,
         kind: "organization",
         service: service.id,
-        summary: "Publishes this service; other producers may also be involved",
+        summary: tr(
+          "Publishes this service; other producers may also be involved",
+        ),
       });
       edges.push({
         id: "publisher",
         source: service.id,
         target: id,
-        relation: "Published by",
+        relation: tr("Published by"),
       });
     }
     for (const c of service.channels) {
       const id = "channel:" + c.id;
       nodes.push({
         id,
-        label: (channelNames[c.type] ?? "Get help") + ": " + c.name,
+        label: tr(channelNames[c.type] ?? "Contact option") + ": " + c.name,
         kind: "channel",
         service: service.id,
-        summary: "A published way to access this service",
+        summary: tr("A published way to access this service"),
       });
       edges.push({
         id: "access:" + c.id,
         source: service.id,
         target: id,
-        relation: "Available through",
+        relation: tr("Available through"),
       });
     }
     return { nodes, edges };
-  }, [service]);
+  }, [service, tr]);
   const chooseNode = useCallback((node: NetworkNode) => {
     setFocus(node.id);
     detail.current?.focus({ preventScroll: true });
@@ -86,17 +90,18 @@ export function ConnectedDashboard({
     <>
       {service && (
         <section className="discovery-step" aria-labelledby="get-help-heading">
-          <p className="eyebrow">SERVICE CONNECTIONS</p>
-          <h2 id="get-help-heading">How to get help</h2>
+          <p className="eyebrow">{tr("SERVICE CONNECTIONS")}</p>
+          <h2 id="get-help-heading">{tr("How to get help")}</h2>
           <p>
-            <strong>{service.name}</strong> is in the centre. Select its
-            organisation or a contact option to see the details beside the
-            graph. You can also use the buttons below.
+            <strong>{service.name}</strong>{" "}
+            {tr(
+              "is in the centre. Select its organisation or a contact option to see the details beside the graph. You can also use the buttons below.",
+            )}
           </p>
-          <ul className="discovery-legend" aria-label="Connection types">
-            <li>Service · what you need</li>
-            <li>Organisation · who publishes it</li>
-            <li>Contact option · how to reach it</li>
+          <ul className="discovery-legend" aria-label={tr("Connection types")}>
+            <li>{tr("Service · what you need")}</li>
+            <li>{tr("Organisation · who publishes it")}</li>
+            <li>{tr("Contact option · how to reach it")}</li>
           </ul>
           <div className="connected-workspace">
             <ForceNetwork
@@ -115,20 +120,24 @@ export function ConnectedDashboard({
               ref={detail}
               tabIndex={-1}
               className="connected-detail discovery-detail"
-              aria-label="Selected connection details"
+              aria-label={tr("Selected connection details")}
             >
               <h3>
                 {channel
-                  ? (channelNames[channel.type] ?? "Contact option")
+                  ? tr(channelNames[channel.type] ?? "Contact option")
                   : focus.startsWith("organization:")
-                    ? "Who is behind this service?"
+                    ? tr("Who is behind this service?")
                     : service.name}
               </h3>
-              <p>Publisher: {service.organization ?? "Not specified"}.</p>
+              <p>
+                {tr("Publisher:")} {service.organization ?? tr("Not specified")}
+                .
+              </p>
               {focus.startsWith("organization:") && (
                 <p>
-                  This organisation publishes the service information. Other
-                  organisations may also deliver parts of the service.
+                  {tr(
+                    "This organisation publishes the service information. Other organisations may also deliver parts of the service.",
+                  )}
                 </p>
               )}
               {!channel && (
@@ -136,13 +145,14 @@ export function ConnectedDashboard({
                   {service.summary && <p>{service.summary}</p>}
                   {service.instructions && (
                     <p>
-                      <strong>How to get started:</strong>{" "}
+                      <strong>{tr("How to get started:")}</strong>{" "}
                       {service.instructions}
                     </p>
                   )}
                   {service.conditions && (
                     <p>
-                      <strong>Who it is for:</strong> {service.conditions}
+                      <strong>{tr("Who it is for:")}</strong>{" "}
+                      {service.conditions}
                     </p>
                   )}
                 </>
@@ -150,25 +160,26 @@ export function ConnectedDashboard({
               {service.organizationId && (
                 <p>
                   <a className="primary-button" href={relatedHref}>
-                    More from this organisation
-                  </a>
+                    {tr("More from this organisation")}
+                  </a>{" "}
                   <span className="connected-note">
                     {" "}
-                    Other services from this publisher, keeping your area
-                    filters.
+                    {tr(
+                      "Other services from this publisher, keeping your area filters.",
+                    )}
                   </span>
                 </p>
               )}
               <nav
                 className="discovery-contact-buttons"
-                aria-label="Ways to get help"
+                aria-label={tr("Ways to get help")}
               >
                 <button
                   type="button"
                   onClick={() => setFocus(service.id)}
                   aria-pressed={focus === service.id}
                 >
-                  About this service
+                  {tr("About this service")}
                 </button>
                 {service.organizationId && (
                   <button
@@ -178,7 +189,7 @@ export function ConnectedDashboard({
                     }
                     aria-pressed={focus.startsWith("organization:")}
                   >
-                    Organisation
+                    {tr("Organisation")}
                   </button>
                 )}
                 {service.channels.map((c) => (
@@ -188,7 +199,7 @@ export function ConnectedDashboard({
                     onClick={() => setFocus("channel:" + c.id)}
                     aria-pressed={focus === "channel:" + c.id}
                   >
-                    {channelNames[c.type] ?? "Contact option"}: {c.name}
+                    {tr(channelNames[c.type] ?? "Contact option")}: {c.name}
                   </button>
                 ))}
               </nav>
@@ -208,27 +219,27 @@ export function ConnectedDashboard({
                             target="_blank"
                             rel="noreferrer"
                           >
-                            {l.name || "Open provider website"} ↗
+                            {l.name || tr("Open provider website")} ↗
                           </a>
                         </p>
                       ))}
                       {c.contact.phones.map((p, i) => (
                         <p key={i}>
-                          Phone:{" "}
+                          {tr("Phone:")}{" "}
                           <a href={"tel:" + p.number.replace(/[^+0-9]/g, "")}>
                             {p.number}
-                          </a>
+                          </a>{" "}
                           {p.charge ? " · " + p.charge : ""}
                         </p>
                       ))}
                       {c.contact.addresses.map((a, i) => (
                         <p key={i}>
-                          {c.contact!.addressLabel}: {a}
+                          {tr(c.contact!.addressLabel)}: {a}
                         </p>
                       ))}
                       <p>
-                        Service languages:{" "}
-                        {c.contact.languages.join(", ") || "Not specified"}
+                        {tr("Service languages:")}{" "}
+                        {c.contact.languages.join(", ") || tr("Not specified")}
                       </p>
                     </>
                   )}
@@ -236,8 +247,9 @@ export function ConnectedDashboard({
               ))}
               {!service.channels.length && (
                 <p>
-                  No contact channels are listed in this snapshot. Check the
-                  official service page for next steps.
+                  {tr(
+                    "No contact channels are listed in this snapshot. Check the official service page for next steps.",
+                  )}
                 </p>
               )}
               <p>
@@ -247,32 +259,35 @@ export function ConnectedDashboard({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Open official service ↗
+                  {tr("Open official service ↗")}
                 </a>
               </p>
               <p className="connected-note">
-                Description language: {service.language || "not specified"}.
-                Check eligibility, opening hours and availability with the
-                provider. Up to five contact channels are shown.
+                {tr("Description language:")}{" "}
+                {service.language || tr("not specified")}{" "}
+                {tr(
+                  ". Check eligibility, opening hours and availability with the provider. Up to five contact channels are shown.",
+                )}
               </p>
             </aside>
           </div>
           <div className="discovery-explanation">
             <p>
-              This shows how services are connected—not where they are on a map.
+              {tr(
+                "This shows how services are connected—not where they are on a map.",
+              )}
             </p>
             <details>
-              <summary>About these connections</summary>
+              <summary>{tr("About these connections")}</summary>
               <p>
-                Connections come from the published Suomi.fi service directory.
-                They show relationships, not similarity, quality, capacity or
-                who uses a service. Coverage is not a guarantee of eligibility
-                or a nearby office.
+                {tr(
+                  "Connections come from the published Suomi.fi service directory. They show relationships, not similarity, quality, capacity or who uses a service. Coverage is not a guarantee of eligibility or a nearby office.",
+                )}
               </p>
               <p>
-                Snapshot published{" "}
-                {data.serviceUpdated?.slice(0, 10) ?? "date unavailable"}.
-                Confirm current details with the provider.
+                {tr("Snapshot published")}{" "}
+                {data.serviceUpdated?.slice(0, 10) ?? tr("date unavailable")}
+                {tr(". Confirm current details with the provider.")}
               </p>
             </details>
           </div>

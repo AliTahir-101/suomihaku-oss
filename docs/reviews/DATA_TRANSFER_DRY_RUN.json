@@ -1,0 +1,309 @@
+{
+  "formatVersion": 1,
+  "startedAt": "2026-10-11T16:29:03.869Z",
+  "completedAt": "2026-10-11T16:32:09.779Z",
+  "source": "suomihaku_local",
+  "destination": "suomihaku_test_a1297248221f44df9781178302388057",
+  "committed": false,
+  "migrations": [
+    {
+      "migration_name": "202610100001_foundation",
+      "checksum": "46b306ce921f13c2da75c8aa26245752ea3065f2ad42c7ed0b33369c2dac8d11"
+    },
+    {
+      "migration_name": "202610100002_identity_jobs",
+      "checksum": "fb7cc369168bd3e6010313c34647ad35a552ab06563d144d98838c3c84259a49"
+    },
+    {
+      "migration_name": "202610100003_statistics",
+      "checksum": "11007befed457be52f6a99b4eb6a5885e8c5b40b02aad05ff86d85430d72b301"
+    },
+    {
+      "migration_name": "202610100004_statistics_integrity",
+      "checksum": "990fb86f9f8464bb99d7cd506eaffd4d0652555da8d5ce6dbb59be1c5d1eb82d"
+    },
+    {
+      "migration_name": "202610100005_municipalities",
+      "checksum": "3cca2408b0e6297b79b09c789a6b9a977cc596d1f2e614f200fe88eda1d8c283"
+    },
+    {
+      "migration_name": "202610100006_demographics",
+      "checksum": "0e5bb71dce235fc6441fcc16637acf1fdd435e0e339904e2811a3547e373c04f"
+    },
+    {
+      "migration_name": "202610100007_named_languages",
+      "checksum": "314a096a779608638606d03cd61947c8c7d484af3986121b2181dd9435707c7a"
+    },
+    {
+      "migration_name": "202610100008_ptv_directory",
+      "checksum": "98ca83bd8f1ea546c9e1ca82424fa7b6dc0b43e9fc51cc10363018bff60a9adf"
+    },
+    {
+      "migration_name": "202610100009_national_ptv",
+      "checksum": "3c5fe709d817e132e8091a7c52e8f77c9051eea66f6b547f166667458c21125a"
+    },
+    {
+      "migration_name": "202610100010_origin_dimensions",
+      "checksum": "df00696815bbad64ff9c58449adff71affbbcd115d92b9dfe18916bd0f1f9fdc"
+    },
+    {
+      "migration_name": "202610100011_arrivals_measure",
+      "checksum": "4b5c611754014f04e628c0b4c7c58787f935423db0d2680bf9466139a3806058"
+    },
+    {
+      "migration_name": "202610110012_ptv_reconciliation",
+      "checksum": "612ddd950bee3d8c5f152037ed6728cdbb7cf0d6cb0164c95499c1fcf2ecffcf"
+    },
+    {
+      "migration_name": "202610110013_ptv_change_catchup",
+      "checksum": "5e1ee8be6f8c5b9b3f8417f05f0220bcb0ed254f6970b1e4dcadb4652ddfbb93"
+    },
+    {
+      "migration_name": "202610110014_ptv_change_inbox",
+      "checksum": "3c997e7da96b2226da3d806f474c76ddb26a34066d2956dd5e5d8dac24d4b07b"
+    }
+  ],
+  "sourceMigrations": [
+    {
+      "migration_name": "202610100001_foundation",
+      "checksum": "46b306ce921f13c2da75c8aa26245752ea3065f2ad42c7ed0b33369c2dac8d11"
+    },
+    {
+      "migration_name": "202610100002_identity_jobs",
+      "checksum": "b28a068400e0678fcd1fc33d44e8285736c09fa61e58a4cba306cac86a18a9ae"
+    },
+    {
+      "migration_name": "202610100003_statistics",
+      "checksum": "f1cda89af41eb8824ece698ef5ab34f6ed7727fff82ee574000a5f97367a72cb"
+    },
+    {
+      "migration_name": "202610100004_statistics_integrity",
+      "checksum": "a276abfda73aae5c01024fe377dbca932c8ed355d510572285ad95c71b20ab19"
+    },
+    {
+      "migration_name": "202610100005_municipalities",
+      "checksum": "3cca2408b0e6297b79b09c789a6b9a977cc596d1f2e614f200fe88eda1d8c283"
+    },
+    {
+      "migration_name": "202610100006_demographics",
+      "checksum": "0e5bb71dce235fc6441fcc16637acf1fdd435e0e339904e2811a3547e373c04f"
+    },
+    {
+      "migration_name": "202610100007_named_languages",
+      "checksum": "314a096a779608638606d03cd61947c8c7d484af3986121b2181dd9435707c7a"
+    },
+    {
+      "migration_name": "202610100008_ptv_directory",
+      "checksum": "a847dbadf8bee198928da9feb574b37d5154769a09eae1da156c265684748c78"
+    },
+    {
+      "migration_name": "202610100009_national_ptv",
+      "checksum": "3c5fe709d817e132e8091a7c52e8f77c9051eea66f6b547f166667458c21125a"
+    },
+    {
+      "migration_name": "202610100010_origin_dimensions",
+      "checksum": "df00696815bbad64ff9c58449adff71affbbcd115d92b9dfe18916bd0f1f9fdc"
+    },
+    {
+      "migration_name": "202610100011_arrivals_measure",
+      "checksum": "4b5c611754014f04e628c0b4c7c58787f935423db0d2680bf9466139a3806058"
+    },
+    {
+      "migration_name": "202610110012_ptv_reconciliation",
+      "checksum": "612ddd950bee3d8c5f152037ed6728cdbb7cf0d6cb0164c95499c1fcf2ecffcf"
+    },
+    {
+      "migration_name": "202610110013_ptv_change_catchup",
+      "checksum": "5e1ee8be6f8c5b9b3f8417f05f0220bcb0ed254f6970b1e4dcadb4652ddfbb93"
+    },
+    {
+      "migration_name": "202610110014_ptv_change_inbox",
+      "checksum": "66b065d5b58b34c215353cb8e461823d17b5ae3e35baecb7a2f634d4366a0e54"
+    }
+  ],
+  "schemaSha256": "c237ebadb2a8ba682b8b88da2254679b039c227335b8e661da5e40418e0abc1c",
+  "tables": {
+    "StatisticDataset": {
+      "count": 23,
+      "sha256": "74039b571dc794b7fcc6999338316e5eff280cd951b722df00b7485eac38550c"
+    },
+    "StatisticVersion": {
+      "count": 23,
+      "sha256": "748011d3dfd4c61d0c017ca0eacc6e44c5c240ae3b08062184771705edf10828"
+    },
+    "StatisticObservation": {
+      "count": 1090590,
+      "sha256": "18afb4f02481149963a21587d594fdefda571492e637c5ab52f9627006c84437"
+    },
+    "PtvCatalogue": {
+      "count": 1,
+      "sha256": "f2edd6aa6b1e5cc181346d3ccbfdf3da1779e61ee299496b1679eda5b9daa882"
+    },
+    "PtvBuild": {
+      "count": 1,
+      "sha256": "6e4430b4fa8481e4fa4b9bacc0ad52da11a6c0cd656520b8aa868c953f34307e"
+    },
+    "PtvEntity": {
+      "count": 281665,
+      "sha256": "d2fb0fe278a646a3a0b633a02e0c7e0e5b221293c38d49e71a8491870ebd20ba"
+    }
+  },
+  "builds": [
+    {
+      "id": "e2876a83-68c1-4f2c-bd9c-779123e331e1",
+      "publishedAt": "2026-10-11T12:19:37.711Z",
+      "captureVersion": 3
+    }
+  ],
+  "totals": [
+    {
+      "entity": "general-description",
+      "actual": 307,
+      "expected": 307
+    },
+    {
+      "entity": "connection",
+      "actual": 175961,
+      "expected": 175961
+    },
+    {
+      "entity": "service",
+      "actual": 30137,
+      "expected": 30137
+    },
+    {
+      "entity": "service-channel",
+      "actual": 73005,
+      "expected": 73005
+    },
+    {
+      "entity": "organization",
+      "actual": 2255,
+      "expected": 2255
+    }
+  ],
+  "missingRelationships": 0,
+  "storage": [
+    {
+      "table": "Account",
+      "total_bytes": "32768",
+      "index_bytes": "24576"
+    },
+    {
+      "table": "AppMetadata",
+      "total_bytes": "32768",
+      "index_bytes": "16384"
+    },
+    {
+      "table": "AuditEvent",
+      "total_bytes": "24576",
+      "index_bytes": "16384"
+    },
+    {
+      "table": "CapturedEmail",
+      "total_bytes": "24576",
+      "index_bytes": "16384"
+    },
+    {
+      "table": "DirectorySync",
+      "total_bytes": "24576",
+      "index_bytes": "16384"
+    },
+    {
+      "table": "JobRun",
+      "total_bytes": "40960",
+      "index_bytes": "32768"
+    },
+    {
+      "table": "JobSchedule",
+      "total_bytes": "32768",
+      "index_bytes": "16384"
+    },
+    {
+      "table": "ProviderLease",
+      "total_bytes": "16384",
+      "index_bytes": "8192"
+    },
+    {
+      "table": "PtvBuild",
+      "total_bytes": "57344",
+      "index_bytes": "40960"
+    },
+    {
+      "table": "PtvCatalogue",
+      "total_bytes": "49152",
+      "index_bytes": "32768"
+    },
+    {
+      "table": "PtvChange",
+      "total_bytes": "16384",
+      "index_bytes": "8192"
+    },
+    {
+      "table": "PtvEntity",
+      "total_bytes": "524664832",
+      "index_bytes": "115662848"
+    },
+    {
+      "table": "RateBucket",
+      "total_bytes": "24576",
+      "index_bytes": "16384"
+    },
+    {
+      "table": "ServiceCatalogue",
+      "total_bytes": "24576",
+      "index_bytes": "16384"
+    },
+    {
+      "table": "ServiceRecord",
+      "total_bytes": "16384",
+      "index_bytes": "8192"
+    },
+    {
+      "table": "ServiceVersion",
+      "total_bytes": "24576",
+      "index_bytes": "16384"
+    },
+    {
+      "table": "Session",
+      "total_bytes": "40960",
+      "index_bytes": "32768"
+    },
+    {
+      "table": "StatisticDataset",
+      "total_bytes": "49152",
+      "index_bytes": "32768"
+    },
+    {
+      "table": "StatisticObservation",
+      "total_bytes": "767606784",
+      "index_bytes": "439910400"
+    },
+    {
+      "table": "StatisticSync",
+      "total_bytes": "24576",
+      "index_bytes": "16384"
+    },
+    {
+      "table": "StatisticVersion",
+      "total_bytes": "417792",
+      "index_bytes": "32768"
+    },
+    {
+      "table": "User",
+      "total_bytes": "24576",
+      "index_bytes": "16384"
+    },
+    {
+      "table": "VerificationToken",
+      "total_bytes": "32768",
+      "index_bytes": "24576"
+    },
+    {
+      "table": "_prisma_migrations",
+      "total_bytes": "32768",
+      "index_bytes": "16384"
+    }
+  ],
+  "databaseBytes": "1301657267"
+}

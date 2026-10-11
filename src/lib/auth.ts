@@ -1,4 +1,5 @@
 import "server-only";
+import { locales, type Locale } from "./i18n";
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import type { PrismaClient } from "@prisma/client";
@@ -11,7 +12,11 @@ import {
 } from "./auth-policy";
 import { sendMagicLink } from "./email";
 
-export function authFor(db: PrismaClient, origin: string) {
+export function authFor(
+  db: PrismaClient,
+  origin: string,
+  locale: Locale = "en",
+) {
   const secret = process.env.AUTH_SECRET;
   if (!secret || secret.length < 32)
     throw new Error("Authentication not configured");
@@ -29,9 +34,9 @@ export function authFor(db: PrismaClient, origin: string) {
     session: { strategy: "database", maxAge: 7 * 86400 },
     useSecureCookies: secure,
     pages: {
-      signIn: "/en/signin",
-      verifyRequest: "/en/signin/check-email",
-      error: "/en/signin",
+      signIn: `/${locale}/signin`,
+      verifyRequest: `/${locale}/signin/check-email`,
+      error: `/${locale}/signin`,
     },
     providers: [
       {
@@ -44,7 +49,7 @@ export function authFor(db: PrismaClient, origin: string) {
         async sendVerificationRequest({ identifier, token, expires }) {
           const link =
             origin +
-            "/en/signin/confirm#" +
+            `/${locale}/signin/confirm#` +
             new URLSearchParams({ email: identifier, token });
           await sendMagicLink(db, identifier, link, expires);
         },
@@ -57,10 +62,12 @@ export function authFor(db: PrismaClient, origin: string) {
       redirect({ url }) {
         const target = new URL(url, origin);
         return target.origin === origin &&
-          ["/en", "/en/dashboard"].includes(target.pathname) &&
+          locales
+            .flatMap((l) => [`/${l}`, `/${l}/dashboard`])
+            .includes(target.pathname) &&
           !target.search
           ? target.href
-          : origin + "/en/dashboard";
+          : origin + `/${locale}/dashboard`;
       },
       session({ session, user }) {
         session.user.id = user.id;

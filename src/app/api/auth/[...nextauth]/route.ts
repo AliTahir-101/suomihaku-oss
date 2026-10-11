@@ -1,3 +1,4 @@
+import { preferredLocale } from "@/lib/translation-core";
 import { NextRequest } from "next/server";
 import { withDatabase } from "@/lib/db";
 import { authFor } from "@/lib/auth";
@@ -55,7 +56,14 @@ async function handle(request: NextRequest) {
           ...(body !== undefined ? { body } : {}),
         },
       );
-      const auth = authFor(db, origin);
+      const auth = authFor(
+        db,
+        origin,
+        preferredLocale(
+          request.cookies.get("suomihaku-language")?.value,
+          request.headers.get("accept-language") ?? "",
+        ),
+      );
       const response = await (request.method === "POST"
         ? auth.handlers.POST(clean)
         : auth.handlers.GET(clean));

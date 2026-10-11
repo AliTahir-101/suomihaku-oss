@@ -1,7 +1,9 @@
+import { getTranslator } from "@/lib/i18n-server";
 import { notFound } from "next/navigation";
 import { withDatabase } from "@/lib/db";
 export const dynamic = "force-dynamic";
 export default async function LocalMail() {
+  const tr = await getTranslator();
   if (
     process.env.APP_ENV !== "local" ||
     (process.env.MAIL_MODE ?? "capture") !== "capture"
@@ -16,23 +18,24 @@ export default async function LocalMail() {
   );
   return (
     <section className="container secondary-page">
-      <h1>Local email inbox.</h1>
+      <h1>{tr("Local email inbox.")}</h1>
       <p>
-        Development only. No email was sent externally. Links expire in 15
-        minutes.
+        {tr(
+          "Development only. No email was sent externally. Links expire in 15 minutes.",
+        )}
       </p>
       <ul>
         {messages.map((message) => (
           <li key={message.id}>
             <p>{message.recipient}</p>
             <a className="text-link" href={message.link}>
-              Open sign-in email
+              {tr("Open sign-in email")}
             </a>
           </li>
         ))}
       </ul>
       {!messages.length && (
-        <p>No active messages. Request a sign-in link first.</p>
+        <p>{tr("No active messages. Request a sign-in link first.")}</p>
       )}
     </section>
   );

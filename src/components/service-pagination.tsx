@@ -1,5 +1,7 @@
+import { serverLocale } from "@/lib/i18n-server";
+import { getTranslator } from "@/lib/i18n-server";
 import Link from "next/link";
-export function ServicePagination({
+export async function ServicePagination({
   page,
   count,
   href,
@@ -8,22 +10,27 @@ export function ServicePagination({
   count: number;
   href: (page: number) => string;
 }) {
+  const tr = await getTranslator();
+  const uiLocale = await serverLocale();
   const total = Math.max(1, Math.ceil(count / 20));
   const pages = [...new Set([1, page - 1, page, page + 1, total])]
     .filter((p) => p >= 1 && p <= total)
     .sort((a, b) => a - b);
   return (
-    <nav className="service-pagination" aria-label="Service results pages">
+    <nav
+      className="service-pagination"
+      aria-label={tr("Service results pages")}
+    >
       <p>
         {count === 0
-          ? "No services to show"
-          : "Page " +
-            page.toLocaleString("en-GB") +
-            " of " +
-            total.toLocaleString("en-GB") +
+          ? tr("No services to show")
+          : tr("Page ") +
+            page.toLocaleString(uiLocale) +
+            tr(" of ") +
+            total.toLocaleString(uiLocale) +
             " · " +
-            count.toLocaleString("en-GB") +
-            " services"}
+            count.toLocaleString(uiLocale) +
+            tr(" services")}
       </p>
       <div className="pagination-controls">
         {page > 1 ? (
@@ -32,11 +39,12 @@ export function ServicePagination({
             rel="prev"
             className="pagination-direction"
           >
-            ← Previous<span className="sr-only"> page</span>
+            {tr("← Previous")}
+            <span className="sr-only"> {tr("page")}</span>
           </Link>
         ) : (
           <span className="pagination-direction" aria-disabled="true">
-            ← Previous
+            {tr("← Previous")}
           </span>
         )}
         <div className="pagination-numbers">
@@ -46,11 +54,11 @@ export function ServicePagination({
                 <span className="pagination-gap" aria-hidden="true">
                   …
                 </span>
-              )}
+              )}{" "}
               {p === page ? (
                 <span
                   aria-current="page"
-                  aria-label={"Page " + p}
+                  aria-label={tr("Page ") + p}
                   className="pagination-number"
                 >
                   {p}
@@ -58,7 +66,7 @@ export function ServicePagination({
               ) : (
                 <Link
                   href={href(p)}
-                  aria-label={"Go to page " + p}
+                  aria-label={tr("Go to page ") + p}
                   className="pagination-number"
                 >
                   {p}
@@ -73,11 +81,12 @@ export function ServicePagination({
             rel="next"
             className="pagination-direction"
           >
-            Next →<span className="sr-only"> page</span>
+            {tr("Next →")}
+            <span className="sr-only"> {tr("page")}</span>
           </Link>
         ) : (
           <span className="pagination-direction" aria-disabled="true">
-            Next →
+            {tr("Next →")}
           </span>
         )}
       </div>

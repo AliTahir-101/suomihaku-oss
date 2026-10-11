@@ -1,3 +1,5 @@
+import { serverLocale } from "@/lib/i18n-server";
+import { getTranslator } from "@/lib/i18n-server";
 import { ServicePagination } from "@/components/service-pagination";
 import { pageMetadata } from "@/lib/site-metadata";
 import {
@@ -11,7 +13,9 @@ import { readEnvironment } from "@/lib/config";
 import { isLocale } from "@/lib/i18n";
 import { ptvKey, publicServiceUrl } from "@/lib/ptv/contract";
 export const dynamic = "force-dynamic";
-export const metadata = pageMetadata("/en/services");
+export async function generateMetadata() {
+  return pageMetadata("/en/services", await serverLocale());
+}
 export default async function Page({
   params,
   searchParams,
@@ -27,6 +31,7 @@ export default async function Page({
     related?: string;
   }>;
 }) {
+  const tr = await getTranslator();
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const input = await searchParams;
@@ -82,11 +87,13 @@ export default async function Page({
   if (relatedId)
     return (
       <section className="container secondary-page">
-        <h1>Find services</h1>
+        <h1>{tr("Find services")}</h1>
         <p>
-          This organisation connection is unavailable in the current snapshot.
+          {tr(
+            "This organisation connection is unavailable in the current snapshot.",
+          )}
         </p>
-        <a href={`/${locale}/services`}>Return to Find services</a>
+        <a href={`/${locale}/services`}>{tr("Return to Find services")}</a>
       </section>
     );
   const data = await withDatabase(async (db) => {
@@ -115,43 +122,46 @@ export default async function Page({
     `/${locale}/services?${new URLSearchParams({ q, page: String(p) })}`;
   return (
     <section className="container secondary-page service-directory">
-      <p className="eyebrow">FIND YOUR NEXT STEP</p>
-      <h1>Services in Helsinki.</h1>
+      <p className="eyebrow">{tr("FIND YOUR NEXT STEP")}</p>
+      <h1>{tr("Services in Helsinki.")}</h1>
       <p>
-        Explore service descriptions from Suomi.fi PTV. This pilot includes
-        services explicitly covering Helsinki with an English description;
-        national-only and region-only services are outside this selection.
+        {tr(
+          "Explore service descriptions from Suomi.fi PTV. This pilot includes services explicitly covering Helsinki with an English description; national-only and region-only services are outside this selection.",
+        )}
       </p>
       <span className="source-badge">
-        Suomi.fi PTV directory · Publisher-provided information
+        {tr("Suomi.fi PTV directory · Publisher-provided information")}
       </span>
       <p>
-        An English description does not guarantee service in English. Check the
-        provider for current availability, fees and eligibility.
+        {tr(
+          "An English description does not guarantee service in English. Check the provider for current availability, fees and eligibility.",
+        )}
       </p>
       <form role="search" className="service-search">
-        <label htmlFor="service-search">Search service names</label>
+        <label htmlFor="service-search">{tr("Search service names")}</label>
         <input id="service-search" name="q" maxLength={100} defaultValue={q} />
-        <button className="primary-button">Search services</button>
+        <button className="primary-button">{tr("Search services")}</button>
       </form>
       {!data ? (
         <div className="coming-panel">
-          <h2>Service information is being prepared</h2>
+          <h2>{tr("Service information is being prepared")}</h2>
           <p>
-            Please try again later. No empty result has been treated as a
-            confirmed absence of services.
+            {tr(
+              "Please try again later. No empty result has been treated as a confirmed absence of services.",
+            )}
           </p>
         </div>
       ) : (
         <>
           {data.version.sourceMode === "fixture" && (
             <p className="fixture-notice">
-              Local preview: a three-service captured sample, not the full
-              Helsinki directory.
+              {tr(
+                "Local preview: a three-service captured sample, not the full Helsinki directory.",
+              )}
             </p>
           )}
           <p>
-            {data.count} matching services · Page {page} of{" "}
+            {data.count} {tr("matching services · Page")} {page} {tr("of")}{" "}
             {Math.max(1, Math.ceil(data.count / 20))}
           </p>
           <div className="service-grid">
@@ -160,24 +170,24 @@ export default async function Page({
                 <h2>{r.name}</h2>
                 <p>{r.summary}</p>
                 <p>
-                  <strong>Charge:</strong>{" "}
+                  <strong>{tr("Charge:")}</strong>{" "}
                   {r.chargeType === "Free"
-                    ? "Listed as free"
+                    ? tr("Listed as free")
                     : r.chargeType === "Charged"
-                      ? "Charges apply"
-                      : "Not specified"}
+                      ? tr("Charges apply")
+                      : tr("Not specified")}
                 </p>
                 <p>
-                  <strong>Service languages:</strong>{" "}
-                  {r.serviceLanguages.join(", ") || "Not specified"}
+                  <strong>{tr("Service languages:")}</strong>{" "}
+                  {r.serviceLanguages.join(", ") || tr("Not specified")}
                 </p>
                 <details>
-                  <summary>About this service</summary>
+                  <summary>{tr("About this service")}</summary>
                   {[
-                    ["Description", r.description],
-                    ["How to use it", r.instructions],
-                    ["Conditions", r.conditions],
-                    ["Fee details", r.chargeInformation],
+                    [tr("Description"), r.description],
+                    [tr("How to use it"), r.instructions],
+                    [tr("Conditions"), r.conditions],
+                    [tr("Fee details"), r.chargeInformation],
                   ].map(([label, value]) =>
                     value ? (
                       <div key={label}>
@@ -187,14 +197,14 @@ export default async function Page({
                     ) : null,
                   )}
                   <p>
-                    Publisher updated:{" "}
+                    {tr("Publisher updated:")}{" "}
                     {r.publishedAt?.toISOString().slice(0, 10) ??
-                      "Not provided"}
+                      tr("Not provided")}
                   </p>
                 </details>
                 <p>
                   <a className="text-link" href={publicServiceUrl(r.contentId)}>
-                    Check this service on Suomi.fi →
+                    {tr("Check this service on Suomi.fi →")}
                   </a>
                 </p>
               </article>
@@ -202,17 +212,19 @@ export default async function Page({
           </div>
           {!data.records.length && (
             <p>
-              No services match this page. Try a different name or return to
-              page one.
+              {tr(
+                "No services match this page. Try a different name or return to page one.",
+              )}
             </p>
           )}
           <ServicePagination page={page} count={data.count} href={href} />
           <p>
-            Source: Suomi.fi PTV v12 · CC0 · Retrieved{" "}
-            {data.version.retrievedAt.toISOString()} · Last checked{" "}
-            {data.catalogue.lastCheckedAt?.toISOString() ?? "Unknown"}. These
-            are directory records, not endorsements or a complete list of local
-            providers.
+            {tr("Source: Suomi.fi PTV v12 · CC0 · Retrieved")}{" "}
+            {data.version.retrievedAt.toISOString()} {tr("· Last checked")}{" "}
+            {data.catalogue.lastCheckedAt?.toISOString() ?? tr("Unknown")}{" "}
+            {tr(
+              ". These are directory records, not endorsements or a complete list of local providers.",
+            )}
           </p>
         </>
       )}

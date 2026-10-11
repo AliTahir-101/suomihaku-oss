@@ -1,3 +1,4 @@
+import { getTranslator } from "@/lib/i18n-server";
 import { ConnectedDashboard } from "@/components/statistics/connected-dashboard";
 import type { ConnectedData } from "@/lib/statistics/connected";
 import { SearchableSelect } from "@/components/searchable-select";
@@ -33,7 +34,7 @@ const languageNames: Record<string, string> = {
 };
 const languageName = (code: string) => languageNames[code] ?? code;
 type Data = NonNullable<Awaited<ReturnType<typeof readNationalDirectory>>>;
-export function NationalDirectory({
+export async function NationalDirectory({
   data,
   locale,
   q,
@@ -52,6 +53,7 @@ export function NationalDirectory({
   county: string;
   focusedId?: string;
 }) {
+  const tr = await getTranslator();
   const next = (p: number) =>
     "/" +
     locale +
@@ -68,7 +70,7 @@ export function NationalDirectory({
   const graphData: ConnectedData | undefined = focused
     ? {
         area: municipality ? "KU" + municipality : "SSS",
-        name: "your selected area",
+        name: tr("your selected area"),
         mode: data.mode,
         metrics: [],
         serviceCount: 1,
@@ -124,37 +126,38 @@ export function NationalDirectory({
     : undefined;
   return (
     <section className="container secondary-page service-directory">
-      <p className="eyebrow">FIND YOUR NEXT STEP</p>
-      <h1>Find help across Finland.</h1>
+      <p className="eyebrow">{tr("FIND YOUR NEXT STEP")}</p>
+      <h1>{tr("Find help across Finland.")}</h1>
       <p>
-        Services, their organisations and the ways to reach them, from Suomi.fi
-        PTV. Open a service’s connections to see who publishes it and which
-        contact options belong to it.
+        {tr(
+          "Services, their organisations and the ways to reach them, from Suomi.fi PTV. Open a service’s connections to see who publishes it and which contact options belong to it.",
+        )}
       </p>
       <span className="source-badge">
-        Suomi.fi PTV · Publisher-provided information · CC0
+        {tr("Suomi.fi PTV · Publisher-provided information · CC0")}
       </span>
       {data.mode === "fixture" && (
         <p className="fixture-notice">
-          Local preview: a linked three-service captured sample. This is not the
-          national live directory.
+          {tr(
+            "Local preview: a linked three-service captured sample. This is not the national live directory.",
+          )}
         </p>
       )}
       <p>
-        Descriptions may fall back to Finnish or Swedish. Description language
-        does not guarantee service in that language. Confirm eligibility, fees
-        and opening hours with the provider.
+        {tr(
+          "Service descriptions use the languages published by the provider and may differ from your interface language. Confirm service languages, eligibility, fees and opening hours with the provider.",
+        )}
       </p>
       <form role="search" className="service-search">
-        <label htmlFor="service-search">Search service names</label>
+        <label htmlFor="service-search">{tr("Search service names")}</label>
         <input id="service-search" name="q" maxLength={100} defaultValue={q} />
-        <label htmlFor="service-municipality">Municipality</label>
+        <label htmlFor="service-municipality">{tr("Municipality")}</label>
         <SearchableSelect
           id="service-municipality"
           name="municipality"
           defaultValue={municipality}
         >
-          <option value="">All municipalities</option>
+          <option value="">{tr("All municipalities")}</option>
           {areas["municipality-codes"]
             .filter((a) => a.isValid)
             .sort((a, b) => a.name.en.localeCompare(b.name.en))
@@ -165,14 +168,14 @@ export function NationalDirectory({
             ))}
         </SearchableSelect>
         <label htmlFor="service-region">
-          Region (when no municipality is selected)
+          {tr("Region (when no municipality is selected)")}
         </label>
         <SearchableSelect
           id="service-region"
           name="region"
           defaultValue={region}
         >
-          <option value="">All regions</option>
+          <option value="">{tr("All regions")}</option>
           {areas["region-codes"]
             .filter((a) => a.isValid)
             .sort((a, b) => a.name.en.localeCompare(b.name.en))
@@ -182,47 +185,52 @@ export function NationalDirectory({
               </option>
             ))}
         </SearchableSelect>
-        <button className="primary-button">Search services</button>
+        <button className="primary-button">{tr("Search services")}</button>
       </form>
       <p>
-        Choosing a municipality also includes its region, wellbeing services
-        county and applicable nationwide services. Coverage is not a guarantee
-        of eligibility.
+        {tr(
+          "Choosing a municipality also includes its region, wellbeing services county and applicable nationwide services. Coverage is not a guarantee of eligibility.",
+        )}
       </p>
       <p>
-        {data.count} matching services · Page {page} of{" "}
+        {data.count} {tr("matching services · Page")} {page} {tr("of")}{" "}
         {Math.max(1, Math.ceil(data.count / 20))}
       </p>
       {data.relatedTo && (
         <div className="discovery-related">
-          <h2>More from {data.relatedTo.organization}</h2>
+          <h2>
+            {tr("More from")} {data.relatedTo.organization}
+          </h2>
           <p>
-            These services share the publisher of “{data.relatedTo.name}” and
-            respect your area filters. This is not a recommendation or a promise
-            of eligibility.
+            {tr("These services share the publisher of “")}{" "}
+            {data.relatedTo.name}{" "}
+            {tr(
+              "” and respect your area filters. This is not a recommendation or a promise of eligibility.",
+            )}
           </p>
           <a
             className="text-link"
             href={"?" + new URLSearchParams({ municipality, region, county })}
           >
-            Browse all publishers
+            {tr("Browse all publishers")}
           </a>
         </div>
       )}
       {focusedId && !focused && (
         <p role="status">
-          This service is not in the current results. Choose View connections on
-          a service below.
+          {tr(
+            "This service is not in the current results. Choose View connections on a service below.",
+          )}
         </p>
       )}
       {graphData && focused && (
         <section
           id="service-connections"
           className="service-connections-view"
-          aria-label="Service connections"
+          aria-label={tr("Service connections")}
         >
           <a className="text-link" href={next(page) + "#service-results"}>
-            Close connections and return to results
+            {tr("Close connections and return to results")}
           </a>
           <ConnectedDashboard
             key={focusedId}
@@ -266,37 +274,41 @@ export function NationalDirectory({
                   "#service-connections"
                 }
               >
-                View connections →
+                {tr("View connections →")}
               </a>
               <p>{text(v.summary)}</p>
               <p>
-                <strong>Published by:</strong>{" "}
-                {orgName || "Organisation details unavailable"}
+                <strong>{tr("Published by:")}</strong>{" "}
+                {orgName || tr("Organisation details unavailable")}{" "}
                 {text(orgRaw.organizationType)
                   ? " · " +
-                    (organizationLabels[text(orgRaw.organizationType)] ??
-                      text(orgRaw.organizationType))
+                    tr(
+                      organizationLabels[text(orgRaw.organizationType)] ??
+                        text(orgRaw.organizationType),
+                    )
                   : ""}
               </p>
               <p>
-                <strong>Description language:</strong>{" "}
-                {languageName(chosen.language)}
+                <strong>{tr("Description language:")}</strong>{" "}
+                {tr(languageName(chosen.language))}
               </p>
               <p>
-                <strong>Coverage:</strong>{" "}
+                <strong>{tr("Coverage:")}</strong>{" "}
                 {service.areaType === "WholeCountry"
-                  ? "All Finland"
+                  ? tr("All Finland")
                   : service.areaType === "WholeCountryExceptAland"
-                    ? "Finland, excluding Åland"
-                    : "Selected municipalities, regions or wellbeing services counties"}
+                    ? tr("Finland, excluding Åland")
+                    : tr(
+                        "Selected municipalities, regions or wellbeing services counties",
+                      )}
               </p>
               <details>
-                <summary>About this service</summary>
+                <summary>{tr("About this service")}</summary>
                 {[
-                  ["Description", v.description],
-                  ["How to use it", v.userInstructions],
-                  ["Conditions", v.conditions],
-                  ["Fee details", v.chargeTypeAdditionalInformation],
+                  [tr("Description"), v.description],
+                  [tr("How to use it"), v.userInstructions],
+                  [tr("Conditions"), v.conditions],
+                  [tr("Fee details"), v.chargeTypeAdditionalInformation],
                 ].map(([label, value]) =>
                   text(value) ? (
                     <div key={text(label)}>
@@ -306,11 +318,12 @@ export function NationalDirectory({
                   ) : null,
                 )}
               </details>
-              <h3>Where and how to get help</h3>
+              <h3>{tr("Where and how to get help")}</h3>
               {!connections.length && (
                 <p>
-                  No connected contact channel is available in this snapshot.
-                  Check the official service page below.
+                  {tr(
+                    "No connected contact channel is available in this snapshot. Check the official service page below.",
+                  )}
                 </p>
               )}
               {connections.map((c) => {
@@ -320,52 +333,55 @@ export function NationalDirectory({
                 if (!channel)
                   return (
                     <p key={c.contentId}>
-                      A linked channel is unavailable. Check the official
-                      service page.
+                      {tr(
+                        "A linked channel is unavailable. Check the official service page.",
+                      )}
                     </p>
                   );
                 const info = channelView(channel.payload, c.payload, locale);
                 return (
                   <details key={c.contentId} className="service-channel">
                     <summary>
-                      {info.name || "Contact channel"} ·{" "}
-                      {channelLabels[info.type] ?? info.type}
+                      {info.name || tr("Contact channel")} ·{" "}
+                      {tr(channelLabels[info.type] ?? info.type)}
                     </summary>
                     <p>{info.summary}</p>
                     {info.instructions && (
                       <p>
-                        <strong>For this service:</strong> {info.instructions}
+                        <strong>{tr("For this service:")}</strong>{" "}
+                        {info.instructions}
                       </p>
                     )}
                     <p>
-                      Description: {languageName(info.language)} · Service
-                      languages:{" "}
-                      {info.languages.map(languageName).join(", ") ||
-                        "Not specified"}
+                      {tr("Description:")} {tr(languageName(info.language))}{" "}
+                      {tr("· Service languages:")}{" "}
+                      {info.languages
+                        .map((l) => tr(languageName(l)))
+                        .join(", ") || tr("Not specified")}
                     </p>
                     {info.addresses.map((a, i) => (
                       <p key={i}>
-                        <strong>{info.addressLabel}:</strong> {a}
+                        <strong>{tr(info.addressLabel)}:</strong> {a}
                       </p>
                     ))}
                     {info.phones.map((p, i) => (
                       <p key={i}>
-                        <strong>Phone:</strong> {p.number}
+                        <strong>{tr("Phone:")}</strong> {p.number}{" "}
                         {p.charge ? " · " + p.charge : ""}
                       </p>
                     ))}
                     {info.links.map((l, i) => (
                       <p key={i}>
                         <a className="text-link" href={l.url} rel="noreferrer">
-                          {l.name || "Open provider website"} →
+                          {l.name || tr("Open provider website")} →
                         </a>
                       </p>
                     ))}
                     {info.chargeInformation && <p>{info.chargeInformation}</p>}
                     <p>
-                      Check the official service page for current hours,
-                      exceptions, identification requirements and further
-                      contact details.
+                      {tr(
+                        "Check the official service page for current hours, exceptions, identification requirements and further contact details.",
+                      )}
                     </p>
                   </details>
                 );
@@ -375,7 +391,7 @@ export function NationalDirectory({
                   className="text-link"
                   href={publicServiceUrl(service.contentId)}
                 >
-                  Check this service on Suomi.fi →
+                  {tr("Check this service on Suomi.fi →")}
                 </a>
               </p>
             </article>
@@ -384,21 +400,25 @@ export function NationalDirectory({
       </div>
       {!data.services.length && (
         <p>
-          No matching services. Try a broader search; this does not establish
-          that help is unavailable.
+          {tr(
+            "No matching services. Try a broader search; this does not establish that help is unavailable.",
+          )}
         </p>
       )}
       {data.truncated && (
         <p>
-          Showing up to five channels per service. Additional channels are
-          available on the official service pages.
+          {tr(
+            "Showing up to five channels per service. Additional channels are available on the official service pages.",
+          )}
         </p>
       )}
       <ServicePagination page={page} count={data.count} href={next} />
       <p>
-        Capture started {data.build.startedAt.toISOString()} · Published locally{" "}
-        {data.build.publishedAt?.toISOString()}. Directory information can
-        change; this is not a measure of service capacity or an endorsement.
+        {tr("Capture started")} {data.build.startedAt.toISOString()}{" "}
+        {tr("· Published locally")} {data.build.publishedAt?.toISOString()}{" "}
+        {tr(
+          ". Directory information can change; this is not a measure of service capacity or an endorsement.",
+        )}
       </p>
     </section>
   );

@@ -1,3 +1,19 @@
+# Production release preparation
+
+Owner approved localization merge, security review against Barakah Stories and deployment. Security hardening and the explicit AI-disabled production configuration are implemented. A dedicated empty Neon production project is created; deployment and data transfer remain pending a credential-sensitive owner action. See [exact setup steps](PRODUCTION_SETUP.md) and [security review](reviews/PRODUCTION_SECURITY.md). No production site is live yet. Final checks: 51 unit tests, lint/typecheck, disposable-database integration suite, both dependency audits, 18 desktop/mobile localization/security checks, and final footer review across 16 language/theme/viewport combinations passed. Two captured-mail tests were intentionally skipped in live-mail mode. GitHub Actions run 38165165169 never started because of account billing/spending limits; owner previously authorized local verification in this situation. PR #14 contains the reviewed release. Earlier status sections below are historical.
+
+# Latest interface localization
+
+English, Finnish, Swedish and Russian interfaces are implemented for local owner review, including saved language choice, translated charts/controls, account/admin pages and public metadata. Imported source data is unchanged. All 48 unit tests, static checks and 16 desktop/mobile locale tests passed; the same 16 browser tests also passed in the final Linux-built local Cloudflare Worker. Captured-mail fi/sv/ru admin sign-in passed separately. See the [localization review](reviews/LOCALIZATION.md). No production deployment has occurred. See [localization maintenance](LOCALIZATION.md).
+
+# Latest hosted rehearsal
+
+The isolated Neon real-data transfer, national integrity/read-budget audit, bounded reader benchmark and full-checksum snapshot restore passed on 11 October 2026. A source idle-timeout issue was fixed after a safe rollback. Production is unchanged. Provider billing counters have not yet settled; costs remain estimates. See [hosted evidence](NEON_REHEARSAL.md). Earlier infrastructure/plan statements below are historical.
+
+# Latest local data-transfer rehearsal
+
+The published-data bootstrap has been implemented and rehearsed in an isolated local database: 1.30 GB including indexes, complete row checksums and successful national PTV integrity/read-budget audit. See [transfer evidence and Appwrite/Neon cost comparison](DATA_TRANSFER_REHEARSAL.md). Production is unchanged; cloud transfer is deliberately disabled pending hosted compatibility and budget review. Earlier milestone notes below are historical.
+
 # Current status
 
 Updated 11 October 2026.

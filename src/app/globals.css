@@ -481,6 +481,7 @@ h2 {
 }
 .site-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   border-top: 1px solid var(--line);
@@ -2170,3 +2171,12 @@ select:not([multiple]):not([size]) { appearance: none; padding-right: 2.75rem; b
 
 .business-interest-note { max-width:440px; font-size:13px; line-height:1.65; }
 .business-interest-note a { text-decoration:underline; text-underline-offset:3px; }
+
+.site-footer .footer-credit {
+  flex-basis: 100%;
+  width: 100%;
+  margin: 0;
+  padding-top: 12px;
+  text-align: center;
+}
+.footer-credit a { color: var(--text); text-underline-offset: 3px; }

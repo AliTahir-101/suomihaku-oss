@@ -1,4 +1,6 @@
 "use client";
+import { useTranslation, useLocale } from "@/components/language-provider";
+
 import { useState } from "react";
 import { ChartTooltip } from "./chart-tooltip";
 import {
@@ -7,9 +9,6 @@ import {
 } from "@/lib/statistics/demographics";
 
 const patterns = ["", "8 4", "2 4", "10 3 2 3"];
-const format = (value: number | null, digits: number) =>
-  value === null ? "Unavailable" : value.toFixed(digits) + "%";
-
 export function CompareShares({
   snapshot,
   area,
@@ -23,6 +22,16 @@ export function CompareShares({
   items: readonly { code: string; label: string }[];
   digits: number;
 }) {
+  const tr = useTranslation();
+  const uiLocale = useLocale();
+  const format = (value: number | null, digits: number) =>
+    value === null
+      ? tr("Unavailable")
+      : value.toLocaleString(uiLocale, {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+        }) + "%";
+
   const [focused, setFocused] = useState(false);
   const series = items.map((item) => ({
     ...item,
@@ -46,11 +55,13 @@ export function CompareShares({
   const y = (v: number) => 160 - ((v - low) / (high - low)) * 125;
   return (
     <div className="comparison-trends">
-      <h3>How is the community changing?</h3>
+      <h3>{tr("How is the community changing?")}</h3>
       <p className="chart-description">
-        {name} · Share of residents (%) · {snapshot.years[0]}–
-        {snapshot.years.at(-1)}. Compare changes in share, not changes in the
-        number of people. Missing values remain gaps.
+        {name} {tr("· Share of residents (%) ·")} {snapshot.years[0]}–
+        {snapshot.years.at(-1)}{" "}
+        {tr(
+          ". Compare changes in share, not changes in the number of people. Missing values remain gaps.",
+        )}
       </p>
       <label>
         <input
@@ -58,13 +69,14 @@ export function CompareShares({
           checked={focused}
           onChange={(e) => setFocused(e.target.checked)}
         />{" "}
-        Focus the scale on these values
+        {tr("Focus the scale on these values")}
       </label>
       <p className="chart-description">
-        Scale: {low}% to {high}%
-        {focused ? " (focused range)" : " (full percentage range)"}.
+        {tr("Scale:")} {low}
+        {tr("% to")} {high}%
+        {focused ? tr(" (focused range)") : tr(" (full percentage range)")}.
       </p>
-      <ul className="comparison-legend" aria-label="Line key">
+      <ul className="comparison-legend" aria-label={tr("Line key")}>
         {series.map((s, i) => (
           <li key={s.code}>
             <svg width="32" height="12" aria-hidden="true">
@@ -86,7 +98,7 @@ export function CompareShares({
         describe={(year) => ({
           name,
           year,
-          metric: "Share of residents",
+          metric: tr("Share of residents"),
           value: series
             .map(
               (s) =>
@@ -101,7 +113,7 @@ export function CompareShares({
           className="population-chart"
           viewBox="0 0 560 195"
           role="group"
-          aria-label="Compare group shares over time"
+          aria-label={tr("Compare group shares over time")}
         >
           {[low, (low + high) / 2, high].map((v) => (
             <g key={v}>
@@ -183,13 +195,15 @@ export function CompareShares({
         </svg>
       </ChartTooltip>
       <details>
-        <summary>Compare groups: exact yearly values</summary>
+        <summary>{tr("Compare groups: exact yearly values")}</summary>
         <div className="comparison-table">
           <table>
-            <caption>{name} · Share of residents (%)</caption>
+            <caption>
+              {name} {tr("· Share of residents (%)")}
+            </caption>
             <thead>
               <tr>
-                <th scope="col">Year</th>
+                <th scope="col">{tr("Year")}</th>
                 {series.map((s) => (
                   <th key={s.code} scope="col">
                     {s.label}

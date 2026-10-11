@@ -1,4 +1,6 @@
 "use client";
+import { useTranslation } from "@/components/language-provider";
+
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 type Detail = { name: string; metric: string; value: string; year: string };
 /** Shared pointer, keyboard and touch details; exact tables remain available. */
@@ -15,6 +17,7 @@ export function ChartTooltip({
   floating?: boolean;
   selector?: string;
 }) {
+  const tr = useTranslation();
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const dismissed = useRef<Element | null>(null);
@@ -99,7 +102,7 @@ export function ChartTooltip({
       <div className={floating ? undefined : "chart-detail-slot"}>
         {!floating && !active && (
           <p className="chart-detail-hint">
-            Hover, tap or focus a chart value to see details.
+            {tr("Hover, tap or focus a chart value to see details.")}
           </p>
         )}
         {active && detail && (

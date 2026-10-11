@@ -1,4 +1,6 @@
 "use client";
+import { useTranslation } from "@/components/language-provider";
+
 import { useSyncExternalStore } from "react";
 
 const key = "suomihaku-theme-v1";
@@ -32,6 +34,7 @@ const subscribeHydration = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
 export function ThemeControl() {
+  const tr = useTranslation();
   const hydrated = useSyncExternalStore(
     subscribeHydration,
     clientReady,
@@ -40,7 +43,15 @@ export function ThemeControl() {
   const theme = useSyncExternalStore(subscribe, snapshot, () => "system");
   const next =
     theme === "system" ? "light" : theme === "light" ? "dark" : "system";
-  const label = `Appearance: ${theme}. Switch to ${next}.`;
+  const label =
+    tr("Appearance") +
+    ": " +
+    tr(theme) +
+    ". " +
+    tr("Switch to") +
+    " " +
+    tr(next) +
+    ".";
   return (
     <button
       type="button"
@@ -86,11 +97,11 @@ export function ThemeControl() {
       )}
       <span className="theme-hint" role="tooltip">
         {theme === "system"
-          ? "Following system"
+          ? tr("Following system")
           : theme === "light"
-            ? "Light mode"
-            : "Dark mode"}{" "}
-        · Switch to {next}
+            ? tr("Light mode")
+            : tr("Dark mode")}{" "}
+        {tr("· Switch to")} {tr(next)}
       </span>
     </button>
   );

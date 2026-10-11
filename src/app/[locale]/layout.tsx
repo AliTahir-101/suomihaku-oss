@@ -1,3 +1,5 @@
+import { localeMessages } from "@/lib/translate";
+import { LanguageProvider } from "@/components/language-provider";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Shell } from "@/components/shell";
@@ -13,6 +15,10 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  if (!isLocale(locale) || locale !== "en") notFound();
-  return <Shell locale={locale}>{children}</Shell>;
+  if (!isLocale(locale)) notFound();
+  return (
+    <LanguageProvider locale={locale} messages={localeMessages(locale)}>
+      <Shell locale={locale}>{children}</Shell>
+    </LanguageProvider>
+  );
 }

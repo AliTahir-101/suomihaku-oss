@@ -1,4 +1,6 @@
 "use client";
+import { useTranslation, useLocale } from "@/components/language-provider";
+
 import {
   useEffect,
   useRef,
@@ -49,6 +51,8 @@ export function ForceNetwork({
   measureLabel: string | null;
   serviceOverview?: boolean;
 }) {
+  const tr = useTranslation();
+  const uiLocale = useLocale();
   const host = useRef<HTMLDivElement>(null);
   const tooltipValues = useRef({ comparison, measureLabel });
   useEffect(() => {
@@ -61,7 +65,7 @@ export function ForceNetwork({
     pan: { x: number; y: number };
   } | null>(null);
   const [generation, setGeneration] = useState(0);
-  const [status, setStatus] = useState("Preparing network…");
+  const [status, setStatus] = useState(tr("Preparing network…"));
   const [motion, setMotion] = useState(true);
   const reducedMotion = useSyncExternalStore(
     subscribeMotion,
@@ -98,7 +102,7 @@ export function ForceNetwork({
                 label:
                   n.label.length > 72 ? n.label.slice(0, 69) + "…" : n.label,
                 selectedLabel:
-                  "Selected · " +
+                  tr("Selected · ") +
                   (n.label.length > 62 ? n.label.slice(0, 59) + "…" : n.label),
                 kind: n.kind,
                 color: networkGroups.find((g) => g.kind === n.kind)!.color,
@@ -391,7 +395,7 @@ export function ForceNetwork({
                 tooltipValues.current;
               if (item?.area && label) {
                 const value = values[item.area];
-                return `${item.label} · ${label}: ${value == null ? "Unavailable" : new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(value)}`;
+                return `${item.label} · ${label}: ${value == null ? tr("Unavailable") : new Intl.NumberFormat(uiLocale, { maximumFractionDigits: 2 }).format(value)}`;
               }
               return `${item?.label ?? ""} · ${item?.summary ?? ""}`;
             })(),
@@ -409,13 +413,15 @@ export function ForceNetwork({
         });
         resize = new ResizeObserver(() => cy.resize());
         resize.observe(host.current);
-        setStatus("Network ready");
+        setStatus(tr("Network ready"));
         setGeneration((g) => g + 1);
       })
       .catch(() => {
         if (!cancelled)
           setStatus(
-            "Network unavailable. Use the place and topic selectors and data table.",
+            tr(
+              "Network unavailable. Use the place and topic selectors and data table.",
+            ),
           );
       });
     return () => {
@@ -437,7 +443,7 @@ export function ForceNetwork({
       }
       controller.current = null;
     };
-  }, [model, onSelect, controller, serviceOverview]);
+  }, [model, onSelect, controller, serviceOverview, tr, uiLocale]);
   useEffect(() => {
     const cy = core.current;
     if (!cy) return;
@@ -576,17 +582,19 @@ export function ForceNetwork({
         "network-canvas-shell" +
         (motion && !reducedMotion ? " motion-enabled" : "")
       }
-      aria-label="Interactive connections"
+      aria-label={tr("Interactive connections")}
     >
       <div
         className="network-canvas"
         ref={host}
         role="img"
-        aria-label="Finland relationship network. Drag nodes, pan the background, or zoom. Use the place and topic selectors for keyboard access."
+        aria-label={tr(
+          "Finland relationship network. Drag nodes, pan the background, or zoom. Use the place and topic selectors for keyboard access.",
+        )}
         tabIndex={0}
         data-node-count={model.nodes.length}
         data-edge-count={model.edges.length}
-        data-ready={status === "Network ready"}
+        data-ready={status === tr("Network ready")}
         onKeyDown={(event) => {
           const cy = core.current;
           if (!cy) return;
@@ -624,43 +632,44 @@ export function ForceNetwork({
       <div className="network-caption">
         <span role="status">{hover?.label ?? status}</span>
         <span>
-          {model.nodes.filter((n) => visible.includes(n.kind)).length} visible
-          points · {model.edges.length} total connections
+          {model.nodes.filter((n) => visible.includes(n.kind)).length}{" "}
+          {tr("visible points ·")} {model.edges.length}{" "}
+          {tr("total connections")}
         </span>
       </div>
       <div className="network-navigation">
-        <span>Drag to explore · Scroll or pinch to zoom</span>
+        <span>{tr("Drag to explore · Scroll or pinch to zoom")}</span>
         <div>
           <button
             type="button"
             aria-pressed={motion && !reducedMotion}
             disabled={reducedMotion}
-            aria-label="Gentle motion"
+            aria-label={tr("Gentle motion")}
             onClick={() => setMotion((v) => !v)}
           >
             {reducedMotion
-              ? "Motion reduced"
+              ? tr("Motion reduced")
               : motion
-                ? "Pause motion"
-                : "Play motion"}
+                ? tr("Pause motion")
+                : tr("Play motion")}
           </button>
           <button
             type="button"
-            aria-label="Zoom out"
+            aria-label={tr("Zoom out")}
             onClick={() => controller.current?.zoom(1 / 1.34)}
           >
             −
           </button>
           <button
             type="button"
-            aria-label="Fit network"
+            aria-label={tr("Fit network")}
             onClick={() => controller.current?.fit()}
           >
-            Fit
+            {tr("Fit")}
           </button>
           <button
             type="button"
-            aria-label="Zoom in"
+            aria-label={tr("Zoom in")}
             onClick={() => controller.current?.zoom(1.34)}
           >
             +

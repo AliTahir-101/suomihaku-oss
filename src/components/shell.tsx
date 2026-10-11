@@ -1,3 +1,4 @@
+import { getTranslator } from "@/lib/i18n-server";
 import { ExploreNavigation } from "./explore-navigation";
 import Link from "next/link";
 import { BrandIcon } from "./brand-icon";
@@ -5,29 +6,30 @@ import { ThemeControl } from "./theme-control";
 import type { ReactNode } from "react";
 import { Navigation } from "./navigation";
 import { copy, type Locale } from "@/lib/i18n";
-export function Shell({
+export async function Shell({
   locale,
   children,
 }: {
   locale: Locale;
   children: ReactNode;
 }) {
+  const tr = await getTranslator();
   return (
     <>
       <a href="#main" className="skip-link">
-        Skip to content
+        {tr("Skip to content")}
       </a>
       <header id="page-top" tabIndex={-1} className="site-header">
         <div className="container header-inner">
           <Link
             href={`/${locale}`}
             className="brand"
-            aria-label="Suomihaku home"
+            aria-label={tr("Suomihaku home")}
           >
             <span className="brand-mark" aria-hidden="true">
               <BrandIcon />
             </span>
-            {copy.brand}
+            {tr(copy.brand)}
             <span className="brand-dot" aria-hidden="true">
               •
             </span>
@@ -39,17 +41,14 @@ export function Shell({
       <div
         className="preview-bar"
         role="region"
-        aria-label="Development preview"
+        aria-label={tr("Development preview")}
       >
         <span className="status-dot" aria-hidden="true" />
-        <span>{copy.preview}</span>
+        <span>{tr(copy.preview)}</span>
         <span className="preview-detail">
-          A little curiosity. A closer connection.
+          {tr("A little curiosity. A closer connection.")}
         </span>
       </div>
-      {locale !== "en" && (
-        <p className="translation-note container">{copy.translation}</p>
-      )}
       <main id="main" tabIndex={-1}>
         <ExploreNavigation locale={locale}>{children}</ExploreNavigation>
       </main>
@@ -58,30 +57,41 @@ export function Shell({
           <Link
             className="brand footer-brand"
             href={`/${locale}`}
-            aria-label="Suomihaku home"
+            aria-label={tr("Suomihaku home")}
           >
             <span className="brand-mark" aria-hidden="true">
               <BrandIcon />
             </span>
-            {copy.brand}
+            {tr(copy.brand)}
             <span className="brand-dot" aria-hidden="true">
               •
             </span>
           </Link>
-          <p>{copy.footer}</p>
+          <p>{tr(copy.footer)}</p>
         </div>
         <div className="footer-meta">
-          <Link href={`/${locale}/about`}>About & source principles</Link>
-          <p>Independent project · Not a government service</p>
+          <Link href={`/${locale}/about`}>
+            {tr("About & source principles")}
+          </Link>
+          <p>{tr("Independent project · Not a government service")}</p>
           <p className="business-interest-note">
-            Have a business? Contact{" "}
-            <a href="mailto:contributor@example.test">contributor@example.test</a> about
-            future promotions and deal listings.
+            {tr("Have a business? Contact")}{" "}
+            <a href="mailto:contributor@example.test">{tr("contributor@example.test")}</a>{" "}
+            {tr("about future promotions and deal listings.")}
           </p>
         </div>
+        <p className="footer-credit">
+          <span aria-hidden="true">{tr("Made with ♥ by")}</span>
+          <span className="sr-only">{tr("Made with love by")}</span>{" "}
+          <a href="https://nextgenfolks.com">{tr("NextGenFolks")}</a>
+        </p>
       </footer>
-      <nav aria-label="Page tools">
-        <a className="back-to-top" href="#page-top" aria-label="Back to top">
+      <nav aria-label={tr("Page tools")}>
+        <a
+          className="back-to-top"
+          href="#page-top"
+          aria-label={tr("Back to top")}
+        >
           <svg
             viewBox="0 0 24 24"
             width="22"
@@ -95,7 +105,7 @@ export function Shell({
           >
             <path d="M12 19V5m-6 6 6-6 6 6" />
           </svg>
-          <span className="back-to-top-label">Back to top</span>
+          <span className="back-to-top-label">{tr("Back to top")}</span>
         </a>
       </nav>
     </>

@@ -1,8 +1,12 @@
 "use client";
+import { useTranslation, useLocale } from "@/components/language-provider";
+
 import { useState, type FormEvent } from "react";
 import { useHydrated } from "./use-hydrated";
 import { signIn, signOut } from "next-auth/react";
 export function SignInForm() {
+  const tr = useTranslation();
+  const locale = useLocale();
   const hydrated = useHydrated();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -11,16 +15,19 @@ export function SignInForm() {
     setPending(true);
     setError("");
     const data = new FormData(event.currentTarget);
+    document.cookie = `suomihaku-language=${locale}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
     try {
       const result = await signIn("email", {
         email: data.get("email"),
         redirect: false,
-        redirectTo: "/en/dashboard",
+        redirectTo: `/${locale}/dashboard`,
       });
-      if (!result?.ok || result.error) throw new Error("Failed");
-      window.location.assign("/en/signin/check-email");
+      if (!result?.ok || result.error) throw new Error(tr("Failed"));
+      window.location.assign(`/${locale}/signin/check-email`);
     } catch {
-      setError("We could not send a link. Please wait a little and try again.");
+      setError(
+        tr("We could not send a link. Please wait a little and try again."),
+      );
       setPending(false);
     }
   }
@@ -31,7 +38,7 @@ export function SignInForm() {
         void submit(event);
       }}
     >
-      <label htmlFor="email">Email address</label>
+      <label htmlFor="email">{tr("Email address")}</label>
       <input
         id="email"
         name="email"
@@ -41,13 +48,15 @@ export function SignInForm() {
         maxLength={254}
       />
       <button className="primary-button" disabled={!hydrated || pending}>
-        {pending ? "Sending your link…" : "Email me a sign-in link"}
+        {pending ? tr("Sending your link…") : tr("Email me a sign-in link")}
       </button>
       <p role="status">{error}</p>
     </form>
   );
 }
 export function SignOutButton() {
+  const tr = useTranslation();
+  const locale = useLocale();
   const hydrated = useHydrated();
   const [error, setError] = useState("");
   return (
@@ -56,12 +65,12 @@ export function SignOutButton() {
         className="primary-button"
         disabled={!hydrated}
         onClick={() => {
-          void signOut({ redirectTo: "/en" }).catch(() =>
-            setError("Could not sign out. Please try again."),
+          void signOut({ redirectTo: `/${locale}` }).catch(() =>
+            setError(tr("Could not sign out. Please try again.")),
           );
         }}
       >
-        Sign out
+        {tr("Sign out")}
       </button>
       <p role="status">{error}</p>
     </>

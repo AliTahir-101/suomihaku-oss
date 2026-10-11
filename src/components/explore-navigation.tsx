@@ -1,4 +1,6 @@
 "use client";
+import { useTranslation } from "@/components/language-provider";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, type ReactNode } from "react";
@@ -30,6 +32,7 @@ export function ExploreNavigation({
   children: ReactNode;
   locale: string;
 }) {
+  const tr = useTranslation();
   const pathname = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
   const active = destinations.find(
@@ -58,16 +61,16 @@ export function ExploreNavigation({
           <path d={item.icon} />
         </svg>
         <span>
-          <strong>{item.label}</strong>
-          <small>{item.detail}</small>
+          <strong>{tr(item.label)}</strong>
+          <small>{tr(item.detail)}</small>
         </span>
       </Link>
     ));
   return (
     <div className="explore-layout">
       <aside className="explore-rail">
-        <nav aria-label="Explore Finland">
-          <p className="eyebrow">EXPLORE FINLAND</p>
+        <nav aria-label={tr("Explore Finland")}>
+          <p className="eyebrow">{tr("EXPLORE FINLAND")}</p>
           {links()}
         </nav>
       </aside>
@@ -78,9 +81,10 @@ export function ExploreNavigation({
             aria-haspopup="dialog"
             onClick={() => dialog.current?.showModal()}
           >
-            <span aria-hidden="true">☰</span> Explore Finland
+            <span aria-hidden="true">☰</span>
+            {tr("Explore Finland")}
           </button>
-          <span>{active.label}</span>
+          <span>{tr(active.label)}</span>
         </div>
         {children}
       </div>
@@ -94,17 +98,17 @@ export function ExploreNavigation({
       >
         <div className="explore-drawer-inner">
           <div className="explore-drawer-heading">
-            <h2 id="explore-title">Explore Finland</h2>
+            <h2 id="explore-title">{tr("Explore Finland")}</h2>
             <button
               type="button"
-              aria-label="Close Explore menu"
+              aria-label={tr("Close Explore menu")}
               onClick={() => dialog.current?.close()}
             >
               ×
             </button>
           </div>
-          <p>Choose what you’d like to discover.</p>
-          <nav aria-label="Explore Finland">{links()}</nav>
+          <p>{tr("Choose what you’d like to discover.")}</p>
+          <nav aria-label={tr("Explore Finland")}>{links()}</nav>
         </div>
       </dialog>
     </div>

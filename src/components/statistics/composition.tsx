@@ -1,4 +1,6 @@
 "use client";
+import { useTranslation, useLocale } from "@/components/language-provider";
+
 import { ChartTooltip } from "./chart-tooltip";
 export function Composition({
   items,
@@ -15,15 +17,18 @@ export function Composition({
   context: string;
   year: string;
 }) {
+  const tr = useTranslation();
+  const uiLocale = useLocale();
   if (items.some((i) => i.value === null))
     return (
       <p>
-        Composition chart unavailable where values are missing. See the exact
-        table below.
+        {tr(
+          "Composition chart unavailable where values are missing. See the exact table below.",
+        )}
       </p>
     );
   const total = items.reduce((s, i) => s + i.value!, 0);
-  if (total <= 0) return <p>No composition available.</p>;
+  if (total <= 0) return <p>{tr("No composition available.")}</p>;
   let offset = 0;
   const active = items.find((i) => i.code === selected) ?? items[0];
   return (
@@ -35,7 +40,11 @@ export function Composition({
           name: context,
           metric: item.label,
           year,
-          value: item.value!.toFixed(2) + "% of residents",
+          value:
+            item.value!.toLocaleString(uiLocale, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }) + tr("% of residents"),
         };
       }}
     >
@@ -44,7 +53,7 @@ export function Composition({
           viewBox="0 0 200 200"
           role="group"
           aria-label={
-            title + " composition; select a segment to change its trend"
+            title + tr(" composition; select a segment to change its trend")
           }
         >
           {items.map((item, i) => {
@@ -69,7 +78,13 @@ export function Composition({
                 tabIndex={0}
                 role="button"
                 aria-label={
-                  item.label + ": " + item.value!.toFixed(2) + "%. Show trend"
+                  item.label +
+                  ": " +
+                  item.value!.toLocaleString(uiLocale, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }) +
+                  tr("%. Show trend")
                 }
                 aria-pressed={item.code === selected}
                 onClick={() => onSelect(item.code)}
@@ -88,15 +103,20 @@ export function Composition({
             textAnchor="middle"
             className="composition-value"
           >
-            {active.value!.toFixed(1)}%
+            {active.value!.toLocaleString(uiLocale, {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            })}
+            %
           </text>
           <text x="100" y="118" textAnchor="middle">
             {active.label}
           </text>
         </svg>
         <p>
-          Select a ring segment to explore its trend. Exact source values appear
-          below; segment sizes use the rounded shares.
+          {tr(
+            "Select a ring segment to explore its trend. Exact source values appear below; segment sizes use the rounded shares.",
+          )}
         </p>
       </div>
     </ChartTooltip>

@@ -1,3 +1,5 @@
+import { translator } from "./translate";
+import { locales, type Locale } from "./i18n";
 import type { Metadata } from "next";
 export const siteUrl = "https://suomihaku.fi";
 export const publicPages = {
@@ -22,18 +24,32 @@ export const publicPages = {
     "Meet Suomihaku, an independent project helping you explore life in Finland with visible sources and understandable information.",
   ],
 } as const;
-export function pageMetadata(path: keyof typeof publicPages): Metadata {
-  const [title, description] = publicPages[path];
+export function pageMetadata(
+  path: keyof typeof publicPages,
+  locale: Locale = "en",
+): Metadata {
+  const tr = translator(locale);
+  const [title, description] = publicPages[path].map((text) => tr(text));
+  const localizedPath = path.replace(/^\/en/, "/" + locale);
   return {
     title,
     description,
-    alternates: { canonical: siteUrl + path },
+    robots: {
+      index: String(process.env.APP_ENV) === "production",
+      follow: String(process.env.APP_ENV) === "production",
+    },
+    alternates: {
+      canonical: siteUrl + localizedPath,
+      languages: Object.fromEntries(
+        locales.map((l) => [l, siteUrl + path.replace(/^\/en/, "/" + l)]),
+      ),
+    },
     openGraph: {
       title: title + " · Suomihaku",
       description,
-      url: siteUrl + path,
+      url: siteUrl + localizedPath,
       siteName: "Suomihaku",
-      locale: "en_GB",
+      locale: { en: "en_GB", fi: "fi_FI", sv: "sv_FI", ru: "ru_RU" }[locale],
       type: "website",
     },
     twitter: { card: "summary", title, description },

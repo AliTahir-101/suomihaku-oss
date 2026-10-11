@@ -1,34 +1,41 @@
+import { serverLocale } from "@/lib/i18n-server";
+import { getTranslator } from "@/lib/i18n-server";
 import { pageMetadata } from "@/lib/site-metadata";
 import { TrustCards } from "@/components/trust-cards";
 import { copy } from "@/lib/i18n";
-export const metadata = pageMetadata("/en/about");
-export default function About() {
+export async function generateMetadata() {
+  return pageMetadata("/en/about", await serverLocale());
+}
+export default async function About() {
+  const tr = await getTranslator();
   return (
     <>
       <section className="container secondary-page about-intro">
-        <p className="eyebrow">{copy.about.eyebrow}</p>
-        <h1>{copy.about.title}</h1>
-        <p className="lead">{copy.about.intro}</p>
+        <p className="eyebrow">{tr(copy.about.eyebrow)}</p>
+        <h1>{tr(copy.about.title)}</h1>
+        <p className="lead">{tr(copy.about.intro)}</p>
         <div className="principles">
-          <h2>What you can expect</h2>
+          <h2>{tr("What you can expect")}</h2>
           <p>
-            We're building this in small, verified releases. This preview
-            contains no live answers, statistics or business listings.
+            {tr(
+              "Explore published statistics and service information today. AI answers and business listings are still being prepared.",
+            )}
           </p>
           <p>
-            Future answers will show their sources and freshness. If evidence is
-            missing or unclear, the answer should say so. Business sponsorship
-            will stay separate from evidence quality.
+            {tr(
+              "Future answers will show their sources and freshness. If evidence is missing or unclear, the answer should say so. Business sponsorship will stay separate from evidence quality.",
+            )}
           </p>
-          <h2>Go directly to the source</h2>
+          <h2>{tr("Go directly to the source")}</h2>
           <p>
-            While we build, visit{" "}
+            {tr("While we build, visit")}{" "}
             <a href="https://migri.fi/en/home">
-              the Finnish Immigration Service
+              {tr("the Finnish Immigration Service")}
             </a>
-            , <a href="https://www.suomi.fi/frontpage/">Suomi.fi</a> or{" "}
-            <a href="https://stat.fi/en">Statistics Finland</a> for information
-            from those organisations.
+            , <a href="https://www.suomi.fi/frontpage/">{tr("Suomi.fi")}</a>{" "}
+            {tr("or")}{" "}
+            <a href="https://stat.fi/en">{tr("Statistics Finland")}</a>{" "}
+            {tr("for information from those organisations.")}
           </p>
         </div>
       </section>

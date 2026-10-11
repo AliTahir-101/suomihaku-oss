@@ -1,4 +1,6 @@
 "use client";
+import { useTranslation, useLocale } from "@/components/language-provider";
+
 import { SearchableSelect } from "@/components/searchable-select";
 
 import { useState } from "react";
@@ -26,12 +28,6 @@ import {
   periodRows,
   type PopulationSnapshot,
 } from "@/lib/statistics/dashboard";
-const count = (v: string | null | undefined) =>
-  v == null
-    ? "Unavailable"
-    : Number(v).toLocaleString("en-GB", { maximumFractionDigits: 0 });
-const percent = (v: number | null | undefined) =>
-  v == null ? "Unavailable" : (v > 0 ? "+" : "") + v.toFixed(2) + "%";
 export function StatisticsDashboard({
   snapshot,
   age,
@@ -43,6 +39,22 @@ export function StatisticsDashboard({
   language: DemographicSnapshot | null;
   languages: LanguageSnapshot | null;
 }) {
+  const tr = useTranslation();
+  const uiLocale = useLocale();
+  const count = (v: string | null | undefined) =>
+    v == null
+      ? tr("Unavailable")
+      : Number(v).toLocaleString(uiLocale, { maximumFractionDigits: 0 });
+  const percent = (v: number | null | undefined) =>
+    v == null
+      ? tr("Unavailable")
+      : (v > 0 ? "+" : "") +
+        v.toLocaleString(uiLocale, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }) +
+        "%";
+
   const [code, setCode] = useState("KU091"),
     [metric, setMetric] = useState("growth"),
     [year, setYear] = useState(
@@ -57,7 +69,7 @@ export function StatisticsDashboard({
   );
   const name =
     code === "SSS"
-      ? "Finland"
+      ? tr("Finland")
       : (areas.find((a) => a.code === code)?.name ?? code);
   const series = periodRows(snapshot.rows, code),
     current = series.find((r) => r.period === year),
@@ -77,7 +89,7 @@ export function StatisticsDashboard({
         id: metric,
         kind: "language" as const,
         code: detailed.code,
-        label: detailed.label + " mother tongue (% of residents)",
+        label: tr(detailed.label) + tr(" mother tongue (% of residents)"),
         thresholds: [1, 5, 10],
       }
     : demographicLayers.find((l) => l.id === metric);
@@ -93,11 +105,14 @@ export function StatisticsDashboard({
       detailed &&
       languageCell(languages, id, year, detailed.code)[1] === "suppressed"
     )
-      return "Withheld";
+      return tr("Withheld");
     const v = areaShare(id);
     return v === null
-      ? "Unavailable"
-      : v.toFixed(layer?.kind === "age" ? 1 : 2) + "%";
+      ? tr("Unavailable")
+      : v.toLocaleString(uiLocale, {
+          minimumFractionDigits: layer?.kind === "age" ? 1 : 2,
+          maximumFractionDigits: layer?.kind === "age" ? 1 : 2,
+        }) + "%";
   };
   const mapFill = (id: string) => {
     if (layer) {
@@ -132,13 +147,13 @@ export function StatisticsDashboard({
     <div className="statistics-dashboard">
       <div className="statistics-toolbar">
         <label>
-          Municipality
+          {tr("Municipality")}
           <SearchableSelect
-            aria-label="Municipality"
+            aria-label={tr("Municipality")}
             value={code}
             onChange={(e) => setCode(e.target.value)}
           >
-            <option value="SSS">Finland · national total</option>
+            <option value="SSS">{tr("Finland · national total")}</option>
             {areas.map((a) => (
               <option key={a.code} value={a.code}>
                 {a.name}
@@ -147,9 +162,9 @@ export function StatisticsDashboard({
           </SearchableSelect>
         </label>
         <label>
-          Reference year
+          {tr("Reference year")}
           <SearchableSelect
-            aria-label="Reference year"
+            aria-label={tr("Reference year")}
             value={year}
             onChange={(e) => setYear(e.target.value)}
           >
@@ -159,22 +174,22 @@ export function StatisticsDashboard({
           </SearchableSelect>
         </label>
         <label>
-          Map measure
+          {tr("Map measure")}
           <SearchableSelect
-            aria-label="Map measure"
+            aria-label={tr("Map measure")}
             value={metric}
             onChange={(e) => setMetric(e.target.value)}
           >
-            <option value="growth">Annual population growth</option>
-            <option value="population">Population count</option>
-            <optgroup label="Named mother tongues (table 11rm)">
+            <option value="growth">{tr("Annual population growth")}</option>
+            <option value="population">{tr("Population count")}</option>
+            <optgroup label={tr("Named mother tongues (table 11rm)")}>
               {namedLanguages.map((l) => (
                 <option
                   key={l.code}
                   value={"named:" + l.code}
                   disabled={!languages}
                 >
-                  {l.label} mother tongue
+                  {tr(l.label)} {tr("mother tongue")}
                 </option>
               ))}
             </optgroup>
@@ -184,7 +199,7 @@ export function StatisticsDashboard({
                 value={l.id}
                 disabled={!(l.kind === "age" ? age : language)}
               >
-                {l.label}
+                {tr(l.label)}
               </option>
             ))}
           </SearchableSelect>
@@ -192,45 +207,48 @@ export function StatisticsDashboard({
       </div>
       {snapshot.sourceMode === "fixture" && (
         <p className="fixture-notice">
-          Local preview · captured official data, not an automatically refreshed
-          live feed.
+          {tr(
+            "Local preview · captured official data, not an automatically refreshed live feed.",
+          )}
         </p>
       )}
       <div className="statistics-grid">
         <section
           className="statistics-card map-card"
-          aria-label="Municipality map"
+          aria-label={tr("Municipality map")}
         >
           <div className="chart-heading">
             <div>
-              <p className="eyebrow">EXPLORE THE MAP</p>
-              <h2>Get to know your corner of Finland.</h2>
+              <p className="eyebrow">{tr("EXPLORE THE MAP")}</p>
+              <h2>{tr("Get to know your corner of Finland.")}</h2>
             </div>
             <span>{year}</span>
           </div>
           <p className="chart-description">
             {layer
-              ? layer.label +
-                ". Shares of the resident population on 31 December."
+              ? tr(layer.label) +
+                tr(". Shares of the resident population on 31 December.")
               : metric === "growth"
-                ? "Annual change, compared with the previous year."
-                : "Residents on 31 December. Colour groups show counts, not density."}{" "}
-            Select an area or use the municipality list above.
+                ? tr("Annual change, compared with the previous year.")
+                : tr(
+                    "Residents on 31 December. Colour groups show counts, not density.",
+                  )}{" "}
+            {tr("Select an area or use the municipality list above.")}
           </p>
           <p className="map-selection-summary" role="status">
             <strong>
-              {layer?.label ??
+              {(layer ? tr(layer.label) : undefined) ??
                 (metric === "growth"
-                  ? "Annual population growth"
-                  : "Population count")}
-            </strong>
+                  ? tr("Annual population growth")
+                  : tr("Population count"))}
+            </strong>{" "}
             <span>
               {name} · {year}:{" "}
               {layer
                 ? shareText(code)
                 : metric === "growth"
                   ? percent(delta?.percent)
-                  : count(current?.value) + " residents"}
+                  : count(current?.value) + tr(" residents")}
             </span>
           </p>
           <MapHover
@@ -238,10 +256,10 @@ export function StatisticsDashboard({
               name: areas.find((a) => a.code === id)?.name ?? id,
               year,
               metric:
-                layer?.label ??
+                (layer ? tr(layer.label) : undefined) ??
                 (metric === "growth"
-                  ? "Annual population growth"
-                  : "Population"),
+                  ? tr("Annual population growth")
+                  : tr("Population")),
               value: layer
                 ? shareText(id)
                 : metric === "growth"
@@ -253,7 +271,9 @@ export function StatisticsDashboard({
               className="finland-map"
               viewBox={"-5 -5 " + (map.width + 10) + " 770"}
               role="img"
-              aria-label="Finland municipalities. Use the municipality selector and data table for accessible values."
+              aria-label={tr(
+                "Finland municipalities. Use the municipality selector and data table for accessible values.",
+              )}
             >
               {map.areas.map((a) => (
                 <path
@@ -270,30 +290,30 @@ export function StatisticsDashboard({
               ))}
             </svg>
           </MapHover>
-          <ul className="map-legend" aria-label="Map colour legend">
+          <ul className="map-legend" aria-label={tr("Map colour legend")}>
             {(layer
               ? [
-                  detailed ? "Withheld / unavailable" : "Unavailable",
-                  "Under " + layer.thresholds[0] + "%",
+                  detailed ? tr("Withheld / unavailable") : tr("Unavailable"),
+                  tr("Under ") + layer.thresholds[0] + "%",
                   ...layer.thresholds
                     .slice(0, -1)
                     .map(
                       (t, i) =>
-                        t + "% to under " + layer.thresholds[i + 1] + "%",
+                        t + tr("% to under ") + layer.thresholds[i + 1] + "%",
                     ),
-                  layer.thresholds.at(-1) + "% or more",
+                  layer.thresholds.at(-1) + tr("% or more"),
                 ]
               : metric === "growth"
                 ? growthLabels
                 : [
-                    "Unavailable",
-                    "Under 5,000",
-                    "5,000–19,999",
-                    "20,000–99,999",
-                    "100,000 or more",
+                    tr("Unavailable"),
+                    tr("Under 5,000"),
+                    tr("5,000–19,999"),
+                    tr("20,000–99,999"),
+                    tr("100,000 or more"),
                   ]
             ).map((label, i) => (
-              <li key={label}>
+              <li key={tr(label)}>
                 <span
                   style={{
                     background:
@@ -306,17 +326,17 @@ export function StatisticsDashboard({
                           ")",
                   }}
                 />
-                {label}
+                {tr(label)}
               </li>
             ))}
           </ul>
           {layer && (
             <p aria-live="polite">
-              {name} · {layer.label}: <strong>{shareText(code)}</strong>.{" "}
+              {name} · {tr(layer.label)}: <strong>{shareText(code)}</strong>.{" "}
               {(detailed ? languages : layerSnapshot)?.sourceMode === "fixture"
-                ? "Captured official data."
-                : "Published import."}{" "}
-              Source updated{" "}
+                ? tr("Captured official data.")
+                : tr("Published import.")}{" "}
+              {tr("Source updated")}{" "}
               {(detailed ? languages : layerSnapshot)?.sourceUpdatedAt.slice(
                 0,
                 10,
@@ -327,41 +347,44 @@ export function StatisticsDashboard({
         </section>
         <section
           className="statistics-card area-card"
-          aria-label="Selected area statistics"
+          aria-label={tr("Selected area statistics")}
         >
-          <p className="eyebrow">YOUR AREA AT A GLANCE</p>
+          <p className="eyebrow">{tr("YOUR AREA AT A GLANCE")}</p>
           <p className="chart-description">
-            This overview always shows population and growth. The map measure
-            changes the map above.
+            {tr(
+              "This overview always shows population and growth. The map measure changes the map above.",
+            )}
           </p>
           <h2>{name}</h2>
-          <p className="chart-description">Population on 31 December {year}</p>
+          <p className="chart-description">
+            {tr("Population on 31 December")} {year}
+          </p>
           <p className="population-number">{count(current?.value)}</p>
           <div className="area-changes">
             <div>
-              <span>Annual change</span>
+              <span>{tr("Annual change")}</span>
               <strong>{percent(delta?.percent)}</strong>
             </div>
             <div>
-              <span>People gained / lost</span>
+              <span>{tr("People gained / lost")}</span>
               <strong>
                 {delta
                   ? (delta.absolute > 0 ? "+" : "") +
-                    delta.absolute.toLocaleString("en-GB")
-                  : "Unavailable"}
+                    delta.absolute.toLocaleString(uiLocale)
+                  : tr("Unavailable")}
               </strong>
             </div>
           </div>
-          <h3>Population over time</h3>
+          <h3>{tr("Population over time")}</h3>
           <ChartTooltip
             key={code}
             describe={(period) => ({
               name,
-              metric: "Population",
+              metric: tr("Population"),
               year: period,
               value:
                 count(series.find((r) => r.period === period)?.value ?? null) +
-                " residents",
+                tr(" residents"),
             })}
           >
             <svg
@@ -369,7 +392,8 @@ export function StatisticsDashboard({
               viewBox="0 0 570 235"
               role="group"
               aria-label={
-                name + " population trend. Exact values are in the table below."
+                name +
+                tr(" population trend. Exact values are in the table below.")
               }
             >
               {[0, 0.5, 1].map((f) => (
@@ -382,7 +406,7 @@ export function StatisticsDashboard({
                     className="chart-grid"
                   />
                   <text x="59" y={199 - f * 155} textAnchor="end">
-                    {Math.round(max * f).toLocaleString("en-GB")}
+                    {Math.round(max * f).toLocaleString(uiLocale)}
                   </text>
                 </g>
               ))}
@@ -400,7 +424,7 @@ export function StatisticsDashboard({
                       tabIndex={0}
                       role="img"
                       aria-label={
-                        r.period + ": " + count(r.value) + " residents"
+                        r.period + ": " + count(r.value) + tr(" residents")
                       }
                       className="trend-dot"
                     />
@@ -413,14 +437,18 @@ export function StatisticsDashboard({
             </svg>
           </ChartTooltip>
           <details>
-            <summary>Exact values for {name}</summary>
+            <summary>
+              {tr("Exact values for")} {name}
+            </summary>
             <table>
-              <caption>Population and annual change · {name}</caption>
+              <caption>
+                {tr("Population and annual change ·")} {name}
+              </caption>
               <thead>
                 <tr>
-                  <th scope="col">Year</th>
-                  <th scope="col">People</th>
-                  <th scope="col">Change</th>
+                  <th scope="col">{tr("Year")}</th>
+                  <th scope="col">{tr("People")}</th>
+                  <th scope="col">{tr("Change")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -452,27 +480,31 @@ export function StatisticsDashboard({
         year={year}
       />
       <section className="statistics-card municipality-table">
-        <h2>Compare municipalities</h2>
+        <h2>{tr("Compare municipalities")}</h2>
         <p>
-          All {areas.length} municipalities in {year}. The national total is
-          shown separately to avoid counting the same people twice.
+          {tr("All")} {areas.length} {tr("municipalities in")} {year}{" "}
+          {tr(
+            ". The national total is shown separately to avoid counting the same people twice.",
+          )}
         </p>
         <details>
-          <summary>Open the full comparison table</summary>
+          <summary>{tr("Open the full comparison table")}</summary>
           <div
             className="table-scroll"
             role="region"
-            aria-label="Municipality comparison"
+            aria-label={tr("Municipality comparison")}
             tabIndex={0}
           >
             <table>
-              <caption>Municipal population on 31 December {year}</caption>
+              <caption>
+                {tr("Municipal population on 31 December")} {year}
+              </caption>
               <thead>
                 <tr>
-                  <th scope="col">Municipality</th>
-                  <th scope="col">Population</th>
-                  <th scope="col">Annual change</th>
-                  {layer && <th scope="col">{layer.label}</th>}
+                  <th scope="col">{tr("Municipality")}</th>
+                  <th scope="col">{tr("Population")}</th>
+                  <th scope="col">{tr("Annual change")}</th>
+                  {layer && <th scope="col">{tr(layer.label)}</th>}
                 </tr>
               </thead>
               <tbody>
@@ -497,39 +529,39 @@ export function StatisticsDashboard({
         </details>
       </section>
       <section className="statistics-provenance">
-        <h2>Know what you are looking at.</h2>
+        <h2>{tr("Know what you are looking at.")}</h2>
         <p>
           <a
             className="text-link"
             href="https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11ra.px/"
           >
-            Statistics Finland · Population structure, table 11ra
+            {tr("Statistics Finland · Population structure, table 11ra")}
           </a>
-          . CC BY 4.0. Boundaries:{" "}
+          {tr(". CC BY 4.0. Boundaries:")}{" "}
           <a
             className="text-link"
             href="https://stat.fi/en/services/statistical-data-services/geographic-data/statistical-areas/municipality-based-statistical-units"
           >
-            Statistics Finland municipality boundaries
-          </a>
-          , 2026, CC BY 4.0. Map geometry is simplified and transformed for
-          display.
+            {tr("Statistics Finland municipality boundaries")}
+          </a>{" "}
+          {tr(
+            ", 2026, CC BY 4.0. Map geometry is simplified and transformed for display.",
+          )}
         </p>
         <p>
-          All years use the regional division of 1 January 2026. Merged
-          municipalities are combined; partial mergers are not adjusted in
-          earlier years. Annual growth = (population − previous population) ÷
-          previous population × 100. Rates are rounded for display; missing data
-          and zero denominators remain unavailable.
+          {tr(
+            "All years use the regional division of 1 January 2026. Merged municipalities are combined; partial mergers are not adjusted in earlier years. Annual growth = (population − previous population) ÷ previous population × 100. Rates are rounded for display; missing data and zero denominators remain unavailable.",
+          )}
         </p>
         <p>
-          Population publisher updated: {snapshot.sourceUpdatedAt.slice(0, 10)}{" "}
-          · Retrieved: {snapshot.retrievedAt.slice(0, 10)} · Last checked:{" "}
-          {snapshot.lastCheckedAt?.slice(0, 10) ?? "Unknown"}. These are annual
-          statistics, not real-time counts.
+          {tr("Population publisher updated:")}{" "}
+          {snapshot.sourceUpdatedAt.slice(0, 10)} {tr("· Retrieved:")}{" "}
+          {snapshot.retrievedAt.slice(0, 10)} {tr("· Last checked:")}{" "}
+          {snapshot.lastCheckedAt?.slice(0, 10) ?? tr("Unknown")}
+          {tr(". These are annual statistics, not real-time counts.")}
         </p>
         <details>
-          <summary>Snapshot reference</summary>
+          <summary>{tr("Snapshot reference")}</summary>
           <code>{snapshot.versionId}</code>
         </details>
       </section>

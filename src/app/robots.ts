@@ -1,9 +1,24 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/site-metadata";
-// Review together with root metadata when the public launch is approved.
+export const dynamic = "force-dynamic";
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", disallow: "/" },
+    rules:
+      String(process.env.APP_ENV) === "production"
+        ? {
+            userAgent: "*",
+            allow: "/",
+            disallow: [
+              "/api/",
+              "/*/admin",
+              "/*/dashboard",
+              "/*/signin",
+              "/*/dev",
+              "/*/business",
+              "/*/statistics/explore",
+            ],
+          }
+        : { userAgent: "*", disallow: "/" },
     sitemap: siteUrl + "/sitemap.xml",
   };
 }

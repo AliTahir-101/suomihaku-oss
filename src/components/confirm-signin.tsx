@@ -1,6 +1,10 @@
 "use client";
+import { useTranslation, useLocale } from "@/components/language-provider";
+
 import { useState, useEffect } from "react";
 export function ConfirmSignIn() {
+  const tr = useTranslation();
+  const locale = useLocale();
   const [details, setDetails] = useState<{
     email: string;
     token: string;
@@ -16,16 +20,18 @@ export function ConfirmSignIn() {
   return details ? (
     <form className="account-form" action="/api/signin/confirm" method="post">
       <p>
-        Continue as <strong>{details.email}</strong>.
+        {tr("Continue as")} <strong>{details.email}</strong>.
       </p>
+      <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="email" value={details.email} />
       <input type="hidden" name="token" value={details.token} />
-      <button className="primary-button">Confirm sign-in</button>
+      <button className="primary-button">{tr("Confirm sign-in")}</button>
     </form>
   ) : (
     <p role="status">
-      Open the link from your email to continue. If it is missing or expired,
-      request a new link.
+      {tr(
+        "Open the link from your email to continue. If it is missing or expired, request a new link.",
+      )}
     </p>
   );
 }

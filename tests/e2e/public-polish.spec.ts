@@ -39,7 +39,7 @@ test("public presentation, metadata and collapsed exact values", async ({
     page.locator(".site-footer a[href='mailto:contributor@example.test']"),
   ).toBeVisible();
   await expect(page.locator(".business-interest-note")).toContainText(
-    "Listings are not available yet",
+    "about future promotions and deal listings.",
   );
   const xml = await (await request.get("/sitemap.xml")).text();
   expect(xml.match(/<loc>/g)).toHaveLength(5);

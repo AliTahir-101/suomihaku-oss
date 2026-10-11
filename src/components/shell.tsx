@@ -74,10 +74,9 @@ export function Shell({
           <Link href={`/${locale}/about`}>About & source principles</Link>
           <p>Independent project · Not a government service</p>
           <p className="business-interest-note">
-            Have a business in Finland? Interested in future promotions or deal
-            listings? Say hello at{" "}
-            <a href="mailto:contributor@example.test">contributor@example.test</a>. Listings
-            are not available yet.
+            Have a business? Contact{" "}
+            <a href="mailto:contributor@example.test">contributor@example.test</a> about
+            future promotions and deal listings.
           </p>
         </div>
       </footer>

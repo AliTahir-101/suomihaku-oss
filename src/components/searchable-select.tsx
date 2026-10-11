@@ -6,6 +6,7 @@ import {
   isValidElement,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -82,13 +83,17 @@ export function SearchableSelect(
     width: 0,
     maxHeight: 260,
   });
-  const all = options(props.children);
+  const all = useMemo(() => options(props.children), [props.children]);
   const value = String(props.value ?? localValue);
   const selected = all.find((o) => o.value === value) ?? all[0];
-  const matches = all.filter((o) =>
-    normalize(o.label + " " + o.group).includes(normalize(query)),
+  const matches = useMemo(
+    () =>
+      all.filter((o) =>
+        normalize(o.label + " " + o.group).includes(normalize(query)),
+      ),
+    [all, query],
   );
-  const enabled = matches.filter((o) => !o.disabled);
+  const enabled = useMemo(() => matches.filter((o) => !o.disabled), [matches]);
   const activeItem = enabled[Math.min(active, Math.max(0, enabled.length - 1))];
   const show = () => {
     const box = input.current?.getBoundingClientRect();
@@ -133,7 +138,7 @@ export function SearchableSelect(
         80,
         Math.min(280, above ? box.top - offset - 12 : below),
       );
-      setPosition({
+      const nextPosition = {
         left: Math.max(8, Math.min(box.left, innerWidth - box.width - 8)),
         top: Math.max(
           offset + 8,
@@ -144,7 +149,15 @@ export function SearchableSelect(
         ),
         width: Math.min(box.width, innerWidth - 16),
         maxHeight,
-      });
+      };
+      setPosition((previous) =>
+        previous.left === nextPosition.left &&
+        previous.top === nextPosition.top &&
+        previous.width === nextPosition.width &&
+        previous.maxHeight === nextPosition.maxHeight
+          ? previous
+          : nextPosition,
+      );
     };
     reposition();
     window.addEventListener("resize", reposition);
@@ -157,10 +170,18 @@ export function SearchableSelect(
     };
   }, [open]);
   useEffect(() => {
-    if (open && activeItem)
-      document
-        .getElementById(listId + "-" + all.indexOf(activeItem))
-        ?.scrollIntoView({ block: "nearest" });
+    if (!open || !activeItem) return;
+    const option = document.getElementById(
+      listId + "-" + all.indexOf(activeItem),
+    );
+    const popup = option?.closest(".searchable-popup");
+    if (!option || !popup) return;
+    // Scroll only the options, never the page behind the floating picker.
+    const item = option.getBoundingClientRect();
+    const bounds = popup.getBoundingClientRect();
+    if (item.top < bounds.top) popup.scrollTop += item.top - bounds.top;
+    else if (item.bottom > bounds.bottom)
+      popup.scrollTop += item.bottom - bounds.bottom;
   }, [open, active, query, listId, activeItem, all]);
   useEffect(() => {
     const form = native.current?.form;

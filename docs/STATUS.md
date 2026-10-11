@@ -1,3 +1,7 @@
+## Statistics interaction improvements — local review
+
+Shareable municipality/year/measure filters, reduced selector render/scroll work, reused statistics lookup/formatting data and a tiny-municipality locator are implemented for owner review. See [validation and caching decision](reviews/STATISTICS_INTERACTIONS.md). Production caching is unchanged; this patch is not deployed.
+
 ## Production runtime verified — 11 October 2026
 
 Workers Paid was enabled by the owner. Requests still reported exceededCpu immediately afterward; setting an explicit 5,000 ms per-request CPU limit resolved the observed failures. The precise provider-side propagation/default cause is not confirmed. All 24 HTTP route/security checks and 24 additional bounded concurrent requests passed, with no errors in the latter run (three simultaneous requests, maximum 3.28 seconds). This is a smoke check, not a capacity guarantee. Real data is published in Neon; scheduled source refresh remains a follow-up. Production deploys only from main after Cloudflare build checks; GitHub Actions remains billing-blocked.

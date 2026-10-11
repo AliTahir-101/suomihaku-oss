@@ -3,7 +3,9 @@ import { useTranslation, useLocale } from "@/components/language-provider";
 
 import { SearchableSelect } from "@/components/searchable-select";
 
-import { useState } from "react";
+import { useMemo } from "react";
+import { useSearchParams } from "next/navigation";
+import { statisticsFilters } from "@/lib/statistics/filters";
 import { ChartTooltip } from "./chart-tooltip";
 import { MapHover } from "./map-hover";
 import { NamedLanguages } from "./named-languages";
@@ -41,43 +43,76 @@ export function StatisticsDashboard({
 }) {
   const tr = useTranslation();
   const uiLocale = useLocale();
+  const countFormat = useMemo(
+    () => new Intl.NumberFormat(uiLocale, { maximumFractionDigits: 0 }),
+    [uiLocale],
+  );
+  const percentFormat = useMemo(
+    () =>
+      new Intl.NumberFormat(uiLocale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }),
+    [uiLocale],
+  );
   const count = (v: string | null | undefined) =>
-    v == null
-      ? tr("Unavailable")
-      : Number(v).toLocaleString(uiLocale, { maximumFractionDigits: 0 });
+    v == null ? tr("Unavailable") : countFormat.format(Number(v));
   const percent = (v: number | null | undefined) =>
     v == null
       ? tr("Unavailable")
-      : (v > 0 ? "+" : "") +
-        v.toLocaleString(uiLocale, {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        }) +
-        "%";
+      : (v > 0 ? "+" : "") + percentFormat.format(v) + "%";
 
-  const [code, setCode] = useState("KU091"),
-    [metric, setMetric] = useState("growth"),
-    [year, setYear] = useState(
-      snapshot.rows
-        .map((r) => r.period)
-        .sort()
-        .at(-1)!,
-    );
-  const years = [...new Set(snapshot.rows.map((r) => r.period))].sort();
-  const areas = [...map.areas].sort((a, b) =>
-    a.name.localeCompare(b.name, "en"),
+  const query = useSearchParams();
+  const years = useMemo(
+    () => [...new Set(snapshot.rows.map((r) => r.period))].sort(),
+    [snapshot.rows],
+  );
+  const { code, metric, year } = statisticsFilters(query, years);
+  function updateFilter(key: string, value: string) {
+    const url = new URL(window.location.href);
+    url.searchParams.set(key, value);
+    // Native history updates the controls without a server navigation or scroll reset.
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
+  const setCode = (value: string) => updateFilter("municipality", value);
+  const setYear = (value: string) => updateFilter("year", value);
+  const setMetric = (value: string) => updateFilter("measure", value);
+  const areas = useMemo(
+    () => [...map.areas].sort((a, b) => a.name.localeCompare(b.name, "en")),
+    [],
   );
   const selectedArea = map.areas.find((area) => area.code === code);
+  const selectionMarker = useMemo(() => {
+    if (!selectedArea) return null;
+    // Bundled geometry contains only absolute M/L coordinate pairs.
+    const points = [...selectedArea.path.matchAll(/([\d.]+),([\d.]+)/g)].map(
+      (p) => [Number(p[1]), Number(p[2])],
+    );
+    const xs = points.map((p) => p[0]),
+      ys = points.map((p) => p[1]);
+    const left = Math.min(...xs),
+      right = Math.max(...xs);
+    const top = Math.min(...ys),
+      bottom = Math.max(...ys);
+    return right - left < 36 && bottom - top < 36
+      ? { x: (left + right) / 2, y: (top + bottom) / 2 }
+      : null;
+  }, [selectedArea]);
   const name =
     code === "SSS"
       ? tr("Finland")
       : (areas.find((a) => a.code === code)?.name ?? code);
-  const series = periodRows(snapshot.rows, code),
+  const series = useMemo(
+      () => periodRows(snapshot.rows, code),
+      [snapshot.rows, code],
+    ),
     current = series.find((r) => r.period === year),
     previous = series.find((r) => r.period === String(Number(year) - 1)),
     delta = change(current?.value, previous?.value);
-  const indexed = new Map(
-    snapshot.rows.map((r) => [r.areaCode + ":" + r.period, r.value]),
+  const indexed = useMemo(
+    () =>
+      new Map(snapshot.rows.map((r) => [r.areaCode + ":" + r.period, r.value])),
+    [snapshot.rows],
   );
   const areaGrowth = (id: string) =>
     change(
@@ -94,6 +129,15 @@ export function StatisticsDashboard({
         thresholds: [1, 5, 10],
       }
     : demographicLayers.find((l) => l.id === metric);
+  const shareDigits = layer?.kind === "age" ? 1 : 2;
+  const shareFormat = useMemo(
+    () =>
+      new Intl.NumberFormat(uiLocale, {
+        minimumFractionDigits: shareDigits,
+        maximumFractionDigits: shareDigits,
+      }),
+    [uiLocale, shareDigits],
+  );
   const layerSnapshot = layer?.kind === "age" ? age : language;
   const areaShare = (id: string) =>
     detailed
@@ -108,12 +152,7 @@ export function StatisticsDashboard({
     )
       return tr("Withheld");
     const v = areaShare(id);
-    return v === null
-      ? tr("Unavailable")
-      : v.toLocaleString(uiLocale, {
-          minimumFractionDigits: layer?.kind === "age" ? 1 : 2,
-          maximumFractionDigits: layer?.kind === "age" ? 1 : 2,
-        }) + "%";
+    return v === null ? tr("Unavailable") : shareFormat.format(v) + "%";
   };
   const mapFill = (id: string) => {
     if (layer) {
@@ -295,6 +334,14 @@ export function StatisticsDashboard({
                   aria-hidden="true"
                   data-selected-area={code}
                 >
+                  {selectionMarker && (
+                    <circle
+                      cx={selectionMarker.x}
+                      cy={selectionMarker.y}
+                      r="17"
+                      className="municipality-selection-marker"
+                    />
+                  )}
                   <path
                     d={selectedArea.path}
                     className="municipality-selection-halo"

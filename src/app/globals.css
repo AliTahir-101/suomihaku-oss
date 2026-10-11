@@ -2188,3 +2188,13 @@ select:not([multiple]):not([size]) { appearance: none; padding-right: 2.75rem; b
   line-height: 1.6;
 }
 .footer-credit a { color: var(--text); text-underline-offset: 3px; }
+
+/* Locate tiny coastal municipalities without replacing their data colour. */
+.municipality-selection-marker {
+  fill: none;
+  stroke: var(--focus);
+  stroke-width: 2px;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+  paint-order: stroke;
+}

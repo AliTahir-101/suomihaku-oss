@@ -10,7 +10,7 @@
     "build": "prisma generate && next build --webpack",
     "start": "next start --hostname 127.0.0.1",
     "build:worker": "opennextjs-cloudflare build",
-    "types:worker": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "types:worker": "wrangler types --strict-vars=false --env-interface CloudflareEnv cloudflare-env.d.ts",
     "lint": "eslint src tests scripts next.config.ts prisma.config.ts playwright.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/unit/*.test.ts",

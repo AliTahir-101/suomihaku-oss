@@ -13,7 +13,7 @@ const envelope = (items: unknown[], page = 1) => ({
 });
 export async function verifyNationalPtv(db: PrismaClient) {
   const drain = async (options: Options) => {
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 240; i++) {
       const r = await importNationalPtv(db, options);
       if (!r.pending) return r;
     }
@@ -151,6 +151,68 @@ export async function verifyNationalPtv(db: PrismaClient) {
       })
     ).name,
     "Updated service",
+  );
+  // Large delta feeds span leases. Overlap forces a fresh inbox scan; a
+  // transient error preserves the exact page checkpoint and public snapshot.
+  let largePass = 0;
+  let interrupted = false;
+  let largeBuild = "";
+  const largeChanges: NonNullable<Options["readChanges"]> = async (
+    e,
+    kind,
+    _since,
+    page,
+  ) => {
+    if (e !== "service" || kind !== "published") return envelope([], page);
+    if (page === 1) largePass++;
+    if (largePass === 1 && page === 2)
+      return envelope(services.slice(0, 1050), page);
+    if (largePass === 2 && page === 2)
+      return { ...envelope(services, page), items: services.slice(0, 100) };
+    if (largePass === 3 && page === 9 && !interrupted) {
+      interrupted = true;
+      throw Error("PTV_NETWORK");
+    }
+    return envelope(services, page);
+  };
+  for (let tick = 0; tick < 60 && !interrupted; tick++) {
+    try {
+      largeBuild = (
+        await importNationalPtv(db, {
+          mode: "fixture",
+          read,
+          readChanges: largeChanges,
+        })
+      ).buildId;
+    } catch (error) {
+      assert.match(String(error), /PTV_NETWORK/);
+    }
+  }
+  assert.ok(interrupted);
+  const saved = await db.ptvBuild.findUniqueOrThrow({
+    where: { id: largeBuild },
+  });
+  assert.equal(saved.status, "staging");
+  assert.equal((saved.syncState as { delta: { page: number } }).delta.page, 9);
+  assert.equal(
+    (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))
+      .currentBuildId,
+    updated.buildId,
+  );
+  const resumed = await drain({
+    mode: "fixture",
+    read,
+    readChanges: largeChanges,
+  });
+  assert.equal(
+    resumed.buildId,
+    updated.buildId,
+    "idempotent replay does not replace identical publication",
+  );
+  assert.equal(
+    await db.ptvChange.count({ where: { buildId: largeBuild } }),
+    0,
+    "unchanged build cleanup cascades to temporary inbox",
   );
   // Overlapping base pages recover through a fresh resource-only sweep.
   let pass = 0;

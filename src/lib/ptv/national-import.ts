@@ -223,7 +223,8 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
             build.entityIndex < entities.length
               ? entities[build.entityIndex]
               : (sync.phase ?? "catchup"),
-          nextPage: build.nextPage,
+          nextPage: sync.delta?.page ?? build.nextPage,
+          reconciliationStep: sync.delta?.step ?? sync.phase,
         };
 
       const publication = await db.$transaction(
@@ -287,6 +288,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
               return { published: false, buildId: previous.currentBuildId };
             }
           }
+          await tx.ptvChange.deleteMany({ where: { buildId: build!.id } });
           await tx.ptvBuild.update({
             where: { id: build!.id },
             data: {

@@ -267,6 +267,7 @@ model PtvBuild {
   updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
   publishedAt   DateTime?     @db.Timestamptz(3)
   records       PtvEntity[]
+  changes       PtvChange[]
 
   @@index([catalogueKey, status])
 }
@@ -291,4 +292,16 @@ model PtvEntity {
   @@id([buildId, entity, contentId])
   @@index([buildId, entity, name, contentId])
   @@index([buildId, entity, serviceId])
+}
+
+// Temporary, durable change-feed inbox. Payloads are read in keyset batches.
+model PtvChange {
+  buildId String
+  build PtvBuild @relation(fields: [buildId], references: [id], onDelete: Cascade)
+  entity String
+  kind String
+  contentId String
+  fingerprint String
+  record Json
+  @@id([buildId, entity, kind, contentId])
 }

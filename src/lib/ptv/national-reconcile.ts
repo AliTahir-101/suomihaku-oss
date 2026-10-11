@@ -8,6 +8,7 @@ import {
 } from "./national-contract";
 export type SyncState = {
   since?: Record<string, string>;
+  connectionArchives?: string[];
   epochs?: Record<string, number>;
   repairs?: Record<string, number>;
   index?: number;
@@ -80,10 +81,10 @@ export async function reconcileResource(
   const state = build.syncState as SyncState;
   const index = state.index ?? 0,
     entity = entities[index];
-  const since = new Date(
-    state.since?.[entity] ?? build.startedAt.toISOString(),
-  );
-  const watermark = new Date().toISOString(); // start, not end: overlap the next window
+  // Replay the whole capture window plus a two-hour visibility/clock buffer.
+  // Advancing wall-clock cursors can miss late-visible provider publications.
+  const since = new Date(build.startedAt.getTime() - 2 * 3600000);
+  const watermark = new Date().toISOString();
   const archived = new Set<string>(),
     published = new Map<string, RecordRow>();
   for (const kind of ["archived", "published"] as const) {
@@ -140,6 +141,15 @@ export async function reconcileResource(
                 ...state.epochs,
                 [entity]: (state.epochs?.[entity] ?? 1) + (fresh ? 1 : 0),
               },
+              connectionArchives:
+                entity === "connection"
+                  ? [
+                      ...new Set([
+                        ...(state.connectionArchives ?? []),
+                        ...archived,
+                      ]),
+                    ]
+                  : (state.connectionArchives ?? []),
               since: fresh
                 ? { ...state.since, [entity]: watermark }
                 : (state.since ?? {}),
@@ -148,22 +158,46 @@ export async function reconcileResource(
         });
       };
       // Archive UUIDs cannot be joined to published service/channel pairs. Never guess.
-      if (entity === "connection" && archived.size) return restart();
+      // Remember tombstones covered by a subsequent complete census so overlap replay
+      // does not repeatedly rescan the same archive event.
+      const coveredArchives = new Set(state.connectionArchives ?? []);
+      if (
+        entity === "connection" &&
+        [...archived].some((id) => !coveredArchives.has(id))
+      )
+        return restart();
       const epoch = state.epochs?.[entity] ?? 1;
-      if (state.phase === "verify" && (archived.size || published.size)) {
-        const rounds = (state.rounds ?? 0) + 1;
-        if (rounds > 6) throw Error("PTV_RECONCILIATION_EXHAUSTED");
-        return tx.ptvBuild.update({
-          where: { id: build.id },
-          data: { syncState: { ...state, phase: "catchup", index, rounds } },
-        });
-      }
-      if (archived.size)
+      const active = new Map(published);
+      for (const r of current.records) active.set(r.contentId, r);
+      const removed =
+        entity === "connection"
+          ? []
+          : [...archived].filter((id) => !active.has(id));
+      const stored = await tx.ptvEntity.findMany({
+        where: {
+          buildId: build.id,
+          entity,
+          contentId: { in: [...active.keys(), ...removed] },
+        },
+        select: { contentId: true, payload: true },
+      });
+      const known = new Map(
+        stored.map((r) => [r.contentId, nationalContent(r.payload)]),
+      );
+      const changed =
+        removed.some((id) => known.has(id)) ||
+        [...active.values()].some(
+          (r) => known.get(r.contentId) !== nationalContent(r.payload),
+        );
+      const rounds =
+        (state.rounds ?? 0) + (state.phase === "verify" && changed ? 1 : 0);
+      if (rounds > 6) throw Error("PTV_RECONCILIATION_EXHAUSTED");
+      if (removed.length)
         await tx.ptvEntity.deleteMany({
           where: {
             buildId: build.id,
             entity,
-            contentId: { in: [...archived] },
+            contentId: { in: removed },
           },
         });
       await saveRecords(tx, build.id, [...published.values()], epoch);
@@ -187,6 +221,7 @@ export async function reconcileResource(
         });
       }
       const next = index + 1;
+      const repeat = state.phase === "verify" && changed;
       return tx.ptvBuild.update({
         where: { id: build.id },
         data: {
@@ -198,10 +233,17 @@ export async function reconcileResource(
             ...state,
             since: { ...state.since, [entity]: watermark },
             mismatches: { ...state.mismatches, [entity]: 0 },
-            index:
-              next === entities.length && state.phase !== "verify" ? 0 : next,
-            phase:
-              next === entities.length ? "verify" : (state.phase ?? "catchup"),
+            rounds,
+            index: repeat
+              ? 0
+              : next === entities.length && state.phase !== "verify"
+                ? 0
+                : next,
+            phase: repeat
+              ? "catchup"
+              : next === entities.length
+                ? "verify"
+                : (state.phase ?? "catchup"),
           },
           errorCode: null,
         },

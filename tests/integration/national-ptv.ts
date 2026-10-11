@@ -224,14 +224,62 @@ export async function verifyNationalPtv(db: PrismaClient) {
     last,
   );
   await assert.rejects(drain({ mode: "fixture" }), /PTV_REMOVAL_REVIEW/);
-  // A perpetually moving tail must not loop forever or publish an unverified build.
+  // A late-visible update has a publication timestamp before capture start.
+  const delayed = {
+    ...services[500],
+    languageVersions: { en: { name: "Late visible update" } },
+  };
+  const oldEvent = new Date(Date.now() - 90 * 60000);
+  let reads = 0;
+  const lateResult = await drain({
+    mode: "fixture",
+    read,
+    readChanges: async (e, kind, since, page) => {
+      if (e === "service" && kind === "published") reads++;
+      return envelope(
+        e === "service" &&
+          kind === "published" &&
+          reads >= 2 &&
+          since <= oldEvent
+          ? [delayed]
+          : [],
+        page,
+      );
+    },
+  });
+  assert.equal(
+    (
+      await db.ptvEntity.findUniqueOrThrow({
+        where: {
+          buildId_entity_contentId: {
+            buildId: lateResult.buildId,
+            entity: "service",
+            contentId: delayed.contentId,
+          },
+        },
+      })
+    ).name,
+    "Late visible update",
+  );
+  // Replaying identical nonempty windows must converge, while genuinely moving
+  // payloads must not loop forever or publish an unverified build.
+  const stable = (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))
+    .currentBuildId;
+  let revision = 0;
   await assert.rejects(
     drain({
       mode: "fixture",
       read,
       readChanges: async (e, kind, _since, page) =>
         envelope(
-          e === "service" && kind === "published" ? [services[1]] : [],
+          e === "service" && kind === "published"
+            ? [
+                {
+                  ...services[500],
+                  languageVersions: { en: { name: "Revision " + ++revision } },
+                },
+              ]
+            : [],
           page,
         ),
     }),
@@ -240,7 +288,7 @@ export async function verifyNationalPtv(db: PrismaClient) {
   assert.equal(
     (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))
       .currentBuildId,
-    last,
+    stable,
   );
   // Malformed archives cannot silently delete records.
   await assert.rejects(
@@ -255,7 +303,7 @@ export async function verifyNationalPtv(db: PrismaClient) {
   assert.equal(
     (await db.ptvCatalogue.findUniqueOrThrow({ where: { key } }))
       .currentBuildId,
-    last,
+    stable,
   );
   await assert.rejects(
     importNationalPtv(db, {

@@ -82,3 +82,6 @@ Do not upgrade Next to 16.4 with OpenNext 1.20.10: the prior runtime check faile
 [sharp](https://github.com/advisories/GHSA-wq5f-xc86-pv6w).
 
 Identity/admin increment adds next-auth 5.0.0-beta.32 and @auth/prisma-adapter 2.11.3, matching the earlier compatibility experiment; resolved @auth/core is 0.41.3. Auth.js is still prerelease. Root npm install reports zero advisories; product runtime verification belongs to the identity/admin PR, not the old experiment.
+
+## Connected Finland network
+Cytoscape.js **3.34.3**, exact root dependency pin, MIT, built-in TypeScript declarations. No React wrapper or layout extension dependency. Loaded dynamically inside the client network component; CoSE is built in. Install audit and `npm audit --omit=dev` report zero advisories on 11 October 2026. Runtime/build evidence is recorded in `reviews/CONNECTED_FINLAND.md`; no hosted deployment has been performed for this feature. Official documentation: https://js.cytoscape.org/.

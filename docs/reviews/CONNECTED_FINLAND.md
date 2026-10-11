@@ -5,9 +5,9 @@ First bounded graph explorer requested by the owner. Separate from PR #8; do not
 ## Implementation
 `/en/statistics/explore` connects a selected municipality to population, age groups, registered mother-tongue groups and PTV service examples. Nodes update a linked detail/chart panel; chart selection updates the statistics year. Services show real publisher/channel relationships and official links. Existing conventional dashboards remain linked.
 
-The client receives selected-area series and capped service examples, not raw national source payloads. No new packages, paid APIs, provider requests from the browser, database migrations or production deployment.
+The client receives selected-area series and capped service examples, not raw national source payloads. Cytoscape.js 3.34.3 is the only new package (MIT); no paid APIs, provider requests from the browser, database migrations or production deployment.
 
-## Verification so far
+## Earlier tree prototype (superseded by owner reference)
 - TypeScript and lint passed; 35 unit tests passed including graph endpoint/cap checks.
 - Linux OpenNext/Cloudflare build passed locally.
 - Initial 24 browser checks passed: all desktop regression checks plus the new mobile interactions and no-JavaScript checks. Selected-area resident values match the existing captured fixtures exactly (Tampere 263,337 in 2025; 241,009 in 2020).
@@ -18,3 +18,8 @@ The client receives selected-area series and capped service examples, not raw na
 
 ## Limits
 This is the first connected explorer, not an unlimited Obsidian-style graph. At most five service examples and two channels per service; named-language and origin views remain in their existing dashboards. No claim that municipality coverage means an office is physically located there. No causal or service-demand claims based on demographics. Source content may be Finnish/Swedish in the English interface. Hosted caching, load testing and deeper category navigation remain future work.
+
+## Obsidian-style network revision — 11 October 2026
+Replaced the original tree with a force-directed canvas, real municipality/region/source connections, selected-area detail nodes, searchable node selection, group switches, force sliders, drag/pan/zoom and linked charts. The dark network surface works within either application theme. Positions are not geography or a similarity score.
+
+TypeScript, lint and all 37 unit tests pass. New tests check real regional/source edges, endpoint integrity, service caps and null-versus-zero annual values. Dependency installation and production audit report zero advisories. The first revised Linux OpenNext build and desktop network interactions/accessibility passed. A full run was initially started before the preview was ready; the next run passed 21 desktop checks but its synthetic admin email hit the unchanged hourly rate limit, preventing dependent mobile checks. The final rebuild and full rerun are in progress; earlier tree screenshots and 44-test results above do not constitute verification of this revised renderer.

@@ -3,6 +3,7 @@ import { isLocale } from "@/lib/i18n";
 import { withDatabase } from "@/lib/db";
 import { readEnvironment } from "@/lib/config";
 import { readConnected } from "@/lib/statistics/read-connected";
+import classifications from "@/lib/ptv/area-labels.json";
 import boundaries from "@/lib/statistics/municipalities-2026.json";
 import { ConnectedDashboard } from "@/components/statistics/connected-dashboard";
 export const dynamic = "force-dynamic";
@@ -54,10 +55,19 @@ export default async function Page({
         </a>
       </header>
       <ConnectedDashboard
-        key={area.code}
         data={data}
         locale={locale}
-        areas={boundaries.areas.map((a) => ({ code: a.code, name: a.name }))}
+        areas={boundaries.areas.map((a) => {
+          const region = classifications["region-codes"].find(
+            (r) => r.isValid && r.municipalities.includes(a.code.slice(2)),
+          );
+          return {
+            code: a.code,
+            name: a.name,
+            regionCode: region?.code ?? "",
+            regionName: region?.name.en ?? "",
+          };
+        })}
       />
     </section>
   );

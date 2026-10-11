@@ -101,6 +101,17 @@ export async function readConnected(
     serviceCount: null,
     serviceUpdated: catalogue?.currentBuild?.publishedAt?.toISOString() ?? null,
   };
+  const population = datasets.find(
+    (d) => d.key === datasetKey(mode, "municipalities"),
+  )?.currentVersion;
+  result.publishedAreas = population
+    ? (
+        await db.statisticObservation.groupBy({
+          by: ["areaCode"],
+          where: { versionId: population.id },
+        })
+      ).map((r) => r.areaCode)
+    : [];
   if (!catalogue?.currentBuild) return result;
   const buildId = catalogue.currentBuild.id;
   const where = {
@@ -157,6 +168,7 @@ export async function readConnected(
         name: text(translated.value.name) || s.name,
         language: translated.language,
         url: publicServiceUrl(s.contentId),
+        organizationId: organization?.contentId ?? null,
         organization: organization
           ? text(
               localized(

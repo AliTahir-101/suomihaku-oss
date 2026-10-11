@@ -13,51 +13,50 @@ test("connected explorer links nodes, years and municipality values accessibly",
   const panel = page.getByRole("complementary", {
     name: "Selected connection details",
   });
+  const graph = page.getByRole("region", { name: "Interactive connections" });
+  const canvas = graph.locator(".network-canvas");
+  await expect(canvas).toHaveAttribute("data-ready", "true");
+  expect(Number(await canvas.getAttribute("data-node-count"))).toBeGreaterThan(
+    300,
+  );
+  await page.getByLabel("Choose a node").selectOption({ label: "Residents" });
   await expect(panel.locator(".connected-value")).toHaveText("263,337");
   await page.getByLabel("Statistics year").selectOption("2020");
   await expect(panel.locator(".connected-value")).toHaveText("241,009");
-  const graph = page.getByRole("region", { name: "Interactive connections" });
-  await graph.getByRole("button", { name: "Life stages", exact: true }).click();
-  await expect(
-    panel.getByRole("heading", { name: "Under 15", exact: true }),
-  ).toBeVisible();
-  await graph.getByRole("button", { name: "Ages 65+", exact: true }).focus();
-  await page.keyboard.press("Enter");
+  await page.getByLabel("Choose a node").selectOption({ label: "Ages 65+" });
   await expect(
     panel.getByRole("heading", { name: "Ages 65+", exact: true }),
   ).toBeVisible();
   await panel.locator("[data-point]").first().focus();
   await expect(panel.getByRole("tooltip")).toBeVisible();
-  await panel.locator("[data-point]").last().focus();
-  await page.keyboard.press("Enter");
+  await panel.locator("[data-point]").last().press("Enter");
   await expect(page.getByLabel("Statistics year")).toHaveValue("2025");
-  const boxes = await panel.evaluate((el) => ({
-    tooltip: el.querySelector('[role="tooltip"]')!.getBoundingClientRect()
-      .bottom,
-    chart: el.querySelector("svg")!.getBoundingClientRect().top,
-  }));
-  expect(boxes.tooltip).toBeLessThanOrEqual(boxes.chart);
-  await graph
-    .getByRole("button", { name: "Mother tongues", exact: true })
-    .click();
-  await graph.getByRole("button", { name: "Swedish", exact: true }).click();
-  await expect(
-    panel.getByRole("heading", { name: "Swedish", exact: true }),
-  ).toBeVisible();
   await graph.getByRole("button", { name: "Zoom in" }).click();
-  await expect(
-    graph.getByRole("button", { name: "Reset graph zoom" }),
-  ).toHaveText("125%");
-  await graph.getByRole("button", { name: "Zoom in" }).press("Escape");
-  await expect(
-    graph.getByRole("button", { name: "Reset graph zoom" }),
-  ).toHaveText("100%");
+  await graph.getByRole("button", { name: "Fit network" }).click();
+  await panel.getByRole("button", { name: "Filters", exact: true }).click();
+  await panel.getByRole("checkbox", { name: /Annual values/ }).uncheck();
+  await expect(graph.locator(".network-caption")).toContainText(
+    "visible nodes",
+  );
+  await panel.getByText("Forces & display", { exact: true }).click();
+  await panel.getByRole("button", { name: "Arrange network" }).click();
+  await page.getByLabel("Find a node").fill("Helsinki");
+  await expect(page.getByLabel("Choose a node").locator("option")).toHaveCount(
+    2,
+  );
+  await page.getByLabel("Choose a node").selectOption("place:KU091");
+  await expect(page).toHaveURL(/area=KU091/);
+  await page.getByLabel("Find a node").fill("");
   await page.getByLabel("Explore a municipality").selectOption("KU091");
   await page.getByRole("button", { name: "Explore", exact: true }).click();
   await expect(page).toHaveURL(/area=KU091/);
-  await graph
-    .getByRole("button", { name: "Ways to get help", exact: true })
-    .click();
+  const serviceOption = await page
+    .getByLabel("Choose a node")
+    .locator('option[value^="service:"]')
+    .first()
+    .getAttribute("value");
+  expect(serviceOption).toBeTruthy();
+  await page.getByLabel("Choose a node").selectOption(serviceOption!);
   await expect(
     panel.getByRole("link", { name: "Open official service" }),
   ).toHaveAttribute("href", /^https:\/\/www.suomi.fi\/services\//);

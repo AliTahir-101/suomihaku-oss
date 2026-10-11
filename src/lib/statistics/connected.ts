@@ -13,6 +13,7 @@ export type ConnectedService = {
   language: string;
   url: string;
   organization: string | null;
+  organizationId?: string | null;
   channels: { id: string; name: string; type: string }[];
 };
 export type ConnectedData = {
@@ -20,6 +21,7 @@ export type ConnectedData = {
   name: string;
   mode: string;
   metrics: ConnectedMetric[];
+  publishedAreas?: string[];
   services: ConnectedService[];
   serviceCount: number | null;
   serviceUpdated: string | null;
@@ -31,31 +33,176 @@ export const branches: { id: Branch; label: string }[] = [
   { id: "language", label: "Mother tongues" },
   { id: "services", label: "Ways to get help" },
 ];
-export function connectedGraph(data: ConnectedData, branch: Branch) {
-  const leaves =
-    branch === "services"
-      ? data.services.slice(0, 5).map((s) => ({ id: s.id, label: s.name }))
-      : data.metrics
-          .filter((m) => m.group === branch)
-          .map((m) => ({ id: m.id, label: m.label }));
-  const nodes = [
-    { id: "place", label: data.name, x: 110, y: 260, kind: "place" },
-    ...branches.map((b, i) => ({
-      ...b,
-      x: 335,
-      y: 80 + i * 120,
-      kind: "branch",
-    })),
-    ...leaves.map((l, i) => ({
-      ...l,
-      x: 610,
-      y: 260 + (i - (leaves.length - 1) / 2) * 90,
-      kind: "leaf",
-    })),
-  ];
-  const edges = [
-    ...branches.map((b) => ({ from: "place", to: b.id })),
-    ...leaves.map((l) => ({ from: branch, to: l.id })),
-  ];
-  return { nodes, edges };
+export type NetworkKind =
+  | "place"
+  | "region"
+  | "statistic"
+  | "observation"
+  | "service"
+  | "channel"
+  | "organization"
+  | "source";
+export type NetworkPlace = {
+  code: string;
+  name: string;
+  regionCode: string;
+  regionName: string;
+};
+export type NetworkNode = {
+  id: string;
+  label: string;
+  kind: NetworkKind;
+  area?: string;
+  metric?: string;
+  year?: string;
+  service?: string;
+  summary: string;
+};
+export type NetworkEdge = {
+  id: string;
+  source: string;
+  target: string;
+  relation: string;
+};
+export const networkGroups: {
+  kind: NetworkKind;
+  label: string;
+  color: string;
+}[] = [
+  { kind: "place", label: "Municipalities", color: "#51c7e4" },
+  { kind: "region", label: "Regions & Finland", color: "#ad8cfa" },
+  { kind: "statistic", label: "Measures", color: "#ecc362" },
+  { kind: "observation", label: "Annual values", color: "#9dc67a" },
+  { kind: "service", label: "Services", color: "#df8e91" },
+  { kind: "channel", label: "Service channels", color: "#61d4ad" },
+  { kind: "organization", label: "Organisations", color: "#bb9bd6" },
+  { kind: "source", label: "Sources", color: "#d5dfe5" },
+];
+export function connectedGraph(data: ConnectedData, places: NetworkPlace[]) {
+  const nodes = new Map<string, NetworkNode>();
+  const edges: NetworkEdge[] = [];
+  const add = (node: NetworkNode) => nodes.set(node.id, node);
+  const edge = (source: string, target: string, relation: string) =>
+    edges.push({ id: source + ">" + target, source, target, relation });
+  add({
+    id: "finland",
+    label: "Finland",
+    kind: "region",
+    summary: "2026 municipality and regional classification.",
+  });
+  add({
+    id: "source:statfin",
+    label: "Statistics Finland",
+    kind: "source",
+    summary:
+      "Published annual statistics. Links mean a municipality has observations in our published population snapshot, not that every statistic is available.",
+  });
+  const published = new Set(data.publishedAreas ?? []);
+  for (const place of places.slice(0, 308)) {
+    const region = "region:" + place.regionCode;
+    if (place.regionCode && !nodes.has(region)) {
+      add({
+        id: region,
+        label: place.regionName,
+        kind: "region",
+        summary: "Official regional membership (2026 classification).",
+      });
+      edge("finland", region, "contains region");
+    }
+    const id = "place:" + place.code;
+    add({
+      id,
+      label: place.name,
+      kind: "place",
+      area: place.code,
+      summary: place.regionName
+        ? "Municipality in " +
+          place.regionName +
+          ". Select to explore its published statistics and service examples."
+        : "Municipality in Finland. Select to explore its data.",
+    });
+    edge(place.regionCode ? region : "finland", id, "contains municipality");
+    if (published.has(place.code))
+      edge("source:statfin", id, "has published population observations");
+  }
+  const placeId = "place:" + data.area;
+  if (!nodes.has(placeId))
+    add({
+      id: placeId,
+      label: data.name,
+      kind: "place",
+      area: data.area,
+      summary: "Selected municipality.",
+    });
+  for (const metric of data.metrics.slice(0, 8)) {
+    add({
+      id: metric.id,
+      label: metric.label,
+      kind: "statistic",
+      metric: metric.id,
+      summary: metric.unit + " · " + data.name,
+    });
+    edge(placeId, metric.id, "has published measure");
+    edge("source:statfin", metric.id, "publishes measure");
+    for (const value of metric.values.slice(-6)) {
+      if (value.value === null) continue;
+      const id = metric.id + ":" + value.year;
+      add({
+        id,
+        label: metric.label + " · " + value.year,
+        kind: "observation",
+        metric: metric.id,
+        year: value.year,
+        summary: String(value.value) + " " + metric.unit + " · " + data.name,
+      });
+      edge(metric.id, id, "has annual value");
+    }
+  }
+  if (data.services.length)
+    add({
+      id: "source:ptv",
+      label: "Suomi.fi PTV",
+      kind: "source",
+      summary:
+        "Publisher-provided service information. Coverage is not necessarily an office location.",
+    });
+  for (const service of data.services.slice(0, 5)) {
+    add({
+      id: service.id,
+      label: service.name,
+      kind: "service",
+      service: service.id,
+      summary:
+        "Service declaring coverage for " +
+        data.name +
+        ". Source language: " +
+        service.language,
+    });
+    edge(placeId, service.id, "declares applicable coverage");
+    edge("source:ptv", service.id, "lists service");
+    if (service.organization && service.organizationId) {
+      const id = "organization:" + service.organizationId;
+      add({
+        id,
+        label: service.organization,
+        kind: "organization",
+        service: service.id,
+        summary:
+          "Publishing organisation; not necessarily every service producer.",
+      });
+      edge(id, service.id, "publishes service");
+    }
+    for (const channel of service.channels.slice(0, 2)) {
+      const id = "channel:" + channel.id;
+      add({
+        id,
+        label: channel.name,
+        kind: "channel",
+        service: service.id,
+        summary: channel.type + " · connected service channel",
+      });
+      edge(service.id, id, "has connected channel");
+    }
+  }
+  return { nodes: [...nodes.values()], edges };
 }

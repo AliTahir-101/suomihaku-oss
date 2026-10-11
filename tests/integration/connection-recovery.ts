@@ -59,7 +59,8 @@ export async function verifyConnectionRecovery(db: PrismaClient) {
     }),
     /PTV_NETWORK/,
   );
-  if (previousKey === undefined) delete process.env.PTV_API_KEY;
+  if (previousKey === undefined)
+    Reflect.deleteProperty(process.env, "PTV_API_KEY");
   else process.env.PTV_API_KEY = previousKey;
   const checkpoint = await db.ptvBuild.findUniqueOrThrow({
     where: { id: build.id },

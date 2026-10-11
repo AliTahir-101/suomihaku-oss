@@ -1,3 +1,4 @@
+import { verifyConnectionRecovery } from "../tests/integration/connection-recovery";
 import { verifyReadBudgets } from "../tests/integration/read-budgets";
 import { verifyOrigins } from "../tests/integration/origins";
 import { verifyNationalPtv } from "../tests/integration/national-ptv";
@@ -85,6 +86,7 @@ try {
     await verifyDemographics(db);
     await verifyDirectoryLanguages(db);
     await verifyNationalPtv(db);
+    await verifyConnectionRecovery(db);
     await verifyOrigins(db);
     captureReadQueries = true;
     await verifyReadBudgets(db, readQueries);

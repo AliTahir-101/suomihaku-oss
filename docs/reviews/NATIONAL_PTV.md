@@ -75,3 +75,8 @@ During the local Cloudflare browser run, the admin page timed out on its statist
 
 ## Systematic read-budget prevention
 At the owner's request, expanded the fix into shared SQL-limited population/demographic/language readers, origin overflow sentinels, and a parameterized indexed LATERAL query with a per-service contact budget. Added an integration guard that inspects executed SQL for LIMIT, exercises the large named-language fixture and selected-area isolation, and tests skewed relationship fan-out. Added persistent coding requirements in AGENTS.md and the explicit launch gates in LARGE_DATA_READS.md. The national verification now reports payload budgets and admin-summary timing. Final head CI and national evidence remain pending.
+
+### Connection-only recovery (11 October, following third census)
+The third connection census completed, but the candidate failed with PTV_RECONCILIATION_EXHAUSTED: 175,903 stored pairs versus 175,961 advertised. Five read-only diagnostics showed 65 overlapping identities between current pages 1/2 and six between 2/3; a 20-page diagnostic found three previously missing pairs on page 2. These observations establish overlapping pagination, not proof that the entire deficit is resolved.
+
+Added an explicit checkpointed, service-partitioned recovery tool rather than starting a new national capture. Existing organisation/service/channel data and capture age remain intact. Lint, generated Worker types/typecheck, 35 unit tests and the full disposable-database integration suite passed, including interrupted partition recovery, original age/repair-limit preservation, no direct publication and expiry/staging refusal. Live recovery and final audit remain outstanding until their result files show success.

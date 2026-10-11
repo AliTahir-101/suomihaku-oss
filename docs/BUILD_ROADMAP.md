@@ -90,3 +90,6 @@ Both are merged with owner approval. Review the [national PTV directory](PTV_NAT
 
 ## Later city-comparison releases
 Follow the phased [living in Finland data plan](LIVING_IN_FINLAND_DATA.md): climate and recreation pilot, nature/community/events, then carefully defined safety comparisons. Validate each provider and its cost separately.
+
+## Connected exploration and large-data acceptance (11 October 2026)
+The owner supplied an Obsidian graph reference. PR #9 implements a bounded force-directed network with filters and linked statistics/service details. It follows PR #8, needs separate owner review and does not replace conventional dashboards. All request-facing readers must follow [large-data read budgets](LARGE_DATA_READS.md), including generated-SQL regression checks. Shared versioned caching, hosted concurrency/payload tests, monitoring, retention and restore remain launch work.

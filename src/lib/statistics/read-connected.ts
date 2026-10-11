@@ -1,3 +1,4 @@
+import { readPublishedSnapshot } from "./read-snapshot";
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
 import { datasetKey, sourceUrl, type SourceMode } from "./catalogue";
@@ -19,26 +20,11 @@ export async function readConnected(
   locale: string,
 ): Promise<ConnectedData> {
   const [datasets, catalogue] = await Promise.all([
-    db.statisticDataset.findMany({
-      where: {
-        key: {
-          in: (["municipalities", "age", "language"] as const).map((s) =>
-            datasetKey(mode, s),
-          ),
-        },
-      },
-      include: {
-        currentVersion: {
-          include: {
-            observations: {
-              where: { areaCode: area },
-              orderBy: { period: "asc" },
-              take: 201,
-            },
-          },
-        },
-      },
-    }),
+    Promise.all(
+      (["municipalities", "age", "language"] as const).map((scope) =>
+        readPublishedSnapshot(db, datasetKey(mode, scope), 200, area),
+      ),
+    ).then((rows) => rows.filter((row) => row !== null)),
     db.ptvCatalogue.findUnique({
       where: { key: nationalKey(mode) },
       include: { currentBuild: true },

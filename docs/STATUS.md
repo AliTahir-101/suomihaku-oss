@@ -1,6 +1,11 @@
 # Current status
 
-Updated 10 October 2026.
+Updated 11 October 2026.
+
+## Current verification state
+PRs #6 and #7 are merged. PR #8 includes origin dashboards and the national PTV importer; the owner has authorized its merge only after full national verification and CI pass. The current capture is still private staging. Read-budget safeguards now enforce SQL limits and per-service channel expansion; see [large-data safeguards](LARGE_DATA_READS.md). Earlier review/approval statements below are historical.
+
+PR #9 adds the owner-requested Obsidian-style [Connected Finland network](CONNECTED_FINLAND.md), with actual municipality/region/source relationships and selected-area charts/service details. It is a separate draft review increment and is not approved for merge. Its [review report](reviews/CONNECTED_FINLAND.md) distinguishes superseded tree checks from the new renderer. No production deployment or hosted capacity claim is made.
 
 ## Merged foundations
 PRs #1, #2, #3, #4 and #5 are merged (the stacked identity/importer changes reached main through PR #2). The app has the website shell, light/dark themes, business magic-link sign-in, verified admin access, durable local job controls, the national StatFin importer and branded Enginemailer templates. The owner confirmed one authorized test email arrived and sign-in worked. Local email still defaults to capture mode.

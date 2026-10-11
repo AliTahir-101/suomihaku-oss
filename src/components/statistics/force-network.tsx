@@ -199,7 +199,7 @@ export function ForceNetwork({
                 ? bounds.height
                 : 1);
           const factor = Math.exp(
-            -Math.max(-120, Math.min(120, delta)) * 0.008,
+            -Math.max(-120, Math.min(120, delta)) * 0.004,
           );
           cy.zoom({
             level: Math.max(0.1, Math.min(20, cy.zoom() * factor)),
@@ -494,8 +494,8 @@ export function ForceNetwork({
             cy.panBy(offsets[event.key]);
           }
           if (event.key === "+" || event.key === "=")
-            controller.current?.zoom(2);
-          if (event.key === "-") controller.current?.zoom(0.5);
+            controller.current?.zoom(Math.SQRT2);
+          if (event.key === "-") controller.current?.zoom(1 / Math.SQRT2);
           if (event.key === "Escape") controller.current?.fit();
         }}
       />
@@ -540,7 +540,7 @@ export function ForceNetwork({
           <button
             type="button"
             aria-label="Zoom out"
-            onClick={() => controller.current?.zoom(0.5)}
+            onClick={() => controller.current?.zoom(1 / Math.SQRT2)}
           >
             −
           </button>
@@ -554,7 +554,7 @@ export function ForceNetwork({
           <button
             type="button"
             aria-label="Zoom in"
-            onClick={() => controller.current?.zoom(2)}
+            onClick={() => controller.current?.zoom(Math.SQRT2)}
           >
             +
           </button>

@@ -39,6 +39,9 @@ test("connected explorer links nodes, years and municipality values accessibly",
   const zoomBefore = Number(await canvas.getAttribute("data-zoom"));
   await graph.getByRole("button", { name: "Zoom in" }).click();
   expect(Number(await canvas.getAttribute("data-zoom"))).toBeGreaterThan(
+    zoomBefore * 1.3,
+  );
+  expect(Number(await canvas.getAttribute("data-zoom"))).toBeLessThan(
     zoomBefore * 1.5,
   );
   const motion = graph.getByRole("button", { name: "Gentle motion" });
@@ -62,9 +65,12 @@ test("connected explorer links nodes, years and municipality values accessibly",
     await page.mouse.wheel(0, -100);
     await expect
       .poll(async () => Number(await canvas.getAttribute("data-zoom")))
-      .toBeGreaterThan(wheelStart * 2);
+      .toBeGreaterThan(wheelStart * 1.4);
+    expect(Number(await canvas.getAttribute("data-zoom"))).toBeLessThan(
+      wheelStart * 1.6,
+    );
   }
-  for (let step = 0; step < 3; step++)
+  for (let step = 0; step < 5; step++)
     await graph.getByRole("button", { name: "Zoom in" }).click();
   await expect(canvas).toHaveAttribute("data-labels", "visible");
   await graph.getByRole("button", { name: "Fit network" }).click();

@@ -942,12 +942,15 @@ td {
   stroke-width: 0.6;
   cursor: pointer;
 }
-.municipality:hover,
-.municipality.selected {
+.municipality:hover {
   stroke: var(--ink);
   stroke-width: 2;
   filter: brightness(1.12);
 }
+.municipality-selection { pointer-events: none; }
+.municipality-selection path { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.municipality-selection-halo { stroke: var(--paper); stroke-width: 7px; }
+.municipality-selection-outline { stroke: var(--focus); stroke-width: 3px; }
 .map-legend {
   padding: 0;
   list-style: none;

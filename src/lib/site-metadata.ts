@@ -51,7 +51,26 @@ export function pageMetadata(
       siteName: "Suomihaku",
       locale: { en: "en_GB", fi: "fi_FI", sv: "sv_FI", ru: "ru_RU" }[locale],
       type: "website",
+      images: [
+        {
+          url: `${siteUrl}/social/suomihaku-${locale}-v1.png`,
+          width: 1200,
+          height: 630,
+          type: "image/png",
+          alt: tr("Suomihaku — Life in Finland, a little clearer"),
+        },
+      ],
     },
-    twitter: { card: "summary", title, description },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [
+        {
+          url: `${siteUrl}/social/suomihaku-${locale}-v1.png`,
+          alt: tr("Suomihaku — Life in Finland, a little clearer"),
+        },
+      ],
+    },
   };
 }

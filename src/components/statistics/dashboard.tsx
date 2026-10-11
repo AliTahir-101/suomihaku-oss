@@ -67,6 +67,7 @@ export function StatisticsDashboard({
   const areas = [...map.areas].sort((a, b) =>
     a.name.localeCompare(b.name, "en"),
   );
+  const selectedArea = map.areas.find((area) => area.code === code);
   const name =
     code === "SSS"
       ? tr("Finland")
@@ -288,6 +289,22 @@ export function StatisticsDashboard({
                   onClick={() => setCode(a.code)}
                 ></path>
               ))}
+              {selectedArea && (
+                <g
+                  className="municipality-selection"
+                  aria-hidden="true"
+                  data-selected-area={code}
+                >
+                  <path
+                    d={selectedArea.path}
+                    className="municipality-selection-halo"
+                  />
+                  <path
+                    d={selectedArea.path}
+                    className="municipality-selection-outline"
+                  />
+                </g>
+              )}
             </svg>
           </MapHover>
           <ul className="map-legend" aria-label={tr("Map colour legend")}>

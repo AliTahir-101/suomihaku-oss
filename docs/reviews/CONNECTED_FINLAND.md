@@ -29,3 +29,9 @@ The subsequent desktop pass exposed an admin query timeout with populated nation
 
 ### Final force-network browser result
 After the request-read safeguards, the combined local Cloudflare preview passed **44/44 browser checks** on 11 October, including desktop/mobile network interaction, linked charts, light/dark accessibility, conventional charts/maps/origins, no-JavaScript content and admin controls. All 38 unit tests passed. The new screenshot is `connected-network-dark.png`; the older tree screenshots are superseded. The subsequent additive PTV inbox migration is separately undergoing CI/live verification. No production capacity claim or merge approval for this PR is implied.
+
+
+### Usability and motion revision
+Replaced the two node-search controls with one plain-language topic selector, a single place form, immediate population facts and secondary display settings. Added pausable ambient drift, short chart entrance motion, live reduced-motion support, offscreen/hidden-page suspension, stronger button/wheel zoom and cursor-offset HTML point labels.
+
+Validation: 38 unit tests, lint and typecheck passed. The Linux OpenNext build passed. Four targeted desktop/mobile Cloudflare browser tests passed (11.9 seconds), covering default/selected values, years, place navigation, service links, zoom buttons and real wheel gestures, motion pause and reduced-motion changes, light/dark accessibility, responsive layout and no-JavaScript content. The initial wheel test fired a single event while the renderer was settling page scroll/sampling wheel input; the corrected test uses a short real wheel gesture. The updated PR CI remains a separate gate. This usability revision is not merged and requires owner review.

@@ -25,3 +25,9 @@ The overview contains at most 308 municipalities and their current region member
 
 ## Review evidence
 Validation results and screenshots are recorded in `docs/reviews/CONNECTED_FINLAND.md` once completed. PR #8 approval does not authorize merging this separate feature.
+
+
+## Plain-language explorer revision
+The primary flow is Choose a place, choose a topic, then read facts or service contacts. Population is shown immediately. The redundant node search/selector is removed; display-group and spacing controls are secondary. Points retain direct selection, and place changes preserve page scroll.
+
+Zoom buttons now change scale by 1.6x (and the reciprocal for zoom out); wheel sensitivity is 0.6 and maximum scale is 20. Hover labels use a fixed-size, pointer-transparent overlay above the pointer, or below it near the top edge. Gentle three-pixel ambient drift pauses during interaction and when hidden/offscreen; a pause control and live reduced-motion preference disable it. Chart entrance motion is brief and also respects reduced motion. Animation does not change data or imply a live feed.

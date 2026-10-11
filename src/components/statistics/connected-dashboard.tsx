@@ -42,12 +42,13 @@ export function ConnectedDashboard({
     data.metrics.find((m) => m.group === "population")?.id ?? "population",
   );
   const controller = useRef<NetworkController | null>(null);
-  const [selectedNode, setSelectedNode] = useState("");
-  const [panel, setPanel] = useState<"filters" | "details">("filters");
+  const [selectedNode, setSelectedNode] = useState(
+    data.metrics.find((m) => m.group === "population")?.id ?? "",
+  );
+  const [panel, setPanel] = useState<"filters" | "details">("details");
   const [visible, setVisible] = useState<NetworkKind[]>(
     networkGroups.map((g) => g.kind),
   );
-  const [query, setQuery] = useState("");
   const [repulsion, setRepulsion] = useState(9000);
   const [distance, setDistance] = useState(60);
   const years = [
@@ -131,6 +132,12 @@ export function ConnectedDashboard({
           onSubmit={(event) => {
             event.preventDefault();
             const area = new FormData(event.currentTarget).get("area");
+            const population =
+              data.metrics.find((m) => m.group === "population")?.id ?? "";
+            setPanel("details");
+            setBranch("population");
+            setSelection(population);
+            setSelectedNode(population);
             startTransition(() =>
               router.replace(
                 "/" +
@@ -142,7 +149,7 @@ export function ConnectedDashboard({
             );
           }}
         >
-          <label htmlFor="connected-area">Explore a municipality</label>
+          <label htmlFor="connected-area">Choose a place</label>
           <div>
             <select
               key={data.area}
@@ -157,7 +164,7 @@ export function ConnectedDashboard({
               ))}
             </select>
             <button type="submit" disabled={pending}>
-              {pending ? "Loading…" : "Explore"}
+              {pending ? "Loading…" : "Show this place"}
             </button>
           </div>
         </form>
@@ -178,13 +185,18 @@ export function ConnectedDashboard({
           <span aria-hidden="true" /> Published snapshots
         </span>
       </div>
+      <p className="explorer-intro">
+        Start with a place, then choose a topic to see its people, trends or
+        ways to get help. Each coloured point is a place, fact or service.
+        Select one to see what connects it.
+      </p>
       <div className="connected-workspace" aria-busy={pending}>
         <ForceNetwork
           model={graph}
           selected={selectedNode}
           onSelect={chooseNode}
           visible={visible}
-          query={query}
+          query=""
           controller={controller}
         />
         <aside
@@ -197,51 +209,57 @@ export function ConnectedDashboard({
               aria-pressed={panel === "filters"}
               onClick={() => setPanel("filters")}
             >
-              Filters
+              Display options
             </button>
             <button
               type="button"
               aria-pressed={panel === "details"}
               onClick={() => setPanel("details")}
             >
-              Details
+              Facts & help
             </button>
           </div>
           <label className="network-field">
-            Find a node
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Municipality, measure, service…"
-            />
-          </label>
-          <label className="network-field">
-            Choose a node
+            What would you like to know?
             <select
-              value={selectedNode}
+              value={
+                graph.nodes.some(
+                  (n) =>
+                    n.id === selection &&
+                    (n.kind === "statistic" || n.kind === "service"),
+                )
+                  ? selection
+                  : ""
+              }
               onChange={(e) => {
                 const n = graph.nodes.find((n) => n.id === e.target.value);
                 if (n) chooseNode(n);
               }}
             >
-              <option value="">Explore connections…</option>
-              {graph.nodes
-                .filter((n) =>
-                  n.label
-                    .toLocaleLowerCase()
-                    .includes(query.toLocaleLowerCase()),
-                )
-                .map((n) => (
-                  <option key={n.id} value={n.id}>
-                    {n.label}
-                  </option>
-                ))}
+              <option value="">Choose a topic…</option>
+              <optgroup label="People and demographics">
+                {graph.nodes
+                  .filter((n) => n.kind === "statistic")
+                  .map((n) => (
+                    <option key={n.id} value={n.id}>
+                      {n.label}
+                    </option>
+                  ))}
+              </optgroup>
+              <optgroup label="Local service examples">
+                {graph.nodes
+                  .filter((n) => n.kind === "service")
+                  .map((n) => (
+                    <option key={n.id} value={n.id}>
+                      {n.label}
+                    </option>
+                  ))}
+              </optgroup>
             </select>
           </label>
           {panel === "filters" ? (
             <>
-              <h2 className="network-panel-title">Groups</h2>
+              <h2 className="network-panel-title">Show on the explorer</h2>
               <div className="network-groups">
                 {networkGroups.map((group) => (
                   <label key={group.kind}>
@@ -268,9 +286,9 @@ export function ConnectedDashboard({
                 ))}
               </div>
               <details className="network-forces">
-                <summary>Forces & display</summary>
+                <summary>Adjust spacing</summary>
                 <label>
-                  Repulsion
+                  Spread points apart
                   <input
                     type="range"
                     min="1000"
@@ -281,7 +299,7 @@ export function ConnectedDashboard({
                   />
                 </label>
                 <label>
-                  Link distance
+                  Connection length
                   <input
                     type="range"
                     min="20"
@@ -297,13 +315,13 @@ export function ConnectedDashboard({
                     controller.current?.layout(repulsion, distance)
                   }
                 >
-                  Arrange network
+                  Rearrange points
                 </button>
               </details>
               <p className="connected-note">
-                Select a dot to follow its connections. Municipalities open
-                their statistics; measures open charts; services show ways to
-                get help.
+                Select a point to follow its connections. Places open their
+                statistics; measures open charts; services show ways to get
+                help.
               </p>
             </>
           ) : (
@@ -330,6 +348,7 @@ export function ConnectedDashboard({
                   </p>
                   <ChartTooltip details={details}>
                     <svg
+                      key={metric.id}
                       viewBox="0 0 320 180"
                       className="connected-bars"
                       role="group"
@@ -437,14 +456,20 @@ export function ConnectedDashboard({
                   </a>
                 </>
               ) : (
-                <p>No published values are available for this selection yet.</p>
+                <p>
+                  {activeNode?.kind === "region"
+                    ? "The connected blue points are places in this region. Select a place to see its population and service examples."
+                    : activeNode?.kind === "source"
+                      ? "This source publishes the connected information. Choose a topic above to see its values and official source link."
+                      : "No published values are available for this selection yet."}
+                </p>
               )}
             </>
           )}
         </aside>
       </div>
       <p className="connected-note">
-        Node positions are a network layout, not geographic locations or a
+        Point positions are an illustration, not geographic locations or a
         similarity score. Connections describe published relationships, not
         cause and effect or who uses a service. Annual statistics and the
         current service directory have different reference dates.

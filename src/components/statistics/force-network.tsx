@@ -1,5 +1,11 @@
 "use client";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from "react";
 import type { Core, NodeSingular, LayoutOptions } from "cytoscape";
 import {
   networkGroups,
@@ -7,6 +13,15 @@ import {
   type connectedGraph,
   type NetworkKind,
 } from "@/lib/statistics/connected";
+const motionPreference = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)");
+const subscribeMotion = (listener: () => void) => {
+  const media = motionPreference();
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+};
+const reducedMotionSnapshot = () => motionPreference().matches;
+const serverReducedMotion = () => true;
 export type NetworkController = {
   zoom: (factor: number) => void;
   fit: () => void;
@@ -36,10 +51,34 @@ export function ForceNetwork({
   } | null>(null);
   const [generation, setGeneration] = useState(0);
   const [status, setStatus] = useState("Preparing network…");
-  const [hover, setHover] = useState<string | null>(null);
+  const [motion, setMotion] = useState(true);
+  const reducedMotion = useSyncExternalStore(
+    subscribeMotion,
+    reducedMotionSnapshot,
+    serverReducedMotion,
+  );
+  const [hover, setHover] = useState<{
+    label: string;
+    x: number;
+    y: number;
+    below: boolean;
+  } | null>(null);
   useEffect(() => {
     let cancelled = false;
     let resize: ResizeObserver | undefined;
+    let visibility: IntersectionObserver | undefined;
+    const shell = host.current?.parentElement;
+    const pageVisibility = () => {
+      if (shell) shell.dataset.pageHidden = String(document.hidden);
+    };
+    pageVisibility();
+    document.addEventListener("visibilitychange", pageVisibility);
+    if (shell) {
+      visibility = new IntersectionObserver(([entry]) => {
+        shell.dataset.offscreen = String(!entry.isIntersecting);
+      });
+      visibility.observe(shell);
+    }
     const nodes = new Map(model.nodes.map((n) => [n.id, n]));
     void import("cytoscape")
       .then(({ default: cytoscape }) => {
@@ -49,8 +88,8 @@ export function ForceNetwork({
           container: host.current,
           pixelRatio: 1,
           minZoom: 0.1,
-          maxZoom: 8,
-          wheelSensitivity: 0.2,
+          maxZoom: 20,
+          wheelSensitivity: 0.6,
           elements: [
             ...model.nodes.map((n, i) => ({
               data: {
@@ -85,8 +124,8 @@ export function ForceNetwork({
                 label: "",
                 "font-size": 12,
                 color: "#e8eff5",
-                "text-valign": "bottom",
-                "text-margin-y": 7,
+                "text-valign": "top",
+                "text-margin-y": -18,
                 "text-background-color": "#080d14",
                 "text-background-opacity": 0.9,
                 "text-background-padding": "3px",
@@ -122,7 +161,11 @@ export function ForceNetwork({
             },
             {
               selector: ".hovered",
-              style: { label: "data(label)", "z-index": 20 },
+              style: {
+                "border-width": 2,
+                "border-color": "#ffffff",
+                "z-index": 20,
+              },
             },
             { selector: ".filtered", style: { display: "none" } },
             { selector: ".search-dim", style: { opacity: 0.12 } },
@@ -130,6 +173,11 @@ export function ForceNetwork({
           layout: { name: "preset", fit: false },
         });
         core.current = cy;
+        const reportZoom = () => {
+          if (host.current) host.current.dataset.zoom = String(cy.zoom());
+          setHover(null);
+        };
+        cy.on("zoom pan", reportZoom);
         const arrange = (repulsion: number, length: number) => {
           cy.layout({
             name: "cose",
@@ -151,10 +199,11 @@ export function ForceNetwork({
           cy.zoom(previous.zoom);
           cy.pan(previous.pan);
         } else arrange(9000, 60);
+        reportZoom();
         controller.current = {
           zoom: (factor) => {
             cy.zoom({
-              level: Math.max(0.1, Math.min(8, cy.zoom() * factor)),
+              level: Math.max(0.1, Math.min(20, cy.zoom() * factor)),
               renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 },
             });
           },
@@ -167,10 +216,19 @@ export function ForceNetwork({
           const node = nodes.get((event.target as NodeSingular).id());
           if (node) onSelect(node);
         });
-        cy.on("mouseover", "node", (event) => {
+        cy.on("mouseover mousemove", "node", (event) => {
           const node = event.target as NodeSingular;
           node.addClass("hovered");
-          setHover(nodes.get(node.id())?.label ?? null);
+          const position = event.renderedPosition ?? node.renderedPosition();
+          setHover({
+            label: nodes.get(node.id())?.label ?? "",
+            x: Math.max(
+              Math.min(145, cy.width() / 2),
+              Math.min(cy.width() - Math.min(145, cy.width() / 2), position.x),
+            ),
+            y: position.y < 100 ? position.y + 30 : position.y - 24,
+            below: position.y < 100,
+          });
         });
         cy.on("mouseout", "node", (event) => {
           (event.target as NodeSingular).removeClass("hovered");
@@ -184,12 +242,14 @@ export function ForceNetwork({
       .catch(() => {
         if (!cancelled)
           setStatus(
-            "Network unavailable. Use the searchable node list and data table.",
+            "Network unavailable. Use the place and topic selectors and data table.",
           );
       });
     return () => {
       cancelled = true;
       resize?.disconnect();
+      visibility?.disconnect();
+      document.removeEventListener("visibilitychange", pageVisibility);
       if (core.current) {
         const cy = core.current;
         saved.current = {
@@ -242,14 +302,17 @@ export function ForceNetwork({
   }, [model, selected, visible, query, generation]);
   return (
     <section
-      className="network-canvas-shell"
+      className={
+        "network-canvas-shell" +
+        (motion && !reducedMotion ? " motion-enabled" : "")
+      }
       aria-label="Interactive connections"
     >
       <div
         className="network-canvas"
         ref={host}
         role="img"
-        aria-label="Finland relationship network. Drag nodes, pan the background, or zoom. Use the node selector for keyboard access."
+        aria-label="Finland relationship network. Drag nodes, pan the background, or zoom. Use the place and topic selectors for keyboard access."
         tabIndex={0}
         data-node-count={model.nodes.length}
         data-edge-count={model.edges.length}
@@ -268,16 +331,31 @@ export function ForceNetwork({
             cy.panBy(offsets[event.key]);
           }
           if (event.key === "+" || event.key === "=")
-            controller.current?.zoom(1.25);
-          if (event.key === "-") controller.current?.zoom(0.8);
+            controller.current?.zoom(1.6);
+          if (event.key === "-") controller.current?.zoom(0.625);
           if (event.key === "Escape") controller.current?.fit();
         }}
       />
+      {hover && (
+        <div
+          className="network-point-tooltip"
+          role="tooltip"
+          style={{
+            left: hover.x,
+            top: hover.y,
+            transform: hover.below
+              ? "translateX(-50%)"
+              : "translate(-50%, -100%)",
+          }}
+        >
+          {hover.label}
+        </div>
+      )}
       <div className="network-caption">
-        <span role="status">{hover ?? status}</span>
+        <span role="status">{hover?.label ?? status}</span>
         <span>
           {model.nodes.filter((n) => visible.includes(n.kind)).length} visible
-          nodes · {model.edges.length} total connections
+          points · {model.edges.length} total connections
         </span>
       </div>
       <div className="network-navigation">
@@ -285,8 +363,21 @@ export function ForceNetwork({
         <div>
           <button
             type="button"
+            aria-pressed={motion && !reducedMotion}
+            disabled={reducedMotion}
+            aria-label="Gentle motion"
+            onClick={() => setMotion((v) => !v)}
+          >
+            {reducedMotion
+              ? "Motion reduced"
+              : motion
+                ? "Pause motion"
+                : "Play motion"}
+          </button>
+          <button
+            type="button"
             aria-label="Zoom out"
-            onClick={() => controller.current?.zoom(0.8)}
+            onClick={() => controller.current?.zoom(0.625)}
           >
             −
           </button>
@@ -300,7 +391,7 @@ export function ForceNetwork({
           <button
             type="button"
             aria-label="Zoom in"
-            onClick={() => controller.current?.zoom(1.25)}
+            onClick={() => controller.current?.zoom(1.6)}
           >
             +
           </button>

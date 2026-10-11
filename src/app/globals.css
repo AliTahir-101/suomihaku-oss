@@ -1855,3 +1855,86 @@ td {
     scrollbar-gutter: stable;
   }
 }
+
+/* Ambient motion is decorative; stop it whenever someone targets the graph. */
+@keyframes explorer-drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  35% {
+    transform: translate(2px, -3px);
+  }
+  70% {
+    transform: translate(-2px, 2px);
+  }
+}
+.motion-enabled .network-canvas {
+  animation: explorer-drift 9s ease-in-out infinite;
+}
+.network-canvas-shell:hover .network-canvas,
+.network-canvas-shell:focus-within .network-canvas,
+.network-canvas-shell[data-page-hidden="true"] .network-canvas,
+.network-canvas-shell[data-offscreen="true"] .network-canvas {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-enabled .network-canvas {
+    animation: none;
+  }
+}
+.explorer-intro {
+  max-width: 75ch;
+  color: var(--muted);
+  margin: 0 0 22px;
+  font-size: 0.9rem;
+}
+.network-navigation button {
+  padding: 0 9px;
+}
+@media (max-width: 600px) {
+  .network-navigation {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .network-navigation > span {
+    max-width: 200px;
+  }
+}
+
+.network-point-tooltip {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  max-width: min(270px, calc(100% - 24px));
+  padding: 8px 12px;
+  border: 1px solid #53697c;
+  border-radius: 8px;
+  background: #101c29;
+  color: #f1f7fc;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 16px #0006;
+}
+
+@keyframes explorer-bar-appear {
+  from {
+    opacity: 0.4;
+    transform: scaleY(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+.connected-bars rect {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: explorer-bar-appear 350ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .connected-bars rect {
+    animation: none;
+  }
+}

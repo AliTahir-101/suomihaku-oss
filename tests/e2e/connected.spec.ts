@@ -19,11 +19,15 @@ test("connected explorer links nodes, years and municipality values accessibly",
   expect(Number(await canvas.getAttribute("data-node-count"))).toBeGreaterThan(
     300,
   );
-  await page.getByLabel("Choose a node").selectOption({ label: "Residents" });
+  await page
+    .getByLabel("What would you like to know?")
+    .selectOption({ label: "Residents" });
   await expect(panel.locator(".connected-value")).toHaveText("263,337");
   await page.getByLabel("Statistics year").selectOption("2020");
   await expect(panel.locator(".connected-value")).toHaveText("241,009");
-  await page.getByLabel("Choose a node").selectOption({ label: "Ages 65+" });
+  await page
+    .getByLabel("What would you like to know?")
+    .selectOption({ label: "Ages 65+" });
   await expect(
     panel.getByRole("heading", { name: "Ages 65+", exact: true }),
   ).toBeVisible();
@@ -31,32 +35,53 @@ test("connected explorer links nodes, years and municipality values accessibly",
   await expect(panel.getByRole("tooltip")).toBeVisible();
   await panel.locator("[data-point]").last().press("Enter");
   await expect(page.getByLabel("Statistics year")).toHaveValue("2025");
+  const zoomBefore = Number(await canvas.getAttribute("data-zoom"));
   await graph.getByRole("button", { name: "Zoom in" }).click();
+  expect(Number(await canvas.getAttribute("data-zoom"))).toBeGreaterThan(
+    zoomBefore * 1.5,
+  );
+  const motion = graph.getByRole("button", { name: "Gentle motion" });
+  await motion.click();
+  await expect(motion).toHaveAttribute("aria-pressed", "false");
+  await motion.click();
+  await expect(motion).toHaveAttribute("aria-pressed", "true");
   await graph.getByRole("button", { name: "Fit network" }).click();
-  await panel.getByRole("button", { name: "Filters", exact: true }).click();
+  const wheelStart = Number(await canvas.getAttribute("data-zoom"));
+  await canvas.hover();
+  // The renderer ignores wheel input while the page itself is scrolling and
+  // samples initial wheel deltas. Exercise a short real wheel gesture.
+  await expect
+    .poll(async () => {
+      await page.mouse.wheel(0, -100);
+      return Number(await canvas.getAttribute("data-zoom"));
+    })
+    .toBeGreaterThan(wheelStart * 1.1);
+  await graph.getByRole("button", { name: "Fit network" }).click();
+  await panel
+    .getByRole("button", { name: "Display options", exact: true })
+    .click();
   await panel.getByRole("checkbox", { name: /Annual values/ }).uncheck();
   await expect(graph.locator(".network-caption")).toContainText(
-    "visible nodes",
+    "visible points",
   );
-  await panel.getByText("Forces & display", { exact: true }).click();
-  await panel.getByRole("button", { name: "Arrange network" }).click();
-  await page.getByLabel("Find a node").fill("Helsinki");
-  await expect(page.getByLabel("Choose a node").locator("option")).toHaveCount(
-    2,
-  );
-  await page.getByLabel("Choose a node").selectOption("place:KU091");
-  await expect(page).toHaveURL(/area=KU091/);
-  await page.getByLabel("Find a node").fill("");
-  await page.getByLabel("Explore a municipality").selectOption("KU091");
-  await page.getByRole("button", { name: "Explore", exact: true }).click();
+  await panel.getByText("Adjust spacing", { exact: true }).click();
+  await panel.getByRole("button", { name: "Rearrange points" }).click();
+  await expect(page.getByLabel("Find a node")).toHaveCount(0);
+  await expect(page.getByLabel("Choose a node")).toHaveCount(0);
+  await page.getByLabel("Choose a place").selectOption("KU091");
+  await page
+    .getByRole("button", { name: "Show this place", exact: true })
+    .click();
   await expect(page).toHaveURL(/area=KU091/);
   const serviceOption = await page
-    .getByLabel("Choose a node")
+    .getByLabel("What would you like to know?")
     .locator('option[value^="service:"]')
     .first()
     .getAttribute("value");
   expect(serviceOption).toBeTruthy();
-  await page.getByLabel("Choose a node").selectOption(serviceOption!);
+  await page
+    .getByLabel("What would you like to know?")
+    .selectOption(serviceOption!);
   await expect(
     panel.getByRole("link", { name: "Open official service" }),
   ).toHaveAttribute("href", /^https:\/\/www.suomi.fi\/services\//);
@@ -66,6 +91,9 @@ test("connected explorer links nodes, years and municipality values accessibly",
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByLabel("Appearance").selectOption("dark");
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(motion).toBeDisabled();
+  await expect(motion).toHaveAttribute("aria-pressed", "false");
+  await expect(canvas).toHaveCSS("animation-name", "none");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(
     await page.evaluate(
@@ -89,8 +117,10 @@ test("connected explorer retains values and municipality form without JavaScript
   await expect(
     page.getByRole("row", { name: "Residents 263,337 residents" }),
   ).toBeVisible();
-  await page.getByLabel("Explore a municipality").selectOption("KU091");
-  await page.getByRole("button", { name: "Explore", exact: true }).click();
+  await page.getByLabel("Choose a place").selectOption("KU091");
+  await page
+    .getByRole("button", { name: "Show this place", exact: true })
+    .click();
   await expect(page).toHaveURL(/area=KU091/);
   await context.close();
 });

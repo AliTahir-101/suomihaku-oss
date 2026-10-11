@@ -18,15 +18,22 @@ export async function readOrigins(
 ) {
   const datasets = await db.statisticDataset.findMany({
     where: { key: { in: originYears.map((y) => originKey(scope, y, mode)) } },
-    include: { currentVersion: true },
+    select: {
+      key: true,
+      currentVersion: {
+        select: { id: true, sourceUpdatedAt: true, retrievedAt: true },
+      },
+    },
   });
   const dataset = datasets.find((d) => d.key === originKey(scope, year, mode)),
     version = dataset?.currentVersion;
   if (!version) return null;
   const rows = await db.statisticObservation.findMany({
     where: { versionId: version.id, areaCode, ageCode },
-    take: 220,
+    take: 221,
+    orderBy: { countryCode: "asc" },
   });
+  if (rows.length > 220) throw Error("Origin country read budget exceeded");
   const allowed = new Map(
     rankedCountries(scope)
       .filter((c) => !foreignOnly || c.code !== "246")
@@ -78,9 +85,11 @@ export async function readOrigins(
     chosen && scope !== "birth-municipalities"
       ? await db.statisticObservation.findMany({
           where: { versionId: version.id, areaCode, countryCode: chosen.code },
-          take: 20,
+          take: 21,
+          orderBy: { ageCode: "asc" },
         })
       : [];
+  if (ageRows.length > 20) throw Error("Origin age read budget exceeded");
   return {
     top,
     countries,

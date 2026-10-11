@@ -1,3 +1,4 @@
+import { readPublishedSnapshot } from "./read-snapshot";
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
 import type { SourceMode } from "./catalogue";
@@ -6,20 +7,11 @@ export async function readLanguages(
   db: PrismaClient,
   mode: SourceMode,
 ): Promise<LanguageSnapshot | null> {
-  const dataset = await db.statisticDataset.findUnique({
-    where: {
-      key:
-        "languages-municipalities-2026" +
-        (mode === "fixture" ? "-fixture" : ""),
-    },
-    include: {
-      currentVersion: {
-        include: {
-          observations: { take: 105061, orderBy: [{ period: "asc" }] },
-        },
-      },
-    },
-  });
+  const dataset = await readPublishedSnapshot(
+    db,
+    "languages-municipalities-2026" + (mode === "fixture" ? "-fixture" : ""),
+    105060,
+  );
   const version = dataset?.currentVersion;
   if (!version) return null;
   if (version.observations.length > 105060) throw Error("Snapshot too large");

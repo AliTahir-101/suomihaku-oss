@@ -1,3 +1,4 @@
+import { readServiceConnections } from "@/lib/ptv/read-connections";
 import { coverageFor } from "@/lib/ptv/coverage";
 import areas from "@/lib/ptv/area-labels.json";
 import Link from "next/link";
@@ -41,17 +42,12 @@ export async function readNationalDirectory(
       skip: (page - 1) * 20,
     }),
   ]);
-  const connections = await db.ptvEntity.findMany({
-    where: {
-      buildId,
-      entity: "connection",
-      serviceId: { in: services.map((s) => s.contentId) },
-    },
-    orderBy: { contentId: "asc" },
-    take: 2001,
-  });
-  // Bounded expansion: indicate additional channels using the official service source.
-  const visible = connections.slice(0, 2000);
+  const expansion = await readServiceConnections(
+    db,
+    buildId,
+    services.map((s) => s.contentId),
+  );
+  const visible = expansion.connections;
   const ids = [
     ...new Set(
       visible.map((c) => c.channelId).filter((id): id is string => !!id),
@@ -79,7 +75,7 @@ export async function readNationalDirectory(
     channels,
     organizations,
     mode,
-    truncated: connections.length > 2000,
+    truncated: expansion.truncated,
   };
 }
 const channelLabels: Record<string, string> = {
@@ -334,7 +330,8 @@ export function NationalDirectory({
       )}
       {data.truncated && (
         <p>
-          Some additional channels are available on the official service pages.
+          Showing up to five channels per service. Additional channels are
+          available on the official service pages.
         </p>
       )}
       <nav aria-label="Service results pages">

@@ -1520,3 +1520,357 @@ td {
 .chart-tooltip-docked strong {
   font-size: 0.9rem;
 }
+
+/* Connected Finland: bounded, accessible data constellation. */
+.connected-page {
+  padding-block: 54px;
+}
+.connected-page header {
+  max-width: 740px;
+  margin-bottom: 28px;
+}
+.connected-page h1 {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  letter-spacing: -0.055em;
+  margin: 8px 0;
+  line-height: 1.12;
+}
+.connected-page h1 span {
+  color: var(--focus);
+}
+.connected-controls {
+  display: flex;
+  align-items: end;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 22px 0;
+}
+.connected-controls label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.connected-controls form div {
+  display: flex;
+  gap: 8px;
+}
+.connected-controls select,
+.connected-controls button {
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--white);
+}
+.connected-controls select {
+  display: block;
+  max-width: 100%;
+}
+.connected-controls button {
+  background: var(--button-bg);
+  color: var(--on-button);
+}
+.connected-status {
+  margin-left: auto;
+  padding-bottom: 10px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.connected-status > span {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  background: var(--focus);
+  margin-right: 6px;
+}
+.connected-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(290px, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.constellation {
+  min-width: 0;
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  background-color: var(--white);
+  background-image: radial-gradient(var(--line) 1px, transparent 1px);
+  background-size: 22px 22px;
+  overflow: hidden;
+}
+.constellation-heading,
+.graph-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.constellation-heading .eyebrow {
+  margin: 0;
+}
+.graph-scroll {
+  overflow-x: auto;
+  padding: 5px 0;
+}
+.graph-stage {
+  position: relative;
+  aspect-ratio: 800/520;
+  min-width: 0;
+}
+.graph-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.graph-lines path {
+  fill: none;
+  stroke: var(--card-border);
+  stroke-width: 1.8;
+}
+.graph-lines path.active {
+  stroke: var(--focus);
+  stroke-width: 2.4;
+  stroke-dasharray: 7 5;
+  animation: connection-flow 2.4s linear 1;
+}
+.orbit {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.orbit.outer {
+  stroke-dasharray: 2 7;
+}
+.graph-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 22%;
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 12px 7px;
+  font-size: clamp(0.68rem, 1vw, 0.82rem);
+  line-height: 1.35;
+  min-height: 46px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px #00000006;
+  overflow-wrap: anywhere;
+}
+.graph-node > span:not(.node-dot) {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.graph-node.place {
+  width: 20%;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.graph-node small {
+  font-size: 0.55rem;
+  letter-spacing: 0.07em;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.graph-node.selected {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 4px var(--soft);
+}
+.node-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--focus);
+  margin-bottom: 5px;
+}
+.graph-footer {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+}
+.graph-footer div {
+  display: flex;
+  gap: 4px;
+}
+.graph-footer button {
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 6px;
+  min-width: 36px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.connected-detail {
+  min-width: 0;
+  background: var(--white);
+  padding: 26px;
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+}
+.connected-detail h2 {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.connected-detail > p {
+  margin: 8px 0;
+}
+.connected-detail .connected-value {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  margin-top: 18px;
+}
+.connected-note {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.connected-bars {
+  width: 100%;
+  display: block;
+}
+.connected-bars rect {
+  fill: var(--accent);
+}
+.connected-bars rect.selected {
+  fill: var(--focus);
+}
+.connected-bars text {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.connected-detail .chart-detail-slot {
+  min-height: 86px;
+}
+.connected-detail .text-link {
+  font-size: 0.85rem;
+}
+.service-connections article {
+  display: flex;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.service-connections p {
+  font-size: 0.85rem;
+  margin: 3px 0;
+}
+.connected-table {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 24px;
+  overflow: auto;
+}
+.connected-table summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.connected-table nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 15px 0;
+}
+.connected-table button {
+  background: var(--soft);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  cursor: pointer;
+}
+.connected-table table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+}
+.connected-table td,
+.connected-table th {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+@keyframes connection-flow {
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .graph-lines path.active {
+    animation: none;
+  }
+}
+@media (max-width: 850px) {
+  .connected-workspace {
+    grid-template-columns: 1fr;
+  }
+  .connected-status {
+    display: none;
+  }
+  .graph-node {
+    font-size: 0.78rem;
+  }
+}
+@media (max-width: 500px) {
+  .connected-page {
+    width: calc(100% - 28px);
+  }
+  .constellation-heading {
+    padding: 14px;
+    font-size: 0.65rem;
+  }
+  .constellation-heading .eyebrow {
+    font-size: 0.6rem;
+  }
+  .graph-node {
+    font-size: 0.65rem;
+    padding: 7px 4px;
+  }
+  .graph-node small {
+    font-size: 0.4rem;
+  }
+  .graph-stage {
+    aspect-ratio: 800/720;
+  }
+  .graph-lines {
+    height: 100%;
+  }
+  .graph-footer {
+    padding: 12px;
+    font-size: 0.65rem;
+  }
+  .connected-detail {
+    padding: 20px;
+  }
+}
+
+.connected-bars rect.missing {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 3 2;
+}
+
+.constellation {
+  display: flex;
+  flex-direction: column;
+}
+.constellation .graph-scroll {
+  margin-block: auto;
+}

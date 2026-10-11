@@ -39,6 +39,11 @@ export default async function Page({
   return (
     <section className="container statistics-page">
       <header className="statistics-intro">
+        <p>
+          <a className="text-link" href={"/" + locale + "/statistics/explore"}>
+            Open Connected Finland · interactive explorer →
+          </a>
+        </p>
         <p className="eyebrow">FINLAND, IN PERSPECTIVE</p>
         <h1>A place for your next chapter.</h1>
         <p>

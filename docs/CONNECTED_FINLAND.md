@@ -1,0 +1,25 @@
+# Connected Finland — first interactive explorer
+
+Review increment after PR #8, route `/[locale]/statistics/explore`. The existing map and statistics dashboard remain available. This is a bounded connected-data explorer, not a general graph database or an AI-generated knowledge graph.
+
+## Included
+- Municipality → population, life-stage shares, registered mother-tongue groups, and service examples.
+- Selecting a branch expands its nodes; selecting a metric changes the linked six-year chart and source panel. The year selector and chart bars change the displayed reference year.
+- Service examples expose the actual publishing organisation and up to two connected channels, with the official service link for contacts and eligibility. The count means published services declaring applicable geographic coverage, not physical offices, capacity, or quality.
+- Native keyboard/touch controls, Escape reset, bounded zoom, light/dark themes, reduced motion and a list/table alternative. The municipality GET form and server-rendered values work without JavaScript.
+- Reuse of published local data only. Browser interaction does not call PTV, Statistics Finland or an LLM. No new dependency or paid API.
+
+## Data and accuracy
+The server validates the municipality against the captured 2026 classification. Parameterized Prisma reads are restricted to published snapshots in the configured source mode. A selected-area response contains at most eight metric series, six annual values per series, five service examples and two channel examples per service. Raw provider records and API keys are never serialized to the browser.
+
+Population is a year-end resident count. Age measures are source percentages. Mother-tongue shares are calculated from registered counts and the corresponding year/area total, then rounded to one decimal for display. Missing values remain unavailable; hollow chart markers do not mean zero. Mother tongue does not imply nationality or ethnicity. No relationship implies causation or that a demographic group uses a service.
+
+The PTV directory is a current published snapshot, independent of the statistics year selection. Both date meanings are shown. Examples are sorted deterministically by source title, not ranked as recommendations. Missing organisation/channel records are not fabricated. Source language may differ from the interface language.
+
+## Scope still to expand
+Named mother tongues, arrivals/countries of birth, service category filters, larger relationship exploration, comparisons between places and saved explorations can follow as separately reviewed increments. The existing conventional dashboard already provides named-language and origin views. Weather, crime, religion and nightlife are not invented from this dataset.
+
+The UI uses a small deterministic React/SVG graph. A dedicated graph layout library is unnecessary for this bounded first view; revisit only if deeper user-driven expansion needs it. Shared caching and hosted load tests remain launch work; this preview does not establish capacity for thousands of concurrent database-backed requests.
+
+## Review evidence
+Validation results and screenshots are recorded in `docs/reviews/CONNECTED_FINLAND.md` once completed. PR #8 approval does not authorize merging this separate feature.

@@ -45,6 +45,8 @@ export async function verifyConnectionRecovery(db: PrismaClient) {
         scanEpoch: 3,
       })),
   });
+  const previousKey = process.env.PTV_API_KEY;
+  process.env.PTV_API_KEY = "";
   let interrupted = false;
   await assert.rejects(
     recoverConnectionBatch(db, build.id, async (ids, page) => {
@@ -57,6 +59,8 @@ export async function verifyConnectionRecovery(db: PrismaClient) {
     }),
     /PTV_NETWORK/,
   );
+  if (previousKey === undefined) delete process.env.PTV_API_KEY;
+  else process.env.PTV_API_KEY = previousKey;
   const checkpoint = await db.ptvBuild.findUniqueOrThrow({
     where: { id: build.id },
   });

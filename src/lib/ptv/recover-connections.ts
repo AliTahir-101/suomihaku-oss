@@ -27,7 +27,7 @@ export async function recoverConnectionBatch(
     deadline = Date.now() + 110000;
   const lease = await db.$queryRaw<
     Array<{ key: string }>
-  >`UPDATE "ProviderLease" SET token=${token},"expiresAt"=NOW()+INTERVAL '150 seconds' WHERE key='ptv' AND "expiresAt"<NOW() RETURNING key`;
+  >`UPDATE "ProviderLease" SET token=${token},"expiresAt"=NOW()+INTERVAL '150 seconds' WHERE key='ptv' AND (token IS NULL OR "expiresAt"<NOW()) RETURNING key`;
   if (!lease.length) throw Error("PTV_BUSY");
   const fence = async (tx: Prisma.TransactionClient) => {
     const owned = await tx.$queryRaw<
@@ -58,31 +58,33 @@ export async function recoverConnectionBatch(
     if (!Number.isSafeInteger(expected) || expected <= 0)
       throw Error("PTV_COUNT");
     let services: string[] = [];
-    const transport = ptvTransport(
-      process.env.PTV_API_KEY ?? (readOverride ? "fixture" : ""),
-      async () => {
-        const rows = await db.$queryRaw<
-          Array<{ slot: Date }>
-        >`UPDATE "ProviderLease" SET "nextCallAt"=GREATEST("nextCallAt",NOW())+INTERVAL '3 seconds' WHERE key='ptv' AND token=${token} AND "expiresAt">NOW() RETURNING "nextCallAt"-INTERVAL '3 seconds' AS slot`;
-        if (!rows[0]) throw Error("PTV_LEASE_LOST");
-        const delay = Math.max(0, rows[0].slot.getTime() - Date.now());
-        if (Date.now() + delay >= deadline) throw Error("PTV_RUN_BUDGET");
-        if (delay) await new Promise((r) => setTimeout(r, delay));
-      },
-      deadline,
-      fetch,
-      (page) => {
-        const url = nationalQuery("connection", page);
-        for (const id of services)
-          url.searchParams.append("serviceContentIds", id);
-        return url;
-      },
-    );
+    const transport = readOverride
+      ? null
+      : ptvTransport(
+          process.env.PTV_API_KEY ?? "",
+          async () => {
+            const rows = await db.$queryRaw<
+              Array<{ slot: Date }>
+            >`UPDATE "ProviderLease" SET "nextCallAt"=GREATEST("nextCallAt",NOW())+INTERVAL '3 seconds' WHERE key='ptv' AND token=${token} AND "expiresAt">NOW() RETURNING "nextCallAt"-INTERVAL '3 seconds' AS slot`;
+            if (!rows[0]) throw Error("PTV_LEASE_LOST");
+            const delay = Math.max(0, rows[0].slot.getTime() - Date.now());
+            if (Date.now() + delay >= deadline) throw Error("PTV_RUN_BUDGET");
+            if (delay) await new Promise((r) => setTimeout(r, delay));
+          },
+          deadline,
+          fetch,
+          (page) => {
+            const url = nationalQuery("connection", page);
+            for (const id of services)
+              url.searchParams.append("serviceContentIds", id);
+            return url;
+          },
+        );
     const read = async (ids: string[], page: number) => {
       services = ids;
       const part = decodeNationalPage(
         "connection",
-        await (readOverride ? readOverride(ids, page) : transport(page)),
+        await (readOverride ? readOverride(ids, page) : transport!(page)),
         page,
       );
       if (ids.length && part.records.some((r) => !ids.includes(r.serviceId!)))

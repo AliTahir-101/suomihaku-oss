@@ -75,6 +75,12 @@ export function ChartTooltip({
   return (
     <div
       ref={root}
+      onKeyDownCapture={(event) => {
+        if (event.key === "Escape" && active) {
+          dismissed.current = active.target;
+          setActive(null);
+        }
+      }}
       className="map-interaction chart-interaction"
       onPointerOver={(event) => {
         if (event.pointerType !== "touch") show(event.target);

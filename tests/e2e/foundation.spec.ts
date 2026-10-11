@@ -93,11 +93,12 @@ test("reduced motion preference", async ({ page }) => {
   ).toBe("auto");
 });
 
-test("footer back-to-top link returns to the header", async ({ page }) => {
+test("floating back-to-top link returns to the header", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en/statistics");
   const link = page.getByRole("link", { name: "Back to top" });
-  await link.scrollIntoViewIfNeeded();
+  await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+  await expect(link).toHaveCSS("position", "fixed");
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
   await link.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);

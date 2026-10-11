@@ -2058,3 +2058,10 @@ td {
 .comparison-legend li { display: inline-flex; align-items: center; gap: 8px; }
 .comparison-table { overflow-x: auto; }
 .comparison-year:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+/* Fixed utility control, separate from footer navigation. */
+.back-to-top { position: fixed; z-index: 40; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); width: 48px; height: 48px; padding: 0; border-radius: 50%; box-shadow: 0 4px 16px #0002; background: var(--ink); color: var(--white); }
+.back-to-top:hover { background: var(--ink); }
+.back-to-top-label { position: absolute; right: 58px; white-space: nowrap; border-radius: 6px; padding: 6px 10px; background: var(--ink); color: var(--white); opacity: 0; pointer-events: none; }
+.back-to-top:hover .back-to-top-label, .back-to-top:focus-visible .back-to-top-label { opacity: 1; }
+.site-footer { padding-bottom: 88px; }

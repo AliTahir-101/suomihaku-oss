@@ -277,6 +277,7 @@ test("optional group comparisons preserve default trends and accessible yearly d
     });
     await expect(comparison).toBeVisible();
     const year = comparison.locator("[data-point]").first();
+    await page.mouse.move(0, 0);
     await year.focus();
     await expect(section.getByRole("tooltip")).toContainText(
       "Share of residents",

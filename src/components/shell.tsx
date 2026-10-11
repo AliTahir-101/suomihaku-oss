@@ -63,13 +63,28 @@ export function Shell({
           <p>{copy.footer}</p>
         </div>
         <div className="footer-meta">
-          <a className="back-to-top" href="#page-top">
-            Back to top <span aria-hidden="true">↑</span>
-          </a>
           <Link href={`/${locale}/about`}>About & source principles</Link>
           <p>Independent project · Not a government service</p>
         </div>
       </footer>
+      <nav aria-label="Page tools">
+        <a className="back-to-top" href="#page-top" aria-label="Back to top">
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 19V5m-6 6 6-6 6 6" />
+          </svg>
+          <span className="back-to-top-label">Back to top</span>
+        </a>
+      </nav>
     </>
   );
 }

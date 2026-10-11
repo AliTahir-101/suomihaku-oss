@@ -8,6 +8,7 @@ import {
   type NetworkKind,
   type NetworkNode,
   connectedGraph,
+  measureScale,
   type Branch,
   type ConnectedData,
 } from "@/lib/statistics/connected";
@@ -59,6 +60,11 @@ export function ConnectedDashboard({
   const activeNode = graph.nodes.find((n) => n.id === selectedNode);
   const metric = data.metrics.find((m) => m.id === selection);
   const service = data.services.find((s) => s.id === selection);
+  const comparison = useMemo(
+    () => (metric ? (data.comparisons?.[metric.id]?.[year] ?? {}) : {}),
+    [data.comparisons, metric, year],
+  );
+  const scale = useMemo(() => measureScale(comparison), [comparison]);
   const current = metric?.values.find((v) => v.year === year)?.value ?? null;
   const selectBranch = (id: Branch) => {
     setPanel("details");
@@ -187,9 +193,63 @@ export function ConnectedDashboard({
       </div>
       <p className="explorer-intro">
         Start with a place, then choose a topic to see its people, trends or
-        ways to get help. Each point is a place, fact or service.
-        Select one to see what connects it.
+        ways to get help. Each point is a place, fact or service. Select one to
+        see what connects it.
       </p>
+      <section className="network-legend" aria-label="Graph colour legend">
+        {metric ? (
+          <>
+            <strong>
+              {metric.label} · {year} · {metric.unit}
+            </strong>
+            <span>
+              Municipality comparison · linear scale · {scale.count} available
+            </span>
+            <div className="network-legend-range">
+              <span>{number(scale.min, metric.unit)}</span>
+              <span className="network-gold-ramp" aria-hidden="true" />
+              <span>{number(scale.max, metric.unit)}</span>
+            </div>
+            <small>
+              {scale.min === scale.max && scale.min !== null
+                ? "All available values are equal; one midpoint colour is used. "
+                : ""}
+              Grey dashed tiles: unavailable. Other node types stay black.
+              Colours compare this measure and year only.
+            </small>
+            <details>
+              <summary>Exact municipality values</summary>
+              <div className="network-comparison-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Municipality</th>
+                      <th>
+                        {metric.label} · {metric.unit}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {areas.map((a) => (
+                      <tr key={a.code}>
+                        <th scope="row">{a.name}</th>
+                        <td>
+                          {number(comparison[a.code] ?? null, metric.unit)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </>
+        ) : (
+          <span>
+            Select a population, age or language measure to compare
+            municipalities. Services and organisations stay neutral.
+          </span>
+        )}
+      </section>
       <div className="connected-workspace" aria-busy={pending}>
         <ForceNetwork
           model={graph}
@@ -198,6 +258,10 @@ export function ConnectedDashboard({
           visible={visible}
           query=""
           controller={controller}
+          comparison={comparison}
+          measureLabel={
+            metric ? `${metric.label} · ${year} · ${metric.unit}` : null
+          }
         />
         <aside
           className="connected-detail"

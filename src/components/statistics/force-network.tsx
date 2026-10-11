@@ -9,6 +9,7 @@ import {
 import type { Core, NodeSingular, LayoutOptions } from "cytoscape";
 import {
   networkGroups,
+  measureScale,
   type NetworkNode,
   type connectedGraph,
   type NetworkKind,
@@ -34,6 +35,8 @@ export function ForceNetwork({
   visible,
   query,
   controller,
+  comparison,
+  measureLabel,
 }: {
   model: ReturnType<typeof connectedGraph>;
   selected: string;
@@ -41,8 +44,14 @@ export function ForceNetwork({
   visible: NetworkKind[];
   query: string;
   controller: RefObject<NetworkController | null>;
+  comparison: Record<string, number | null>;
+  measureLabel: string | null;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const tooltipValues = useRef({ comparison, measureLabel });
+  useEffect(() => {
+    tooltipValues.current = { comparison, measureLabel };
+  }, [comparison, measureLabel]);
   const core = useRef<Core | null>(null);
   const saved = useRef<{
     positions: Map<string, { x: number; y: number }>;
@@ -234,7 +243,7 @@ export function ForceNetwork({
               opacity: dark ? 0.21 : 0.35,
             })
             .selector(".focused, .hovered")
-            .style({ "border-color": "#e7c77c" })
+            .style({ "border-color": "#ffffff" })
             .selector("edge.connected")
             .style({ "line-color": dark ? "#e7c77c" : "#80631d" })
             .selector("node.readable")
@@ -319,7 +328,16 @@ export function ForceNetwork({
           node.addClass("hovered");
           const position = event.renderedPosition ?? node.renderedPosition();
           setHover({
-            label: nodes.get(node.id())?.label ?? "",
+            label: (() => {
+              const item = nodes.get(node.id());
+              const { comparison: values, measureLabel: label } =
+                tooltipValues.current;
+              if (item?.area && label) {
+                const value = values[item.area];
+                return `${item.label} · ${label}: ${value == null ? "Unavailable" : new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(value)}`;
+              }
+              return `${item?.label ?? ""} · ${item?.summary ?? ""}`;
+            })(),
             x: Math.max(
               Math.min(145, cy.width() / 2),
               Math.min(cy.width() - Math.min(145, cy.width() / 2), position.x),
@@ -400,6 +418,25 @@ export function ForceNetwork({
       }
     });
   }, [model, selected, visible, query, generation]);
+  useEffect(() => {
+    const cy = core.current;
+    if (!cy) return;
+    const scale = measureScale(comparison);
+    cy.batch(() =>
+      cy.nodes().forEach((node) => {
+        const item = model.nodes.find((n) => n.id === node.id());
+        const paint =
+          item?.area && measureLabel
+            ? scale.paint(comparison[item.area])
+            : { fill: "#111111", text: "#ffffff", missing: false };
+        node.style({
+          "background-color": paint.fill,
+          color: paint.text,
+          "border-style": paint.missing ? "dashed" : "solid",
+        });
+      }),
+    );
+  }, [comparison, measureLabel, generation, model]);
   useEffect(() => {
     const cy = core.current,
       element = host.current;

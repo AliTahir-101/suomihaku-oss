@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   connectedGraph,
+  measureScale,
   type ConnectedData,
 } from "../../src/lib/statistics/connected";
 void test("connected graph caps service examples and every edge has a real endpoint", () => {
@@ -133,4 +134,42 @@ void test("network bounds annual series and deduplicates shared provider entitie
   const ids = new Set(graph.nodes.map((n) => n.id));
   assert.ok(graph.edges.every((e) => ids.has(e.source) && ids.has(e.target)));
   assert.equal(new Set(graph.edges.map((e) => e.id)).size, graph.edges.length);
+});
+
+void test("measure colors distinguish zero, missing, equal and non-finite values", () => {
+  const scale = measureScale({
+    a: 0,
+    b: 100,
+    missing: null,
+    invalid: Number.NaN,
+  });
+  assert.equal(scale.count, 2);
+  assert.equal(scale.min, 0);
+  assert.equal(scale.max, 100);
+  assert.equal(scale.paint(0).fill, "#111111");
+  assert.equal(scale.paint(100).fill, "#c6a453");
+  assert.equal(scale.paint(100).text, "#000000");
+  assert.equal(scale.paint(null).missing, true);
+  assert.equal(scale.paint(undefined).missing, true);
+  assert.equal(scale.paint(0).missing, false);
+  assert.equal(measureScale({ a: 5, b: 5 }).paint(5).missing, false);
+  assert.equal(measureScale({ a: null }).min, null);
+});
+
+void test("gold scale labels meet 4.5 to 1 contrast across the ramp", () => {
+  const scale = measureScale({ low: 0, high: 100 });
+  const luminance = (hex: string) => {
+    const values = hex
+      .slice(1)
+      .match(/../g)!
+      .map((v) => parseInt(v, 16) / 255)
+      .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
+  };
+  for (let value = 0; value <= 100; value++) {
+    const paint = scale.paint(value),
+      bg = luminance(paint.fill),
+      fg = luminance(paint.text);
+    assert.ok((Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05) >= 4.5);
+  }
 });

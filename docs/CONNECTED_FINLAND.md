@@ -41,3 +41,9 @@ Native wheel handling anchors zoom at the pointer and normalizes delta units: a 
 
 ## Fixed controls and monochrome tiles
 The panel buttons and topic selector stay outside the scrollable details region on desktop and mobile. Only the lower facts/help or display-settings section scrolls; its focusable region supports keyboard scrolling. Nodes use black backgrounds, white borders and white centered labels in both themes. Muted gold focus and connected edges indicate selection; group controls retain explicit text/counts instead of relying on color. Canvas backgrounds still follow the application theme.
+
+
+## Selected-measure gold scale
+Only municipality nodes are colored by the selected measure and year, using a linear black-to-gold scale over available municipal values. The legend names measure, unit, year, minimum/maximum and availability count. Exact values are available in an expandable accessible table and pointer-transparent node tooltips. Services, organisations, regions, measure and annual-value nodes stay neutral: counts, percentages and years are never mixed into one scale. Missing values are grey with dashed borders, never zero; equal available values use one midpoint color. Label foreground uses luminance-based black/white contrast (tested at 101 points across the ramp).
+
+Comparison data comes from the same published versions as the selected-area charts. Three narrow SQL-limited reads cover up to 308 municipalities, six selected-area years and approved measure codes, with an overflow sentinel. At most 16,632 observation rows plus three sentinels are requested across these reads; only computed values enter the client model. No provider calls or new database schema. Language shares use each municipality's same-period denominator, preserving null and zero-denominator cases. `scripts/verify-connected.ts` checks fixture comparisons against selected-area series and executed SQL bounds; CI runs it after fixture imports.

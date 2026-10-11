@@ -11,6 +11,13 @@ test("connected explorer links nodes, years and municipality values accessibly",
   await expect(
     page.getByRole("heading", { name: "Connected Finland." }),
   ).toBeVisible();
+  const legend = page.getByRole("region", { name: "Graph colour legend" });
+  await expect(legend).toContainText("Residents · 2025 · residents");
+  await legend.getByText("Exact municipality values", { exact: true }).click();
+  await expect(
+    legend.getByRole("row", { name: "Tampere 263,337", exact: true }),
+  ).toBeVisible();
+  await legend.getByText("Exact municipality values", { exact: true }).click();
   const panel = page.getByRole("complementary", {
     name: "Selected connection details",
   });
@@ -37,6 +44,7 @@ test("connected explorer links nodes, years and municipality values accessibly",
   await panel.locator("[data-point]").last().press("Enter");
   await expect(page.getByLabel("Statistics year")).toHaveValue("2025");
   const controls = panel.locator(".network-panel-controls");
+  await expect(legend).toContainText("Ages 65+ · 2025 · % of residents");
   const controlOffset = () =>
     controls.evaluate(
       (el) =>

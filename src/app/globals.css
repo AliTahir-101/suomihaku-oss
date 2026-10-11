@@ -1966,3 +1966,39 @@ td {
   color: var(--graph-text);
   border-color: var(--graph-line);
 }
+
+.network-legend {
+  display: grid;
+  gap: 8px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 18px;
+  background: var(--white);
+  font-size: 13px;
+}
+.network-legend-range {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.network-gold-ramp {
+  width: 180px;
+  max-width: 35%;
+  height: 12px;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: linear-gradient(90deg, #111111, #c6a453);
+}
+.network-comparison-table {
+  max-height: 260px;
+  overflow: auto;
+}
+.network-comparison-table table {
+  width: 100%;
+  text-align: left;
+}
+.network-comparison-table th,
+.network-comparison-table td {
+  padding: 6px;
+}

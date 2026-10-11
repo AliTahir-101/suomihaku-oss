@@ -2,7 +2,7 @@ import { readPublishedSnapshot } from "./read-snapshot";
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
 import { datasetKey, sourceUrl, type SourceMode } from "./catalogue";
-import { ageIndicators, languageIndicators } from "./indicators";
+import { ageIndicators, languageIndicators, measureCodes } from "./indicators";
 import { coverageFor } from "../ptv/coverage";
 import {
   nationalKey,
@@ -98,6 +98,70 @@ export async function readConnected(
         })
       ).map((r) => r.areaCode)
     : [];
+  result.comparisons = {};
+  await Promise.all(
+    (["population", "age", "language"] as const).map(async (group) => {
+      const scope = group === "population" ? "municipalities" : group;
+      const version = datasets.find(
+        (d) => d.key === datasetKey(mode, scope),
+      )?.currentVersion;
+      const groupMetrics = metrics.filter((m) => m.group === group);
+      const periods = [
+        ...new Set(groupMetrics.flatMap((m) => m.values.map((v) => v.year))),
+      ].slice(-6);
+      if (!version || !periods.length) return;
+      const codes = measureCodes(scope);
+      const limit = 308 * periods.length * codes.length;
+      const rows = await db.statisticObservation.findMany({
+        where: {
+          versionId: version.id,
+          areaCode: { startsWith: "KU" },
+          period: { in: periods },
+          measureCode: { in: codes },
+        },
+        select: {
+          areaCode: true,
+          period: true,
+          measureCode: true,
+          value: true,
+        },
+        orderBy: [
+          { areaCode: "asc" },
+          { period: "asc" },
+          { measureCode: "asc" },
+        ],
+        take: limit + 1,
+      });
+      if (rows.length > limit)
+        throw Error("Connected comparison exceeds reviewed row budget");
+      const totals = new Map(
+        rows
+          .filter((r) => r.measureCode === "vaerak-vaesto")
+          .map((r) => [
+            r.areaCode + ":" + r.period,
+            r.value === null ? null : Number(r.value),
+          ]),
+      );
+      for (const metric of groupMetrics) {
+        const series: Record<string, Record<string, number | null>> = {};
+        for (const period of periods) series[period] = {};
+        for (const row of rows.filter(
+          (r) => r.measureCode === metric.id.split(":")[1],
+        )) {
+          const total = totals.get(row.areaCode + ":" + row.period);
+          series[row.period][row.areaCode] =
+            row.value === null
+              ? null
+              : group === "language"
+                ? total != null && total > 0
+                  ? (100 * Number(row.value)) / total
+                  : null
+                : Number(row.value);
+        }
+        result.comparisons![metric.id] = series;
+      }
+    }),
+  );
   if (!catalogue?.currentBuild) return result;
   const buildId = catalogue.currentBuild.id;
   const where = {

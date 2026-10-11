@@ -22,6 +22,7 @@ export type ConnectedData = {
   mode: string;
   metrics: ConnectedMetric[];
   publishedAreas?: string[];
+  comparisons?: Record<string, Record<string, Record<string, number | null>>>;
   services: ConnectedService[];
   serviceCount: number | null;
   serviceUpdated: string | null;
@@ -212,4 +213,50 @@ export function connectedGraph(data: ConnectedData, places: NetworkPlace[]) {
     }
   }
   return { nodes: [...nodes.values()], edges };
+}
+
+export function measureScale(values: Record<string, number | null>) {
+  const valid = Object.values(values).filter(
+    (v): v is number => v !== null && Number.isFinite(v),
+  );
+  const min = valid.length ? Math.min(...valid) : null;
+  const max = valid.length ? Math.max(...valid) : null;
+  const paint = (value: number | null | undefined) => {
+    if (
+      value == null ||
+      !Number.isFinite(value) ||
+      min === null ||
+      max === null
+    )
+      return { fill: "#444444", text: "#ffffff", missing: true };
+    const t =
+      max === min ? 0.5 : Math.max(0, Math.min(1, (value - min) / (max - min)));
+    const start = [17, 17, 17],
+      end = [198, 164, 83];
+    const fill =
+      "#" +
+      start
+        .map((v, i) =>
+          Math.round(v + t * (end[i] - v))
+            .toString(16)
+            .padStart(2, "0"),
+        )
+        .join("");
+    return {
+      fill,
+      text: (() => {
+        const rgb = fill
+          .slice(1)
+          .match(/../g)!
+          .map((v) => parseInt(v, 16) / 255)
+          .map((v) =>
+            v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
+          );
+        const luminance = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+        return luminance > 0.179 ? "#000000" : "#ffffff";
+      })(),
+      missing: false,
+    };
+  };
+  return { min, max, count: valid.length, paint };
 }

@@ -14,6 +14,7 @@ export function middleware(request: NextRequest) {
     const response = NextResponse.redirect(url);
     response.headers.set("Cache-Control", "private, no-store");
     response.headers.set("Vary", "Cookie, Accept-Language");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
   }
   const locale = request.nextUrl.pathname.split("/")[1];
@@ -37,6 +38,7 @@ export function middleware(request: NextRequest) {
     )
   )
     response.headers.set("X-Robots-Tag", "index, follow");
+  else response.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (request.nextUrl.protocol === "https:")
     response.headers.set("Strict-Transport-Security", "max-age=31536000");
   return response;

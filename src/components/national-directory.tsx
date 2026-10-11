@@ -415,7 +415,7 @@ export async function NationalDirectory({
       <ServicePagination page={page} count={data.count} href={next} />
       <p>
         {tr("Capture started")} {data.build.startedAt.toISOString()}{" "}
-        {tr("· Published locally")} {data.build.publishedAt?.toISOString()}{" "}
+        {tr("· Published")} {data.build.publishedAt?.toISOString()}{" "}
         {tr(
           ". Directory information can change; this is not a measure of service capacity or an endorsement.",
         )}

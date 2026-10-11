@@ -494,7 +494,6 @@
   "· Highest share first": "· Suurin osuus ensin",
   "· Last checked": "· Viimeksi tarkistettu",
   "· Last checked:": "· Viimeksi tarkistettu:",
-  "· Published locally": "· Julkaistu paikallisesti",
   "· Retrieved": "· Haettu",
   "· Retrieved:": "· Haettu:",
   "· Service languages:": "· Palvelukielet:",
@@ -632,5 +631,6 @@
   "20,000–99,999": "20 000–99 999",
   "Made with ♥ by": "Tehty ♥ –",
   "Made with love by": "Rakkaudella tehty —",
-  "NextGenFolks": "NextGenFolks"
+  "NextGenFolks": "NextGenFolks",
+  "· Published": "· Julkaistu"
 }

@@ -494,7 +494,6 @@
   "· Highest share first": "· По убыванию доли",
   "· Last checked": "· Последняя проверка",
   "· Last checked:": "· Последняя проверка:",
-  "· Published locally": "· Опубликовано локально",
   "· Retrieved": "· Получено",
   "· Retrieved:": "· Получено:",
   "· Service languages:": "· Языки обслуживания:",
@@ -632,5 +631,6 @@
   "20,000–99,999": "20 000–99 999",
   "Made with ♥ by": "Сделано с ♥ —",
   "Made with love by": "Сделано с любовью —",
-  "NextGenFolks": "NextGenFolks"
+  "NextGenFolks": "NextGenFolks",
+  "· Published": "· Опубликовано"
 }

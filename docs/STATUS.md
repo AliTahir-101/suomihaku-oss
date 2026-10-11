@@ -1,3 +1,11 @@
+## Production release in verification — 11 October 2026
+
+Production data is verified in the dedicated Neon database. The restricted Hyperdrive connection and runtime secrets are configured; the Worker is deployed. `dev` exists on GitHub; Cloudflare Builds watches only main and runs checks before production deployment. Compact copyright/attribution footer and hosted indexing-header correction are in this release. Domain cutover and automatic-deployment evidence are pending final verification. No automatic source-refresh runner is deployed.
+
+# Production data transfer verified
+
+The owner completed the production bootstrap on 11 October at 21:58 Helsinki. Six table checksums matched before commit; independent Neon counts and PTV relationship checks passed. Production contains 23 datasets, 1,090,590 observations and 281,665 PTV records, approximately 1.28 GB. Accounts/sessions/captured mail/jobs were not copied. Restricted web-role grants are applied; credential entry and Hyperdrive creation require the owner's direct input. The website is not deployed yet. See [current next steps](PRODUCTION_SETUP.md). Earlier status below is historical.
+
 # Production release preparation
 
 Owner approved localization merge, security review against Barakah Stories and deployment. Security hardening and the explicit AI-disabled production configuration are implemented. A dedicated empty Neon production project is created; deployment and data transfer remain pending a credential-sensitive owner action. See [exact setup steps](PRODUCTION_SETUP.md) and [security review](reviews/PRODUCTION_SECURITY.md). No production site is live yet. Final checks: 51 unit tests, lint/typecheck, disposable-database integration suite, both dependency audits, 18 desktop/mobile localization/security checks, and final footer review across 16 language/theme/viewport combinations passed. Two captured-mail tests were intentionally skipped in live-mail mode. GitHub Actions run 38165165169 never started because of account billing/spending limits; owner previously authorized local verification in this situation. PR #14 contains the reviewed release. Earlier status sections below are historical.

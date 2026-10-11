@@ -494,7 +494,6 @@
   "· Highest share first": "· Största andelen först",
   "· Last checked": "· Senast kontrollerat",
   "· Last checked:": "· Senast kontrollerat:",
-  "· Published locally": "· Publicerat lokalt",
   "· Retrieved": "· Hämtat",
   "· Retrieved:": "· Hämtat:",
   "· Service languages:": "· Servicespråk:",
@@ -632,5 +631,6 @@
   "20,000–99,999": "20 000–99 999",
   "Made with ♥ by": "Skapad med ♥ av",
   "Made with love by": "Skapad med kärlek av",
-  "NextGenFolks": "NextGenFolks"
+  "NextGenFolks": "NextGenFolks",
+  "· Published": "· Publicerat"
 }

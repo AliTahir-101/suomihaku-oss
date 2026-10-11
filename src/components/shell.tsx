@@ -38,17 +38,19 @@ export async function Shell({
           <ThemeControl />
         </div>
       </header>
-      <div
-        className="preview-bar"
-        role="region"
-        aria-label={tr("Development preview")}
-      >
-        <span className="status-dot" aria-hidden="true" />
-        <span>{tr(copy.preview)}</span>
-        <span className="preview-detail">
-          {tr("A little curiosity. A closer connection.")}
-        </span>
-      </div>
+      {String(process.env.APP_ENV) !== "production" && (
+        <div
+          className="preview-bar"
+          role="region"
+          aria-label={tr("Development preview")}
+        >
+          <span className="status-dot" aria-hidden="true" />
+          <span>{tr(copy.preview)}</span>
+          <span className="preview-detail">
+            {tr("A little curiosity. A closer connection.")}
+          </span>
+        </div>
+      )}
       <main id="main" tabIndex={-1}>
         <ExploreNavigation locale={locale}>{children}</ExploreNavigation>
       </main>
@@ -81,6 +83,10 @@ export async function Shell({
           </p>
         </div>
         <p className="footer-credit">
+          <span>
+            © {new Date().getUTCFullYear()} {tr(copy.brand)}
+          </span>
+          {" · "}
           <span aria-hidden="true">{tr("Made with ♥ by")}</span>
           <span className="sr-only">{tr("Made with love by")}</span>{" "}
           <a href="https://nextgenfolks.com">{tr("NextGenFolks")}</a>

@@ -485,7 +485,7 @@ h2 {
   justify-content: space-between;
   align-items: center;
   border-top: 1px solid var(--line);
-  padding-block: 30px 40px;
+  padding-block: 22px 0;
   gap: 24px;
 }
 .footer-brand {
@@ -2065,7 +2065,7 @@ td {
 .back-to-top:hover { background: var(--ink); }
 .back-to-top-label { position: absolute; right: 58px; white-space: nowrap; border-radius: 6px; padding: 6px 10px; background: var(--ink); color: var(--white); opacity: 0; pointer-events: none; }
 .back-to-top:hover .back-to-top-label, .back-to-top:focus-visible .back-to-top-label { opacity: 1; }
-.site-footer { padding-bottom: 88px; }
+.site-footer { padding-bottom: 0; }
 
 /* Shared discovery navigation keeps destinations visible without covering charts. */
 .explore-layout { display: grid; grid-template-columns: 238px minmax(0, 1fr); gap: 12px; padding-inline: 18px 0; }
@@ -2176,7 +2176,10 @@ select:not([multiple]):not([size]) { appearance: none; padding-right: 2.75rem; b
   flex-basis: 100%;
   width: 100%;
   margin: 0;
-  padding-top: 12px;
+  padding: 12px 56px;
+  border-top: 1px solid var(--line);
+  background: var(--white);
   text-align: center;
+  line-height: 1.6;
 }
 .footer-credit a { color: var(--text); text-underline-offset: 3px; }

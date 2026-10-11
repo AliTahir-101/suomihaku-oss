@@ -480,12 +480,14 @@ h2 {
   margin-left: 18px;
 }
 .site-footer {
+  border-top: 1px solid var(--line);
+}
+.footer-inner {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  border-top: 1px solid var(--line);
-  padding-block: 22px 0;
+  padding-block: 22px;
   gap: 24px;
 }
 .footer-brand {
@@ -691,7 +693,7 @@ h2 {
     display: flex;
     justify-content: space-between;
   }
-  .site-footer {
+  .footer-inner {
     align-items: flex-start;
     flex-direction: column;
   }

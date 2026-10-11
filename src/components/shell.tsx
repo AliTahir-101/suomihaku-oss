@@ -54,33 +54,35 @@ export async function Shell({
       <main id="main" tabIndex={-1}>
         <ExploreNavigation locale={locale}>{children}</ExploreNavigation>
       </main>
-      <footer className="site-footer container">
-        <div>
-          <Link
-            className="brand footer-brand"
-            href={`/${locale}`}
-            aria-label={tr("Suomihaku home")}
-          >
-            <span className="brand-mark" aria-hidden="true">
-              <BrandIcon />
-            </span>
-            {tr(copy.brand)}
-            <span className="brand-dot" aria-hidden="true">
-              •
-            </span>
-          </Link>
-          <p>{tr(copy.footer)}</p>
-        </div>
-        <div className="footer-meta">
-          <Link href={`/${locale}/about`}>
-            {tr("About & source principles")}
-          </Link>
-          <p>{tr("Independent project · Not a government service")}</p>
-          <p className="business-interest-note">
-            {tr("Have a business? Contact")}{" "}
-            <a href="mailto:contributor@example.test">{tr("contributor@example.test")}</a>{" "}
-            {tr("about future promotions and deal listings.")}
-          </p>
+      <footer className="site-footer">
+        <div className="container footer-inner">
+          <div>
+            <Link
+              className="brand footer-brand"
+              href={`/${locale}`}
+              aria-label={tr("Suomihaku home")}
+            >
+              <span className="brand-mark" aria-hidden="true">
+                <BrandIcon />
+              </span>
+              {tr(copy.brand)}
+              <span className="brand-dot" aria-hidden="true">
+                •
+              </span>
+            </Link>
+            <p>{tr(copy.footer)}</p>
+          </div>
+          <div className="footer-meta">
+            <Link href={`/${locale}/about`}>
+              {tr("About & source principles")}
+            </Link>
+            <p>{tr("Independent project · Not a government service")}</p>
+            <p className="business-interest-note">
+              {tr("Have a business? Contact")}{" "}
+              <a href="mailto:contributor@example.test">{tr("contributor@example.test")}</a>{" "}
+              {tr("about future promotions and deal listings.")}
+            </p>
+          </div>
         </div>
         <p className="footer-credit">
           <span>

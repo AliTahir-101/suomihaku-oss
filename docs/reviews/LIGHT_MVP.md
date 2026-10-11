@@ -20,3 +20,6 @@
 
 ## Limits
 Production availability, data transfer and trademark clearance remain outstanding. National PTV publication/audit is still a separate PR #8 gate. PR #9 must merge only after #8. This increment needs its own owner review and CI.
+
+## Logo clarification validation
+The corrected enclosing magnifier passed lint, TypeScript, documentation checks and the local OpenNext build. All six desktop/mobile foundation browser checks passed. Visual review covered light and dark themes; the header image and document favicon both resolve to /suomihaku-icon.svg (HTTP 200). Trademark clearance remains outstanding.

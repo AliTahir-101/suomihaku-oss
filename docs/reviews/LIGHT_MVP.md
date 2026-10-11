@@ -25,3 +25,6 @@ Production availability, data transfer and trademark clearance remain outstandin
 The corrected enclosing magnifier passed lint, TypeScript, documentation checks and the local OpenNext build. All six desktop/mobile foundation browser checks passed. Visual review covered light and dark themes; the header image and document favicon both resolve to /suomihaku-icon.svg (HTTP 200). Trademark clearance remains outstanding.
 
 Handle refinement: shortened the rounded handle and reduced its outer width from 10 to 6 SVG units, with a subtle highlight. Verified the served SVG and visually checked both themes. Only the shared static asset changed; the local generated asset was refreshed for review without rebuilding application code. CI must pass on the new head before merge.
+
+## Header appearance control
+Replaced the footer selector with a keyboard-accessible header sun/moon button cycling System, Light, Dark. Default follows system; explicit choices persist and synchronize between tabs; returning to System removes the override. Icon transitions respect reduced motion. Lint, TypeScript, docs and local OpenNext build passed; all 36 desktop/mobile theme, foundation, connected, statistics and origin browser checks passed.

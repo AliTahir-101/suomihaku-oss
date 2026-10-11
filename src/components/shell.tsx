@@ -32,6 +32,7 @@ export function Shell({
             </span>
           </Link>
           <Navigation locale={locale} />
+          <ThemeControl />
         </div>
       </header>
       <div
@@ -62,7 +63,6 @@ export function Shell({
           <p>{copy.footer}</p>
         </div>
         <div className="footer-meta">
-          <ThemeControl />
           <Link href={`/${locale}/about`}>About & source principles</Link>
           <p>Independent project · Not a government service</p>
         </div>

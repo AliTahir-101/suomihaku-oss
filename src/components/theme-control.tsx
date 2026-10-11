@@ -38,27 +38,60 @@ export function ThemeControl() {
     serverReady,
   );
   const theme = useSyncExternalStore(subscribe, snapshot, () => "system");
+  const next =
+    theme === "system" ? "light" : theme === "light" ? "dark" : "system";
+  const label = `Appearance: ${theme}. Switch to ${next}.`;
   return (
-    <label className="theme-control">
-      Appearance
-      <select
-        disabled={!hydrated}
-        value={theme}
-        onChange={(event) => {
-          const value = valid(event.target.value);
-          document.documentElement.dataset.theme = value;
-          try {
-            localStorage.setItem(key, value);
-          } catch {
-            /* Current page still works without storage. */
-          }
-          window.dispatchEvent(new Event("suomihaku-theme"));
-        }}
+    <button
+      type="button"
+      className="theme-toggle"
+      aria-label={label}
+      data-preference={theme}
+      disabled={!hydrated}
+      onClick={() => {
+        document.documentElement.dataset.theme = next;
+        try {
+          if (next === "system") localStorage.removeItem(key);
+          else localStorage.setItem(key, next);
+        } catch {
+          /* Current page still works without storage. */
+        }
+        window.dispatchEvent(new Event("suomihaku-theme"));
+      }}
+    >
+      <svg
+        className="theme-glyph"
+        viewBox="0 0 24 24"
+        width="22"
+        height="22"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        aria-hidden="true"
       >
-        <option value="system">System</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
-    </label>
+        <g className="theme-sun">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" />
+        </g>
+        <path
+          className="theme-moon"
+          d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"
+        />
+      </svg>
+      {theme === "system" && (
+        <span className="theme-auto" aria-hidden="true">
+          A
+        </span>
+      )}
+      <span className="theme-hint" role="tooltip">
+        {theme === "system"
+          ? "Following system"
+          : theme === "light"
+            ? "Light mode"
+            : "Dark mode"}{" "}
+        · Switch to {next}
+      </span>
+    </button>
   );
 }

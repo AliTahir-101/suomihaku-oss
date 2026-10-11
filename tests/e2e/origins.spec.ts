@@ -81,7 +81,7 @@ test("country chart selections preserve the reader's scroll position", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/en/statistics/origins");
   await expect(
-    page.getByRole("combobox", { name: "Appearance", exact: true }),
+    page.getByRole("button", { name: /^Appearance:/ }),
   ).toBeEnabled();
   const country = page
     .getByRole("region", { name: "Top ten origin countries" })

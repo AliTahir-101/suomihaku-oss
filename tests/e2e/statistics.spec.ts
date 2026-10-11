@@ -149,7 +149,7 @@ test("chart details support focus, hover, tap and dismissal without native hover
 }, info) => {
   await page.goto("/en/statistics");
   await expect(
-    page.getByRole("combobox", { name: "Appearance", exact: true }),
+    page.getByRole("button", { name: /^Appearance:/ }),
   ).toBeEnabled();
   await expect(page.locator(".chart-interaction svg title")).toHaveCount(0);
   const age = page.getByRole("region", { name: "Age groups", exact: true });
@@ -184,7 +184,7 @@ test("map and line details stay outside the plot; bars expose details", async ({
 }, info) => {
   await page.goto("/en/statistics");
   await expect(
-    page.getByRole("combobox", { name: "Appearance", exact: true }),
+    page.getByRole("button", { name: /^Appearance:/ }),
   ).toBeEnabled();
   const map = page.getByRole("region", {
     name: "Municipality map",

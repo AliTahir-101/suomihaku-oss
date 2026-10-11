@@ -1,3 +1,4 @@
+import { chooseTheme } from "./theme-helper";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -11,21 +12,21 @@ test("system theme, explicit preference, persistence and dark accessibility", as
   });
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/en");
-  const control = page.getByRole("combobox", { name: "Appearance" });
-  await expect(control).toHaveValue("system");
+  const control = page.getByRole("button", { name: /^Appearance:/ });
+  await expect(control).toHaveAttribute("data-preference", "system");
   const scheme = () =>
     page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
   expect(await scheme()).toBe("dark");
-  await control.selectOption("light");
+  await chooseTheme(page, "light");
   expect(await scheme()).toBe("light");
   await page.reload();
-  await expect(control).toHaveValue("light");
+  await expect(control).toHaveAttribute("data-preference", "light");
   expect(await scheme()).toBe("light");
-  await control.selectOption("dark");
+  await chooseTheme(page, "dark");
   await page.emulateMedia({ colorScheme: "light" });
   for (const path of ["/en", "/en/statistics", "/en/about"]) {
     await page.goto(path);
-    await expect(control).toHaveValue("dark");
+    await expect(control).toHaveAttribute("data-preference", "dark");
     expect(await scheme()).toBe("dark");
     expect(
       (
@@ -46,12 +47,15 @@ test("system theme, explicit preference, persistence and dark accessibility", as
     fullPage: true,
     caret: "initial",
   });
-  await control.selectOption("system");
+  await chooseTheme(page, "system");
   expect(await scheme()).toBe("light");
   await page.emulateMedia({ colorScheme: "dark" });
   expect(await scheme()).toBe("dark");
   await control.focus();
   await expect(control).toBeFocused();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await page.locator(".theme-sun").evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
+  expect(await page.evaluate(() => localStorage.getItem("suomihaku-theme-v1"))).toBeNull();
   expect(errors).toEqual([]);
 });
 
@@ -64,11 +68,9 @@ test("blocked storage does not break appearance controls", async ({ page }) => {
     });
   });
   await page.goto("/en");
-  await page.getByRole("combobox", { name: "Appearance" }).selectOption("dark");
+  await chooseTheme(page, "dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page
-    .getByRole("combobox", { name: "Appearance" })
-    .selectOption("light");
+  await chooseTheme(page, "light");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
@@ -100,19 +102,19 @@ test("appearance synchronizes across tabs and ignores invalid stored values", as
     localStorage.setItem("suomihaku-theme-v1", "invalid"),
   );
   await page.goto("/en");
-  await expect(page.getByRole("combobox", { name: "Appearance" })).toHaveValue(
-    "system",
-  );
+  await expect(
+    page.getByRole("button", { name: /^Appearance:/ }),
+  ).toHaveAttribute("data-preference", "system");
   const other = await context.newPage();
   await other.goto("/en");
-  await page.getByRole("combobox", { name: "Appearance" }).selectOption("dark");
-  await expect(other.getByRole("combobox", { name: "Appearance" })).toHaveValue(
-    "dark",
-  );
+  await chooseTheme(page, "dark");
+  await expect(
+    other.getByRole("button", { name: /^Appearance:/ }),
+  ).toHaveAttribute("data-preference", "dark");
   await other.evaluate(() => localStorage.removeItem("suomihaku-theme-v1"));
-  await expect(page.getByRole("combobox", { name: "Appearance" })).toHaveValue(
-    "system",
-  );
+  await expect(
+    page.getByRole("button", { name: /^Appearance:/ }),
+  ).toHaveAttribute("data-preference", "system");
   await other.close();
 });
 test("a slow tab catches preference changes made before hydration", async ({
@@ -121,7 +123,7 @@ test("a slow tab catches preference changes made before hydration", async ({
 }) => {
   await page.goto("/en");
   await expect(
-    page.getByRole("combobox", { name: "Appearance" }),
+    page.getByRole("button", { name: /^Appearance:/ }),
   ).toBeEnabled();
   const other = await context.newPage();
   let release!: () => void;
@@ -135,18 +137,16 @@ test("a slow tab catches preference changes made before hydration", async ({
   try {
     await other.goto("/en", { waitUntil: "commit" });
     await expect(
-      other.getByRole("combobox", { name: "Appearance" }),
+      other.getByRole("button", { name: /^Appearance:/ }),
     ).toBeDisabled();
-    await page
-      .getByRole("combobox", { name: "Appearance" })
-      .selectOption("dark");
+    await chooseTheme(page, "dark");
     release();
     await expect(
-      other.getByRole("combobox", { name: "Appearance" }),
+      other.getByRole("button", { name: /^Appearance:/ }),
     ).toBeEnabled();
     await expect(
-      other.getByRole("combobox", { name: "Appearance" }),
-    ).toHaveValue("dark");
+      other.getByRole("button", { name: /^Appearance:/ }),
+    ).toHaveAttribute("data-preference", "dark");
   } finally {
     release();
     await other.close();

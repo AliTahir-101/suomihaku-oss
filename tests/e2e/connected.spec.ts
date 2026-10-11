@@ -1,3 +1,4 @@
+import { chooseTheme } from "./theme-helper";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 test("connected explorer links nodes, years and municipality values accessibly", async ({
@@ -131,10 +132,10 @@ test("connected explorer links nodes, years and municipality values accessibly",
     panel.locator(".service-connections article").first(),
   ).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.getByLabel("Appearance").selectOption("light");
+  await chooseTheme(page, "light");
   await expect(canvas).toHaveAttribute("data-graph-theme", "light");
   await expect(graph).toHaveCSS("background-color", "rgb(241, 247, 250)");
-  await page.getByLabel("Appearance").selectOption("dark");
+  await chooseTheme(page, "dark");
   await expect(canvas).toHaveAttribute("data-graph-theme", "dark");
   await expect(graph).toHaveCSS("background-color", "rgb(5, 8, 13)");
   await page.emulateMedia({ reducedMotion: "reduce" });

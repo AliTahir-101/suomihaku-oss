@@ -2013,14 +2013,19 @@ td {
 }
 
 .brand-mark {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  align-self: center;
+  color: var(--ink);
   padding: 0;
   background: transparent;
   border: 0;
   border-radius: 0;
 }
-.brand-mark img { display: block; width: 100%; height: 100%; }
+.brand-network { display: block; width: 100%; height: 100%; --network-edge: #456e6a; }
+:root[data-theme="dark"] .brand-network { --network-edge: #a4ced6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .brand-network { --network-edge: #a4ced6; } }
 
 .theme-toggle { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; margin-left: 10px; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); background: var(--white); cursor: pointer; }
 .theme-toggle:hover { background: var(--soft); }

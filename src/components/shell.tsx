@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandIcon } from "./brand-icon";
 import { ThemeControl } from "./theme-control";
 import type { ReactNode } from "react";
 import { Navigation } from "./navigation";
@@ -23,8 +24,7 @@ export function Shell({
             aria-label="Suomihaku home"
           >
             <span className="brand-mark" aria-hidden="true">
-              {/* Shared vector also serves as the browser icon. */}
-              <img src="/suomihaku-icon.svg" width="40" height="40" alt="" />
+              <BrandIcon />
             </span>
             {copy.brand}
             <span className="brand-dot" aria-hidden="true">

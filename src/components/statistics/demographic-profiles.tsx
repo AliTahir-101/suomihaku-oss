@@ -15,7 +15,9 @@ import {
 const shareText = (v: number | null, digits = 1) =>
   v === null ? "Unavailable" : v.toFixed(digits) + "%";
 const numberText = (v: string | null) =>
-  v === null ? "Unavailable" : Number(v).toLocaleString("en-GB");
+  v === null
+    ? "Unavailable"
+    : Number(v).toLocaleString("en-GB", { maximumFractionDigits: 0 });
 function Profile({
   kind,
   snapshot,
@@ -140,6 +142,12 @@ function Profile({
               })}
             </div>
           </ChartTooltip>
+          {kind === "age" && (
+            <p className="chart-description">
+              This source publishes age-group percentages, not exact counts.
+              Counts cannot be recovered exactly from these rounded shares.
+            </p>
+          )}
           <table>
             <caption>
               {title} · {name} · {year}

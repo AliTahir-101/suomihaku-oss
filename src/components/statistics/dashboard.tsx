@@ -25,7 +25,9 @@ import {
   type PopulationSnapshot,
 } from "@/lib/statistics/dashboard";
 const count = (v: string | null | undefined) =>
-  v == null ? "Unavailable" : Number(v).toLocaleString("en-GB");
+  v == null
+    ? "Unavailable"
+    : Number(v).toLocaleString("en-GB", { maximumFractionDigits: 0 });
 const percent = (v: number | null | undefined) =>
   v == null ? "Unavailable" : (v > 0 ? "+" : "") + v.toFixed(2) + "%";
 export function StatisticsDashboard({
@@ -213,6 +215,22 @@ export function StatisticsDashboard({
                 : "Residents on 31 December. Colour groups show counts, not density."}{" "}
             Select an area or use the municipality list above.
           </p>
+          <p className="map-selection-summary" role="status">
+            <strong>
+              {layer?.label ??
+                (metric === "growth"
+                  ? "Annual population growth"
+                  : "Population count")}
+            </strong>
+            <span>
+              {name} · {year}:{" "}
+              {layer
+                ? shareText(code)
+                : metric === "growth"
+                  ? percent(delta?.percent)
+                  : count(current?.value) + " residents"}
+            </span>
+          </p>
           <MapHover
             describe={(id) => ({
               name: areas.find((a) => a.code === id)?.name ?? id,
@@ -310,6 +328,10 @@ export function StatisticsDashboard({
           aria-label="Selected area statistics"
         >
           <p className="eyebrow">YOUR AREA AT A GLANCE</p>
+          <p className="chart-description">
+            This overview always shows population and growth. The map measure
+            changes the map above.
+          </p>
           <h2>{name}</h2>
           <p className="chart-description">Population on 31 December {year}</p>
           <p className="population-number">{count(current?.value)}</p>

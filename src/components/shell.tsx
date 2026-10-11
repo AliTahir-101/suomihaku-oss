@@ -15,7 +15,7 @@ export function Shell({
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <header className="site-header">
+      <header id="page-top" tabIndex={-1} className="site-header">
         <div className="container header-inner">
           <Link
             href={`/${locale}`}
@@ -63,6 +63,9 @@ export function Shell({
           <p>{copy.footer}</p>
         </div>
         <div className="footer-meta">
+          <a className="back-to-top" href="#page-top">
+            Back to top <span aria-hidden="true">↑</span>
+          </a>
           <Link href={`/${locale}/about`}>About & source principles</Link>
           <p>Independent project · Not a government service</p>
         </div>

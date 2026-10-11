@@ -92,3 +92,14 @@ test("reduced motion preference", async ({ page }) => {
     ),
   ).toBe("auto");
 });
+
+test("footer back-to-top link returns to the header", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/en/statistics");
+  const link = page.getByRole("link", { name: "Back to top" });
+  await link.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  await link.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
+  await expect(page.locator("#page-top")).toBeFocused();
+});

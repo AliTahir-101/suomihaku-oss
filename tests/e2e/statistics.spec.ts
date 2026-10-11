@@ -9,12 +9,10 @@ test("municipality map, exact tables, year filters and accessible themes", async
     page.getByRole("heading", { name: "A place for your next chapter." }),
   ).toBeVisible();
   await expect(page.getByLabel("Municipality", { exact: true })).toBeVisible();
-  const spacing = await page
-    .locator(".named-languages")
-    .evaluate((el) => ({
-      top: el.getBoundingClientRect().top,
-      previousBottom: el.previousElementSibling!.getBoundingClientRect().bottom,
-    }));
+  const spacing = await page.locator(".named-languages").evaluate((el) => ({
+    top: el.getBoundingClientRect().top,
+    previousBottom: el.previousElementSibling!.getBoundingClientRect().bottom,
+  }));
   expect(spacing.top - spacing.previousBottom).toBeGreaterThanOrEqual(24);
 
   await page.getByLabel("Municipality", { exact: true }).selectOption("KU837");
@@ -233,4 +231,27 @@ test("map and line details stay outside the plot; bars expose details", async ({
       .getByRole("region", { name: "Selected country trend" })
       .getByRole("tooltip"),
   ).toContainText("2025");
+});
+
+test("map measures expose different units and age shares disclose count limitation", async ({
+  page,
+}) => {
+  await page.goto("/en/statistics");
+  const measure = page.getByRole("combobox", {
+    name: "Map measure",
+    exact: true,
+  });
+  const summary = page.locator(".map-selection-summary");
+  await expect(summary).toContainText("Annual population growth");
+  await expect(summary).toContainText("%");
+  const before = await page.locator('[data-area="KU091"]').getAttribute("fill");
+  await measure.selectOption("population");
+  await expect(summary).toContainText("Population count");
+  await expect(summary).toContainText("residents");
+  expect(
+    await page.locator('[data-area="KU091"]').getAttribute("fill"),
+  ).not.toBe(before);
+  await expect(
+    page.getByRole("region", { name: "Age groups", exact: true }),
+  ).toContainText("not exact counts");
 });

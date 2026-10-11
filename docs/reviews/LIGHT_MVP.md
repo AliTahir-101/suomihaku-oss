@@ -28,3 +28,8 @@ Handle refinement: shortened the rounded handle and reduced its outer width from
 
 ## Header appearance control
 Replaced the footer selector with a keyboard-accessible header sun/moon button cycling System, Light, Dark. Default follows system; explicit choices persist and synchronize between tabs; returning to System removes the override. Icon transitions respect reduced motion. Lint, TypeScript, docs and local OpenNext build passed; all 36 desktop/mobile theme, foundation, connected, statistics and origin browser checks passed.
+
+## Statistics clarity and page navigation
+Map count and growth remain separate measures: they change map colours, legend and tooltip; the area overview deliberately contains both. A visible selected-measure summary now exposes the selected area/year/value. Verified official table 11ra metadata: age bands supply rounded percentage indicators only, whereas language indicators supply counts. The page explains this limitation; it does not fabricate exact age counts from rounded shares. Person counts display without decimal places. A footer Back to top anchor returns keyboard focus to the header, works without JavaScript, and uses the existing reduced-motion rule.
+
+Validation for statistics/navigation: lint and TypeScript passed, local OpenNext build passed, and all 20 desktop/mobile foundation/statistics checks passed, including different map units and colours, age count disclosure, and back-to-top focus/scroll behavior.

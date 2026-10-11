@@ -2038,3 +2038,7 @@ td {
 .theme-hint { display: none; position: absolute; top: calc(100% + 8px); right: 0; padding: 9px 12px; width: max-content; max-width: 230px; font-size: 12px; line-height: 1.5; background: var(--ink); color: var(--paper); border-radius: 8px; z-index: 60; pointer-events: none; }
 .theme-toggle:hover .theme-hint, .theme-toggle:focus-visible .theme-hint { display: block; }
 @media (prefers-reduced-motion: reduce) { .theme-sun, .theme-moon { transition: none; } }
+
+.back-to-top { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 8px 15px; border: 1px solid var(--line); border-radius: 24px; background: var(--white); text-decoration: none; }
+.back-to-top:hover { background: var(--soft); }
+.map-selection-summary { display: grid; gap: 5px; padding: 12px 15px; border-radius: 10px; background: var(--soft); margin-block: 16px; }

@@ -139,7 +139,8 @@ main:focus {
   padding-left: 19px;
   gap: 2px;
 }
-.languages a {
+.languages a,
+.languages > .unavailable-language {
   font-size: 11px;
   letter-spacing: 0.6px;
   display: grid;
@@ -2001,4 +2002,42 @@ td {
 .network-comparison-table th,
 .network-comparison-table td {
   padding: 6px;
+}
+
+/* Consistent separation for stacked statistics sections, including empty states. */
+.statistics-dashboard > .statistics-card + .statistics-card,
+.statistics-dashboard > .demographic-grid + .statistics-card,
+.statistics-grid + .statistics-card,
+.named-languages {
+  margin-top: 28px;
+}
+.unavailable-language {
+  position: relative;
+  cursor: not-allowed;
+  opacity: 0.7;
+  font-size: 12px;
+}
+.unavailable-language [role="tooltip"] {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 50;
+  min-width: 135px;
+  padding: 9px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.unavailable-language:hover [role="tooltip"],
+.unavailable-language:focus [role="tooltip"] {
+  display: block;
+}
+
+.brand-mark:has(svg) {
+  padding: 0;
+  overflow: hidden;
+}
+.brand-mark svg {
+  display: block;
 }

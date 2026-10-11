@@ -3,6 +3,7 @@ import { withDatabase } from "@/lib/db";
 import { authFor } from "@/lib/auth";
 import {
   boundedBody,
+  canRequestAdminSignIn,
   normalizeEmail,
   requestOrigin,
   requireSameOrigin,
@@ -24,6 +25,11 @@ async function handle(request: NextRequest) {
         const email = normalizeEmail(
           new URLSearchParams(body).get("email") ?? "",
         );
+        if (!canRequestAdminSignIn(email))
+          return Response.json(
+            { error: "Sign-in is unavailable for this account." },
+            { status: 403, headers: { "Cache-Control": "no-store" } },
+          );
         // Cloudflare supplies this header in deployed requests; never trust forwarded-for.
         const client =
           process.env.APP_ENV === "local"

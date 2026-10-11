@@ -23,7 +23,33 @@ export function Shell({
             aria-label="Suomihaku home"
           >
             <span className="brand-mark" aria-hidden="true">
-              s.
+              <svg viewBox="0 0 34 36" width="34" height="36" focusable="false">
+                <text
+                  x="7"
+                  y="28"
+                  fill="currentColor"
+                  fontFamily="Georgia, serif"
+                  fontSize="32"
+                  fontWeight="700"
+                >
+                  s
+                </text>
+                <circle
+                  cx="16"
+                  cy="23"
+                  r="3.3"
+                  fill="#142e3d"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                />
+                <path
+                  d="M18.5 25.5L22 29"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+                <circle cx="27" cy="28" r="1.5" fill="currentColor" />
+              </svg>
             </span>
             {copy.brand}
             <span className="brand-dot" aria-hidden="true">
@@ -33,7 +59,11 @@ export function Shell({
           <Navigation locale={locale} />
         </div>
       </header>
-      <div className="preview-bar" role="region" aria-label="Development preview">
+      <div
+        className="preview-bar"
+        role="region"
+        aria-label="Development preview"
+      >
         <span className="status-dot" aria-hidden="true" />
         <span>{copy.preview}</span>
         <span className="preview-detail">
@@ -58,9 +88,6 @@ export function Shell({
         </div>
         <div className="footer-meta">
           <ThemeControl />
-          <p>
-            <Link href={`/${locale}/signin`}>Business sign-in</Link>
-          </p>
           <Link href={`/${locale}/about`}>About & source principles</Link>
           <p>Independent project · Not a government service</p>
         </div>

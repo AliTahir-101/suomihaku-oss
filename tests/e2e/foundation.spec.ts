@@ -13,7 +13,6 @@ test("public navigation, accessibility and honest preview", async ({
   for (const [path, heading] of [
     ["/en", "Life in Finland."],
     ["/en/statistics", "A place for your next chapter."],
-    ["/en/businesses", "Good things, close to home."],
   ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
@@ -62,10 +61,17 @@ test("keyboard skip link, locale fallback, not found and headers", async ({
   ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("#main")).toBeFocused();
-  await page.getByRole("link", { name: "Suomi — English preview" }).click();
-  await expect(page).toHaveURL(/\/fi$/);
-  await expect(page.getByText(/This language is being prepared/)).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  const finnish = page.getByLabel("Suomi — Not yet available", { exact: true });
+  await finnish.focus();
+  await expect(finnish.getByRole("tooltip")).toHaveText("Not yet available");
+  await expect(
+    page.getByRole("link", { name: "Businesses", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Business sign-in", exact: true }),
+  ).toHaveCount(0);
+  expect((await request.get("/en/businesses")).status()).toBe(404);
+  expect((await request.get("/fi")).status()).toBe(404);
   const missing = await request.get("/en/does-not-exist");
   expect(missing.status()).toBe(404);
   const health = await request.get("/api/health");

@@ -13,6 +13,6 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  if (!isLocale(locale)) notFound();
+  if (!isLocale(locale) || locale !== "en") notFound();
   return <Shell locale={locale}>{children}</Shell>;
 }

@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
 // Next development compiles auth pages on first navigation in clean CI.
 test.setTimeout(60000);
+test.describe.configure({ mode: "serial" });
 async function login(page: Page, email: string) {
   await page.goto("/en/signin");
   await page.getByLabel("Email address").fill(email);
@@ -29,25 +30,20 @@ async function login(page: Page, email: string) {
   await expect(page).toHaveURL(/\/en\/dashboard$/);
   return link!;
 }
-test("verified business sign-in, scanner protection, logout and token reuse", async ({
+test("verified admin sign-in, scanner protection, logout and token reuse", async ({
   page,
   context,
 }) => {
   await page.goto("/en/dashboard");
   await expect(page).toHaveURL(/signin$/);
-  const email = `business-${randomUUID()}@example.test`;
+  const email = "admin@example.test";
   const link = await login(page, email);
   await expect(
     page.getByRole("heading", { name: "Your workspace." }),
   ).toBeVisible({ timeout: 20000 });
   await expect(
     page.getByRole("link", { name: "Open admin dashboard" }),
-  ).toHaveCount(0);
-  const denied = await page.request.post("/api/admin/jobs", {
-    headers: { Origin: new URL(page.url()).origin },
-    data: { action: "run" },
-  });
-  expect(denied.status()).toBe(403);
+  ).toHaveCount(1);
   const cookies = await context.cookies();
   const session = cookies.find(
     (cookie) => cookie.name === "authjs.session-token",
@@ -151,4 +147,25 @@ test("verified admin can inspect jobs and queue one active run", async ({
         .analyze()
     ).violations,
   ).toEqual([]);
+});
+
+test("non-admin cannot request a magic link", async ({ page }) => {
+  const email = `blocked-${randomUUID()}@example.test`;
+  await page.goto("/en/signin");
+  await page.getByLabel("Email address").fill(email);
+  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(page.getByRole("status")).toContainText("could not send");
+  const response = await page.request.get("/api/dev/mail");
+  const data = await response.json();
+  expect(
+    data.messages.some((m: { recipient: string }) => m.recipient === email),
+  ).toBe(false);
+  expect(
+    (
+      await page.request.post("/api/admin/jobs", {
+        headers: { Origin: new URL(page.url()).origin },
+        data: { action: "run" },
+      })
+    ).status(),
+  ).toBe(403);
 });

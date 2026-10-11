@@ -7,14 +7,13 @@ export default async function Dashboard() {
   if (!user) redirect("/en/signin");
   return (
     <section className="container secondary-page">
-      <p className="eyebrow">BUSINESS ACCOUNT</p>
+      <p className="eyebrow">ADMIN ACCOUNT</p>
       <h1>Your workspace.</h1>
       <p>Signed in as {user.email}</p>
       <div className="coming-panel">
-        <h2>Your business starts here.</h2>
+        <h2>Administration workspace.</h2>
         <p>
-          Your account is ready. Business profiles, listings and subscriptions
-          will follow in a reviewed release. No payment is active.
+          Manage published data and background imports in the admin dashboard.
         </p>
       </div>
       {user.admin && (

@@ -23,13 +23,7 @@ test("system theme, explicit preference, persistence and dark accessibility", as
   expect(await scheme()).toBe("light");
   await control.selectOption("dark");
   await page.emulateMedia({ colorScheme: "light" });
-  for (const path of [
-    "/en",
-    "/en/statistics",
-    "/en/businesses",
-    "/en/about",
-    "/fi",
-  ]) {
+  for (const path of ["/en", "/en/statistics", "/en/about"]) {
     await page.goto(path);
     await expect(control).toHaveValue("dark");
     expect(await scheme()).toBe("dark");

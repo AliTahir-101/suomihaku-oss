@@ -52,7 +52,10 @@ export function requireSameOrigin(request: Request) {
   if (request.headers.get("origin") !== origin)
     throw new Error("Invalid origin");
 }
-export async function boundedBody(request: Pick<Request, "body">, limit = 4096) {
+export async function boundedBody(
+  request: Pick<Request, "body">,
+  limit = 4096,
+) {
   if (!request.body) return "";
   const reader = request.body.getReader();
   const decoder = new TextDecoder();
@@ -72,5 +75,20 @@ export async function boundedBody(request: Pick<Request, "body">, limit = 4096) 
     return text + decoder.decode();
   } finally {
     reader.releaseLock();
+  }
+}
+
+export function canRequestAdminSignIn(
+  email: string,
+  list = process.env.ADMIN_EMAILS ?? "",
+) {
+  try {
+    return list
+      .split(",")
+      .map((v) => v.trim().toLowerCase())
+      .filter(Boolean)
+      .includes(normalizeEmail(email));
+  } catch {
+    return false;
   }
 }

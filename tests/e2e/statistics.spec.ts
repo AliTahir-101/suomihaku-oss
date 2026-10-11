@@ -9,6 +9,14 @@ test("municipality map, exact tables, year filters and accessible themes", async
     page.getByRole("heading", { name: "A place for your next chapter." }),
   ).toBeVisible();
   await expect(page.getByLabel("Municipality", { exact: true })).toBeVisible();
+  const spacing = await page
+    .locator(".named-languages")
+    .evaluate((el) => ({
+      top: el.getBoundingClientRect().top,
+      previousBottom: el.previousElementSibling!.getBoundingClientRect().bottom,
+    }));
+  expect(spacing.top - spacing.previousBottom).toBeGreaterThanOrEqual(24);
+
   await page.getByLabel("Municipality", { exact: true }).selectOption("KU837");
   const area = page.getByRole("region", { name: "Selected area statistics" });
   await expect(

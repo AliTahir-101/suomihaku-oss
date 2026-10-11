@@ -1,3 +1,4 @@
+import { canRequestAdminSignIn } from "../../src/lib/auth-policy";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -39,4 +40,21 @@ void test("request bodies have an enforced byte ceiling", async () => {
       }),
     ),
   );
+});
+
+void test("MVP sign-in is deny-by-default and exact admin allowlist only", () => {
+  assert.equal(
+    canRequestAdminSignIn("ADMIN@example.test", " admin@example.test "),
+    true,
+  );
+  assert.equal(
+    canRequestAdminSignIn("other@example.test", "admin@example.test"),
+    false,
+  );
+  assert.equal(canRequestAdminSignIn("admin@example.test", ""), false);
+  assert.equal(
+    canRequestAdminSignIn("admin+alias@example.test", "admin@example.test"),
+    false,
+  );
+  assert.equal(canRequestAdminSignIn("invalid", "invalid"), false);
 });

@@ -7,6 +7,9 @@ PRs #6 and #7 are merged. PR #8 includes origin dashboards and the national PTV 
 
 PR #9 adds the owner-requested Obsidian-style [Connected Finland network](CONNECTED_FINLAND.md), with actual municipality/region/source relationships and selected-area charts/service details. The owner approved its merge on 11 October 2026, subject to the slower zoom adjustment, exact-head CI and the prerequisite PR #8 verification/merge. It remains unmerged until those gates pass. Its [review report](reviews/CONNECTED_FINLAND.md) distinguishes superseded tree checks from the new renderer. No production deployment or hosted capacity claim is made.
 
+## Light MVP review
+The separate `codex/light-mvp-access` branch hides business navigation/routes, restricts sign-in to the configured admin allowlist, disables FI/SV with accessible availability hints, fixes stacked statistics spacing and adds an S/lens logo. See [launch scope and data-bootstrap plan](LIGHT_MVP_LAUNCH.md), [logo legal-risk review](LOGO_REVIEW.md), and [validation](reviews/LIGHT_MVP.md). These changes need owner review; no production transfer or deployment has occurred.
+
 ## Merged foundations
 PRs #1, #2, #3, #4 and #5 are merged (the stacked identity/importer changes reached main through PR #2). The app has the website shell, light/dark themes, business magic-link sign-in, verified admin access, durable local job controls, the national StatFin importer and branded Enginemailer templates. The owner confirmed one authorized test email arrived and sign-in worked. Local email still defaults to capture mode.
 

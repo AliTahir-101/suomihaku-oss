@@ -4,7 +4,11 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import type { PrismaClient } from "@prisma/client";
 import { cookies } from "next/headers";
 import { withDatabase } from "./db";
-import { normalizeEmail, isAdminEmail } from "./auth-policy";
+import {
+  normalizeEmail,
+  isAdminEmail,
+  canRequestAdminSignIn,
+} from "./auth-policy";
 import { sendMagicLink } from "./email";
 
 export function authFor(db: PrismaClient, origin: string) {
@@ -47,6 +51,9 @@ export function authFor(db: PrismaClient, origin: string) {
       },
     ],
     callbacks: {
+      signIn({ user }) {
+        return !!user.email && canRequestAdminSignIn(user.email);
+      },
       redirect({ url }) {
         const target = new URL(url, origin);
         return target.origin === origin &&
@@ -87,7 +94,8 @@ export async function currentIdentity() {
     if (
       !session ||
       session.expires <= new Date() ||
-      !session.user.emailVerified
+      !session.user.emailVerified ||
+      !isAdminEmail(session.user.email, session.user.emailVerified)
     )
       return null;
     return {

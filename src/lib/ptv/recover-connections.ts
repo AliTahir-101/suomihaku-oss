@@ -197,9 +197,6 @@ export async function recoverConnectionBatch(
       groups: (build.syncState as State).connectionRepair?.groups,
     };
   } finally {
-    await db.providerLease.updateMany({
-      where: { key: "ptv", token },
-      data: { token: null, expiresAt: new Date() },
-    });
+    await db.$executeRaw`UPDATE "ProviderLease" SET token=NULL,"expiresAt"=NOW() WHERE key='ptv' AND token=${token}`;
   }
 }

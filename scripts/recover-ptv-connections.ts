@@ -16,15 +16,41 @@ try {
     saved.status === "staging" &&
     (saved.syncState as { connectionRepair?: { completed?: boolean } })
       .connectionRepair?.completed === true;
+  let transientFailures = 0;
   for (let tick = 0; tick < 2000; tick++) {
-    const result = reconciliating
-      ? await importNationalPtv(db, { mode: "live" })
-      : await recoverConnectionBatch(db, id);
-    console.log(JSON.stringify(result));
-    if (!result.pending) {
-      if (reconciliating) process.exitCode = 0;
-      if (reconciliating) break;
-      reconciliating = true;
+    try {
+      const result = reconciliating
+        ? await importNationalPtv(db, { mode: "live" })
+        : await recoverConnectionBatch(db, id);
+      transientFailures = 0;
+      console.log(JSON.stringify(result));
+      if (!result.pending) {
+        if (reconciliating) process.exitCode = 0;
+        if (reconciliating) break;
+        reconciliating = true;
+      }
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "";
+      if (
+        ![
+          "PTV_BUSY",
+          "PTV_NETWORK",
+          "PTV_RUN_BUDGET",
+          "PTV_BYTE_BUDGET",
+          "PTV_DEFERRED",
+          "PTV_RETRY_EXHAUSTED",
+        ].includes(code) ||
+        ++transientFailures > 10
+      )
+        throw error;
+      console.log(
+        JSON.stringify({
+          pending: true,
+          retry: transientFailures,
+          error: code,
+        }),
+      );
+      await new Promise((resolve) => setTimeout(resolve, 30000));
     }
     if (tick === 1999) throw Error("PTV_REPAIR_BUDGET");
   }

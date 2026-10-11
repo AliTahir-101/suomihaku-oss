@@ -1,3 +1,4 @@
+import { readPublishedSnapshot } from "./read-snapshot";
 import "server-only";
 import type { PrismaClient } from "@prisma/client";
 import { datasetKey, type SourceMode } from "./catalogue";
@@ -9,23 +10,7 @@ export async function readDemographics(
   kind: DemographicKind,
 ): Promise<DemographicSnapshot | null> {
   const max = 309 * 20 * measureCodes(kind).length;
-  const dataset = await db.statisticDataset.findUnique({
-    where: { key: datasetKey(mode, kind) },
-    include: {
-      currentVersion: {
-        include: {
-          observations: {
-            orderBy: [
-              { areaCode: "asc" },
-              { measureCode: "asc" },
-              { period: "asc" },
-            ],
-            take: max + 1,
-          },
-        },
-      },
-    },
-  });
+  const dataset = await readPublishedSnapshot(db, datasetKey(mode, kind), max);
   const v = dataset?.currentVersion;
   if (!v) return null;
   if (v.observations.length > max)

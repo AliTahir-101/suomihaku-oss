@@ -1,3 +1,4 @@
+import { verifyReadBudgets } from "../tests/integration/read-budgets";
 import { verifyOrigins } from "../tests/integration/origins";
 import { verifyNationalPtv } from "../tests/integration/national-ptv";
 import { verifyDirectoryLanguages } from "../tests/integration/directory-languages";
@@ -38,8 +39,14 @@ try {
     0,
     "committed migrations apply to an empty database",
   );
+  const readQueries: string[] = [];
+  let captureReadQueries = false;
   const db = new PrismaClient({
+    log: [{ level: "query", emit: "event" }],
     adapter: new PrismaPg({ connectionString: url.href, max: 2 }),
+  });
+  db.$on("query", (event) => {
+    if (captureReadQueries) readQueries.push(event.query);
   });
   try {
     assert.equal(
@@ -79,6 +86,9 @@ try {
     await verifyDirectoryLanguages(db);
     await verifyNationalPtv(db);
     await verifyOrigins(db);
+    captureReadQueries = true;
+    await verifyReadBudgets(db, readQueries);
+    captureReadQueries = false;
   } finally {
     await db.$disconnect();
   }

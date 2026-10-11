@@ -1,3 +1,4 @@
+import { readAdminStatistics } from "../src/lib/statistics/admin-summary";
 import assert from "node:assert/strict";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -86,15 +87,45 @@ try {
       assert.ok(
         result.services.some((s) => s.contentId === connection.serviceId),
       );
+    assert.ok(result.connections.length <= 100);
+    assert.ok(result.channels.length <= 100);
+    assert.ok(result.organizations.length <= 20);
+    for (const service of result.services)
+      assert.ok(
+        result.connections.filter((c) => c.serviceId === service.contentId)
+          .length <= 5,
+      );
+    const responseBytes = Buffer.byteLength(JSON.stringify(result));
+    assert.ok(
+      responseBytes <= 5 * 1024 * 1024,
+      "Directory read exceeds 5 MiB review budget",
+    );
     samples.push({
       label,
       matches: result.count,
       returned: result.services.length,
+      responseBytes,
       channels: result.channels.length,
       organisations: result.organizations.length,
       milliseconds: Math.round(performance.now() - start),
     });
   }
+  const adminStart = performance.now();
+  const adminPreview = await readAdminStatistics(db);
+  const adminBytes = Buffer.byteLength(JSON.stringify(adminPreview));
+  assert.ok(
+    adminBytes <= 256 * 1024,
+    "Admin preview exceeds 256 KiB review budget",
+  );
+  const adminSummary = {
+    rows: adminPreview.reduce(
+      (sum, d) => sum + (d.currentVersion?.observations.length ?? 0),
+      0,
+    ),
+    bytes: adminBytes,
+    milliseconds: Math.round(performance.now() - adminStart),
+  };
+  assert.ok(adminSummary.rows <= 240);
   const storage =
     await db.$queryRaw`SELECT pg_size_pretty(pg_database_size(current_database())) AS database, pg_size_pretty(pg_total_relation_size('"PtvEntity"')) AS ptv, pg_size_pretty(pg_total_relation_size('"StatisticObservation"')) AS statistics`;
   console.log(
@@ -111,6 +142,7 @@ try {
         missing,
         missingTitles,
         samples,
+        adminSummary,
         storage,
       },
       (_, value) => (typeof value === "bigint" ? Number(value) : value),

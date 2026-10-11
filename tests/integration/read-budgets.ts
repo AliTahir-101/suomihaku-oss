@@ -1,0 +1,104 @@
+import { readServiceConnections } from "../../src/lib/ptv/read-connections";
+import assert from "node:assert/strict";
+import type { PrismaClient } from "@prisma/client";
+import { readAdminStatistics } from "../../src/lib/statistics/admin-summary";
+import { readPublishedSnapshot } from "../../src/lib/statistics/read-snapshot";
+import { datasetKey } from "../../src/lib/statistics/catalogue";
+export async function verifyReadBudgets(db: PrismaClient, queries: string[]) {
+  const admin = await readAdminStatistics(db);
+  assert.ok(admin.length > 1, "Exercise multiple published parent versions");
+  assert.ok(
+    admin.reduce(
+      (sum, d) => sum + (d.currentVersion?.observations.length ?? 0),
+      0,
+    ) <= 240,
+  );
+  const language = await readPublishedSnapshot(
+    db,
+    datasetKey("fixture", "languages"),
+    105060,
+  );
+  assert.ok(
+    language && language.currentVersion.observations.length > 24,
+    "Use a real large fixture, not only a tiny parent relation",
+  );
+  await assert.rejects(
+    readPublishedSnapshot(db, datasetKey("fixture", "languages"), 24),
+    /exceeds reviewed limit/,
+  );
+  const oneArea = await readPublishedSnapshot(
+    db,
+    datasetKey("fixture", "municipalities"),
+    200,
+    "KU091",
+  );
+  assert.ok(
+    oneArea &&
+      oneArea.currentVersion.observations.every((r) => r.areaCode === "KU091"),
+  );
+  const reads = queries.filter((sql) =>
+    sql.includes('FROM "public"."StatisticObservation"'),
+  );
+  assert.ok(reads.length >= 4);
+  assert.ok(
+    reads.every((sql) => /\bLIMIT\s+\$\d+/i.test(sql)),
+    "Every observation read must enforce its bound in SQL, not after transfer",
+  );
+  assert.ok(reads.every((sql) => !sql.includes('"metadata"')));
+  assert.ok(reads.length <= 13, "Bound the number of summary/version queries");
+  const catalogue = await db.ptvCatalogue.findUniqueOrThrow({
+    where: { key: "finland-v1-fixture" },
+  });
+  assert.ok(catalogue.currentBuildId);
+  const buildId = catalogue.currentBuildId;
+  const services = await db.ptvEntity.findMany({
+    where: { buildId, entity: "service" },
+    take: 2,
+  });
+  assert.equal(services.length, 2);
+  await db.ptvEntity.createMany({
+    data: services.flatMap((service, index) =>
+      Array.from({ length: index === 0 ? 40 : 2 }, (_, i) => ({
+        buildId,
+        entity: "connection",
+        contentId: "budget-" + index + "-" + String(i).padStart(3, "0"),
+        serviceId: service.contentId,
+        channelId: "synthetic-channel",
+        name: "Read budget fixture",
+        searchText: "",
+        areaType: "WholeCountry",
+        municipalities: [],
+        regions: [],
+        counties: [],
+        payload: {},
+      })),
+    ),
+  });
+  const expansion = await readServiceConnections(
+    db,
+    buildId,
+    services.map((s) => s.contentId),
+  );
+  assert.equal(expansion.truncated, true);
+  assert.ok(expansion.connections.length <= 10);
+  assert.equal(
+    expansion.connections.filter((c) => c.serviceId === services[0].contentId)
+      .length,
+    5,
+  );
+  assert.ok(
+    expansion.connections.some((c) => c.serviceId === services[1].contentId),
+    "A high-degree service must not crowd out another card",
+  );
+  await assert.rejects(
+    readServiceConnections(
+      db,
+      buildId,
+      Array.from({ length: 21 }, (_, i) => String(i)),
+    ),
+    /read budget/,
+  );
+  console.log(
+    "PASS database-enforced read limits, large fixture overflow, selected-area isolation and admin row budget",
+  );
+}

@@ -4,9 +4,10 @@ import { useTranslation, useLocale } from "@/components/language-provider";
 import { SearchableSelect } from "@/components/searchable-select";
 
 import { ChartTooltip } from "./chart-tooltip";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
-  namedLanguages,
+  snapshotLanguages,
+  rankedLanguages,
   languageCell,
   languageShare,
   type LanguageSnapshot,
@@ -37,7 +38,14 @@ export function NamedLanguages({
         ? tr("Unavailable")
         : Number(v).toLocaleString(uiLocale, { maximumFractionDigits: 0 });
   };
-  const [selected, setSelected] = useState("fi");
+  const availableLanguages = useMemo(
+    () => snapshotLanguages(snapshot),
+    [snapshot],
+  );
+  const [choice, setSelected] = useState("fi");
+  const selected = availableLanguages.some((l) => l.code === choice)
+    ? choice
+    : (availableLanguages[0]?.code ?? "fi");
   if (!snapshot)
     return (
       <section className="statistics-card">
@@ -58,12 +66,12 @@ export function NamedLanguages({
       ),
     ),
   );
-  const sortedLanguages = [...namedLanguages].sort((a, b) => {
-    const left = languageShare(snapshot, area, year, a.code);
-    const right = languageShare(snapshot, area, year, b.code);
-    return (right ?? -1) - (left ?? -1) || a.label.localeCompare(b.label, "en");
-  });
-  const label = tr(namedLanguages.find((l) => l.code === selected)!.label);
+  const sortedLanguages = snapshot.completeClassification
+    ? rankedLanguages(snapshot, area, year, availableLanguages).slice(0, 15)
+    : [];
+  const label = tr(
+    availableLanguages.find((l) => l.code === selected)?.label ?? selected,
+  );
   return (
     <section
       className="statistics-card named-languages"
@@ -74,7 +82,7 @@ export function NamedLanguages({
       <p>
         {name} · {year}{" "}
         {tr(
-          ". Fifteen named mother tongues, including Urdu, Hindi and English.",
+          "Explore language history and the most common registered mother tongues.",
         )}
       </p>
       <p className="fixture-notice">
@@ -86,14 +94,14 @@ export function NamedLanguages({
       </p>
       <div className="statistics-grid">
         <div>
-          <label>
+          <label className="language-history-control">
             {tr("Language history")}
             <SearchableSelect
               aria-label={tr("Language history")}
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
             >
-              {namedLanguages.map((l) => (
+              {availableLanguages.map((l) => (
                 <option key={l.code} value={l.code}>
                   {tr(l.label)}
                 </option>
@@ -185,7 +193,7 @@ export function NamedLanguages({
           </p>
           <p>
             {tr(
-              "Counts below 10 are confidential in this table. “Withheld” is not zero. The selected language list is not exhaustive; no remaining-language count is inferred.",
+              "Small counts may be withheld. Withheld is not zero; these values cannot be ranked. All published named languages are searchable.",
             )}
           </p>
         </div>
@@ -198,7 +206,7 @@ export function NamedLanguages({
           <table>
             <caption>
               {tr("Registered mother tongues ·")} {name} · {year}{" "}
-              {tr("· Highest share first")}
+              {tr("· Top 15 named languages by share")}
             </caption>
             <thead>
               <tr>

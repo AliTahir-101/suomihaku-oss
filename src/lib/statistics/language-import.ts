@@ -35,7 +35,7 @@ export async function languageFixture(query?: unknown) {
   if (!year || !fixtures[year]) throw Error("PERIOD_POLICY");
   return fixtures[year];
 }
-export function languagePlan(input: unknown) {
+export function languagePlan(input: unknown, all = false) {
   const variables = object(input).variables;
   if (!Array.isArray(variables) || variables.length !== 5)
     throw Error("SCHEMA_CHANGED");
@@ -56,9 +56,13 @@ export function languagePlan(input: unknown) {
     )
   )
     throw Error("PERIOD_POLICY");
+  const published = values(language);
+  if (published.length > 250 || new Set(published).size !== published.length)
+    throw Error("SCHEMA_CHANGED");
+  const selected = all ? published : languageCodes;
   const expected: Record<string, string[]> = {
     [area]: municipalityCodes,
-    [language]: languageCodes,
+    [language]: selected,
     [sex]: ["SSS"],
     [measure]: ["vaerak-vaesto"],
   };
@@ -76,13 +80,17 @@ export function languagePlan(input: unknown) {
     }),
   };
 }
-export function decodeLanguages(input: unknown, year: string) {
+export function decodeLanguages(
+  input: unknown,
+  year: string,
+  selected: string[] = languageCodes,
+) {
   const root = object(input),
     ids = strings(root.id),
     sizes = root.size;
   const expected: Record<string, string[]> = {
     [area]: municipalityCodes,
-    [language]: languageCodes,
+    [language]: selected,
     [sex]: ["SSS"],
     [measure]: ["vaerak-vaesto"],
     [time]: [year],
@@ -114,7 +122,11 @@ export function decodeLanguages(input: unknown, year: string) {
   if (unit.base !== "number" || unit.decimals !== 0)
     throw Error("UNIT_CHANGED");
   const count = members.reduce((n, v) => n * v.length, 1);
-  if (count !== 5253) throw Error("CELL_COUNT");
+  if (
+    selected.length > 250 ||
+    count !== municipalityCodes.length * selected.length
+  )
+    throw Error("CELL_COUNT");
   const values = root.value;
   if (!Array.isArray(values) || values.length !== count)
     throw Error("CELL_COUNT");
@@ -172,13 +184,18 @@ export function decodeLanguages(input: unknown, year: string) {
 }
 export async function prepareLanguages(
   read: (query?: unknown) => Promise<unknown>,
+  all = false,
 ) {
   const meta = await read(),
-    spec = languagePlan(meta);
+    spec = languagePlan(meta, all);
   const rows: Array<ReturnType<typeof decodeLanguages>["rows"][number]> = [];
   let updated: Date | undefined, note: unknown;
   for (const year of spec.years) {
-    const page = decodeLanguages(await read(spec.query(year)), year);
+    const page = decodeLanguages(
+      await read(spec.query(year)),
+      year,
+      spec.expected[language],
+    );
     if (
       updated &&
       (updated.getTime() !== page.updated.getTime() ||
@@ -197,7 +214,8 @@ export async function prepareLanguages(
     updated: updated!,
     semantic: {
       table: "11rm",
-      definitionVersion: 1,
+      definitionVersion: all ? 2 : 1,
+      completeClassification: all,
       metadata: meta,
       note,
       language: "en",

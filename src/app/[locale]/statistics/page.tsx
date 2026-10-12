@@ -1,3 +1,4 @@
+import { municipalityCodes } from "@/lib/statistics/catalogue";
 import { Suspense } from "react";
 import { SectionLoading } from "@/components/section-loading";
 import { serverLocale } from "@/lib/i18n-server";
@@ -28,12 +29,18 @@ export default async function Page({
   const tr = await getTranslator();
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const plain = (await searchParams).plain === "1";
+  const query = await searchParams;
+  const area =
+    typeof query.municipality === "string" &&
+    municipalityCodes.includes(query.municipality)
+      ? query.municipality
+      : "KU091";
+  const plain = query.plain === "1";
   const content = plain ? (
-    await StatisticsContent()
+    await StatisticsContent({ area })
   ) : (
     <Suspense fallback={<SectionLoading kind="statistics" />}>
-      <StatisticsContent />
+      <StatisticsContent area={area} />
     </Suspense>
   );
   return (
@@ -75,23 +82,26 @@ export default async function Page({
   );
 }
 
-async function StatisticsContent() {
+async function StatisticsContent({ area }: { area: string }) {
   const tr = await getTranslator();
   let snapshot: PopulationSnapshot | null = null,
     unavailable = false;
   let age: DemographicSnapshot | null = null,
     language: DemographicSnapshot | null = null;
-  let languages: LanguageSnapshot | null = null;
+  let languages: LanguageSnapshot | null = null,
+    detailedLanguages: LanguageSnapshot | null = null;
   try {
-    [snapshot, age, language, languages] = await withDatabase((db) => {
-      const mode = readEnvironment(process.env).sourceMode;
-      return Promise.all([
-        readMunicipalities(db, mode),
-        readDemographics(db, mode, "age"),
-        readDemographics(db, mode, "language"),
-        readLanguages(db, mode),
-      ]);
-    });
+    [snapshot, age, language, languages, detailedLanguages] =
+      await withDatabase((db) => {
+        const mode = readEnvironment(process.env).sourceMode;
+        return Promise.all([
+          readMunicipalities(db, mode),
+          readDemographics(db, mode, "age"),
+          readDemographics(db, mode, "language"),
+          readLanguages(db, mode),
+          readLanguages(db, mode, area),
+        ]);
+      });
   } catch {
     unavailable = true;
   }
@@ -101,6 +111,7 @@ async function StatisticsContent() {
       age={age}
       language={language}
       languages={languages}
+      initialDetailedLanguages={detailedLanguages}
     />
   ) : (
     <div className="coming-panel">

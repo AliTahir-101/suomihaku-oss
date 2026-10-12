@@ -52,3 +52,54 @@ void test("a revision across language year slices cannot publish", async () => {
     /REVISION_INVALID/,
   );
 });
+
+import {
+  rankedLanguages,
+  type LanguageSnapshot,
+} from "../../src/lib/statistics/languages";
+import { languagePlan } from "../../src/lib/statistics/language-import";
+import metadata from "../fixtures/statfin/languages/metadata.json";
+void test("complete capture plans every published category, never a preferred-language list", () => {
+  const plan = languagePlan(metadata, true);
+  const source = metadata.variables.find(
+    (v) => v.code === "kieli_15_20180102",
+  )!;
+  assert.deepEqual(plan.expected.kieli_15_20180102, source.values);
+  assert.ok(source.values.length > 100);
+});
+void test("top languages use actual unrounded counts, exclude aggregates and suppression, and do not force Urdu/Hindi", () => {
+  const snapshot = {
+    versionId: "test",
+    sourceMode: "fixture",
+    sourceUpdatedAt: "2026-01-01",
+    retrievedAt: "2026-01-01",
+    lastCheckedAt: null,
+    years: ["2025"],
+    cells: {
+      KU091: {
+        SSS: [["10000", "observed"]],
+        "02": [["9000", "observed"]],
+        ...Object.fromEntries(
+          Array.from({ length: 16 }, (_, i) => [
+            "a" + String.fromCharCode(97 + i),
+            [[String(100 + i), "observed"]],
+          ]),
+        ),
+        ur: [["10", "observed"]],
+        hi: [[null, "suppressed"]],
+        fi: [["5000", "observed"]],
+        sv: [["115", "observed"]],
+      },
+    },
+  } as LanguageSnapshot;
+  const top = rankedLanguages(snapshot, "KU091", "2025");
+  assert.equal(top[0].code, "fi");
+  assert.equal(top[0].value, 50);
+  assert.ok(
+    !top.slice(0, 15).some((l) => ["ur", "hi", "02", "SSS"].includes(l.code)),
+  );
+  assert.ok(top.some((l) => l.code === "ur"));
+  assert.deepEqual(rankedLanguages(snapshot, "KU091", "2024"), []);
+  for (let i = 1; i < top.length; i++)
+    assert.ok(top[i - 1].value >= top[i].value);
+});

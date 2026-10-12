@@ -8,6 +8,7 @@ export async function readPublishedSnapshot(
   key: string,
   maxRows: number,
   areaCode?: string,
+  languageCodes?: string[],
 ) {
   if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 105060)
     throw Error("Invalid snapshot read budget");
@@ -30,7 +31,11 @@ export async function readPublishedSnapshot(
   const version = dataset?.currentVersion;
   if (!dataset || !version) return null;
   const observations = await db.statisticObservation.findMany({
-    where: { versionId: version.id, ...(areaCode ? { areaCode } : {}) },
+    where: {
+      versionId: version.id,
+      ...(areaCode ? { areaCode } : {}),
+      ...(languageCodes ? { languageCode: { in: languageCodes } } : {}),
+    },
     orderBy: [
       { areaCode: "asc" },
       { measureCode: "asc" },

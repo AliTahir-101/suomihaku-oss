@@ -101,7 +101,7 @@ export async function importPopulation(
       options.scope && isOrigin(options.scope)
         ? await prepareOrigins(read, options.scope, options.year ?? "")
         : options.scope === "languages"
-          ? await prepareLanguages(read)
+          ? await prepareLanguages(read, options.mode === "live")
           : await (async () => {
               const spec = plan(await read(), options.scope);
               return decode(
@@ -118,6 +118,59 @@ export async function importPopulation(
       .update(canonical({ rows: decoded.rows, semantic: decoded.semantic }))
       .digest("hex");
     const retrievedAt = new Date();
+    // Large language captures are staged in bounded, idempotent batches. Readers
+    // still use the old pointer until the short, guarded publication below.
+    if (options.scope === "languages" && !options.dryRun) {
+      await db.statisticDataset.upsert({
+        where: { key },
+        create: { key },
+        update: {},
+      });
+      const staged = await db.statisticVersion.upsert({
+        where: {
+          datasetKey_contentHash: { datasetKey: key, contentHash: hash },
+        },
+        create: {
+          datasetKey: key,
+          contentHash: hash,
+          sourceMode: options.mode,
+          sourceUpdatedAt: decoded.updated,
+          retrievedAt,
+          metadata: decoded.semantic as Prisma.InputJsonValue,
+        },
+        update: {},
+      });
+      const stagedCount = await db.statisticObservation.count({
+        where: { versionId: staged.id },
+      });
+      if (stagedCount > decoded.rows.length) throw Error("CELL_COUNT");
+      for (
+        let i = stagedCount === decoded.rows.length ? decoded.rows.length : 0;
+        i < decoded.rows.length;
+        i += 2000
+      ) {
+        if (Date.now() >= deadline) throw Error("RUN_BUDGET");
+        const lease = await db.providerLease.findFirst({
+          where: { key: "statfin", token, expiresAt: { gt: new Date() } },
+        });
+        if (!lease) throw Error("LEASE_LOST");
+        const batch = decoded.rows.slice(i, i + 2000).map((row) => ({
+          ...row,
+          areaCode: Object.fromEntries(JSON.parse(row.coordinate))[area],
+        }));
+        await db.$executeRaw`INSERT INTO "StatisticObservation" ("versionId",coordinate,period,"languageCode","areaCode",value,status)
+          SELECT ${staged.id},r.coordinate,r.period,r."languageCode",r."areaCode",r.value::numeric,r.status
+          FROM jsonb_to_recordset(${JSON.stringify(batch)}::jsonb)
+          AS r(coordinate text, period text, "languageCode" text, "areaCode" text, value text, status text)
+          ON CONFLICT ("versionId",coordinate) DO NOTHING`;
+      }
+      if (
+        (await db.statisticObservation.count({
+          where: { versionId: staged.id },
+        })) !== decoded.rows.length
+      )
+        throw Error("CELL_COUNT");
+    }
     return await db.$transaction(
       async (tx) => {
         const lease = await tx.$queryRaw<
@@ -156,7 +209,7 @@ export async function importPopulation(
         const previous = dataset.currentVersionId
           ? await tx.statisticVersion.findUniqueOrThrow({
               where: { id: dataset.currentVersionId },
-              include: { observations: true },
+              include: { observations: { select: { coordinate: true } } },
             })
           : null;
         const coordinates = new Set(decoded.rows.map((row) => row.coordinate));

@@ -635,5 +635,12 @@
   "· Published": "· Julkaistu",
   "Finding services for you…": "Etsitään palveluja sinulle…",
   "Bringing the figures together…": "Kootaan tilastotietoja…",
-  "View this page without animations or JavaScript": "Näytä sivu ilman animaatioita tai JavaScriptiä"
+  "View this page without animations or JavaScript": "Näytä sivu ilman animaatioita tai JavaScriptiä",
+  "Explore language history and the most common registered mother tongues.": "Tutustu kielten historiaan ja yleisimpiin rekisteröityihin äidinkieliin.",
+  "· Top 15 named languages by share": "· 15 yleisintä nimettyä kieltä osuuden mukaan",
+  "Top 10 named languages by share": "10 yleisintä nimettyä kieltä osuuden mukaan",
+  "Small counts may be withheld. Withheld is not zero; these values cannot be ranked. All published named languages are searchable.": "Pienet lukumäärät voivat olla salattuja. Salattu ei tarkoita nollaa, eikä näitä arvoja voi sijoittaa järjestykseen. Kaikkia julkaistuja nimettyjä kieliä voi hakea.",
+  "Ranked by published counts for this place and year. Totals, other/unknown categories and withheld values are excluded. Fewer languages appear when fewer counts are published.": "Järjestys perustuu tämän alueen ja vuoden julkaistuihin lukumääriin. Yhteensä-, muu- ja tuntematon-luokat sekä salatut arvot eivät kuulu listaan. Kieliä näytetään vähemmän, jos julkaistuja arvoja on vähemmän.",
+  "Select a segment to see its share. The unfilled part represents residents outside the displayed languages.": "Valitse sektori nähdäksesi osuuden. Tyhjä osa vastaa asukkaita, joiden kieli ei ole näytettyjen kielten joukossa.",
+  "Loading statistics": "Tilastoja ladataan"
 }

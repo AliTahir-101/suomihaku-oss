@@ -36,6 +36,29 @@ export async function verifyReadBudgets(db: PrismaClient, queries: string[]) {
     oneArea &&
       oneArea.currentVersion.observations.every((r) => r.areaCode === "KU091"),
   );
+  const mapLanguages = await readPublishedSnapshot(
+    db,
+    datasetKey("fixture", "languages"),
+    4000,
+    undefined,
+    ["fi", "SSS"],
+  );
+  assert.ok(
+    mapLanguages?.currentVersion.observations.every((r) =>
+      ["fi", "SSS"].includes(r.languageCode),
+    ),
+  );
+  const detailLanguages = await readPublishedSnapshot(
+    db,
+    datasetKey("fixture", "languages"),
+    5000,
+    "KU091",
+  );
+  assert.ok(
+    detailLanguages?.currentVersion.observations.every(
+      (r) => r.areaCode === "KU091",
+    ),
+  );
   const reads = queries.filter((sql) =>
     sql.includes('FROM "public"."StatisticObservation"'),
   );

@@ -1,3 +1,7 @@
+## Complete language rankings — release validation
+
+All 164 published named languages are imported for 309 areas and 2020–2025. All 1,854 rankings match independent SQL checks. Top 10/top 15 use actual shares; history remains searchable across all languages. Local browser and database tests passed; production data is staged but not published. See [review and rollback procedure](reviews/COMPLETE_LANGUAGE_RANKINGS.md).
+
 ## Statistics interaction improvements — local review
 
 Shareable municipality/year/measure filters, reduced selector render/scroll work, reused statistics lookup/formatting data and a tiny-municipality locator are implemented for owner review. See [validation and caching decision](reviews/STATISTICS_INTERACTIONS.md). Production caching is unchanged; this patch is not deployed.

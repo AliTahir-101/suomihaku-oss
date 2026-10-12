@@ -6,6 +6,8 @@ import { SearchableSelect } from "@/components/searchable-select";
 import { useState } from "react";
 import { ChartTooltip } from "./chart-tooltip";
 import { CompareShares } from "./compare-shares";
+import { TopLanguages } from "./top-languages";
+import type { LanguageSnapshot } from "@/lib/statistics/languages";
 import { Composition } from "./composition";
 import {
   ageIndicators,
@@ -23,12 +25,14 @@ function Profile({
   area,
   name,
   year,
+  languages,
 }: {
   kind: DemographicKind;
   snapshot: DemographicSnapshot | null;
   area: string;
   name: string;
   year: string;
+  languages?: LanguageSnapshot | null;
 }) {
   const tr = useTranslation();
   const uiLocale = useLocale();
@@ -99,17 +103,26 @@ function Profile({
               {tr("Captured official data · local preview")}
             </p>
           )}
-          <Composition
-            title={title}
-            context={name}
-            year={year}
-            selected={selected}
-            onSelect={setSelected}
-            items={items.map((item) => ({
-              ...item,
-              value: demographicShare(snapshot, area, year, item.code),
-            }))}
-          />
+          {kind === "language" ? (
+            <TopLanguages
+              snapshot={languages ?? null}
+              area={area}
+              name={name}
+              year={year}
+            />
+          ) : (
+            <Composition
+              title={title}
+              context={name}
+              year={year}
+              selected={selected}
+              onSelect={setSelected}
+              items={items.map((item) => ({
+                ...item,
+                value: demographicShare(snapshot, area, year, item.code),
+              }))}
+            />
+          )}
           <ChartTooltip
             describe={(code) => ({
               name,
@@ -363,18 +376,21 @@ export function DemographicProfiles({
   area,
   name,
   year,
+  languages,
 }: {
   age: DemographicSnapshot | null;
   language: DemographicSnapshot | null;
   area: string;
   name: string;
   year: string;
+  languages?: LanguageSnapshot | null;
 }) {
   return (
     <div className="statistics-grid demographic-grid">
       <Profile kind="age" snapshot={age} area={area} name={name} year={year} />
       <Profile
         kind="language"
+        languages={languages}
         snapshot={language}
         area={area}
         name={name}

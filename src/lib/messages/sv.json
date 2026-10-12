@@ -635,5 +635,12 @@
   "· Published": "· Publicerat",
   "Finding services for you…": "Hittar tjänster åt dig…",
   "Bringing the figures together…": "Sammanställer statistiken…",
-  "View this page without animations or JavaScript": "Visa sidan utan animationer eller JavaScript"
+  "View this page without animations or JavaScript": "Visa sidan utan animationer eller JavaScript",
+  "Explore language history and the most common registered mother tongues.": "Utforska språkhistorik och de vanligaste registrerade modersmålen.",
+  "· Top 15 named languages by share": "· De 15 vanligaste namngivna språken efter andel",
+  "Top 10 named languages by share": "De 10 vanligaste namngivna språken efter andel",
+  "Small counts may be withheld. Withheld is not zero; these values cannot be ranked. All published named languages are searchable.": "Små antal kan vara sekretessbelagda. Det betyder inte noll, och dessa värden kan inte rangordnas. Alla publicerade namngivna språk är sökbara.",
+  "Ranked by published counts for this place and year. Totals, other/unknown categories and withheld values are excluded. Fewer languages appear when fewer counts are published.": "Rangordningen bygger på publicerade antal för denna plats och detta år. Totaler, övriga/okända kategorier och sekretessbelagda värden ingår inte. Färre språk visas om färre antal publiceras.",
+  "Select a segment to see its share. The unfilled part represents residents outside the displayed languages.": "Välj ett segment för att se andelen. Den tomma delen motsvarar invånare utanför de visade språken.",
+  "Loading statistics": "Laddar statistik"
 }

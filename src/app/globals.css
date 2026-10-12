@@ -2214,3 +2214,9 @@ select:not([multiple]):not([size]) { appearance: none; padding-right: 2.75rem; b
 @keyframes section-breathe { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
 @media (max-width: 700px) { .loading-controls, .loading-panels { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .loading-shape { animation: none; } }
+
+.language-history-control { display: grid; gap: .65rem; margin-bottom: 1.25rem; }
+.top-language-legend { padding-left: 1.5rem; }
+.top-language-legend li { padding: .3rem 0; }
+.top-language-legend li span { float: right; font-variant-numeric: tabular-nums; }
+.top-language-chart { --demographic-5: #657b83; --demographic-6: #8a7561; --demographic-7: #567b68; --demographic-8: #a76d52; --demographic-9: #6686a0; --demographic-10: #8c7494; }

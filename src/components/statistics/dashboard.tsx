@@ -3,7 +3,7 @@ import { useTranslation, useLocale } from "@/components/language-provider";
 
 import { SearchableSelect } from "@/components/searchable-select";
 
-import { useMemo } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { statisticsFilters } from "@/lib/statistics/filters";
 import { ChartTooltip } from "./chart-tooltip";
@@ -35,11 +35,13 @@ export function StatisticsDashboard({
   age,
   language,
   languages,
+  initialDetailedLanguages,
 }: {
   snapshot: PopulationSnapshot;
   age: DemographicSnapshot | null;
   language: DemographicSnapshot | null;
   languages: LanguageSnapshot | null;
+  initialDetailedLanguages: LanguageSnapshot | null;
 }) {
   const tr = useTranslation();
   const uiLocale = useLocale();
@@ -68,6 +70,30 @@ export function StatisticsDashboard({
     [snapshot.rows],
   );
   const { code, metric, year } = statisticsFilters(query, years);
+  const [detail, setDetail] = useState<LanguageSnapshot | null>(
+    initialDetailedLanguages,
+  );
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const detailedLanguages = detail?.cells[code] ? detail : null;
+  useEffect(() => {
+    if (detail?.cells[code]) return;
+    const controller = new AbortController();
+    fetch(
+      `/api/statistics/languages?municipality=${encodeURIComponent(code)}`,
+      { signal: controller.signal },
+    )
+      .then((r) => {
+        if (!r.ok) throw Error("Unavailable");
+        return r.json();
+      })
+      .then((data) => {
+        if (!controller.signal.aborted) setDetail(data as LanguageSnapshot);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setDetailError(code);
+      });
+    return () => controller.abort();
+  }, [code, detail]);
   function updateFilter(key: string, value: string) {
     const url = new URL(window.location.href);
     url.searchParams.set(key, value);
@@ -531,14 +557,24 @@ export function StatisticsDashboard({
         </section>
       </div>
       <DemographicProfiles
+        languages={detailedLanguages}
         age={age}
         language={language}
         area={code}
         name={name}
         year={year}
       />
+      {!detailedLanguages && (
+        <p role="status">
+          {tr(
+            detailError === code
+              ? "The detailed language snapshot is not available yet."
+              : "Loading statistics",
+          )}
+        </p>
+      )}
       <NamedLanguages
-        snapshot={languages}
+        snapshot={detailedLanguages}
         area={code}
         name={name}
         year={year}

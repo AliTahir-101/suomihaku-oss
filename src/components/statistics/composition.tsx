@@ -9,6 +9,8 @@ export function Composition({
   title,
   context,
   year,
+  denominator,
+  hint,
 }: {
   items: Array<{ code: string; label: string; value: number | null }>;
   selected: string;
@@ -16,6 +18,8 @@ export function Composition({
   title: string;
   context: string;
   year: string;
+  denominator?: number;
+  hint?: string;
 }) {
   const tr = useTranslation();
   const uiLocale = useLocale();
@@ -53,11 +57,14 @@ export function Composition({
           viewBox="0 0 200 200"
           role="group"
           aria-label={
-            title + tr(" composition; select a segment to change its trend")
+            title +
+            (hint
+              ? ""
+              : tr(" composition; select a segment to change its trend"))
           }
         >
           {items.map((item, i) => {
-            const share = (item.value! / total) * 100,
+            const share = (item.value! / (denominator ?? total)) * 100,
               start = offset;
             offset += share;
             return (
@@ -69,7 +76,7 @@ export function Composition({
                 cy="100"
                 r="70"
                 fill="none"
-                stroke={"var(--demographic-" + (i + 1) + ")"}
+                stroke={"var(--demographic-" + (i + 1) + ", var(--accent))"}
                 strokeWidth={item.code === selected ? 25 : 20}
                 pathLength="100"
                 strokeDasharray={share + " " + (100 - share)}
@@ -84,7 +91,7 @@ export function Composition({
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
                   }) +
-                  tr("%. Show trend")
+                  (hint ? "%" : tr("%. Show trend"))
                 }
                 aria-pressed={item.code === selected}
                 onClick={() => onSelect(item.code)}
@@ -114,9 +121,10 @@ export function Composition({
           </text>
         </svg>
         <p>
-          {tr(
-            "Select a ring segment to explore its trend. Exact source values appear below; segment sizes use the rounded shares.",
-          )}
+          {hint ??
+            tr(
+              "Select a ring segment to explore its trend. Exact source values appear below; segment sizes use the rounded shares.",
+            )}
         </p>
       </div>
     </ChartTooltip>

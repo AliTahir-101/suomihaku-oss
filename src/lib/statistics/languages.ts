@@ -23,6 +23,8 @@ export const languageCodes = [
 ];
 export type LanguageSnapshot = {
   versionId: string;
+  catalogue?: Array<{ code: string; label: string }>;
+  completeClassification?: boolean;
   sourceMode: string;
   sourceUpdatedAt: string;
   retrievedAt: string;
@@ -69,4 +71,40 @@ export function languageDisplay(
     : value === null
       ? "Unavailable"
       : Number(value).toLocaleString("en-GB");
+}
+
+/** Named languages present anywhere in this published snapshot; exclude aggregate codes. */
+export function snapshotLanguages(snapshot: LanguageSnapshot | null) {
+  if (snapshot?.catalogue) return snapshot.catalogue;
+  const codes = new Set(
+    Object.values(snapshot?.cells ?? {}).flatMap((area) => Object.keys(area)),
+  );
+  const names = new Intl.DisplayNames(["en"], { type: "language" });
+  return [...codes]
+    .filter((code) => /^[a-z]{2,3}$/.test(code))
+    .map((code) => ({
+      code,
+      label:
+        namedLanguages.find((l) => l.code === code)?.label ??
+        names.of(code) ??
+        code,
+    }))
+    .sort((a, b) => a.label.localeCompare(b.label, "en"));
+}
+export function rankedLanguages(
+  snapshot: LanguageSnapshot | null,
+  area: string,
+  year: string,
+  languages = snapshotLanguages(snapshot),
+) {
+  return languages
+    .map((language) => ({
+      ...language,
+      value: languageShare(snapshot, area, year, language.code),
+    }))
+    .filter(
+      (language): language is typeof language & { value: number } =>
+        language.value !== null && language.value > 0,
+    )
+    .sort((a, b) => b.value - a.value || a.code.localeCompare(b.code));
 }

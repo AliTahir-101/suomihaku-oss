@@ -25,4 +25,3 @@ void test("municipality labels stay bounded, avoid collisions and retain the sel
       }
   }
 });
-

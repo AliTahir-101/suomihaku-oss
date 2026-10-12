@@ -185,6 +185,7 @@ export function decodeLanguages(
 export async function prepareLanguages(
   read: (query?: unknown) => Promise<unknown>,
   all = false,
+  consume?: (rows: ReturnType<typeof decodeLanguages>["rows"]) => Promise<void>,
 ) {
   const meta = await read(),
     spec = languagePlan(meta, all);
@@ -204,7 +205,8 @@ export async function prepareLanguages(
       throw Error("REVISION_INVALID");
     updated = page.updated;
     note = page.note;
-    rows.push(...page.rows);
+    if (consume) await consume(page.rows);
+    else rows.push(...page.rows);
   }
   // Recheck metadata after a multi-request capture; never publish a changed classification/window.
   const after = await read();

@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "suomihaku-refresh",
+  "main": "src/workers/refresh.ts",
+  "compatibility_date": "2026-10-12",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "limits": {
+    "cpu_ms": 30000
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "triggers": {
+    "crons": []
+  },
+  "vars": {
+    "REFRESH_ENABLED": "false",
+    "REFRESH_ALERT_EMAIL": "contributor@example.test"
+  },
+  "hyperdrive": [
+    {
+      "binding": "REFRESH_DB",
+      "id": "YOUR_KV_NAMESPACE_ID",
+      "localConnectionString": "postgresql://suomihaku_local:local_only_password@127.0.0.1:5433/suomihaku_test_refresh"
+    }
+  ]
+}

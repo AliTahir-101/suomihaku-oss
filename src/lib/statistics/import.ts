@@ -47,6 +47,7 @@ export async function importPopulation(
     WHERE "ProviderLease"."expiresAt"<=NOW() OR "ProviderLease"."token" IS NULL RETURNING "key"`;
   if (!acquired.length) throw new Error("PROVIDER_BUSY");
   let syncId: string | undefined;
+  let streamedId: string | undefined;
   try {
     await db.statisticSync.updateMany({
       where: { status: "running" },
@@ -97,11 +98,59 @@ export async function importPopulation(
                 ? "11rm"
                 : "11ra",
           ));
+    let streamedCount = 0;
+    const streamedHash = createHash("sha256").update('{"rows":[');
+    const consumeLanguages = async (
+      rows: Awaited<ReturnType<typeof prepareLanguages>>["rows"],
+    ) => {
+      if (!options.dryRun && !streamedId) {
+        await db.statisticDataset.upsert({
+          where: { key },
+          create: { key },
+          update: {},
+        });
+        const staging = await db.statisticVersion.create({
+          data: {
+            datasetKey: key,
+            contentHash: "capture:" + token,
+            sourceMode: options.mode,
+            sourceUpdatedAt: new Date(0),
+            retrievedAt: new Date(),
+            metadata: {},
+          },
+        });
+        streamedId = staging.id;
+      }
+      for (const row of rows) {
+        if (streamedCount++) streamedHash.update(",");
+        streamedHash.update(canonical(row));
+      }
+      if (options.dryRun) return;
+      for (let i = 0; i < rows.length; i += 2000) {
+        if (Date.now() >= deadline) throw Error("RUN_BUDGET");
+        const lease = await db.providerLease.findFirst({
+          where: { key: "statfin", token, expiresAt: { gt: new Date() } },
+        });
+        if (!lease) throw Error("LEASE_LOST");
+        const batch = rows.slice(i, i + 2000).map((row) => ({
+          ...row,
+          areaCode: Object.fromEntries(JSON.parse(row.coordinate))[area],
+        }));
+        await db.$executeRaw`INSERT INTO "StatisticObservation" ("versionId",coordinate,period,"languageCode","areaCode",value,status)
+          SELECT ${streamedId},r.coordinate,r.period,r."languageCode",r."areaCode",r.value::numeric,r.status
+          FROM jsonb_to_recordset(${JSON.stringify(batch)}::jsonb)
+          AS r(coordinate text,period text,"languageCode" text,"areaCode" text,value text,status text)`;
+      }
+    };
     const decoded =
       options.scope && isOrigin(options.scope)
         ? await prepareOrigins(read, options.scope, options.year ?? "")
         : options.scope === "languages"
-          ? await prepareLanguages(read, options.mode === "live")
+          ? await prepareLanguages(
+              read,
+              options.mode === "live",
+              consumeLanguages,
+            )
           : await (async () => {
               const spec = plan(await read(), options.scope);
               return decode(
@@ -114,63 +163,26 @@ export async function importPopulation(
     if (options.scope === "age" || options.scope === "language")
       validateDemographics(decoded.rows, options.scope);
     if (Date.now() >= deadline) throw new Error("RUN_BUDGET");
-    const hash = createHash("sha256")
-      .update(canonical({ rows: decoded.rows, semantic: decoded.semantic }))
-      .digest("hex");
+    const rowCount =
+      options.scope === "languages" ? streamedCount : decoded.rows.length;
+    const hash =
+      options.scope === "languages"
+        ? streamedHash
+            .update('],"semantic":' + canonical(decoded.semantic) + "}")
+            .digest("hex")
+        : createHash("sha256")
+            .update(
+              canonical({ rows: decoded.rows, semantic: decoded.semantic }),
+            )
+            .digest("hex");
+    if (
+      streamedId &&
+      (await db.statisticObservation.count({
+        where: { versionId: streamedId },
+      })) !== rowCount
+    )
+      throw Error("CELL_COUNT");
     const retrievedAt = new Date();
-    // Large language captures are staged in bounded, idempotent batches. Readers
-    // still use the old pointer until the short, guarded publication below.
-    if (options.scope === "languages" && !options.dryRun) {
-      await db.statisticDataset.upsert({
-        where: { key },
-        create: { key },
-        update: {},
-      });
-      const staged = await db.statisticVersion.upsert({
-        where: {
-          datasetKey_contentHash: { datasetKey: key, contentHash: hash },
-        },
-        create: {
-          datasetKey: key,
-          contentHash: hash,
-          sourceMode: options.mode,
-          sourceUpdatedAt: decoded.updated,
-          retrievedAt,
-          metadata: decoded.semantic as Prisma.InputJsonValue,
-        },
-        update: {},
-      });
-      const stagedCount = await db.statisticObservation.count({
-        where: { versionId: staged.id },
-      });
-      if (stagedCount > decoded.rows.length) throw Error("CELL_COUNT");
-      for (
-        let i = stagedCount === decoded.rows.length ? decoded.rows.length : 0;
-        i < decoded.rows.length;
-        i += 2000
-      ) {
-        if (Date.now() >= deadline) throw Error("RUN_BUDGET");
-        const lease = await db.providerLease.findFirst({
-          where: { key: "statfin", token, expiresAt: { gt: new Date() } },
-        });
-        if (!lease) throw Error("LEASE_LOST");
-        const batch = decoded.rows.slice(i, i + 2000).map((row) => ({
-          ...row,
-          areaCode: Object.fromEntries(JSON.parse(row.coordinate))[area],
-        }));
-        await db.$executeRaw`INSERT INTO "StatisticObservation" ("versionId",coordinate,period,"languageCode","areaCode",value,status)
-          SELECT ${staged.id},r.coordinate,r.period,r."languageCode",r."areaCode",r.value::numeric,r.status
-          FROM jsonb_to_recordset(${JSON.stringify(batch)}::jsonb)
-          AS r(coordinate text, period text, "languageCode" text, "areaCode" text, value text, status text)
-          ON CONFLICT ("versionId",coordinate) DO NOTHING`;
-      }
-      if (
-        (await db.statisticObservation.count({
-          where: { versionId: staged.id },
-        })) !== decoded.rows.length
-      )
-        throw Error("CELL_COUNT");
-    }
     return await db.$transaction(
       async (tx) => {
         const lease = await tx.$queryRaw<
@@ -196,7 +208,7 @@ export async function importPopulation(
             mode: options.mode,
             dryRun: true,
             published: false,
-            cells: decoded.rows.length,
+            cells: rowCount,
             hash,
             versionId: null,
           };
@@ -209,20 +221,44 @@ export async function importPopulation(
         const previous = dataset.currentVersionId
           ? await tx.statisticVersion.findUniqueOrThrow({
               where: { id: dataset.currentVersionId },
-              include: { observations: { select: { coordinate: true } } },
+              select: { id: true },
             })
           : null;
-        const coordinates = new Set(decoded.rows.map((row) => row.coordinate));
-        if (
-          previous &&
-          previous.observations.some((row) => !coordinates.has(row.coordinate))
-        )
-          throw new Error("PERIOD_REMOVED");
+        if (previous && streamedId) {
+          const missing = await tx.$queryRaw<
+            Array<{ missing: boolean }>
+          >`SELECT EXISTS (
+            (SELECT coordinate FROM "StatisticObservation" WHERE "versionId"=${previous.id})
+            EXCEPT
+            (SELECT coordinate FROM "StatisticObservation" WHERE "versionId"=${streamedId})) AS missing`;
+          if (missing[0]?.missing) throw Error("PERIOD_REMOVED");
+        } else if (previous) {
+          const coordinates = new Set(
+            decoded.rows.map((row) => row.coordinate),
+          );
+          const old = await tx.statisticObservation.findMany({
+            where: { versionId: previous.id },
+            select: { coordinate: true },
+          });
+          if (old.some((row) => !coordinates.has(row.coordinate)))
+            throw Error("PERIOD_REMOVED");
+        }
         let version = await tx.statisticVersion.findUnique({
           where: {
             datasetKey_contentHash: { datasetKey: key, contentHash: hash },
           },
         });
+        if (!version && streamedId) {
+          version = await tx.statisticVersion.update({
+            where: { id: streamedId },
+            data: {
+              contentHash: hash,
+              sourceUpdatedAt: decoded.updated,
+              retrievedAt,
+              metadata: decoded.semantic as Prisma.InputJsonValue,
+            },
+          });
+        }
         if (!version) {
           version = await tx.statisticVersion.create({
             data: {
@@ -266,7 +302,7 @@ export async function importPopulation(
           mode: options.mode,
           dryRun: false,
           published: previous?.id !== version.id,
-          cells: decoded.rows.length,
+          cells: rowCount,
           hash,
           versionId: version.id,
         };
@@ -307,9 +343,22 @@ export async function importPopulation(
       });
     throw new Error(code);
   } finally {
-    await db.providerLease.updateMany({
-      where: { key: "statfin", token },
-      data: { token: null, expiresAt: new Date() },
-    });
+    // Only this invocation's private temporary capture is disposable. Published
+    // versions have a real content hash and are never removed here.
+    try {
+      if (streamedId)
+        await db.statisticVersion.deleteMany({
+          where: {
+            id: streamedId,
+            contentHash: "capture:" + token,
+            currentFor: null,
+          },
+        });
+    } finally {
+      await db.providerLease.updateMany({
+        where: { key: "statfin", token },
+        data: { token: null, expiresAt: new Date() },
+      });
+    }
   }
 }

@@ -244,7 +244,6 @@ export default async function Page(
     return await ServicesContent(props);
   return (
     <Suspense
-      key={JSON.stringify(query)}
       fallback={
         <section className="container statistics-page">
           <SectionLoading kind="services" />

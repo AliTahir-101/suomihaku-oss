@@ -1,3 +1,4 @@
+import { refreshHealth } from "@/lib/refresh-health";
 import { serverLocale } from "@/lib/i18n-server";
 import { getTranslator } from "@/lib/i18n-server";
 import { readAdminStatistics } from "@/lib/statistics/admin-summary";
@@ -19,6 +20,10 @@ export default async function AdminPage() {
   if (!user) redirect(`/${routeLocale}/signin`);
   if (!user.admin) notFound();
   const data = await withDatabase(async (db) => ({
+    health: await refreshHealth(db),
+    alert: await db.appMetadata.findUnique({
+      where: { key: "refresh-alert:" + new Date().toISOString().slice(0, 10) },
+    }),
     schedules: await db.jobSchedule.findMany({
       where: { key: { in: jobKeys } },
       orderBy: { key: "desc" },
@@ -70,6 +75,33 @@ export default async function AdminPage() {
           "Schedules run while the separate background runner is active. No cloud scheduler is deployed yet.",
         )}
       </p>
+      <section className="coming-panel" aria-label={tr("Refresh health")}>
+        <h2>{tr("Refresh health")}</h2>
+        <p role="status">
+          {data.health.runnerStale
+            ? tr(
+                "Refresh runner is not reporting. Check the background runner.",
+              )
+            : tr("Refresh runner is reporting.")}
+        </p>
+        <p>
+          {tr("Last runner check")}:{" "}
+          {data.health.lastTick?.toISOString() ?? tr("Unavailable")}
+        </p>
+        <p>
+          {tr("Jobs needing attention")}: {data.health.failures.length}
+        </p>
+        {data.health.failures.map((f) => (
+          <p key={f.id}>
+            {f.jobKey}: {f.errorCode ?? "IMPORT_FAILED"}
+          </p>
+        ))}
+        {data.alert && (
+          <p>
+            {tr("Email alert status")}: {data.alert.value}
+          </p>
+        )}
+      </section>
       {data.schedules.map((schedule) => (
         <section
           className="coming-panel"

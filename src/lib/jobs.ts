@@ -152,7 +152,36 @@ export function validatePopulationFixture() {
     published: false,
   };
 }
+/** Serialize ticks across local and hosted runners. Provider leases and publication
+ * fences remain independent safeguards; this lease is never a publication grant. */
 export async function runJobTick(db: PrismaClient) {
+  const token = randomUUID();
+  const owned = await db.$queryRaw<Array<{ key: string }>>`
+    INSERT INTO "ProviderLease" ("key","token","expiresAt","nextCallAt")
+    VALUES ('job-runner',${token},NOW()+INTERVAL '4 minutes',NOW())
+    ON CONFLICT ("key") DO UPDATE SET "token"=EXCLUDED."token","expiresAt"=EXCLUDED."expiresAt"
+    WHERE "ProviderLease"."expiresAt"<=NOW() OR "ProviderLease"."token" IS NULL RETURNING "key"`;
+  if (!owned.length) return false;
+  const startedAt = new Date();
+  try {
+    const processed = await runClaimedTick(db);
+    await db.appMetadata.upsert({
+      where: { key: "refresh-runner" },
+      create: {
+        key: "refresh-runner",
+        value: JSON.stringify({ startedAt, processed }),
+      },
+      update: { value: JSON.stringify({ startedAt, processed }) },
+    });
+    return processed;
+  } finally {
+    await db.providerLease.updateMany({
+      where: { key: "job-runner", token },
+      data: { token: null, expiresAt: new Date() },
+    });
+  }
+}
+async function runClaimedTick(db: PrismaClient) {
   await db.jobRun.updateMany({
     where: { status: "running", leaseUntil: { lt: new Date() } },
     data: {
@@ -169,7 +198,7 @@ export async function runJobTick(db: PrismaClient) {
   >`
     UPDATE "JobRun" SET "status"='running',"startedAt"=NOW(),"leaseUntil"=NOW()+INTERVAL '3 minutes',"claimToken"=${claim}
     WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${populationJob},${importJob},${municipalityJob},${demographicJobs.age},${demographicJobs.language},${languageJob},${ptvJob},${nationalJob},${originJob("arrivals")},${originJob("birth-regions")},${originJob("birth-municipalities")})
-    ORDER BY "createdAt" FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING "id","jobKey","sourceMode"`;
+    ORDER BY COALESCE("startedAt","createdAt"),"id" FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING "id","jobKey","sourceMode"`;
   const run = rows[0];
   if (!run) return false;
   try {
@@ -216,13 +245,17 @@ export async function runJobTick(db: PrismaClient) {
         claimToken: null,
       },
     });
-  } catch {
+  } catch (error) {
     await db.jobRun.updateMany({
       where: { id: run.id, status: "running", claimToken: claim },
       data: {
         status: "failed",
         errorCode:
-          run.jobKey === populationJob ? "VALIDATION_FAILED" : "IMPORT_FAILED",
+          run.jobKey === populationJob
+            ? "VALIDATION_FAILED"
+            : error instanceof Error && /^[A-Z_]{3,40}$/.test(error.message)
+              ? error.message
+              : "IMPORT_FAILED",
         finishedAt: new Date(),
         leaseUntil: null,
         claimToken: null,

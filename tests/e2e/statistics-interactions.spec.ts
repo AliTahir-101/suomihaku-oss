@@ -53,3 +53,33 @@ test("public data pages remain available without JavaScript", async ({
   }
   await context.close();
 });
+
+test("population measure switches close the picker and do not fetch data", async ({
+  page,
+}) => {
+  await page.goto("/en/statistics?measure=population");
+  await expect(
+    page.getByRole("combobox", { name: "Map measure", exact: true }),
+  ).toHaveValue("Population count");
+  const dataRequests: string[] = [];
+  page.on("request", (request) => {
+    if (
+      request.url().includes("/api/statistics/") ||
+      request.headers()["rsc"] === "1"
+    )
+      dataRequests.push(request.url());
+  });
+  await page
+    .getByRole("combobox", { name: "Map measure", exact: true })
+    .click();
+  await page
+    .getByRole("option", { name: "Annual population growth", exact: true })
+    .click();
+  await expect(
+    page.getByRole("combobox", { name: "Map measure", exact: true }),
+  ).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".searchable-popup")).toHaveCount(0);
+  await expect(page.locator(".map-loading-overlay")).toHaveCount(0);
+  await expect(page).toHaveURL(/measure=growth/);
+  expect(dataRequests).toEqual([]);
+});

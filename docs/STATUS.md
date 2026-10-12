@@ -1,6 +1,10 @@
+## Refresh reliability and complete language maps — approved release
+
+12 October 2026: A separate disabled-by-default scheduled Worker, shared runner lease, heartbeat/admin failure reporting, deduplicated Enginemailer alerts and one-year-at-a-time language imports are implemented. All published languages are selectable on the map through bounded on-demand reads. See [operations and activation gates](REFRESH_OPERATIONS.md). Owner approved release through dev and main on 12 October 2026. Application deployment verification is pending; production automatic refresh remains disabled pending its hosted rehearsal.
+
 ## Complete language rankings — release validation
 
-All 164 published named languages are imported for 309 areas and 2020–2025. All 1,854 rankings match independent SQL checks. Top 10/top 15 use actual shares; history remains searchable across all languages. Local browser and database tests passed; production data is staged but not published. See [review and rollback procedure](reviews/COMPLETE_LANGUAGE_RANKINGS.md).
+All 164 published named languages are imported for 309 areas and 2020–2025. All 1,854 rankings match independent SQL checks. Top 10/top 15 use actual shares; history remains searchable across all languages. Local browser and database tests passed; production deployment and full language publication were verified on 12 October 2026. See [review and rollback procedure](reviews/COMPLETE_LANGUAGE_RANKINGS.md).
 
 ## Statistics interaction improvements — local review
 

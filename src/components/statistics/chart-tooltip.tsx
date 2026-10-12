@@ -54,6 +54,11 @@ export function ChartTooltip({
     if (!element || !code || !root.current) return;
     if (!explicit && dismissed.current === element) return;
     dismissed.current = null;
+    if (active?.target === element) return;
+    if (!floating) {
+      setActive({ code, target: element, x: 0, y: 0 });
+      return;
+    }
     const bounds = root.current.getBoundingClientRect(),
       anchor = element.getBoundingClientRect();
     setActive({

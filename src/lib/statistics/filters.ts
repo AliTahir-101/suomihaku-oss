@@ -12,13 +12,18 @@ const measures = new Set([
 export function statisticsFilters(
   query: { get(key: string): string | null },
   years: string[],
+  languageCatalogue: ReadonlyArray<{ code: string }> = namedLanguages,
 ) {
   const code = query.get("municipality") ?? "";
   const metric = query.get("measure") ?? "";
   const year = query.get("year") ?? "";
   return {
     code: areas.has(code) ? code : "KU091",
-    metric: measures.has(metric) ? metric : "growth",
+    metric:
+      measures.has(metric) ||
+      languageCatalogue.some((l) => metric === "named:" + l.code)
+        ? metric
+        : "growth",
     year: years.includes(year) ? year : years.at(-1)!,
   };
 }

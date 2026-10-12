@@ -6,6 +6,7 @@ export async function deliverEmail(
     to: string;
     subject: string;
     html: string;
+    campaign?: "Suomihaku sign-in" | "Suomihaku data alerts";
   },
   fetcher: typeof fetch = fetch,
 ) {
@@ -23,7 +24,7 @@ export async function deliverEmail(
         SenderName: "Suomihaku",
         ToEmail: input.to,
         Subject: input.subject,
-        CampaignName: "Suomihaku sign-in",
+        CampaignName: input.campaign ?? "Suomihaku sign-in",
         SubmittedContent: input.html,
       }),
     },

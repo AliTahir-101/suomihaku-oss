@@ -103,3 +103,21 @@ void test("top languages use actual unrounded counts, exclude aggregates and sup
   for (let i = 1; i < top.length; i++)
     assert.ok(top[i - 1].value >= top[i].value);
 });
+
+void test("streamed language decoding preserves every row and the original semantic hash input", async () => {
+  const normal = await prepareLanguages(languageFixture);
+  const rows: typeof normal.rows = [];
+  let pages = 0;
+  const streamed = await prepareLanguages(
+    languageFixture,
+    false,
+    async (page) => {
+      pages++;
+      rows.push(...page);
+    },
+  );
+  assert.equal(pages, 6);
+  assert.equal(streamed.rows.length, 0);
+  assert.deepEqual(rows, normal.rows);
+  assert.deepEqual(streamed.semantic, normal.semantic);
+});

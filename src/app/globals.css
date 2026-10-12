@@ -2220,3 +2220,45 @@ select:not([multiple]):not([size]) { appearance: none; padding-right: 2.75rem; b
 .top-language-legend li { padding: .3rem 0; }
 .top-language-legend li span { float: right; font-variant-numeric: tabular-nums; }
 .top-language-chart { --demographic-5: #657b83; --demographic-6: #8a7561; --demographic-7: #567b68; --demographic-8: #a76d52; --demographic-9: #6686a0; --demographic-10: #8c7494; }
+
+.map-names-control { display: flex; align-items: center; gap: .6rem; margin-block: 1rem; cursor: pointer; }
+.map-names-control input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.map-national-summary { margin-block: 1rem; padding: .8rem 1rem; background: var(--soft); border-radius: 10px; }
+.municipality-names { pointer-events: none; }
+.municipality-names text { font-size: 20px; font-weight: 650; fill: var(--ink); stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke fill; }
+
+.zoomable-map .finland-map { touch-action: pan-y pinch-zoom; cursor: grab; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
+.zoomable-map .finland-map:active { cursor: grabbing; }
+.zoomable-map .finland-map:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.map-zoom-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; }
+.map-zoom-controls button { min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--ink); padding: .4rem .8rem; cursor: pointer; }
+.map-zoom-controls button:disabled { opacity: .5; cursor: default; }
+.map-zoom-controls span { font-variant-numeric: tabular-nums; min-width: 4ch; text-align: center; }
+
+.zoomable-map .municipality { vector-effect: non-scaling-stroke; }
+
+/* ColorBrewer 4-class YlGnBu and BrBG: map-only, stable across themes. */
+.map-card { --growth-1: #a6611a; --growth-2: #dfc27d; --growth-3: #80cdc1; --growth-4: #018571; --population-1: #ffffcc; --population-2: #a1dab4; --population-3: #41b6c4; --population-4: #225ea8; }
+
+.map-canvas { position: relative; }
+.map-loading-overlay { position: absolute; inset: 0; z-index: 2; background: var(--white); border-radius: 12px; }
+.section-loading--map { height: 100%; padding: 1rem; }
+.section-loading--map .loading-controls { display: none; }
+.section-loading--map .loading-panels { display: block; }
+.section-loading--map .loading-panel { border: 0; padding: .5rem; }
+.section-loading--map .loading-chart { height: 12rem; }
+.map-zoom-controls { justify-content: flex-end; gap: .35rem; margin-top: .5rem; }
+.map-zoom-controls button { min-width: 36px; min-height: 36px; padding: .2rem .65rem; font-size: .85rem; }
+.map-zoom-controls span { font-size: .8rem; }
+@media (pointer: coarse) { .map-zoom-controls button { min-width: 44px; min-height: 44px; } }
+
+/* Supporting context stays readable without competing with the figures. */
+.source-note, .data-note { color: var(--muted); font-size: 13px; line-height: 1.7; }
+.map-touch-toggle { display: none; }
+@media (any-pointer: coarse) { .map-touch-toggle { display: inline-flex; } }
+
+.statistics-dashboard > .source-note { margin: 1.15rem auto 1.5rem; text-align: center; max-width: 85ch; }
+.map-card .map-legend { margin-block: 1.25rem; }
+.map-source-details { margin-top: .75rem; }
+.map-source-details summary { cursor: pointer; }
+.map-canvas { contain: paint; }

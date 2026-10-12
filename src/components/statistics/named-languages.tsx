@@ -185,13 +185,13 @@ export function NamedLanguages({
               })}
             </div>
           </ChartTooltip>
-          <p>
+          <p className="data-note">
             {tr("Bars share a 0–")} {scaleMax}{" "}
             {tr(
               "% scale for this language and area. Withheld values are never treated as zero.",
             )}
           </p>
-          <p>
+          <p className="data-note">
             {tr(
               "Small counts may be withheld. Withheld is not zero; these values cannot be ranked. All published named languages are searchable.",
             )}
@@ -247,7 +247,7 @@ export function NamedLanguages({
           </table>
         </div>
       </div>
-      <p>
+      <p className="data-note">
         {tr("Statistics Finland,")}{" "}
         <a
           className="text-link"

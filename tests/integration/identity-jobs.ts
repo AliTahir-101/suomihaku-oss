@@ -1,3 +1,7 @@
+import {
+  reportRefreshFailures,
+  refreshHealth,
+} from "../../src/lib/refresh-health";
 import assert from "node:assert/strict";
 import type { PrismaClient } from "@prisma/client";
 import { PrismaAdapter } from "@auth/prisma-adapter";
@@ -94,6 +98,72 @@ export async function verifyIdentityJobs(db: PrismaClient) {
       .errorCode,
     "LEASE_EXPIRED",
   );
+  assert.equal((await refreshHealth(db)).runnerStale, false);
+  let sent = 0;
+  const fakeSend = async () => {
+    sent++;
+  };
+  await Promise.all(
+    Array.from({ length: 4 }, () =>
+      reportRefreshFailures(db, {
+        recipient: "contributor@example.test",
+        key: "test-only",
+        send: fakeSend,
+      }),
+    ),
+  );
+  assert.equal(sent, 1, "concurrent alerts are durably deduplicated");
+  assert.ok(
+    (await refreshHealth(db)).failures.some((f) => f.id === crashed.id),
+  );
+  await db.appMetadata.delete({
+    where: { key: "refresh-alert:" + new Date().toISOString().slice(0, 10) },
+  });
+  let failedAttempts = 0;
+  const failSend = async () => {
+    failedAttempts++;
+    throw Error("simulated provider timeout");
+  };
+  await reportRefreshFailures(db, {
+    recipient: "contributor@example.test",
+    key: "test-only",
+    send: failSend,
+  });
+  await reportRefreshFailures(db, {
+    recipient: "contributor@example.test",
+    key: "test-only",
+    send: failSend,
+  });
+  assert.equal(
+    failedAttempts,
+    1,
+    "ambiguous delivery failure does not cause duplicate sends",
+  );
+  assert.equal(
+    (
+      await db.appMetadata.findUniqueOrThrow({
+        where: {
+          key: "refresh-alert:" + new Date().toISOString().slice(0, 10),
+        },
+      })
+    ).value,
+    "delivery-failed",
+  );
+  const held = await db.providerLease.upsert({
+    where: { key: "job-runner" },
+    create: {
+      key: "job-runner",
+      token: "other-runner",
+      expiresAt: new Date(Date.now() + 60000),
+    },
+    update: { token: "other-runner", expiresAt: new Date(Date.now() + 60000) },
+  });
+  assert.ok(held);
+  assert.equal(await runJobTick(db), false, "another runner holds the lease");
+  await db.providerLease.update({
+    where: { key: "job-runner" },
+    data: { token: null, expiresAt: new Date(0) },
+  });
   const stale = await db.jobRun.updateMany({
     where: { id: crashed.id, status: "running", claimToken: "stale" },
     data: { status: "succeeded" },

@@ -108,3 +108,23 @@ test("country chart selections preserve the reader's scroll position", async ({
     Math.abs((await page.evaluate(() => window.scrollY)) - before),
   ).toBeLessThan(50);
 });
+
+test("choosing an origin keeps the chart at the same reading position", async ({
+  page,
+}) => {
+  await page.goto("/en/statistics/origins?view=birth-regions&year=2024");
+  const choice = page
+    .getByRole("region", { name: "Top ten origin countries" })
+    .locator("ol a")
+    .nth(1);
+  await choice.scrollIntoViewIfNeeded();
+  const before = await choice.boundingBox();
+  await choice.click();
+  await expect(page).toHaveURL(/country=/);
+  await expect(choice).toHaveAttribute("aria-current", "true");
+  const after = await choice.boundingBox();
+  expect(before).not.toBeNull();
+  expect(after).not.toBeNull();
+  expect(Math.abs(after!.y - before!.y)).toBeLessThan(10);
+  await expect(page.locator(".section-loading")).toHaveCount(0);
+});

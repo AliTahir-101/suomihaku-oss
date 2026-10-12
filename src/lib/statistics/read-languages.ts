@@ -8,15 +8,18 @@ export async function readLanguages(
   db: PrismaClient,
   mode: SourceMode,
   area?: string,
+  mapLanguage?: string,
 ): Promise<LanguageSnapshot | null> {
+  if (mapLanguage && !/^[a-z]{2,3}$/.test(mapLanguage))
+    throw Error("Invalid language");
   if (area && !municipalityCodes.includes(area))
     throw Error("Invalid municipality");
   const dataset = await readPublishedSnapshot(
     db,
     "languages-municipalities-2026" + (mode === "fixture" ? "-fixture" : ""),
-    area ? 5000 : 105060,
+    area ? 5000 : mapLanguage ? 12360 : 105060,
     area,
-    area ? undefined : languageCodes,
+    area ? undefined : mapLanguage ? ["SSS", mapLanguage] : languageCodes,
   );
   const version = dataset?.currentVersion;
   if (!version) return null;
@@ -37,6 +40,8 @@ export async function readLanguages(
     .map((code, i) => ({ code, label: labels[i] }))
     .filter((l) => /^[a-z]{2,3}$/.test(l.code))
     .sort((a, b) => a.label.localeCompare(b.label, "en"));
+  if (mapLanguage && !catalogue.some((l) => l.code === mapLanguage))
+    return null;
   const years = [...new Set(version.observations.map((r) => r.period))].sort(),
     cells: LanguageSnapshot["cells"] = {};
   for (const row of version.observations) {

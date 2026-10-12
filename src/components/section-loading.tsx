@@ -5,7 +5,7 @@ import { useTranslation } from "@/components/language-provider";
 export function SectionLoading({
   kind = "statistics",
 }: {
-  kind?: "statistics" | "services";
+  kind?: "statistics" | "services" | "map";
 }) {
   const tr = useTranslation();
   const query = useSearchParams();
@@ -34,18 +34,21 @@ export function SectionLoading({
       </noscript>
       <div aria-hidden="true">
         <div className="loading-controls">
-          {[0, 1, 2].map((i) => (
+          {(kind === "map" ? [] : [0, 1, 2]).map((i) => (
             <span className="loading-shape" key={i} />
           ))}
         </div>
         <div className="loading-panels">
-          {Array.from({ length: kind === "services" ? 4 : 2 }, (_, i) => (
-            <div className="loading-panel" key={i}>
-              <span className="loading-shape loading-heading" />
-              <span className="loading-shape loading-line" />
-              <span className="loading-shape loading-chart" />
-            </div>
-          ))}
+          {Array.from(
+            { length: kind === "map" ? 1 : kind === "services" ? 4 : 2 },
+            (_, i) => (
+              <div className="loading-panel" key={i}>
+                <span className="loading-shape loading-heading" />
+                <span className="loading-shape loading-line" />
+                <span className="loading-shape loading-chart" />
+              </div>
+            ),
+          )}
         </div>
       </div>
     </div>

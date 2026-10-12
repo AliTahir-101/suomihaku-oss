@@ -91,17 +91,18 @@ async function StatisticsContent({ area }: { area: string }) {
   let languages: LanguageSnapshot | null = null,
     detailedLanguages: LanguageSnapshot | null = null;
   try {
-    [snapshot, age, language, languages, detailedLanguages] =
-      await withDatabase((db) => {
-        const mode = readEnvironment(process.env).sourceMode;
-        return Promise.all([
-          readMunicipalities(db, mode),
-          readDemographics(db, mode, "age"),
-          readDemographics(db, mode, "language"),
-          readLanguages(db, mode),
-          readLanguages(db, mode, area),
-        ]);
-      });
+    [snapshot, age, language, detailedLanguages] = await withDatabase((db) => {
+      const mode = readEnvironment(process.env).sourceMode;
+      return Promise.all([
+        readMunicipalities(db, mode),
+        readDemographics(db, mode, "age"),
+        readDemographics(db, mode, "language"),
+        readLanguages(db, mode, area),
+      ]);
+    });
+    // The selected-area snapshot already supplies the complete language catalogue.
+    // Map cells are fetched only for the requested language, never preloaded for all areas.
+    languages = detailedLanguages ? { ...detailedLanguages, cells: {} } : null;
   } catch {
     unavailable = true;
   }

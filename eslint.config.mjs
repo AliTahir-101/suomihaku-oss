@@ -8,6 +8,7 @@ export default defineConfig([
     ".open-next/**",
     ".wrangler/**",
     "cloudflare-env.d.ts",
+    "src/workers/refresh-env.d.ts",
     "next-env.d.ts",
     "test-results/**",
     "playwright-report/**",

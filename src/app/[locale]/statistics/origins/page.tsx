@@ -113,7 +113,6 @@ async function OriginsContent({
           year,
           ageCode,
           String(foreignOnly),
-          one("country"),
         ].join("|")}
         className="origin-filters"
       >
@@ -505,7 +504,6 @@ export default async function Origins(
   if (query.plain === "1") return await OriginsContent(props);
   return (
     <Suspense
-      key={JSON.stringify(query)}
       fallback={
         <section className="container statistics-page">
           <SectionLoading />

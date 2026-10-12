@@ -103,9 +103,11 @@ export async function verifyDirectoryLanguages(db: PrismaClient) {
       /different source mode/,
     );
     await runJobTick(db);
+    const completed = await db.jobRun.findUniqueOrThrow({ where: { id: id! } });
     assert.equal(
-      (await db.jobRun.findUniqueOrThrow({ where: { id: id! } })).status,
+      completed.status,
       "succeeded",
+      key + ": " + completed.errorCode,
     );
   }
   const adminSnapshots = await readAdminStatistics(db);

@@ -27,3 +27,5 @@ Thumbs.db
 cloudflare-env.d.ts
 *.tsbuildinfo
 audit-*.json
+
+src/workers/refresh-env.d.ts

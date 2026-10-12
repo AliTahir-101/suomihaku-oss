@@ -127,6 +127,12 @@ export function SearchableSelect(
         event.target.closest(".searchable-popup")
       )
         return;
+      // A picker must not follow the viewport and intercept scrolling after selection.
+      if (event?.type === "scroll") {
+        setOpen(false);
+        setQuery("");
+        return;
+      }
       const box = input.current?.getBoundingClientRect();
       if (!box) return;
       const viewport = window.visualViewport;
@@ -307,7 +313,11 @@ export function SearchableSelect(
                   aria-selected={o.value === selected?.value}
                   aria-disabled={o.disabled || undefined}
                   className={o === activeItem ? "active" : ""}
-                  onClick={() => choose(o)}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    choose(o);
+                  }}
                 >
                   <span>{o.label}</span> {o.group && <small>{o.group}</small>}{" "}
                   {o.value === selected?.value && (

@@ -54,3 +54,9 @@ The default named languages are Finnish, Swedish, English, Russian and Ukrainian
 The dedicated reader checks the 11rm table, sex-total and municipality classification contract, and queries only 2–4 selected municipalities, up to five languages plus the same-source total, and current/previous years: at most 48 observations plus one overflow sentinel. No historical language cube is sent to the browser. Snapshot year availability is not fabricated when a language year is absent.
 
 Verification: unit tests cover defaults, empty/invalid/over-limit selections and percentage-point calculations with changing denominators. Integration checks validate catalogue membership, current/prior-year row counts, missing years and SQL filtering/limits. Browser verified five defaults, replacing Ukrainian with Urdu, shareable URL/reload persistence, compact population and positive/negative language indicators. Lint/TypeScript passed; the isolated Cloudflare build passed for the language-reader change before the final compact-population presentation adjustment, which was typechecked and browser-tested. No merge or deployment.
+
+## Approved release validation — 13 October 2026
+
+Owner approved release through dev to main with GitHub Actions temporarily disabled because of the exhausted allowance. README documents the replacement local checks and exact re-enable steps; Cloudflare retains its main-only build with lint, types and unit tests before deployment.
+
+Release validation: lint, typecheck, 69 unit tests, full disposable-database integration/read-budget suite, documentation check and isolated Linux OpenNext Worker build passed. npm audit found zero vulnerabilities. The isolated Neon production-copy rehearsal preserved 1,403,916 observation rows and the exact sum 1,016,636,391.1 after widening numeric precision; migration completed in about 13 seconds. Production deployment and post-deploy checks are recorded separately after completion.

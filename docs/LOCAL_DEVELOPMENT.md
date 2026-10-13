@@ -113,3 +113,10 @@ Apply migrations 007/008, then run npm run stats:import -- --languages and npm r
 The launcher only stops the child process tree it started. It does not pull Git changes, alter credentials, install dependencies, migrate databases or restart production. After dependency or Prisma schema changes it stops with instructions to install/generate/review local migrations first. Repeated crashes stop after three retries. Ctrl+C stops the launcher and its server.
 
 After merging or switching branches, keep this launcher running and wait for the new Ready message. Do not use the compiled Worker preview on port 18788 for automatic source refresh: that preview must still be rebuilt explicitly. Avoid a simultaneous Worker build in this checkout because it shares Next build artifacts.
+
+
+## Scheduled refresh rehearsal
+
+Use `npx tsx scripts/verify-refresh-worker.ts` to exercise the actual Workers handler against a disposable local database and a fresh, temporary KV store. It verifies idle skipping, bounded wake-up and active queue continuation. Add `--full-language` for the 313,326-row synthetic language import, repeat/no-op and interrupted-publication checks. No real email is sent. The application database is not reset. See [idle behavior and activation gates](REFRESH_OPERATIONS.md#idle-aware-scheduling--implementation-14-october-2026).
+
+The production refresh configuration remains disabled and contains placeholder Hyperdrive/KV IDs. Do not deploy it as-is. The hosted rehearsal entrypoint in `tests/workers/hosted-refresh.ts` is test-only, pins its isolated database, has an expiry and a durable single-attempt guard, and must never be wired to production. Test credentials stay in the ignored `.env.refresh-rehearsal`; the one-off deployment configuration stays under `.git/`. Local ordinary development needs neither file.

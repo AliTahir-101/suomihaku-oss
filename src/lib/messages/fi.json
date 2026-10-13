@@ -352,7 +352,7 @@
   "Save schedule": "Tallenna ajastus",
   "Scale:": "Asteikko:",
   "Schedule saved.": "Ajastus tallennettu.",
-  "Schedules run while the separate background runner is active. No cloud scheduler is deployed yet.": "Ajastukset toimivat erillisen taustatyöntekijän ollessa käynnissä. Pilviajastinta ei ole vielä käytössä.",
+  "Schedules require an active background runner. When idle, the hosted runner may take about 17 minutes to pick up a newly queued job.": "Ajastukset edellyttävät käynnissä olevaa taustatyöntekijää. Lepotilassa oleva pilvitaustatyöntekijä voi aloittaa uuden jonossa olevan työn noin 17 minuutin kuluessa.",
   "Search options": "Hae vaihtoehtoja",
   "Search service names": "Hae palvelun nimellä",
   "Search services": "Hae palveluja",

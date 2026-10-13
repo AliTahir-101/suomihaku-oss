@@ -352,7 +352,7 @@
   "Save schedule": "Spara schema",
   "Scale:": "Skala:",
   "Schedule saved.": "Schemat har sparats.",
-  "Schedules run while the separate background runner is active. No cloud scheduler is deployed yet.": "Scheman körs medan den separata bakgrundsprocessen är aktiv. Ingen molnschemaläggare har driftsatts ännu.",
+  "Schedules require an active background runner. When idle, the hosted runner may take about 17 minutes to pick up a newly queued job.": "Scheman kräver en aktiv bakgrundsprocess. När molnprocessen vilar kan det ta cirka 17 minuter innan ett nytt köat jobb startar.",
   "Search options": "Sök alternativ",
   "Search service names": "Sök tjänstenamn",
   "Search services": "Sök tjänster",

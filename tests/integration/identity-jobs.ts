@@ -1,3 +1,4 @@
+import { idleUntil, idleLimitMs } from "../../src/lib/refresh-wake";
 import {
   reportRefreshFailures,
   refreshHealth,
@@ -169,6 +170,40 @@ export async function verifyIdentityJobs(db: PrismaClient) {
     data: { status: "succeeded" },
   });
   assert.equal(stale.count, 0, "expired worker cannot publish completion");
+  const idle = await idleUntil(db);
+  assert.equal(
+    idle.nextCheckAt - idle.checkedAt,
+    idleLimitMs,
+    "empty queue permits bounded sleep",
+  );
+  await db.jobSchedule.update({
+    where: { key: populationJob },
+    data: { enabled: true, nextRunAt: new Date(0) },
+  });
+  const due = await idleUntil(db);
+  assert.equal(
+    due.nextCheckAt,
+    due.checkedAt,
+    "due schedule cannot be deferred",
+  );
+  await db.jobSchedule.update({
+    where: { key: populationJob },
+    data: { enabled: false },
+  });
+  await db.providerLease.update({
+    where: { key: "job-runner" },
+    data: { token: "test-other", expiresAt: new Date(Date.now() + 60_000) },
+  });
+  const busy = await idleUntil(db);
+  assert.equal(
+    busy.nextCheckAt,
+    busy.checkedAt,
+    "concurrent runner cannot be put to sleep",
+  );
+  await db.providerLease.update({
+    where: { key: "job-runner" },
+    data: { token: null, expiresAt: new Date(0) },
+  });
   console.log(
     "PASS single-use tokens, concurrent send limits, queue deduplication, schedule revision, due jobs and stale claims",
   );

@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname, resolve, basename } from "node:path";
 import { randomUUID } from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { Client } from "pg";
 import { loadLocalDatabase } from "./local-env";
+const persistence = mkdtempSync(join(tmpdir(), "suomihaku-refresh-test-"));
 const full = process.argv.includes("--full-language");
 const base = loadLocalDatabase();
 const name = "suomihaku_test_" + randomUUID().replaceAll("-", "");
@@ -42,7 +46,11 @@ try {
     [
       "node_modules/wrangler/bin/wrangler.js",
       "dev",
-      ...(full ? ["tests/workers/full-language.ts"] : []),
+      full
+        ? "tests/workers/full-language.ts"
+        : "tests/workers/refresh-rehearsal.ts",
+      "--persist-to",
+      persistence,
       "--config",
       "wrangler.refresh.jsonc",
       "--port",
@@ -105,6 +113,56 @@ try {
       ).rows[0].n,
       1,
     );
+    const trigger = () =>
+      fetch("http://127.0.0.1:18889/cdn-cgi/handler/scheduled");
+    await db.query(
+      `INSERT INTO "JobRun" (id,"jobKey","requestedBy","createdAt",status,"sourceMode") VALUES ('wake-test','statfin-population-validate','test',NOW(),'queued','fixture')`,
+    );
+    assert.equal((await trigger()).status, 200);
+    assert.equal(
+      (await db.query(`SELECT status FROM "JobRun" WHERE id='wake-test'`))
+        .rows[0].status,
+      "queued",
+      "idle tick leaves new jobs queued without database work",
+    );
+    assert.equal(
+      (
+        await fetch(
+          "http://127.0.0.1:18889/cdn-cgi/handler/scheduled?cron=expire",
+        )
+      ).status,
+      200,
+    );
+    assert.equal(
+      (await db.query(`SELECT status FROM "JobRun" WHERE id='wake-test'`))
+        .rows[0].status,
+      "succeeded",
+      "expired hint resumes admin-enqueued work",
+    );
+    await db.query(
+      `INSERT INTO "JobRun" (id,"jobKey","requestedBy","createdAt",status,"sourceMode") VALUES ('active-one','statfin-population-validate','test',NOW(),'queued','fixture'), ('active-two','statfin-population-import','test',NOW(),'queued','fixture')`,
+    );
+    assert.equal(
+      (
+        await fetch(
+          "http://127.0.0.1:18889/cdn-cgi/handler/scheduled?cron=expire",
+        )
+      ).status,
+      200,
+    );
+    assert.equal((await trigger()).status, 200);
+    assert.equal(
+      (
+        await db.query(
+          `SELECT count(*)::int AS n FROM "JobRun" WHERE id IN ('active-one','active-two') AND status='succeeded'`,
+        )
+      ).rows[0].n,
+      2,
+      "active queue is not delayed by idle hints",
+    );
+    console.log(
+      "PASS idle skip, fixed-deadline wake and consecutive active job ticks",
+    );
     console.log(
       "PASS local scheduled Worker, Prisma/Hyperdrive connection, job execution, heartbeat and closed HTTP endpoint",
     );
@@ -117,4 +175,7 @@ try {
   assert.notEqual(name, base.database);
   await admin.query('DROP DATABASE IF EXISTS "' + name + '" WITH (FORCE)');
   await admin.end();
+  assert.equal(dirname(resolve(persistence)), resolve(tmpdir()));
+  assert.ok(basename(persistence).startsWith("suomihaku-refresh-test-"));
+  rmSync(persistence, { recursive: true, force: true });
 }

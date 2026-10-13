@@ -352,7 +352,7 @@
   "Save schedule": "Сохранить расписание",
   "Scale:": "Шкала:",
   "Schedule saved.": "Расписание сохранено.",
-  "Schedules run while the separate background runner is active. No cloud scheduler is deployed yet.": "Расписания выполняются, пока работает отдельный фоновый обработчик. Облачный планировщик ещё не развёрнут.",
+  "Schedules require an active background runner. When idle, the hosted runner may take about 17 minutes to pick up a newly queued job.": "Для выполнения расписаний нужен активный фоновый обработчик. В режиме ожидания облачному обработчику может потребоваться около 17 минут, чтобы начать новое задание в очереди.",
   "Search options": "Поиск вариантов",
   "Search service names": "Поиск по названию услуги",
   "Search services": "Поиск услуг",

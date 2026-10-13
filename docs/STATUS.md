@@ -1,3 +1,11 @@
+## Idle-aware refresh — implemented, hosted rehearsal in progress
+
+14 October 2026: Bounded KV idle hints prevent unnecessary database connections while preserving active-job continuation and database publication/lease authority. Admin guidance in all four locales discloses the approximately 17-minute idle pickup limit. 74 unit tests, full database integration, local Workers idle/full-size language rehearsals, static checks and an isolated Linux/OpenNext build passed. A restricted-role, single-attempt hosted rehearsal is running in a separate test database; production refresh remains disabled. No new paid subscription or production deployment. See [operations and cost model](REFRESH_OPERATIONS.md#idle-aware-scheduling--implementation-14-october-2026).
+
+## Automatic refresh readiness — local checks passed, hosted activation pending
+
+13 October 2026: The owner approved starting the next reliability priority without an additional paid monitoring subscription. Both the default scheduled-Worker rehearsal and the 313,326-row language-import rehearsal passed in disposable local databases. Cloudflare inventory confirms that only the website Worker is deployed. A permanent two-minute idle database poll could prevent Neon from suspending, so production activation remains gated on idle-aware scheduling, hosted permissions/runtime rehearsal and incremental cost evidence. Existing Enginemailer alerts require no separate Cloudflare email subscription. See [readiness and cost gates](REFRESH_OPERATIONS.md#refresh-readiness-and-cost-gate--13-october-2026).
+
 ## Municipality comparison and precision — deployed
 
 13 October 2026: PR #29 merged to dev and PR #30 to main. Cloudflare build succeeded for commit 639aa330b8b0784f71f9fbae4a2607c7a780d89b. Production comparison routes in all four locales, applied language filters, statistics, services and the XML sitemap were verified. The precision migration was rehearsed in an isolated Neon branch, then applied to production while preserving 1,403,916 observations and their exact sum. See [implementation and validation](reviews/MUNICIPALITY_COMPARISON.md).

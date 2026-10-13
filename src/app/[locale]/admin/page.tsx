@@ -72,7 +72,7 @@ export default async function AdminPage() {
       </p>
       <p>
         {tr(
-          "Schedules run while the separate background runner is active. No cloud scheduler is deployed yet.",
+          "Schedules require an active background runner. When idle, the hosted runner may take about 17 minutes to pick up a newly queued job.",
         )}
       </p>
       <section className="coming-panel" aria-label={tr("Refresh health")}>

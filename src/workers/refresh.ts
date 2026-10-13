@@ -1,7 +1,8 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { runJobTick } from "../lib/jobs";
-import { reportRefreshFailures } from "../lib/refresh-health";
+import { reportRefreshFailures, heartbeatKey } from "../lib/refresh-health";
+import { idleUntil, shouldSkipIdle, saveIdleHint } from "../lib/refresh-wake";
 export default {
   // No publicly callable import or database administration endpoint.
   fetch() {
@@ -9,6 +10,10 @@ export default {
   },
   async scheduled(_event, env) {
     if (env.REFRESH_ENABLED !== "true") return;
+    if (await shouldSkipIdle(env.REFRESH_WAKE)) {
+      console.log(JSON.stringify({ event: "refresh-idle-skip" }));
+      return;
+    }
     const db = new PrismaClient({
       adapter: new PrismaPg({
         connectionString: env.REFRESH_DB.connectionString,
@@ -23,7 +28,25 @@ export default {
         recipient: env.REFRESH_ALERT_EMAIL,
         key: process.env.ENGINEMAILER_API_KEY,
       });
-      console.log(JSON.stringify({ event: "refresh-tick", processed }));
+      const hint = await idleUntil(db);
+      // Never manufacture a successful heartbeat if another runner owns the lease.
+      if (hint.nextCheckAt > hint.checkedAt) {
+        await db.appMetadata.updateMany({
+          where: {
+            key: heartbeatKey,
+            updatedAt: { gte: new Date(hint.checkedAt - 60_000) },
+          },
+          data: { value: JSON.stringify(hint) },
+        });
+      }
+      await saveIdleHint(env.REFRESH_WAKE, hint);
+      console.log(
+        JSON.stringify({
+          event: "refresh-tick",
+          processed,
+          nextCheckAt: hint.nextCheckAt,
+        }),
+      );
     } finally {
       await db.$disconnect();
     }

@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
+import { heartbeatStale } from "./refresh-wake";
 import { deliverEmail } from "./enginemailer";
 export const heartbeatKey = "refresh-runner";
 export async function refreshHealth(db: PrismaClient) {
@@ -19,8 +20,7 @@ export async function refreshHealth(db: PrismaClient) {
     WHERE r.status='failed' ORDER BY r."jobKey" LIMIT 20`;
   return {
     lastTick: heartbeat?.updatedAt ?? null,
-    runnerStale:
-      !heartbeat || Date.now() - heartbeat.updatedAt.getTime() > 10 * 60000,
+    runnerStale: heartbeatStale(heartbeat),
     failures,
   };
 }

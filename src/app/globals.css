@@ -2286,3 +2286,15 @@ select:not([multiple]):not([size]) { appearance: none; padding-right: 2.75rem; b
 .comparison-sources p,.comparison-sources li { color:var(--muted); line-height:1.7; }
 
 .comparison-service-link { padding:.65rem 1rem; border:1px solid var(--line); border-radius:999px; background:var(--soft); font-size:.9rem; }
+
+.comparison-change { display:inline-flex; align-items:center; gap:.4rem; }
+.comparison-change.increase { color:#176b47; }
+.comparison-change.decrease { color:#aa3535; }
+[data-theme="dark"] .comparison-change.increase { color:#83dbad; }
+[data-theme="dark"] .comparison-change.decrease { color:#ffa6a6; }
+.comparison-service-link { flex-direction:column; align-items:flex-start; gap:.35rem; }
+.comparison-service-link span { font-size:.85rem; font-weight:400; }
+@media (prefers-color-scheme: dark) {
+ :root:not([data-theme="light"]) .comparison-change.increase {color:#83dbad;}
+ :root:not([data-theme="light"]) .comparison-change.decrease {color:#ffa6a6;}
+}

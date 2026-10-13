@@ -698,5 +698,15 @@
   "Imported: {date}": "Загружено: {date}",
   "Language groups": "Языковые группы",
   "Measure": "Показатель",
-  "Demo data — not official live figures": "Демонстрационные данные — не актуальные официальные показатели"
+  "Demo data — not official live figures": "Демонстрационные данные — не актуальные официальные показатели",
+  "How do municipalities compare?": "Как сравнить муниципалитеты?",
+  "Compare population, annual change, age groups and registered mother tongues using the same year and municipality boundaries.": "Сравните население, годовое изменение, возрастные группы и зарегистрированные родные языки за один год и в одинаковых границах муниципалитетов.",
+  "Annual net population change": "Годовое чистое изменение численности населения",
+  "Increase": "Рост",
+  "Decrease": "Снижение",
+  "No change": "Без изменений",
+  "Current PTV listings covering each municipality, including regional and nationwide services. These are directory entries, not a count of facilities or a quality rating. The reference year above does not apply.": "Текущие записи PTV, охватывающие муниципалитет, включая региональные и общенациональные услуги. Это записи каталога, а не число учреждений или оценка качества. Выбранный выше год к ним не относится.",
+  "Directory snapshot: {date}": "Снимок каталога: {date}",
+  "{count} listings": "Записей: {count}",
+  "Count unavailable": "Количество недоступно"
 }

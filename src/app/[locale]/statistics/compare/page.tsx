@@ -10,6 +10,7 @@ import { getTranslator, serverLocale } from "@/lib/i18n-server";
 import { pageMetadata } from "@/lib/site-metadata";
 import places from "@/lib/statistics/municipalities-2026.json";
 import { sourceUrl } from "@/lib/statistics/catalogue";
+import { readServiceComparison } from "@/lib/ptv/read-comparison";
 import { readComparison } from "@/lib/statistics/read-comparison";
 import {
   comparisonAreas,
@@ -38,10 +39,10 @@ export default async function Page({
     <section className="container statistics-page comparison-page">
       <header className="statistics-intro">
         <p className="eyebrow">{tr("SIDE BY SIDE")}</p>
-        <h1>{tr("Find the places that feel right for you.")}</h1>
+        <h1>{tr("How do municipalities compare?")}</h1>
         <p>
           {tr(
-            "Compare communities using the same year and municipality boundaries. No scores or winners—just a clearer picture.",
+            "Compare population, annual change, age groups and registered mother tongues using the same year and municipality boundaries.",
           )}
         </p>
       </header>
@@ -73,11 +74,22 @@ async function Content({
       </p>
     );
   let snapshots: ComparisonSnapshot[] = [];
+  let services: Awaited<ReturnType<typeof readServiceComparison>> = null;
   let problem = false;
   try {
-    snapshots = await withDatabase((db) =>
-      readComparison(db, readEnvironment(process.env).sourceMode, codes),
+    const results = await withDatabase((db) =>
+      Promise.allSettled([
+        readComparison(db, readEnvironment(process.env).sourceMode, codes),
+        readServiceComparison(
+          db,
+          readEnvironment(process.env).sourceMode,
+          codes,
+        ),
+      ]),
     );
+    if (results[0].status === "fulfilled") snapshots = results[0].value;
+    else problem = true;
+    if (results[1].status === "fulfilled") services = results[1].value;
   } catch {
     problem = true;
   }
@@ -161,6 +173,9 @@ async function Content({
                         year,
                         metric.code,
                       );
+                      const directional =
+                        metric.code === "growth" ||
+                        metric.code === "net-change";
                       const value =
                         cell.value === null ? null : Number(cell.value);
                       return (
@@ -173,10 +188,51 @@ async function Content({
                             </span>
                           ) : (
                             <>
-                              <strong>
+                              <strong
+                                className={
+                                  directional
+                                    ? `comparison-change ${value > 0 ? "increase" : value < 0 ? "decrease" : "unchanged"}`
+                                    : undefined
+                                }
+                              >
+                                {directional && (
+                                  <>
+                                    <svg
+                                      aria-hidden="true"
+                                      width="20"
+                                      height="20"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                    >
+                                      <path
+                                        d={
+                                          value > 0
+                                            ? "M3 17 9 11 13 15 21 7 M15 7h6v6"
+                                            : value < 0
+                                              ? "M3 7 9 13 13 9 21 17 M15 17h6v-6"
+                                              : "M4 12h16 M16 8l4 4-4 4"
+                                        }
+                                      />
+                                    </svg>
+                                    <span className="sr-only">
+                                      {value > 0
+                                        ? tr("Increase")
+                                        : value < 0
+                                          ? tr("Decrease")
+                                          : tr("No change")}
+                                      :{" "}
+                                    </span>
+                                  </>
+                                )}
                                 {metric.unit === "people"
-                                  ? count.format(value)
-                                  : comparisonPercent(value, locale)}
+                                  ? (directional && value > 0 ? "+" : "") +
+                                    count.format(value)
+                                  : (directional && value >= 0.1 ? "+" : "") +
+                                    comparisonPercent(value, locale)}
                               </strong>
                               {metric.unit === "percent" &&
                                 metric.code !== "growth" && (
@@ -216,6 +272,20 @@ async function Content({
                 "Browse published services. Directory counts do not measure service quality or availability.",
               )}
             </p>
+            <p className="comparison-note">
+              {tr(
+                "Current PTV listings covering each municipality, including regional and nationwide services. These are directory entries, not a count of facilities or a quality rating. The reference year above does not apply.",
+              )}
+            </p>
+            {services && (
+              <p className="comparison-note">
+                {tr("Directory snapshot: {date}", {
+                  date: new Intl.DateTimeFormat(locale).format(
+                    new Date(services.publishedAt),
+                  ),
+                })}
+              </p>
+            )}
             <div>
               {codes.map((c) => (
                 <Link
@@ -223,7 +293,17 @@ async function Content({
                   key={c}
                   href={`/${locale}/services?municipality=${c.slice(2)}`}
                 >
-                  {tr("Services in {place}", { place: name(c) })}
+                  {tr("Services in {place}", { place: name(c) })}{" "}
+                  <span>
+                    {services
+                      ? tr("{count} listings", {
+                          count: count.format(
+                            services.counts.find((item) => item.code === c)!
+                              .count,
+                          ),
+                        })
+                      : tr("Count unavailable")}
+                  </span>
                 </Link>
               ))}
             </div>

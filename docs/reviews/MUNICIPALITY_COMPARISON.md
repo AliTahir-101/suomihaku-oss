@@ -34,3 +34,13 @@ Rollback the UI by reverting the application change while retaining the widened 
 ## Review locally
 
 Use http://localhost:18789/en/statistics/compare . Port 18789 is the current Next development preview; the older Worker preview on 18788 does not include these changes. Try 2–4 places, change the year, inspect source details and open the municipality service links.
+
+## Factual comparison refinements — 13 October
+
+Replaced the emotional heading with “How do municipalities compare?” and a factual introduction in all four languages. Annual growth and exact annual net population change now have directional SVG arrows, signed values and accessible increase/decrease labels. Green/red indicate direction only; demographic composition is not colour-rated as good/bad.
+
+Current PTV directory counts appear separately with their snapshot date and an explicit statement that the selected statistics year does not apply. Counts reuse the service directory's coverage filter, include regional/national coverage, count each service once and do not represent municipal provision, physical facilities or quality. Only a published build is eligible. At most four SQL count aggregates are requested, with no entity payload retrieval; statistics and directory reads run concurrently.
+
+Additional candidate measures: municipal inward/outward migration, births and deaths would explain population change, but the current arrivals import is national/regional and cannot honestly provide municipal arrival rates. These require a reviewed municipality-level source before implementation. Housing costs and employment can follow their own source/unit/boundary checks. This release adds no guessed arrivals, estimated age counts or safety rankings.
+
+Follow-up verification: 67 unit tests, lint/TypeScript and full integration tests; added positive/negative/zero-base net-change cases and PTV local/national/unrelated coverage plus unpublished-build rejection. Existing production remains unchanged.

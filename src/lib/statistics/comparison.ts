@@ -16,6 +16,12 @@ export const comparisonMetrics = [
     unit: "percent",
     kind: "municipalities",
   },
+  {
+    code: "net-change",
+    label: "Annual net population change",
+    unit: "people",
+    kind: "municipalities",
+  },
   ...ageIndicators.map((x) => ({ ...x, unit: "percent", kind: "age" })),
   ...languageIndicators.map((x) => ({
     ...x,
@@ -95,14 +101,21 @@ export function comparisonValue(
     (snapshot.kind === "age"
       ? Number(r.value) <= 100
       : Number.isSafeInteger(Number(r.value)));
-  if (metric === "growth") {
+  if (metric === "growth" || metric === "net-change") {
     const now = row("vaerak-vaesto"),
       before = row("vaerak-vaesto", String(Number(year) - 1));
     if (!usable(now) || !usable(before))
       return { value: null, status: "missing" };
     const result = change(now!.value, before!.value);
     return {
-      value: result?.percent == null ? null : String(result.percent),
+      value:
+        result == null
+          ? null
+          : metric === "net-change"
+            ? String(result.absolute)
+            : result.percent == null
+              ? null
+              : String(result.percent),
       status:
         now!.status === "preliminary" || before!.status === "preliminary"
           ? "preliminary"

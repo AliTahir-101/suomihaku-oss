@@ -698,5 +698,15 @@
   "Imported: {date}": "Tuotu: {date}",
   "Language groups": "Kieliryhmät",
   "Measure": "Mittari",
-  "Demo data — not official live figures": "Esimerkkitiedot — eivät virallisia ajantasaisia lukuja"
+  "Demo data — not official live figures": "Esimerkkitiedot — eivät virallisia ajantasaisia lukuja",
+  "How do municipalities compare?": "Miten kunnat vertautuvat toisiinsa?",
+  "Compare population, annual change, age groups and registered mother tongues using the same year and municipality boundaries.": "Vertaa väkilukua, vuosimuutosta, ikäryhmiä ja rekisteröityjä äidinkieliä saman vuoden ja kuntarajojen mukaan.",
+  "Annual net population change": "Väkiluvun vuotuinen nettomuutos",
+  "Increase": "Kasvu",
+  "Decrease": "Väheneminen",
+  "No change": "Ei muutosta",
+  "Current PTV listings covering each municipality, including regional and nationwide services. These are directory entries, not a count of facilities or a quality rating. The reference year above does not apply.": "Nykyiset kunnan kattavat PTV-palvelukuvaukset, mukaan lukien alueelliset ja valtakunnalliset palvelut. Luvut kuvaavat hakemiston merkintöjä, eivät toimipaikkojen määrää tai laatua. Yllä valittu vuosi ei koske näitä lukuja.",
+  "Directory snapshot: {date}": "Hakemiston tilanne: {date}",
+  "{count} listings": "{count} palvelukuvausta",
+  "Count unavailable": "Lukumäärä ei saatavilla"
 }

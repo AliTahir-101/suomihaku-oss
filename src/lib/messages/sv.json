@@ -698,5 +698,15 @@
   "Imported: {date}": "Importerad: {date}",
   "Language groups": "Språkgrupper",
   "Measure": "Mått",
-  "Demo data — not official live figures": "Demodata — inte officiella aktuella siffror"
+  "Demo data — not official live figures": "Demodata — inte officiella aktuella siffror",
+  "How do municipalities compare?": "Hur skiljer sig kommunerna åt?",
+  "Compare population, annual change, age groups and registered mother tongues using the same year and municipality boundaries.": "Jämför folkmängd, årlig förändring, åldersgrupper och registrerade modersmål för samma år och kommunindelning.",
+  "Annual net population change": "Årlig nettoförändring i folkmängden",
+  "Increase": "Ökning",
+  "Decrease": "Minskning",
+  "No change": "Ingen förändring",
+  "Current PTV listings covering each municipality, including regional and nationwide services. These are directory entries, not a count of facilities or a quality rating. The reference year above does not apply.": "Aktuella PTV-poster som omfattar kommunen, inklusive regionala och rikstäckande tjänster. Antalet avser katalogposter, inte verksamhetsställen eller kvalitet. Referensåret ovan gäller inte här.",
+  "Directory snapshot: {date}": "Katalogens ögonblicksbild: {date}",
+  "{count} listings": "{count} katalogposter",
+  "Count unavailable": "Antal saknas"
 }

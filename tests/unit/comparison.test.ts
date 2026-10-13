@@ -131,3 +131,40 @@ void test("small nonzero percentages never display as zero", () => {
   assert.equal(comparisonPercent(0, "en"), "0.0%");
   assert.equal(comparisonPercent(0.002, "fi"), "<0,1%");
 });
+
+void test("net population change is an exact signed count, not arrivals", () => {
+  assert.equal(
+    comparisonValue(snapshot, "KU091", "2025", "net-change").value,
+    "10",
+  );
+  const falling = {
+    ...snapshot,
+    rows: snapshot.rows.map((r) => ({
+      ...r,
+      value: r.period === "2025" ? "90" : "100",
+    })),
+  };
+  assert.equal(
+    comparisonValue(falling, "KU091", "2025", "net-change").value,
+    "-10",
+  );
+  assert.equal(
+    comparisonValue(falling, "KU091", "2024", "net-change").value,
+    null,
+  );
+  const fromZero = {
+    ...snapshot,
+    rows: snapshot.rows.map((r) => ({
+      ...r,
+      value: r.period === "2025" ? "10" : "0",
+    })),
+  };
+  assert.equal(
+    comparisonValue(fromZero, "KU091", "2025", "net-change").value,
+    "10",
+  );
+  assert.equal(
+    comparisonValue(fromZero, "KU091", "2025", "growth").value,
+    null,
+  );
+});

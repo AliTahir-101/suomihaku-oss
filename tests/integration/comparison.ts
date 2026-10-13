@@ -1,8 +1,73 @@
+import { readServiceComparison } from "../../src/lib/ptv/read-comparison";
+import { nationalKey } from "../../src/lib/ptv/national-contract";
 import assert from "node:assert/strict";
 import type { PrismaClient, Prisma } from "@prisma/client";
 import { readComparison } from "../../src/lib/statistics/read-comparison";
 import { commonComparisonYears } from "../../src/lib/statistics/comparison";
 export async function verifyComparison(db: PrismaClient) {
+  await assert.rejects(
+    db.$transaction(async (tx) => {
+      const key = nationalKey("fixture");
+      await tx.ptvCatalogue.upsert({
+        where: { key },
+        create: { key },
+        update: {},
+      });
+      const build = await tx.ptvBuild.create({
+        data: {
+          catalogueKey: key,
+          status: "published",
+          publishedAt: new Date(),
+        },
+      });
+      await tx.ptvCatalogue.update({
+        where: { key },
+        data: { currentBuildId: build.id },
+      });
+      for (const [id, areaType, municipalities] of [
+        ["local", "Municipality", ["091"]],
+        ["nation", "WholeCountry", []],
+        ["unrelated", "Municipality", ["905"]],
+      ] as const) {
+        await tx.ptvEntity.create({
+          data: {
+            buildId: build.id,
+            entity: "service",
+            contentId: id,
+            name: id,
+            searchText: id,
+            areaType,
+            municipalities: [...municipalities],
+            regions: [],
+            counties: [],
+            payload: {},
+          },
+        });
+      }
+      const result = await readServiceComparison(
+        tx as unknown as PrismaClient,
+        "fixture",
+        ["KU091", "KU837"],
+      );
+      assert.deepEqual(result?.counts, [
+        { code: "KU091", count: 2 },
+        { code: "KU837", count: 1 },
+      ]);
+      await tx.ptvBuild.update({
+        where: { id: build.id },
+        data: { status: "staging" },
+      });
+      assert.equal(
+        await readServiceComparison(tx as unknown as PrismaClient, "fixture", [
+          "KU091",
+          "KU837",
+        ]),
+        null,
+      );
+      throw Error("directory comparison rollback");
+    }),
+    /directory comparison rollback/,
+  );
   const snapshots = await readComparison(db, "fixture", ["KU091", "KU837"]);
   assert.equal(snapshots.length, 3);
   assert.ok(

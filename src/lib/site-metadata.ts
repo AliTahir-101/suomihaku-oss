@@ -3,6 +3,10 @@ import { locales, type Locale } from "./i18n";
 import type { Metadata } from "next";
 export const siteUrl = "https://suomihaku.fi";
 export const publicPages = {
+  "/en/statistics/compare": [
+    "Compare municipalities",
+    "Compare population, growth, age and language groups across two to four Finnish municipalities.",
+  ],
   "/en": [
     "Feel more at home in Finland",
     "Get to know Finland through its people, places and public services. Explore clear statistics and find practical ways to get help.",

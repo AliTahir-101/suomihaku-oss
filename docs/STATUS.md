@@ -1,3 +1,7 @@
+## Municipality comparison and precision — local owner review
+
+13 October 2026: Compatible-boundary and unit checks, precise observation storage, explicit missing-value handling and a four-language municipality comparison are implemented. Unit, database integration, TypeScript/lint and isolated Linux Cloudflare build passed. The local precision migration preserved all observation rows and their total. Not merged or deployed; production migration needs a planned lock/rewrite window. See [review evidence and rollout notes](reviews/MUNICIPALITY_COMPARISON.md).
+
 ## Refresh reliability and complete language maps — approved release
 
 12 October 2026: A separate disabled-by-default scheduled Worker, shared runner lease, heartbeat/admin failure reporting, deduplicated Enginemailer alerts and one-year-at-a-time language imports are implemented. All published languages are selectable on the map through bounded on-demand reads. See [operations and activation gates](REFRESH_OPERATIONS.md). Owner approved release through dev and main on 12 October 2026. Application deployment verification is pending; production automatic refresh remains disabled pending its hosted rehearsal.

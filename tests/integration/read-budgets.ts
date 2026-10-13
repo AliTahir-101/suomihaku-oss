@@ -1,3 +1,4 @@
+import { readComparison } from "../../src/lib/statistics/read-comparison";
 import { readServiceConnections } from "../../src/lib/ptv/read-connections";
 import assert from "node:assert/strict";
 import type { PrismaClient } from "@prisma/client";
@@ -121,6 +122,11 @@ export async function verifyReadBudgets(db: PrismaClient, queries: string[]) {
     ),
     /read budget/,
   );
+  const start=queries.length;
+  await readComparison(db, "fixture", ["KU091", "KU837"]);
+  const comparisonReads=queries.slice(start).filter(sql=>sql.includes('"StatisticObservation"'));
+  assert.equal(comparisonReads.length,3);
+  assert.ok(comparisonReads.every(sql=>/\bLIMIT\s+\$\d+/i.test(sql)&&sql.includes('"areaCode" IN')));
   console.log(
     "PASS database-enforced read limits, large fixture overflow, selected-area isolation and admin row budget",
   );

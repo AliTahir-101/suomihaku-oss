@@ -115,8 +115,8 @@ void test("all literal interface messages, shared copy, metadata and chart optio
 });
 void test("public sitemap and canonicals cover four languages without private pages", () => {
   const entries = sitemap();
-  assert.equal(entries.length, 20);
-  assert.equal(new Set(entries.map((entry) => entry.url)).size, 20);
+  assert.equal(entries.length, Object.keys(publicPages).length * locales.length);
+  assert.equal(new Set(entries.map((entry) => entry.url)).size, Object.keys(publicPages).length * locales.length);
   assert.ok(entries.every((entry) => entry.alternates === undefined));
   for (const locale of locales)
     for (const route of Object.keys(publicPages) as Array<

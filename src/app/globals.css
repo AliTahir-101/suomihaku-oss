@@ -2262,3 +2262,27 @@ select:not([multiple]):not([size]) { appearance: none; padding-right: 2.75rem; b
 .map-source-details { margin-top: .75rem; }
 .map-source-details summary { cursor: pointer; }
 .map-canvas { contain: paint; }
+
+/* Small bounded comparison: no map geometry or chart runtime is downloaded. */
+.comparison-filters { margin: 2rem 0 1rem; }
+.comparison-filters fieldset { border: 0; padding: 0; min-width: 0; }
+.comparison-filters legend { font-weight: 650; margin-bottom: 1rem; }
+.comparison-filter-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:1rem; margin-bottom:1rem; }
+.comparison-filter-grid label { display:flex; flex-direction:column; gap:.5rem; font-size:.9rem; }
+.comparison-note { color:var(--muted); font-size:.85rem; line-height:1.65; margin:1rem 0; }
+.comparison-table-wrap { overflow-x:auto; margin:1.5rem 0; border:1px solid var(--line); border-radius:1rem; }
+.comparison-table { width:100%; border-collapse:collapse; text-align:left; }
+.comparison-table caption { text-align:left; padding:1.25rem; font-weight:650; }
+.comparison-table th,.comparison-table td { padding:1rem 1.25rem; border-top:1px solid var(--line); min-width:135px; vertical-align:top; }
+.comparison-table tbody th { font-weight:500; min-width:200px; }
+.comparison-table small { display:block; font-size:.75rem; color:var(--muted); font-weight:400; margin-top:.35rem; }
+.comparison-table strong { font-variant-numeric:tabular-nums; }
+.comparison-bar { display:block; height:5px; background:var(--line); border-radius:4px; margin-top:.6rem; }
+.comparison-bar>span { display:block; height:100%; background:var(--accent); border-radius:4px; }
+.comparison-services { margin:2.5rem 0; }
+.comparison-services>div { display:flex; gap:.75rem; flex-wrap:wrap; }
+.comparison-sources { padding:1rem; border:1px solid var(--line); border-radius:1rem; margin:2rem 0; font-size:.85rem; }
+.comparison-sources summary { cursor:pointer; font-weight:600; }
+.comparison-sources p,.comparison-sources li { color:var(--muted); line-height:1.7; }
+
+.comparison-service-link { padding:.65rem 1rem; border:1px solid var(--line); border-radius:999px; background:var(--soft); font-size:.9rem; }

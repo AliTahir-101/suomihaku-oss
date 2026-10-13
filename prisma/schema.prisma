@@ -158,7 +158,7 @@ model StatisticObservation {
   measureCode  String           @default("vaerak-vaesto")
   coordinate   String
   areaCode     String           @default("SSS")
-  value        Decimal?         @db.Decimal(21, 1)
+  value        Decimal?         @db.Decimal(38, 12)
   status       String
 
   @@id([versionId, coordinate])

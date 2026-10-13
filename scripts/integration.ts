@@ -1,3 +1,4 @@
+import { verifyComparison } from "../tests/integration/comparison";
 import { verifyConnectionRecovery } from "../tests/integration/connection-recovery";
 import { verifyReadBudgets } from "../tests/integration/read-budgets";
 import { verifyOrigins } from "../tests/integration/origins";
@@ -84,6 +85,7 @@ try {
     await verifyIdentityJobs(db);
     await verifyStatistics(db);
     await verifyDemographics(db);
+    await verifyComparison(db);
     await verifyDirectoryLanguages(db);
     await verifyNationalPtv(db);
     await verifyConnectionRecovery(db);

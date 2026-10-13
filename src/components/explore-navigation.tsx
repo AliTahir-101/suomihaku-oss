@@ -7,6 +7,12 @@ import { useRef, type ReactNode } from "react";
 
 const destinations = [
   {
+    path: "statistics/compare",
+    label: "Compare municipalities",
+    detail: "Explore places side by side",
+    icon: "M4 5h6v14H4zM14 5h6v14h-6z",
+  },
+  {
     path: "statistics",
     label: "Population & languages",
     detail: "Compare places, ages and mother tongues",

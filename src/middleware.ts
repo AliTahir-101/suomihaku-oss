@@ -33,7 +33,7 @@ export function middleware(request: NextRequest) {
   response.headers.set("Cache-Control", "private, no-store");
   if (
     String(process.env.APP_ENV) === "production" &&
-    /^\/(en|fi|sv|ru)(\/(statistics(\/origins)?|services|about))?\/?$/.test(
+    /^\/(en|fi|sv|ru)(\/(statistics(\/(origins|compare))?|services|about))?\/?$/.test(
       request.nextUrl.pathname,
     )
   )

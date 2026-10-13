@@ -1,3 +1,7 @@
+import {
+  readComparisonLanguageCatalogue,
+  readComparisonLanguageRows,
+} from "../../src/lib/statistics/read-comparison-languages";
 import { readServiceComparison } from "../../src/lib/ptv/read-comparison";
 import { nationalKey } from "../../src/lib/ptv/national-contract";
 import assert from "node:assert/strict";
@@ -67,6 +71,38 @@ export async function verifyComparison(db: PrismaClient) {
       throw Error("directory comparison rollback");
     }),
     /directory comparison rollback/,
+  );
+  const catalogue = await readComparisonLanguageCatalogue(db, "fixture");
+  assert.ok(catalogue);
+  for (const code of ["fi", "sv", "en", "ru", "uk", "hi", "ur"])
+    assert.ok(catalogue.catalogue.some((l) => l.code === code));
+  const languageRows = await readComparisonLanguageRows(
+    db,
+    catalogue.versionId,
+    ["KU091", "KU837"],
+    "2025",
+    ["fi", "sv", "en", "ru", "uk"],
+  );
+  assert.equal(languageRows.length, 24);
+  assert.ok(languageRows.every((r) => ["KU091", "KU837"].includes(r.areaCode)));
+  await assert.rejects(
+    readComparisonLanguageRows(
+      db,
+      catalogue.versionId,
+      ["KU091", "KU837"],
+      "2025",
+      ["fi", "sv", "en", "ru", "uk", "hi"],
+    ),
+  );
+  assert.deepEqual(
+    await readComparisonLanguageRows(
+      db,
+      catalogue.versionId,
+      ["KU091", "KU837"],
+      "1900",
+      ["en"],
+    ),
+    [],
   );
   const snapshots = await readComparison(db, "fixture", ["KU091", "KU837"]);
   assert.equal(snapshots.length, 3);

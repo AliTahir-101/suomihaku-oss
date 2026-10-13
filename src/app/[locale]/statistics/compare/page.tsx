@@ -11,9 +11,18 @@ import { pageMetadata } from "@/lib/site-metadata";
 import places from "@/lib/statistics/municipalities-2026.json";
 import { sourceUrl } from "@/lib/statistics/catalogue";
 import { readServiceComparison } from "@/lib/ptv/read-comparison";
+import {
+  readComparisonLanguageCatalogue,
+  readComparisonLanguageRows,
+} from "@/lib/statistics/read-comparison-languages";
 import { readComparison } from "@/lib/statistics/read-comparison";
 import {
   comparisonAreas,
+  comparisonLanguageValue,
+  comparisonShareChange,
+  comparisonSelection,
+  defaultComparisonLanguages,
+  defaultComparisonMeasures,
   comparisonPercent,
   commonComparisonYears,
   comparisonMetrics,
@@ -73,12 +82,19 @@ async function Content({
         </Link>
       </p>
     );
+  let languageSource: Awaited<
+    ReturnType<typeof readComparisonLanguageCatalogue>
+  > = null;
   let snapshots: ComparisonSnapshot[] = [];
   let services: Awaited<ReturnType<typeof readServiceComparison>> = null;
   let problem = false;
   try {
     const results = await withDatabase((db) =>
       Promise.allSettled([
+        readComparisonLanguageCatalogue(
+          db,
+          readEnvironment(process.env).sourceMode,
+        ),
         readComparison(db, readEnvironment(process.env).sourceMode, codes),
         readServiceComparison(
           db,
@@ -87,15 +103,66 @@ async function Content({
         ),
       ]),
     );
-    if (results[0].status === "fulfilled") snapshots = results[0].value;
+    if (results[0].status === "fulfilled") languageSource = results[0].value;
+    if (results[1].status === "fulfilled") snapshots = results[1].value;
     else problem = true;
-    if (results[1].status === "fulfilled") services = results[1].value;
+    if (results[2].status === "fulfilled") services = results[2].value;
   } catch {
     problem = true;
   }
   const years = commonComparisonYears(snapshots, codes);
   const requested = typeof query.year === "string" ? query.year : "";
   const year = requested || years.at(-1) || "";
+  const requestedMeasures = comparisonSelection(
+    query.measures,
+    defaultComparisonMeasures,
+    new Set(comparisonMetrics.map((m) => m.code)),
+    comparisonMetrics.length,
+  );
+  const selectedMeasures =
+    requestedMeasures === null
+      ? null
+      : [
+          ...new Set(
+            requestedMeasures.map((m) =>
+              m === "growth" || m === "net-change" ? "vaerak-vaesto" : m,
+            ),
+          ),
+        ];
+  const selectedLanguages = comparisonSelection(
+    query.languages,
+    defaultComparisonLanguages,
+    new Set(
+      languageSource?.catalogue.map((l) => l.code) ??
+        defaultComparisonLanguages,
+    ),
+    5,
+  );
+  if (!selectedMeasures || !selectedLanguages)
+    return (
+      <p role="alert">
+        {tr("Invalid comparison selection")}{" "}
+        <Link href={`/${locale}/statistics/compare`}>
+          {tr("Reset comparison")}
+        </Link>
+      </p>
+    );
+  let languageRows: Awaited<ReturnType<typeof readComparisonLanguageRows>> = [];
+  if (languageSource && years.includes(year)) {
+    try {
+      languageRows = await withDatabase((db) =>
+        readComparisonLanguageRows(
+          db,
+          languageSource!.versionId,
+          codes,
+          year,
+          selectedLanguages,
+        ),
+      );
+    } catch {
+      /* Missing language data must never become zero. */
+    }
+  }
   const ready = !problem && years.includes(year);
   const names = places.areas.map((p) => ({
     code: p.code,
@@ -110,7 +177,20 @@ async function Content({
         <p role="status">{tr("Demo data — not official live figures")}</p>
       )}
       <ComparisonFilters
-        key={codes.join(",") + year}
+        key={
+          codes.join(",") +
+          year +
+          selectedMeasures.join(",") +
+          selectedLanguages.join(",")
+        }
+        measures={selectedMeasures}
+        languages={selectedLanguages}
+        languageOptions={(
+          languageSource?.catalogue ??
+          defaultComparisonLanguages.map((code) => ({ code, label: code }))
+        )
+          .map((l) => ({ ...l, label: tr(l.label) }))
+          .sort((a, b) => a.label.localeCompare(b.label, locale))}
         codes={codes}
         year={year}
         years={years}
@@ -151,106 +231,229 @@ async function Content({
                 </tr>
               </thead>
               <tbody>
-                {comparisonMetrics.map((metric) => (
-                  <tr key={metric.code}>
+                {comparisonMetrics
+                  .filter((m) => selectedMeasures.includes(m.code))
+                  .map((metric) => (
+                    <tr key={metric.code}>
+                      <th scope="row">
+                        {tr(metric.label)}
+                        <small>
+                          {metric.unit === "people"
+                            ? tr("People")
+                            : metric.code === "growth"
+                              ? tr("Change from the previous year (%)")
+                              : tr("Share of residents (%)")}
+                        </small>
+                      </th>
+                      {codes.map((c) => {
+                        const snapshot = snapshots.find(
+                          (s) => s.kind === metric.kind,
+                        )!;
+                        const cell = comparisonValue(
+                          snapshot,
+                          c,
+                          year,
+                          metric.code,
+                        );
+                        const directional =
+                          metric.code === "growth" ||
+                          metric.code === "net-change";
+                        const value =
+                          cell.value === null ? null : Number(cell.value);
+                        return (
+                          <td key={c}>
+                            {value === null ? (
+                              <span className="comparison-note">
+                                {cell.status === "suppressed"
+                                  ? tr("Withheld")
+                                  : tr("Unavailable")}
+                              </span>
+                            ) : (
+                              <>
+                                <strong
+                                  className={
+                                    directional
+                                      ? `comparison-change ${value > 0 ? "increase" : value < 0 ? "decrease" : "unchanged"}`
+                                      : undefined
+                                  }
+                                >
+                                  {directional && (
+                                    <>
+                                      <svg
+                                        aria-hidden="true"
+                                        width="20"
+                                        height="20"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                      >
+                                        <path
+                                          d={
+                                            value > 0
+                                              ? "M3 17 9 11 13 15 21 7 M15 7h6v6"
+                                              : value < 0
+                                                ? "M3 7 9 13 13 9 21 17 M15 17h6v-6"
+                                                : "M4 12h16 M16 8l4 4-4 4"
+                                          }
+                                        />
+                                      </svg>
+                                      <span className="sr-only">
+                                        {value > 0
+                                          ? tr("Increase")
+                                          : value < 0
+                                            ? tr("Decrease")
+                                            : tr("No change")}
+                                        :{" "}
+                                      </span>
+                                    </>
+                                  )}
+                                  {metric.unit === "people"
+                                    ? (directional && value > 0 ? "+" : "") +
+                                      count.format(value)
+                                    : (directional && value >= 0.1 ? "+" : "") +
+                                      comparisonPercent(value, locale)}
+                                </strong>
+                                {metric.code === "vaerak-vaesto" &&
+                                  (() => {
+                                    const delta = comparisonValue(
+                                      snapshot,
+                                      c,
+                                      year,
+                                      "net-change",
+                                    );
+                                    const growth = comparisonValue(
+                                      snapshot,
+                                      c,
+                                      year,
+                                      "growth",
+                                    );
+                                    const change =
+                                      delta.value === null
+                                        ? null
+                                        : Number(delta.value);
+                                    return (
+                                      <small
+                                        className={`comparison-population-change comparison-change ${change === null || change === 0 ? "unchanged" : change > 0 ? "increase" : "decrease"}`}
+                                      >
+                                        {change === null ? (
+                                          tr("Annual change unavailable")
+                                        ) : (
+                                          <>
+                                            <span aria-hidden="true">
+                                              {change > 0
+                                                ? "↗"
+                                                : change < 0
+                                                  ? "↘"
+                                                  : "→"}
+                                            </span>{" "}
+                                            {growth.value === null
+                                              ? tr("Rate unavailable")
+                                              : (Number(growth.value) >= 0.1
+                                                  ? "+"
+                                                  : "") +
+                                                comparisonPercent(
+                                                  Number(growth.value),
+                                                  locale,
+                                                )}
+                                            {" · "}
+                                            {tr("{change} people", {
+                                              change:
+                                                (change > 0 ? "+" : "") +
+                                                count.format(change),
+                                            })}
+                                            <span className="comparison-period">
+                                              {tr("vs previous year")}
+                                            </span>
+                                          </>
+                                        )}
+                                      </small>
+                                    );
+                                  })()}
+                                {metric.unit === "percent" &&
+                                  metric.code !== "growth" && (
+                                    <span
+                                      className="comparison-bar"
+                                      aria-hidden="true"
+                                    >
+                                      <span
+                                        style={{
+                                          width: `${Math.max(0, Math.min(100, value))}%`,
+                                        }}
+                                      />
+                                    </span>
+                                  )}
+                                {cell.status === "preliminary" && (
+                                  <small>{tr("Preliminary")}</small>
+                                )}
+                              </>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                {selectedLanguages.map((language) => (
+                  <tr key={`language-${language}`}>
                     <th scope="row">
-                      {tr(metric.label)}
-                      <small>
-                        {metric.unit === "people"
-                          ? tr("People")
-                          : metric.code === "growth"
-                            ? tr("Change from the previous year (%)")
-                            : tr("Share of residents (%)")}
-                      </small>
+                      {tr("Registered mother tongue: {language}", {
+                        language: tr(
+                          languageSource?.catalogue.find(
+                            (l) => l.code === language,
+                          )?.label ?? language,
+                        ),
+                      })}
+                      <small>{tr("People and share of residents")}</small>
                     </th>
-                    {codes.map((c) => {
-                      const snapshot = snapshots.find(
-                        (s) => s.kind === metric.kind,
-                      )!;
-                      const cell = comparisonValue(
-                        snapshot,
-                        c,
+                    {codes.map((code) => {
+                      const cell = comparisonLanguageValue(
+                        languageRows,
+                        code,
                         year,
-                        metric.code,
+                        language,
                       );
-                      const directional =
-                        metric.code === "growth" ||
-                        metric.code === "net-change";
-                      const value =
-                        cell.value === null ? null : Number(cell.value);
                       return (
-                        <td key={c}>
-                          {value === null ? (
+                        <td key={code}>
+                          {cell.count !== null ? (
+                            <>
+                              <strong>{count.format(cell.count)}</strong>
+                              <small>
+                                {cell.share !== null
+                                  ? comparisonPercent(cell.share, locale)
+                                  : tr("Share unavailable")}
+                              </small>
+                              <small
+                                className={`comparison-language-trend comparison-change ${cell.change === null || cell.change === 0 ? "unchanged" : cell.change > 0 ? "increase" : "decrease"}`}
+                              >
+                                {cell.change === null ? (
+                                  tr("Change unavailable")
+                                ) : (
+                                  <>
+                                    <span aria-hidden="true">
+                                      {cell.change > 0
+                                        ? "↗"
+                                        : cell.change < 0
+                                          ? "↘"
+                                          : "→"}
+                                    </span>{" "}
+                                    {tr("{change} pp vs previous year", {
+                                      change: comparisonShareChange(
+                                        cell.change,
+                                        locale,
+                                      ),
+                                    })}
+                                  </>
+                                )}
+                              </small>
+                            </>
+                          ) : (
                             <span className="comparison-note">
                               {cell.status === "suppressed"
                                 ? tr("Withheld")
                                 : tr("Unavailable")}
                             </span>
-                          ) : (
-                            <>
-                              <strong
-                                className={
-                                  directional
-                                    ? `comparison-change ${value > 0 ? "increase" : value < 0 ? "decrease" : "unchanged"}`
-                                    : undefined
-                                }
-                              >
-                                {directional && (
-                                  <>
-                                    <svg
-                                      aria-hidden="true"
-                                      width="20"
-                                      height="20"
-                                      viewBox="0 0 24 24"
-                                      fill="none"
-                                      stroke="currentColor"
-                                      strokeWidth="2"
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                    >
-                                      <path
-                                        d={
-                                          value > 0
-                                            ? "M3 17 9 11 13 15 21 7 M15 7h6v6"
-                                            : value < 0
-                                              ? "M3 7 9 13 13 9 21 17 M15 17h6v-6"
-                                              : "M4 12h16 M16 8l4 4-4 4"
-                                        }
-                                      />
-                                    </svg>
-                                    <span className="sr-only">
-                                      {value > 0
-                                        ? tr("Increase")
-                                        : value < 0
-                                          ? tr("Decrease")
-                                          : tr("No change")}
-                                      :{" "}
-                                    </span>
-                                  </>
-                                )}
-                                {metric.unit === "people"
-                                  ? (directional && value > 0 ? "+" : "") +
-                                    count.format(value)
-                                  : (directional && value >= 0.1 ? "+" : "") +
-                                    comparisonPercent(value, locale)}
-                              </strong>
-                              {metric.unit === "percent" &&
-                                metric.code !== "growth" && (
-                                  <span
-                                    className="comparison-bar"
-                                    aria-hidden="true"
-                                  >
-                                    <span
-                                      style={{
-                                        width: `${Math.max(0, Math.min(100, value))}%`,
-                                      }}
-                                    />
-                                  </span>
-                                )}
-                              {cell.status === "preliminary" && (
-                                <small>{tr("Preliminary")}</small>
-                              )}
-                            </>
                           )}
                         </td>
                       );
@@ -260,6 +463,27 @@ async function Content({
               </tbody>
             </table>
           </div>
+          {selectedLanguages.length > 0 && (
+            <p className="comparison-note">
+              {tr(
+                "pp means percentage points: a share rising from 1.0% to 1.2% increases by 0.2 pp.",
+              )}{" "}
+              {tr(
+                "Registered mother tongues are not nationality or citizenship. Language counts and shares use the same language dataset and reference year.",
+              )}{" "}
+              {languageSource && (
+                <>
+                  {tr("Source: Statistics Finland · Table 11rm")}
+                  {" · "}
+                  {tr("Source updated: {date}", {
+                    date: new Intl.DateTimeFormat(locale).format(
+                      new Date(languageSource.sourceUpdatedAt),
+                    ),
+                  })}
+                </>
+              )}
+            </p>
+          )}
           <p className="comparison-note">
             {tr(
               "Growth is the change in residents, not the number of people moving in. Language means registered mother tongue, not every language a person speaks. Missing or withheld values are not zero.",

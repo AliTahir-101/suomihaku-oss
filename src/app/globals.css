@@ -2298,3 +2298,15 @@ select:not([multiple]):not([size]) { appearance: none; padding-right: 2.75rem; b
  :root:not([data-theme="light"]) .comparison-change.increase {color:#83dbad;}
  :root:not([data-theme="light"]) .comparison-change.decrease {color:#ffa6a6;}
 }
+
+.comparison-options {margin:1.3rem 0;padding:1rem;border:1px solid var(--line);border-radius:1rem;}
+.comparison-options summary {cursor:pointer;font-weight:600;}
+.comparison-options fieldset {margin-top:1rem;}
+.comparison-checks {display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.65rem;margin:1rem 0;}
+.comparison-checks label {display:flex;align-items:center;gap:.6rem;}
+.comparison-checks input {width:1.1rem;height:1.1rem;flex:none;}
+.comparison-language-options {max-height:260px;overflow:auto;padding:.5rem;}
+.comparison-table td small {display:block;margin-top:.3rem;}
+
+.comparison-table td .comparison-population-change {margin-top:.5rem;font-weight:500;line-height:1.5;}
+.comparison-period {display:block;color:var(--muted);font-size:.75rem;font-weight:400;}

@@ -1,3 +1,7 @@
+import {
+  readComparisonLanguageCatalogue,
+  readComparisonLanguageRows,
+} from "../../src/lib/statistics/read-comparison-languages";
 import { readComparison } from "../../src/lib/statistics/read-comparison";
 import { readServiceConnections } from "../../src/lib/ptv/read-connections";
 import assert from "node:assert/strict";
@@ -122,11 +126,40 @@ export async function verifyReadBudgets(db: PrismaClient, queries: string[]) {
     ),
     /read budget/,
   );
-  const start=queries.length;
+  const start = queries.length;
   await readComparison(db, "fixture", ["KU091", "KU837"]);
-  const comparisonReads=queries.slice(start).filter(sql=>sql.includes('"StatisticObservation"'));
-  assert.equal(comparisonReads.length,3);
-  assert.ok(comparisonReads.every(sql=>/\bLIMIT\s+\$\d+/i.test(sql)&&sql.includes('"areaCode" IN')));
+  const comparisonReads = queries
+    .slice(start)
+    .filter((sql) => sql.includes('"StatisticObservation"'));
+  assert.equal(comparisonReads.length, 3);
+  assert.ok(
+    comparisonReads.every(
+      (sql) => /\bLIMIT\s+\$\d+/i.test(sql) && sql.includes('"areaCode" IN'),
+    ),
+  );
+  const languageCatalogue = await readComparisonLanguageCatalogue(
+    db,
+    "fixture",
+  );
+  assert.ok(languageCatalogue);
+  const languageStart = queries.length;
+  await readComparisonLanguageRows(
+    db,
+    languageCatalogue.versionId,
+    ["KU091", "KU837"],
+    "2025",
+    ["en", "ru", "uk"],
+  );
+  const languageReads = queries
+    .slice(languageStart)
+    .filter((sql) => sql.includes('"StatisticObservation"'));
+  assert.equal(languageReads.length, 1);
+  assert.ok(
+    /\bLIMIT\s+\$\d+/i.test(languageReads[0]) &&
+      languageReads[0].includes('"areaCode" IN') &&
+      languageReads[0].includes('"languageCode" IN') &&
+      languageReads[0].includes('"period" IN'),
+  );
   console.log(
     "PASS database-enforced read limits, large fixture overflow, selected-area isolation and admin row budget",
   );

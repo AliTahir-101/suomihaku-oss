@@ -85,8 +85,8 @@ try {
     await verifyIdentityJobs(db);
     await verifyStatistics(db);
     await verifyDemographics(db);
-    await verifyComparison(db);
     await verifyDirectoryLanguages(db);
+    await verifyComparison(db);
     await verifyNationalPtv(db);
     await verifyConnectionRecovery(db);
     await verifyOrigins(db);

@@ -1,3 +1,11 @@
+import {
+  comparisonLanguageValue,
+  comparisonShareChange,
+} from "../../src/lib/statistics/comparison";
+import {
+  comparisonSelection,
+  defaultComparisonLanguages,
+} from "../../src/lib/statistics/comparison";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { area } from "../../src/lib/statistics/catalogue";
@@ -167,4 +175,83 @@ void test("net population change is an exact signed count, not arrivals", () => 
     comparisonValue(fromZero, "KU091", "2025", "growth").value,
     null,
   );
+});
+
+void test("comparison language selection defaults, explicit empty choice and limit", () => {
+  const allowed = new Set(["fi", "sv", "en", "ru", "uk", "hi", "ur"]);
+  assert.deepEqual(
+    comparisonSelection(undefined, defaultComparisonLanguages, allowed, 5),
+    ["fi", "sv", "en", "ru", "uk"],
+  );
+  assert.deepEqual(
+    comparisonSelection("", defaultComparisonLanguages, allowed, 5),
+    [],
+  );
+  assert.deepEqual(
+    comparisonSelection("hi,ur", defaultComparisonLanguages, allowed, 5),
+    ["hi", "ur"],
+  );
+  for (const invalid of ["fi,fi", "en,xx", "fi,sv,en,ru,uk,hi"])
+    assert.equal(
+      comparisonSelection(invalid, defaultComparisonLanguages, allowed, 5),
+      null,
+    );
+});
+
+void test("language share change uses each year's population and preserves missingness", () => {
+  const rows = [
+    {
+      areaCode: "KU091",
+      period: "2024",
+      languageCode: "en",
+      value: "10",
+      status: "observed",
+    },
+    {
+      areaCode: "KU091",
+      period: "2024",
+      languageCode: "SSS",
+      value: "1000",
+      status: "observed",
+    },
+    {
+      areaCode: "KU091",
+      period: "2025",
+      languageCode: "en",
+      value: "24",
+      status: "observed",
+    },
+    {
+      areaCode: "KU091",
+      period: "2025",
+      languageCode: "SSS",
+      value: "2000",
+      status: "observed",
+    },
+  ];
+  const cell = comparisonLanguageValue(rows, "KU091", "2025", "en");
+  assert.equal(cell.count, 24);
+  assert.equal(cell.share, 1.2);
+  assert.ok(Math.abs(cell.change! - 0.2) < 1e-10);
+  assert.equal(
+    comparisonLanguageValue(
+      rows.filter((r) => r.period !== "2024"),
+      "KU091",
+      "2025",
+      "en",
+    ).change,
+    null,
+  );
+  assert.equal(
+    comparisonLanguageValue(
+      rows.map((r) =>
+        r.period === "2024" ? { ...r, value: null, status: "suppressed" } : r,
+      ),
+      "KU091",
+      "2025",
+      "en",
+    ).change,
+    null,
+  );
+  assert.equal(comparisonShareChange(0.002, "en"), "<+0.01");
 });

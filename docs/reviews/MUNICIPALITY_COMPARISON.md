@@ -44,3 +44,13 @@ Current PTV directory counts appear separately with their snapshot date and an e
 Additional candidate measures: municipal inward/outward migration, births and deaths would explain population change, but the current arrivals import is national/regional and cannot honestly provide municipal arrival rates. These require a reviewed municipality-level source before implementation. Housing costs and employment can follow their own source/unit/boundary checks. This release adds no guessed arrivals, estimated age counts or safety rankings.
 
 Follow-up verification: 67 unit tests, lint/TypeScript and full integration tests; added positive/negative/zero-base net-change cases and PTV local/national/unrelated coverage plus unpublished-build rejection. Existing production remains unchanged.
+
+## Selectable measures and language trends — local review
+
+The Population measure now combines the total, annual percentage change and exact net change in one row. Old shared URLs containing growth/net-change are normalized to Population. Age measures remain independently selectable.
+
+The default named languages are Finnish, Swedish, English, Russian and Ukrainian. Users may search the published catalogue and choose up to five languages; selections are saved in the URL. The broad language-share rows are no longer selected by default. Each named language displays whole people, share and the change from the previous year's share in percentage points. Green/red indicates increase/decrease only, with directional arrows and signed numbers; zero is neutral. Tiny changes do not round to a false zero. Missing/suppressed denominators or prior-year values produce unavailable changes.
+
+The dedicated reader checks the 11rm table, sex-total and municipality classification contract, and queries only 2–4 selected municipalities, up to five languages plus the same-source total, and current/previous years: at most 48 observations plus one overflow sentinel. No historical language cube is sent to the browser. Snapshot year availability is not fabricated when a language year is absent.
+
+Verification: unit tests cover defaults, empty/invalid/over-limit selections and percentage-point calculations with changing denominators. Integration checks validate catalogue membership, current/prior-year row counts, missing years and SQL filtering/limits. Browser verified five defaults, replacing Ukrainian with Urdu, shareable URL/reload persistence, compact population and positive/negative language indicators. Lint/TypeScript passed; the isolated Cloudflare build passed for the language-reader change before the final compact-population presentation adjustment, which was typechecked and browser-tested. No merge or deployment.

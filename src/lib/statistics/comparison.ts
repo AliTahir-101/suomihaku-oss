@@ -157,3 +157,84 @@ export function comparisonPercent(value: number, locale: string): string {
   if (value < 0 && value > -0.1) return `>${number.format(-0.1)}%`;
   return `${number.format(value)}%`;
 }
+
+export const defaultComparisonLanguages = ["fi", "sv", "en", "ru", "uk"];
+export const defaultComparisonMeasures = comparisonMetrics
+  .filter(
+    (m) =>
+      m.kind !== "language" && m.code !== "growth" && m.code !== "net-change",
+  )
+  .map((m) => m.code);
+export function comparisonSelection(
+  input: string | string[] | undefined,
+  defaults: readonly string[],
+  allowed: ReadonlySet<string>,
+  limit: number,
+): string[] | null {
+  if (input === undefined) return [...defaults];
+  if (typeof input !== "string") return null;
+  const codes = input === "" ? [] : input.split(",");
+  if (
+    codes.length > limit ||
+    new Set(codes).size !== codes.length ||
+    codes.some((c) => !allowed.has(c))
+  )
+    return null;
+  return codes;
+}
+
+export type NamedLanguageRow = {
+  areaCode: string;
+  period: string;
+  languageCode: string;
+  value: string | null;
+  status: string;
+};
+export function comparisonLanguageValue(
+  rows: NamedLanguageRow[],
+  area: string,
+  year: string,
+  language: string,
+) {
+  const row = (period: string, code: string) =>
+    rows.find(
+      (r) =>
+        r.areaCode === area && r.period === period && r.languageCode === code,
+    );
+  const observed = (r: NamedLanguageRow | undefined) =>
+    r?.status === "observed" &&
+    r.value !== null &&
+    Number.isSafeInteger(Number(r.value)) &&
+    Number(r.value) >= 0;
+  const share = (period: string) => {
+    const part = row(period, language),
+      total = row(period, "SSS");
+    return observed(part) &&
+      observed(total) &&
+      Number(total!.value) > 0 &&
+      Number(part!.value) <= Number(total!.value)
+      ? (100 * Number(part!.value)) / Number(total!.value)
+      : null;
+  };
+  const current = row(year, language),
+    currentShare = share(year),
+    previousShare = share(String(Number(year) - 1));
+  return {
+    count: observed(current) ? Number(current!.value) : null,
+    status: current?.status ?? "missing",
+    share: currentShare,
+    change:
+      currentShare === null || previousShare === null
+        ? null
+        : currentShare - previousShare,
+  };
+}
+export function comparisonShareChange(value: number, locale: string) {
+  const format = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  if (value > 0 && value < 0.01) return `<+${format.format(0.01)}`;
+  if (value < 0 && value > -0.01) return `>${format.format(-0.01)}`;
+  return (value > 0 ? "+" : "") + format.format(value);
+}

@@ -105,3 +105,11 @@ After generating Prisma and applying local migrations, run `npm run stats:import
 
 ## Named languages and PTV
 Apply migrations 007/008, then run npm run stats:import -- --languages and npm run ptv:import for fixture previews. PTV_API_KEY is optional and server-only, needed only for explicit live PTV import. See [PTV runbook](PTV_INTEGRATION.md) and [language contract](NAMED_LANGUAGES.md). Current job controls include real bounded imports; early fixture-only descriptions above are historical. Email remains capture by default.
+
+## Automatic local refresh after merges
+
+`npm run dev -- --port 18789` now supervises the local Next.js process. Normal component edits use Fast Refresh. A changed Git commit/branch, added or removed route, or changed Next/environment configuration triggers a restart after the checkout has settled (about four seconds). Reload the browser after that restart if it still displays an old error page. Environment contents are never logged.
+
+The launcher only stops the child process tree it started. It does not pull Git changes, alter credentials, install dependencies, migrate databases or restart production. After dependency or Prisma schema changes it stops with instructions to install/generate/review local migrations first. Repeated crashes stop after three retries. Ctrl+C stops the launcher and its server.
+
+After merging or switching branches, keep this launcher running and wait for the new Ready message. Do not use the compiled Worker preview on port 18788 for automatic source refresh: that preview must still be rebuilt explicitly. Avoid a simultaneous Worker build in this checkout because it shares Next build artifacts.

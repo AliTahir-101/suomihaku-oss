@@ -1,3 +1,5 @@
+// Historical standalone-explorer verification; not the current services-page acceptance gate.
+// See docs/DEVELOPER_GUIDE.md before using this script.
 import { readNationalDirectory } from "../src/lib/ptv/read-directory";
 import assert from "node:assert/strict";
 import { PrismaClient } from "@prisma/client";

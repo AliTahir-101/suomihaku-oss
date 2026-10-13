@@ -1,3 +1,5 @@
+// Historical standalone-explorer verification; not the current services-page acceptance gate.
+// See docs/DEVELOPER_GUIDE.md before using this script.
 // Run with: node --conditions=react-server --import tsx scripts/verify-connected.ts
 import assert from "node:assert/strict";
 import { PrismaClient } from "@prisma/client";

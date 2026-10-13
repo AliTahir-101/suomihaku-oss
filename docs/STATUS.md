@@ -1,6 +1,8 @@
-## Municipality comparison and precision — local owner review
+## Municipality comparison and precision — deployed
 
-13 October 2026: Compatible-boundary and unit checks, precise observation storage, explicit missing-value handling and a four-language municipality comparison are implemented. Unit, database integration, TypeScript/lint and isolated Linux Cloudflare build passed. The local precision migration preserved all observation rows and their total. Not merged or deployed; production migration needs a planned lock/rewrite window. See [review evidence and rollout notes](reviews/MUNICIPALITY_COMPARISON.md).
+13 October 2026: PR #29 merged to dev and PR #30 to main. Cloudflare build succeeded for commit 639aa330b8b0784f71f9fbae4a2607c7a780d89b. Production comparison routes in all four locales, applied language filters, statistics, services and the XML sitemap were verified. The precision migration was rehearsed in an isolated Neon branch, then applied to production while preserving 1,403,916 observations and their exact sum. See [implementation and validation](reviews/MUNICIPALITY_COMPARISON.md).
+
+Older entries below describe their status at the time; they are not current release instructions.
 
 ## Refresh reliability and complete language maps — approved release
 

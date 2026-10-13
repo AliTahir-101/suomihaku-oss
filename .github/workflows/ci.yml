@@ -34,7 +34,7 @@ jobs:
       - run: npm run db:generate && npm run types:worker
       - run: npm run lint && npm run typecheck && npm test
       - run: npm run db:migrate:local && npm run test:integration
-      - run: npm audit && npm audit --omit=dev
+      - run: npm audit
       - run: npx playwright install --with-deps chromium
       - run: npm run stats:import -- --municipalities
       - run: npm run stats:import -- --age
@@ -43,7 +43,6 @@ jobs:
       - run: npm run ptv:import
       - run: npm run stats:origins
       - run: npm run ptv:national -- --complete
-      - run: node --conditions=react-server --import tsx scripts/verify-connected.ts
       - run: npm run test:e2e
       - run: npm run build:worker
       - run: node --env-file=.env.local scripts/worker-ci.mjs

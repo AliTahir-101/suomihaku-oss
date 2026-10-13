@@ -1,3 +1,5 @@
+> Historical design/review: the standalone explorer reader and its verification scripts were removed on 13 October 2026. The current service graph uses the PTV directory and connection readers. Commands below describe historical evidence, not current instructions.
+
 # Connected Finland review
 
 First bounded graph explorer requested by the owner. Separate from PR #8; do not merge this feature without owner review.

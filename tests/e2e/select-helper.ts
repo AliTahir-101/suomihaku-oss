@@ -9,6 +9,9 @@ export async function chooseOption(control: Locator, value: string) {
     value,
   );
   if (label === undefined) throw Error("Option not found: " + value);
+  // Scroll before opening: the picker deliberately closes on page scroll.
+  await control.scrollIntoViewIfNeeded();
+  await control.click();
   await control.fill(label);
   await control
     .page()

@@ -1,3 +1,5 @@
+> Historical design/review: the standalone explorer reader and its verification scripts were removed on 13 October 2026. The current service graph uses the PTV directory and connection readers. Commands below describe historical evidence, not current instructions.
+
 # Connected Finland — first interactive explorer
 
 Review increment after PR #8, route `/[locale]/statistics/explore`. The existing map and statistics dashboard remain available. This is a bounded connected-data explorer, not a general graph database or an AI-generated knowledge graph.

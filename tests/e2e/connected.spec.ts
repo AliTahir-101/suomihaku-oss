@@ -50,8 +50,10 @@ test("official service links and search work without JavaScript", async ({
   const page = await context.newPage();
   await page.goto(
     (process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000") +
-      "/en/statistics/explore?area=KU091",
+      "/en/services?municipality=091",
   );
+  const plain = page.getByRole("link", { name: "View this page without animations or JavaScript" });
+  if (await plain.isVisible()) await plain.click();
   await expect(
     page.locator('.service-card a[href*="suomi.fi/services"]').first(),
   ).toHaveAttribute("href", /^https:/);

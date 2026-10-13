@@ -23,7 +23,7 @@ Use Node from `.nvmrc`, `npm ci`, then the setup steps in [local development](LO
 
 Validate inputs at boundaries, preserve source codes/units/periods and missing values, calculate comparisons in pure functions, and limit rows in SQL. Import into private staging and publish atomically only after validation. Keep last-good data on failure. Do not put provider calls, arbitrary SQL, secrets or bulk ingestion into browser code. See [large-data rules](LARGE_DATA_READS.md).
 
-The service graph uses `NationalDirectory`, the PTV directory/connection readers and the shared graph components. `read-connected.ts` and `verify-connected*.ts` retain the earlier standalone statistics explorer contract; no current route calls that reader. They are historical candidates for a separate removal, not current acceptance checks. Do not delete `connected.ts` or the graph tests: current services UI still uses them.
+The service graph uses `NationalDirectory`, the PTV directory/connection readers and shared graph components. The retired standalone reader and its two verification scripts have been removed. Shared `connected.ts` graph types, components and their tests remain active. Comparison browser coverage lives in `tests/e2e/comparison.spec.ts`.
 
 ## Choose useful checks
 
@@ -31,11 +31,13 @@ The service graph uses `NationalDirectory`, the PTV directory/connection readers
 | --- | --- |
 | Pure calculations, normalization or validation | `npm test`: edge cases, exact values, suppression, malformed input and safe fallbacks |
 | SQL, importers, jobs, schema or permissions | `npm run test:integration`: disposable local PostgreSQL, migrations, atomicity, concurrency and SQL read limits |
-| UI, navigation or accessibility | Targeted Playwright specs via `npm run test:e2e -- tests/e2e/<name>.spec.ts`; review both themes and mobile where relevant |
+| UI, navigation or accessibility | Targeted Playwright specs via `npm run test:e2e -- tests/e2e/<name>.spec.ts --no-deps`; review both themes and mobile where relevant |
 | Hosting/runtime or release | Linux `npm run build:worker` plus `scripts/worker-ci.mjs` in fixture-configured CI; verifies actual Worker runtime and database access |
 | Every code change | `npm run lint`, `npm run typecheck`; typecheck generates Next declarations first |
 | Documentation | `npm run check:docs`; checks local links and basic credential patterns, not factual accuracy |
 | Dependency/release | `npm audit` includes production and development dependencies; a second `--omit=dev` audit is redundant |
+
+Use `--no-deps` for targeted, independent public-page checks: the mobile project otherwise schedules the entire desktop dependency project. Keep dependencies for the full suite and shared-identity auth tests.
 
 The Node and Worker browser runs use different runtimes. Keep both for now: similarity is not proof that either runtime's coverage is unnecessary. A future optimization can use a smaller Node smoke suite after measuring failures and duration. No live national ingestion belongs in ordinary CI: fixture imports are intentional. A full national audit is a separate bounded operational check after importer/publication changes.
 

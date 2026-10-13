@@ -26,3 +26,9 @@ No production configuration, published data, schema, public UI or paid plan is c
 ## Validation
 
 Updated Next type generation and TypeScript check passed; lint and all 69 unit tests passed. Documentation checks passed across 73 Markdown files. Ignore checks confirmed generated declarations and scratch exports are ignored while Prisma migration SQL stays visible. Full database/browser suites and hosted CI were not rerun for this tooling/documentation-only change. Production has not been changed.
+
+## Approved follow-up release
+
+Removed the unused standalone `read-connected.ts` and both historical verification scripts; shared graph models, components and regression tests remain. Historical reports are explicitly marked as historical. Added comparison browser checks for compact exact population values, default languages, searched language replacement, five-language limit, explicit Apply, URL/reload persistence, mobile overflow and both-theme accessibility. Fixed test setup to scroll a picker into view before opening it; updated the no-JavaScript service test to use the current directory and its plain-view link.
+
+Validation: lint/typecheck, 69 unit tests, full disposable PostgreSQL integration/read-budget suite, 12 desktop/mobile comparison and service-graph browser tests, docs check and isolated Linux Worker build passed. Dependency audit found zero vulnerabilities. Browser tests used the local live-data app; no production mutations or migrations are part of this release. The initial targeted invocation unexpectedly scheduled the whole desktop dependency project; it was interrupted after exposing the obsolete no-JavaScript test. Both that test and the mobile picker setup were corrected, and the focused suite passed. Hosted GitHub Actions remains disabled; Cloudflare deployment verification follows the authorized dev-to-main release.

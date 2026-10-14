@@ -55,7 +55,7 @@ export async function NationalDirectory({
   focusedId?: string;
 }) {
   const tr = await getTranslator();
-  const next = (p: number) =>
+  const next = (p: number, service?: string) =>
     directoryHref(locale, {
       q,
       page: p,
@@ -63,6 +63,7 @@ export async function NationalDirectory({
       region,
       county,
       related: data.relatedTo?.id,
+      service,
     });
   const focused = data.services.find((s) => s.contentId === focusedId);
   const graphData: ConnectedData | undefined = focused
@@ -265,12 +266,7 @@ export async function NationalDirectory({
               <h2>{text(v.name) || service.name}</h2>
               <a
                 className="text-link"
-                href={
-                  next(page) +
-                  "&service=" +
-                  service.contentId +
-                  "#service-connections"
-                }
+                href={next(page, service.contentId) + "#service-connections"}
               >
                 {tr("View connections →")}
               </a>

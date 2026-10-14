@@ -110,3 +110,13 @@ await test("directory links omit empty filters and first-page aliases", () => {
     "/fi/services?q=a+%26+b&page=2&municipality=091",
   );
 });
+await test("connection links use a query separator on the unfiltered first page", () => {
+  assert.equal(
+    directoryHref("en", { page: 1, service: "abc" }),
+    "/en/services?service=abc",
+  );
+  assert.equal(
+    directoryHref("en", { page: 2, municipality: "091", service: "abc" }),
+    "/en/services?page=2&municipality=091&service=abc",
+  );
+});

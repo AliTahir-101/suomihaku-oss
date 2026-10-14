@@ -10,6 +10,7 @@ export function directoryHref(
     "region",
     "county",
     "related",
+    "service",
   ]) {
     const value = input[key];
     if (

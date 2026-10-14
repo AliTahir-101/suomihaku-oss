@@ -1,3 +1,4 @@
+import { directoryHref } from "@/lib/ptv/directory-url";
 import { getTranslator } from "@/lib/i18n-server";
 import { ConnectedDashboard } from "@/components/statistics/connected-dashboard";
 import type { ConnectedData } from "@/lib/statistics/connected";
@@ -55,16 +56,13 @@ export async function NationalDirectory({
 }) {
   const tr = await getTranslator();
   const next = (p: number) =>
-    "/" +
-    locale +
-    "/services?" +
-    new URLSearchParams({
+    directoryHref(locale, {
       q,
-      page: String(p),
+      page: p,
       municipality,
       region,
       county,
-      ...(data.relatedTo ? { related: data.relatedTo.id } : {}),
+      related: data.relatedTo?.id,
     });
   const focused = data.services.find((s) => s.contentId === focusedId);
   const graphData: ConnectedData | undefined = focused

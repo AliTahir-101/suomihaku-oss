@@ -1,3 +1,7 @@
+## Public directory efficiency — local review
+
+14 October 2026: PR34 storage audit merged into dev. The next change adds bounded public directory JSON caching, cleaner pagination URLs and training-crawler directives, preserving search access and fresh publication pointers. Not deployed. See [behavior and evidence](PUBLIC_DIRECTORY_CACHE.md). PR33 hosted scheduling verification remains independent.
+
 ## Snapshot storage audit — local review
 
 14 October 2026: Independent read-only local storage/snapshot audit implemented while PR33 waits for hosted scheduling recovery. Reports measured relation sizes and protects current publications, rollback history and incomplete/recoverable captures. No deletion or production access. See [policy and validation](SNAPSHOT_STORAGE_AUDIT.md).

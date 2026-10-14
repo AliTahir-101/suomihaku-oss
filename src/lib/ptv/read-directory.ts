@@ -1,3 +1,7 @@
+import {
+  directoryBypass,
+  reportDirectoryMeasurement,
+} from "./cache-measurement";
 import { cachedDirectory, publicDirectoryCache } from "./public-cache";
 import type { PrismaClient } from "@prisma/client";
 import { readServiceConnections } from "./read-connections";
@@ -21,8 +25,8 @@ export async function readNationalDirectory(
   const buildId = catalogue.currentBuild.id;
   // Publication pointer is always read fresh. A new build cannot reuse old data.
   // Free-text/related queries bypass storage to avoid unbounded search-key churn.
-  const cache =
-    !q && !relatedId && page <= 50 ? await publicDirectoryCache() : undefined;
+  const bypass = directoryBypass(Boolean(q), Boolean(relatedId), page);
+  const cache = bypass === "none" ? await publicDirectoryCache() : undefined;
   const data = await cachedDirectory(
     cache,
     [mode, buildId, q, page, municipality, region, county, relatedId],
@@ -115,6 +119,8 @@ export async function readNationalDirectory(
         relatedTo,
       };
     },
+    Date.now(),
+    { bypass, report: reportDirectoryMeasurement },
   );
   return { ...data, build: catalogue.currentBuild };
 }

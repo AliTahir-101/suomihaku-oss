@@ -120,3 +120,117 @@ await test("connection links use a query separator on the unfiltered first page"
     "/en/services?page=2&municipality=091&service=abc",
   );
 });
+import type { DirectoryMeasurement } from "../../src/lib/ptv/cache-measurement";
+import { directoryBypass } from "../../src/lib/ptv/cache-measurement";
+await test("measurements are one per read, identify cache paths and contain no request data", async () => {
+  const { cache } = memoryCache();
+  const events: DirectoryMeasurement[] = [];
+  const options = {
+    report: (e: DirectoryMeasurement) => {
+      events.push({ ...e });
+    },
+  };
+  const secret = "private search and service id";
+  await cachedDirectory(
+    cache,
+    [secret],
+    async () => ({ secret }),
+    1000,
+    options,
+  );
+  await cachedDirectory(
+    cache,
+    [secret],
+    async () => ({ secret }),
+    1001,
+    options,
+  );
+  await cachedDirectory(
+    cache,
+    [secret],
+    async () => ({ secret }),
+    301000,
+    options,
+  );
+  assert.deepEqual(
+    events.map((e) => [e.outcome, e.write]),
+    [
+      ["miss", "stored"],
+      ["hit", "not_attempted"],
+      ["expired", "stored"],
+    ],
+  );
+  assert.ok(!JSON.stringify(events).includes(secret));
+  assert.deepEqual(
+    Object.keys(events[0]).sort(),
+    [
+      "event",
+      "schema",
+      "outcome",
+      "write",
+      "bypass",
+      "readerFailed",
+      "durationMs",
+    ].sort(),
+  );
+  assert.ok(
+    events.every((e) => Number.isInteger(e.durationMs) && e.durationMs >= 0),
+  );
+});
+await test("bypass reasons, failures and observer faults preserve data behavior", async () => {
+  assert.equal(directoryBypass(true, true, 100), "search");
+  assert.equal(directoryBypass(false, true, 100), "related");
+  assert.equal(directoryBypass(false, false, 51), "deep_page");
+  assert.equal(directoryBypass(false, false, 50), "none");
+  const events: DirectoryMeasurement[] = [];
+  const report = (e: DirectoryMeasurement) => {
+    events.push({ ...e });
+  };
+  await cachedDirectory(undefined, [], async () => ({ count: 1 }), 0, {
+    bypass: "related",
+    report,
+  });
+  assert.equal(events[0].bypass, "related");
+  assert.equal(events[0].outcome, "bypass");
+  await assert.rejects(
+    cachedDirectory(
+      undefined,
+      [],
+      async () => {
+        throw Error("do not log this");
+      },
+      0,
+      { report },
+    ),
+  );
+  assert.equal(events[1].readerFailed, true);
+  assert.equal(events.length, 2);
+  assert.ok(!JSON.stringify(events).includes("do not log this"));
+  assert.deepEqual(
+    await cachedDirectory(undefined, [], async () => ({ count: 1 }), 0, {
+      report: () => {
+        throw Error("observer");
+      },
+    }),
+    { count: 1 },
+  );
+  const broken: PublicCache = {
+    match: async () => {
+      throw Error("read");
+    },
+    put: async () => {
+      throw Error("write");
+    },
+  };
+  await cachedDirectory(broken, [], async () => ({ count: 1 }), 0, { report });
+  assert.equal(events[2].outcome, "read_error");
+  assert.equal(events[2].write, "error");
+  await cachedDirectory(
+    memoryCache().cache,
+    [],
+    async () => ({ data: "x".repeat(directoryCacheLimit) }),
+    0,
+    { report },
+  );
+  assert.equal(events[3].write, "oversized");
+});

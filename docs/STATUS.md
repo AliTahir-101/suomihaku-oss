@@ -99,4 +99,3 @@ Both origin views and annual admin imports are implemented and locally exercised
 
 ## Local service experience consolidation — 11 October 2026
 Find services now contains the optional service connections graph; the old explorer route redirects and is absent from navigation and sitemap. Shared searchable selectors replace all dropdown call sites. Twenty focused desktop/mobile checks and the national live integrity/read-budget audit passed locally. Awaiting owner review; not merged or deployed. See reviews/SEARCHABLE_SERVICES.md.
-

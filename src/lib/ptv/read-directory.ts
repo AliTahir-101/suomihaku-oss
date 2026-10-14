@@ -6,7 +6,7 @@ import { cachedDirectory, publicDirectoryCache } from "./public-cache";
 import type { PrismaClient } from "@prisma/client";
 import { readServiceConnections } from "./read-connections";
 import { coverageFor } from "./coverage";
-import { nationalKey } from "./national-contract";
+import { nationalKey, uuid } from "./national-contract";
 export async function readNationalDirectory(
   db: PrismaClient,
   mode: "fixture" | "live",
@@ -17,6 +17,7 @@ export async function readNationalDirectory(
   county: string,
   relatedId = "",
 ) {
+  if (relatedId) relatedId = uuid(relatedId);
   const catalogue = await db.ptvCatalogue.findUnique({
     where: { key: nationalKey(mode) },
     include: { currentBuild: true },
@@ -24,8 +25,9 @@ export async function readNationalDirectory(
   if (!catalogue?.currentBuild) return null;
   const buildId = catalogue.currentBuild.id;
   // Publication pointer is always read fresh. A new build cannot reuse old data.
-  // Free-text/related queries bypass storage to avoid unbounded search-key churn.
-  const bypass = directoryBypass(Boolean(q), Boolean(relatedId), page);
+  // Related keys retain the excluded service: organisation-wide reuse would change
+  // pagination/counts. Unknown services throw before any value is stored.
+  const bypass = directoryBypass(Boolean(q), page);
   const cache = bypass === "none" ? await publicDirectoryCache() : undefined;
   const data = await cachedDirectory(
     cache,
@@ -120,7 +122,11 @@ export async function readNationalDirectory(
       };
     },
     Date.now(),
-    { bypass, report: reportDirectoryMeasurement },
+    {
+      bypass,
+      kind: relatedId ? "related" : "directory",
+      report: reportDirectoryMeasurement,
+    },
   );
   return { ...data, build: catalogue.currentBuild };
 }

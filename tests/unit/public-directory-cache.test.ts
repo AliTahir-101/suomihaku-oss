@@ -46,7 +46,7 @@ await test("directory cache reuses only the same publication and filters", async
     4,
   );
   assert.equal(
-    (await cachedDirectory(cache, ["live", "build-a", "091"], load, 301000))
+    (await cachedDirectory(cache, ["live", "build-a", "091"], load, 86401000))
       .count,
     5,
   );
@@ -149,7 +149,7 @@ await test("measurements are one per read, identify cache paths and contain no r
     cache,
     [secret],
     async () => ({ secret }),
-    301000,
+    86401000,
     options,
   );
   assert.deepEqual(
@@ -165,6 +165,7 @@ await test("measurements are one per read, identify cache paths and contain no r
     Object.keys(events[0]).sort(),
     [
       "event",
+      "kind",
       "schema",
       "outcome",
       "write",
@@ -178,10 +179,10 @@ await test("measurements are one per read, identify cache paths and contain no r
   );
 });
 await test("bypass reasons, failures and observer faults preserve data behavior", async () => {
-  assert.equal(directoryBypass(true, true, 100), "search");
-  assert.equal(directoryBypass(false, true, 100), "related");
-  assert.equal(directoryBypass(false, false, 51), "deep_page");
-  assert.equal(directoryBypass(false, false, 50), "none");
+  assert.equal(directoryBypass(true, 100), "search");
+
+  assert.equal(directoryBypass(false, 51), "deep_page");
+  assert.equal(directoryBypass(false, 50), "none");
   const events: DirectoryMeasurement[] = [];
   const report = (e: DirectoryMeasurement) => {
     events.push({ ...e });

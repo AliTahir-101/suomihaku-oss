@@ -1,3 +1,4 @@
+import { cachedStatistics } from "./public-cache";
 import type { PrismaClient } from "@prisma/client";
 import { area, object, strings, type SourceMode } from "./catalogue";
 export async function readComparisonLanguageCatalogue(
@@ -67,25 +68,37 @@ export async function readComparisonLanguageRows(
     throw Error("COMPARISON_LANGUAGE_SELECTION");
   if (!languages.length) return [];
   const budget = 2 * codes.length * (languages.length + 1);
-  const rows = await db.statisticObservation.findMany({
-    where: {
+  return cachedStatistics(
+    [
+      "comparison-languages",
       versionId,
-      areaCode: { in: codes },
-      period: { in: [year, String(Number(year) - 1)] },
-      languageCode: { in: ["SSS", ...languages] },
-      measureCode: "vaerak-vaesto",
-      countryCode: "SSS",
-      ageCode: "SSS",
+      [...codes].sort(),
+      year,
+      [...languages].sort(),
+      budget,
+    ],
+    async () => {
+      const rows = await db.statisticObservation.findMany({
+        where: {
+          versionId,
+          areaCode: { in: codes },
+          period: { in: [year, String(Number(year) - 1)] },
+          languageCode: { in: ["SSS", ...languages] },
+          measureCode: "vaerak-vaesto",
+          countryCode: "SSS",
+          ageCode: "SSS",
+        },
+        select: {
+          period: true,
+          areaCode: true,
+          languageCode: true,
+          value: true,
+          status: true,
+        },
+        take: budget + 1,
+      });
+      if (rows.length > budget) throw Error("COMPARISON_LANGUAGE_BUDGET");
+      return rows.map((r) => ({ ...r, value: r.value?.toString() ?? null }));
     },
-    select: {
-      period: true,
-      areaCode: true,
-      languageCode: true,
-      value: true,
-      status: true,
-    },
-    take: budget + 1,
-  });
-  if (rows.length > budget) throw Error("COMPARISON_LANGUAGE_BUDGET");
-  return rows.map((r) => ({ ...r, value: r.value?.toString() ?? null }));
+  );
 }

@@ -1,3 +1,7 @@
+## Related-service and statistics caching — local review
+
+14 October 2026: Added bounded 24-hour versioned public-data caching and an update notice that reuses existing data responses, with no background requests. Local database, runtime and desktop/mobile checks passed. Awaiting owner review; not merged or deployed. See [cache behavior and validation](PUBLIC_DIRECTORY_CACHE.md). PR33 remains separately blocked by the Cloudflare scheduling incident.
+
 ## Public directory measurements — local review
 
 14 October 2026: Initial production baseline collected using existing analytics. Added privacy-safe sampled cache outcomes for review; no new service or cache-policy expansion. See [measurement limits and validation](CACHE_MEASUREMENT_BASELINE.md). Not deployed; PR33 remains separate.

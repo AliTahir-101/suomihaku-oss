@@ -1,3 +1,4 @@
+import { PublicationNotice } from "@/components/statistics/publication-notice";
 import { municipalityCodes } from "@/lib/statistics/catalogue";
 import { Suspense } from "react";
 import { SectionLoading } from "@/components/section-loading";
@@ -107,13 +108,29 @@ async function StatisticsContent({ area }: { area: string }) {
     unavailable = true;
   }
   return snapshot ? (
-    <StatisticsDashboard
-      snapshot={snapshot}
-      age={age}
-      language={language}
-      languages={languages}
-      initialDetailedLanguages={detailedLanguages}
-    />
+    <>
+      <PublicationNotice
+        versions={{
+          municipalities: snapshot.versionId,
+          age: age?.versionId ?? null,
+          language: language?.versionId ?? null,
+          languages: detailedLanguages?.versionId ?? null,
+        }}
+      />
+      <StatisticsDashboard
+        key={[
+          snapshot.versionId,
+          age?.versionId,
+          language?.versionId,
+          detailedLanguages?.versionId,
+        ].join(":")}
+        snapshot={snapshot}
+        age={age}
+        language={language}
+        languages={languages}
+        initialDetailedLanguages={detailedLanguages}
+      />
+    </>
   ) : (
     <div className="coming-panel">
       <h2>

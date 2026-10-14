@@ -6,6 +6,7 @@ export type DirectoryBypass =
   "none" | "search" | "related" | "deep_page" | "runtime_unavailable";
 export type DirectoryMeasurement = {
   event: "public_directory_cache";
+  kind: "directory" | "related";
   schema: 1;
   outcome: DirectoryCacheOutcome;
   write: DirectoryCacheWrite;
@@ -15,16 +16,9 @@ export type DirectoryMeasurement = {
 };
 export function directoryBypass(
   search: boolean,
-  related: boolean,
   page: number,
 ): DirectoryBypass {
-  return search
-    ? "search"
-    : related
-      ? "related"
-      : page > 50
-        ? "deep_page"
-        : "none";
+  return search ? "search" : page > 50 ? "deep_page" : "none";
 }
 // One small event per directory read; existing Worker head sampling remains in effect.
 // Never accept query text, IDs, URLs, database rows or exception objects here.
@@ -33,6 +27,7 @@ export function reportDirectoryMeasurement(event: DirectoryMeasurement) {
   console.info(
     JSON.stringify({
       event: event.event,
+      kind: event.kind,
       schema: 1,
       outcome: event.outcome,
       write: event.write,

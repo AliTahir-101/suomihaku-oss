@@ -4,7 +4,8 @@ import type {
 } from "./cache-measurement";
 // Public JSON only: never pass HTML, cookies, sessions or account data here.
 export const directoryCacheLimit = 1024 * 1024;
-const ttl = 300_000;
+export const publicDataTtl = 86_400_000;
+const ttl = publicDataTtl;
 export type PublicCache = Pick<Cache, "match" | "put">;
 async function boundedText(response: Response) {
   const reader = response.body?.getReader();
@@ -37,7 +38,7 @@ export async function publicDirectoryCache(): Promise<PublicCache | undefined> {
   if (process.env.APP_ENV !== "production" || typeof caches === "undefined")
     return;
   try {
-    return await caches.open("suomihaku-public-directory-v1");
+    return await caches.open("suomihaku-public-directory-v2");
   } catch {
     return;
   }
@@ -48,6 +49,7 @@ async function readCachedDirectory<T>(
   load: () => Promise<T>,
   now: number,
   measurement: DirectoryMeasurement,
+  namespace: "directory" | "statistics",
 ): Promise<T> {
   if (!cache) return load();
   const hash = await crypto.subtle.digest(
@@ -55,7 +57,7 @@ async function readCachedDirectory<T>(
     new TextEncoder().encode(JSON.stringify(dimensions)),
   );
   const key = new Request(
-    "https://suomihaku.fi/__public-directory-cache/v1/" +
+    `https://suomihaku.fi/__public-${namespace}-cache/v2/` +
       Array.from(new Uint8Array(hash), (b) =>
         b.toString(16).padStart(2, "0"),
       ).join(""),
@@ -96,7 +98,7 @@ async function readCachedDirectory<T>(
           new Response(body, {
             headers: {
               "Content-Type": "application/json",
-              "Cache-Control": "public, max-age=300",
+              "Cache-Control": `public, max-age=${ttl / 1000}`,
             },
           }),
         );
@@ -118,12 +120,15 @@ export async function cachedDirectory<T>(
   now = Date.now(),
   options: {
     bypass?: DirectoryBypass;
+    kind?: "directory" | "related";
+    namespace?: "directory" | "statistics";
     report?: (event: DirectoryMeasurement) => void;
   } = {},
 ): Promise<T> {
   const started = performance.now();
   const measurement: DirectoryMeasurement = {
     event: "public_directory_cache",
+    kind: options.kind ?? "directory",
     schema: 1,
     outcome: cache ? "miss" : "bypass",
     write: "not_attempted",
@@ -150,6 +155,7 @@ export async function cachedDirectory<T>(
       reader,
       now,
       measurement,
+      options.namespace ?? "directory",
     );
   } finally {
     measurement.durationMs = Math.max(

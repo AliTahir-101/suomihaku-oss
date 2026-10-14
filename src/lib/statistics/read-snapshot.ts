@@ -1,3 +1,4 @@
+import { cachedStatistics } from "./public-cache";
 import type { PrismaClient } from "@prisma/client";
 
 /** Read only published data, with a root SQL limit and a sentinel for overflow.
@@ -30,29 +31,40 @@ export async function readPublishedSnapshot(
   });
   const version = dataset?.currentVersion;
   if (!dataset || !version) return null;
-  const observations = await db.statisticObservation.findMany({
-    where: {
-      versionId: version.id,
-      ...(areaCode ? { areaCode } : {}),
-      ...(languageCodes ? { languageCode: { in: languageCodes } } : {}),
-    },
-    orderBy: [
-      { areaCode: "asc" },
-      { measureCode: "asc" },
-      { period: "asc" },
-      { languageCode: "asc" },
+  const observations = await cachedStatistics(
+    [
+      key,
+      version.id,
+      maxRows,
+      areaCode ?? "",
+      languageCodes ? [...languageCodes].sort() : null,
     ],
-    take: maxRows + 1,
-    select: {
-      areaCode: true,
-      period: true,
-      measureCode: true,
-      languageCode: true,
-      value: true,
-      status: true,
+    async () => {
+      const rows = await db.statisticObservation.findMany({
+        where: {
+          versionId: version.id,
+          ...(areaCode ? { areaCode } : {}),
+          ...(languageCodes ? { languageCode: { in: languageCodes } } : {}),
+        },
+        orderBy: [
+          { areaCode: "asc" },
+          { measureCode: "asc" },
+          { period: "asc" },
+          { languageCode: "asc" },
+        ],
+        take: maxRows + 1,
+        select: {
+          areaCode: true,
+          period: true,
+          measureCode: true,
+          languageCode: true,
+          value: true,
+          status: true,
+        },
+      });
+      if (rows.length > maxRows) throw Error("Snapshot exceeds reviewed limit");
+      return rows.map((r) => ({ ...r, value: r.value?.toString() ?? null }));
     },
-  });
-  if (observations.length > maxRows)
-    throw Error("Snapshot exceeds reviewed limit");
+  );
   return { ...dataset, currentVersion: { ...version, observations } };
 }

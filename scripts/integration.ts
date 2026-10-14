@@ -1,3 +1,4 @@
+import { verifyRelatedCache } from "../tests/integration/related-cache";
 import { verifySnapshotAudit } from "../tests/integration/snapshot-audit";
 import { verifyComparison } from "../tests/integration/comparison";
 import { verifyConnectionRecovery } from "../tests/integration/connection-recovery";
@@ -94,6 +95,7 @@ try {
     await verifyOrigins(db);
     captureReadQueries = true;
     await verifyReadBudgets(db, readQueries);
+    await verifyRelatedCache(db, readQueries);
     captureReadQueries = false;
   } finally {
     await db.$disconnect();

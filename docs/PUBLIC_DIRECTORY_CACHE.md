@@ -32,3 +32,24 @@ After an approved release, compare service-route database load, response times, 
 - [OpenAI crawler identities](https://developers.openai.com/api/docs/bots)
 - [Anthropic crawler controls](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler)
 
+
+## Version-aware related and statistics caching — local review, 14 October 2026
+
+This follow-up supersedes the original five-minute/unrelated-only policy above. It is not merged or deployed yet.
+
+- PTV directory and related-service JSON use a 24-hour maximum retention. A fresh catalogue pointer is read on every request. Keys include mode, immutable build, all filters, page and the excluded service ID. UUIDs are normalized. Unknown/out-of-coverage services throw and are not stored. Searches and pages after 50 bypass caching. Organisation-wide sharing is intentionally avoided because exclusion changes counts and page boundaries.
+- Population, demographic and language observation reads use a separate statistics cache keyed by dataset, immutable version, row budget, area and language filters. Comparison components cache each dataset independently; named-language comparisons include their version, municipalities, year and language selection. Decimal values are serialized as exact strings, never floating point. Null and status are preserved. Publication dates and lastCheckedAt come from fresh metadata, not cached rows.
+- The common bounded JSON implementation retains a 1 MiB ceiling and failure fallback. Large payloads may bypass storage; they are never truncated to fit. SQL read limits remain intact. No private/admin/auth/HTML data is stored. Existing sampled PTV metrics add only kind=directory/related, with no identifiers; statistics does not emit directory metrics.
+- Language APIs and their browser fetches use no-store. This prevents an unversioned browser/proxy response from hiding a newly published snapshot. The server-side versioned cache still avoids observation reads. Map memory holds at most six layers until reload; there is no continuous polling or promise that an already-open view updates itself.
+
+### Why no scheduler purge?
+
+Importers stage and validate data, then publish by changing the dataset pointer. Readers first resolve that pointer and use its ID in the cache key. A successful changed publication naturally selects new entries; an unchanged refresh reuses the same entries; a failed/staged import leaves last-good entries usable. Each comparison reader resolves its own dependencies and retains classification/common-year checks. An in-flight request can finish with the version it resolved; independent sources are not a globally atomic release.
+
+Old cache objects are unreachable from requests using the new pointer and expire/evict naturally. A rollback to an unchanged retained snapshot can reuse its entries. Published snapshot content must be immutable: corrections require a new version, never an in-place edit. Code changes to the cached payload or query meaning require a namespace/key revision; this release bumps PTV to v2 and starts statistics-v1. For emergency removal, unpublish or publish a corrected snapshot; do not assume a local cache.delete call purges every Cloudflare location. Hyperdrive publication-pointer reads must retain query caching disabled.
+
+24 hours is a maximum, not guaranteed residence or zero-cost service. Workers cache is per data center, may evict earlier and does not coalesce concurrent misses. The pointer/metadata still queries Postgres. No paid product, migration, production data modification or scheduler enablement is part of this work.
+
+The update notice observes published version IDs returned by existing user-driven language requests only. It makes no requests of its own: no polling, focus checks, timers, SSE or separate version endpoint. An idle page cannot discover a publication until an existing request observes it. Unchanged versions and unrelated datasets do not trigger a notice. Refresh is explicit and preserves URL filters. This does not claim every dataset is monitored continuously.
+
+Local validation: 82 unit tests, full isolated database integration suite, lint, typecheck and documentation checks passed. Desktop and mobile browser tests verify unchanged/new-version behavior, absence of a separate version request and filter preservation. The local Workers runtime verifies miss/hit/new-publication behavior for PTV and statistics; warm reads avoid observation/entity queries while retaining fresh publication metadata. Exact decimal values, suppression, pagination/exclusion, row budgets and independent dependency invalidation are covered. Final isolated Linux Next/OpenNext build passed with zero reported dependency vulnerabilities; existing middleware deprecation and framework Edge Runtime warnings remain. No production changes or extra services. Actual production savings remain unmeasured.

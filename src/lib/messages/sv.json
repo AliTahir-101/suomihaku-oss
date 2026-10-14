@@ -726,5 +726,8 @@
   "Annual change unavailable": "Årsförändring saknas",
   "Rate unavailable": "Procentuell förändring saknas",
   "{change} people": "{change} personer",
-  "vs previous year": "jämfört med föregående år"
+  "vs previous year": "jämfört med föregående år",
+  "New published data is available.": "Nya publicerade uppgifter finns tillgängliga.",
+  "Refreshing data…": "Uppdaterar uppgifterna…",
+  "Refresh data": "Uppdatera uppgifterna"
 }

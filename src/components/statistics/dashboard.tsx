@@ -94,7 +94,7 @@ export function StatisticsDashboard({
     const controller = new AbortController();
     fetch(
       `/api/statistics/language-map?language=${encodeURIComponent(mapLanguageCode)}`,
-      { signal: controller.signal },
+      { signal: controller.signal, cache: "no-store" },
     )
       .then((r) => {
         if (!r.ok) throw Error("Unavailable");
@@ -102,6 +102,15 @@ export function StatisticsDashboard({
       })
       .then((data) => {
         if (!controller.signal.aborted) {
+          window.dispatchEvent(
+            new CustomEvent("suomihaku-publication-observed", {
+              detail: {
+                dataset: "languages",
+                from: languages?.versionId ?? null,
+                to: (data as LanguageSnapshot).versionId,
+              },
+            }),
+          );
           setMapLanguages((previous) => [
             ...previous.slice(-5),
             data as LanguageSnapshot,
@@ -113,7 +122,7 @@ export function StatisticsDashboard({
         if (!controller.signal.aborted) setMapError(mapLanguageCode);
       });
     return () => controller.abort();
-  }, [mapLanguageCode, mapData, mapRetry]);
+  }, [mapLanguageCode, mapData, mapRetry, languages?.versionId]);
   const [detail, setDetail] = useState<LanguageSnapshot | null>(
     initialDetailedLanguages,
   );
@@ -124,20 +133,31 @@ export function StatisticsDashboard({
     const controller = new AbortController();
     fetch(
       `/api/statistics/languages?municipality=${encodeURIComponent(code)}`,
-      { signal: controller.signal },
+      { signal: controller.signal, cache: "no-store" },
     )
       .then((r) => {
         if (!r.ok) throw Error("Unavailable");
         return r.json();
       })
       .then((data) => {
-        if (!controller.signal.aborted) setDetail(data as LanguageSnapshot);
+        if (!controller.signal.aborted) {
+          window.dispatchEvent(
+            new CustomEvent("suomihaku-publication-observed", {
+              detail: {
+                dataset: "languages",
+                from: languages?.versionId ?? null,
+                to: (data as LanguageSnapshot).versionId,
+              },
+            }),
+          );
+          setDetail(data as LanguageSnapshot);
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) setDetailError(code);
       });
     return () => controller.abort();
-  }, [code, detail]);
+  }, [code, detail, languages?.versionId]);
   function updateFilter(key: string, value: string) {
     const url = new URL(window.location.href);
     url.searchParams.set(key, value);

@@ -726,5 +726,8 @@
   "Annual change unavailable": "Vuosimuutos ei saatavilla",
   "Rate unavailable": "Muutosprosentti ei saatavilla",
   "{change} people": "{change} henkilöä",
-  "vs previous year": "edellisvuoteen verrattuna"
+  "vs previous year": "edellisvuoteen verrattuna",
+  "New published data is available.": "Uutta julkaistua tietoa on saatavilla.",
+  "Refreshing data…": "Päivitetään tietoja…",
+  "Refresh data": "Päivitä tiedot"
 }

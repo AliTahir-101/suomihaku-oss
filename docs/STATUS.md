@@ -1,3 +1,6 @@
+## Snapshot storage audit — local review
+
+14 October 2026: Independent read-only local storage/snapshot audit implemented while PR33 waits for hosted scheduling recovery. Reports measured relation sizes and protects current publications, rollback history and incomplete/recoverable captures. No deletion or production access. See [policy and validation](SNAPSHOT_STORAGE_AUDIT.md).
 ## Municipality comparison and precision — deployed
 
 13 October 2026: PR #29 merged to dev and PR #30 to main. Cloudflare build succeeded for commit 639aa330b8b0784f71f9fbae4a2607c7a780d89b. Production comparison routes in all four locales, applied language filters, statistics, services and the XML sitemap were verified. The precision migration was rehearsed in an isolated Neon branch, then applied to production while preserving 1,403,916 observations and their exact sum. See [implementation and validation](reviews/MUNICIPALITY_COMPARISON.md).
@@ -96,3 +99,4 @@ Both origin views and annual admin imports are implemented and locally exercised
 
 ## Local service experience consolidation — 11 October 2026
 Find services now contains the optional service connections graph; the old explorer route redirects and is absent from navigation and sitemap. Shared searchable selectors replace all dropdown call sites. Twenty focused desktop/mobile checks and the national live integrity/read-budget audit passed locally. Awaiting owner review; not merged or deployed. See reviews/SEARCHABLE_SERVICES.md.
+

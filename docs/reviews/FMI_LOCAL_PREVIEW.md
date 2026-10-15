@@ -133,3 +133,8 @@ Actual hosted rehearsal proved single-flight, nearby-point reuse, saved fallback
 Production preparation: additive Prisma migrations and restricted table grants applied; insert-only history batches are staging, not yet published. Private weather Worker fa1a139e-fac8-4198-9746-7623f8cf1270 has no public URL or cron. Website release, completed import verification, schedule enablement and first production job verification remain pending.
 
 Costs: no additional subscription. Forecasts/warnings use a bounded shared Durable Object, no Neon reads, no polling alarms. History uses about 58 MB in rehearsal and two sequential FMI requests per overnight correction window. Existing refresh idle hints and bounded job retention remain. Usage-based charges still depend on traffic; no fixed total-cost promise.
+
+
+Production history publication verified: 164,398 rows / 270 stations, no orphan station links, matching per-year counts, null coverage and temperature/precipitation sums. The existing production scheduler executed job 90d69f5c-671d-4553-aaf7-0fd17e31d903 successfully on 15 October 21:08 UTC: two requests, five corrected rows, end 2026-10-14. Overnight schedule still awaits website release.
+
+The first PR preview failed after a successful Cloudflare build because Wrangler required a previews block. Added explicit isolated bindings (existing rehearsal Neon and private rehearsal weather service), preview environment, fixture mode and disabled AI; no production database or email credentials are bound. Production config remains separate. Hosted test endpoint disabled after completion.

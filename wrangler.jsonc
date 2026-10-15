@@ -27,5 +27,25 @@
       "id": "YOUR_KV_NAMESPACE_ID",
       "localConnectionString": "postgresql://suomihaku_local:local_only_password@db:5432/suomihaku_local"
     }
-  ]
+  ],
+  "previews": {
+    "vars": {
+      "APP_ENV": "preview",
+      "SOURCE_MODE": "fixture",
+      "AI_MODE": "disabled",
+      "WEATHER_ENABLED": "true"
+    },
+    "hyperdrive": [
+      {
+        "binding": "HYPERDRIVE",
+        "id": "YOUR_HYPERDRIVE_ID"
+      }
+    ],
+    "services": [
+      {
+        "binding": "WEATHER_SERVICE",
+        "service": "suomihaku-weather-rehearsal-service"
+      }
+    ]
+  }
 }

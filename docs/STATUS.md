@@ -1,6 +1,6 @@
 ## Comparison copy and CSV — release validation (2026-10-15)
 
-Owner approved release through dev to main. Final UI has only Copy values and Download CSV icons in the table heading; saved-comparison UI/storage code was removed. Both reuse applied results, preserve dates/status/source, and require no additional API or database reads. Local checks passed: 99 unit tests, 14 desktop/mobile comparison checks including the real clipboard API, typecheck, lint, documentation validation, dependency audit (zero vulnerabilities) and isolated Linux/OpenNext build. Integration/release evidence follows after completion. See [export contract](SAVED_COMPARISONS.md). Earlier local-review entries describe superseded UI iterations.
+Owner approved release through dev to main. Final UI has only Copy values and Download CSV icons in the table heading; saved-comparison UI/storage code was removed. Both reuse applied results, preserve dates/status/source, and require no additional API or database reads. Local checks passed: 99 unit tests, 14 desktop/mobile comparison checks including the real clipboard API, typecheck, lint, documentation validation, dependency audit (zero vulnerabilities) and isolated Linux/OpenNext build. The isolated disposable integration suite also passed, including publication integrity, read budgets and cache behavior. Production deployment verification follows after merge. See [export contract](SAVED_COMPARISONS.md). Earlier local-review entries describe superseded UI iterations.
 
 ## Saved comparisons and selected CSV — local review (2026-10-15)
 

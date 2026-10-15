@@ -190,7 +190,12 @@ test("optional tools occupy only a compact row until requested", async ({
   page,
 }) => {
   await page.goto(url);
-  await expect(page.locator(".comparison-tools-trigger")).toBeVisible();
+  await expect(
+    page.locator(".comparison-table-heading .comparison-tools-trigger"),
+  ).toBeVisible();
+  await expect(page.locator(".comparison-table-heading")).toContainText(
+    "People, life stages and language groups",
+  );
   await expect(
     page.getByRole("button", {
       name: "Download selected data (CSV)",

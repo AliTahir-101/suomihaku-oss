@@ -2456,3 +2456,8 @@ html:has(.place-sections) { scroll-behavior:auto; }
 .comparison-download { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 .comparison-export-details { margin-top: .75rem; color: var(--muted); font-size: .875rem; }
 .comparison-tools .comparison-export-details summary { font-weight: 400; }
+
+.comparison-table-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; padding: .75rem 1.25rem; border: 1px solid var(--line); border-radius: .75rem .75rem 0 0; }
+.comparison-table-heading h2 { margin: .6rem 0; font-size: 1rem; font-weight: 650; flex: 1 1 14rem; }
+.comparison-table-heading > .comparison-tools { margin: 0; margin-inline-start: auto; max-width: 100%; }
+.comparison-table-heading + .comparison-table-wrap { border-top: 0; border-radius: 0 0 .75rem .75rem; }

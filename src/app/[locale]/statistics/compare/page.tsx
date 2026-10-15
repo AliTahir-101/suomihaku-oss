@@ -1,4 +1,7 @@
-import { ComparisonWorkspace } from "@/components/statistics/comparison-workspace";
+import {
+  ComparisonWorkspace,
+  ComparisonTools,
+} from "@/components/statistics/comparison-workspace";
 import { peopleExport } from "@/lib/statistics/comparison-export";
 import { PlaceSections } from "@/components/statistics/place-sections";
 import { EconomySection } from "@/components/statistics/economy-section";
@@ -228,6 +231,7 @@ async function Content({
       {!ready ? (
         <div id="people-heading" className="coming-panel" role="status">
           <h2>{tr("A fair comparison is not available yet")}</h2>
+          <ComparisonTools />
           <p>
             {tr(
               "We need compatible published datasets and a common year for these places. We have not substituted other years or estimated missing values.",
@@ -241,15 +245,22 @@ async function Content({
               year,
             })}
           </p>
+          <div id="people-heading" className="comparison-table-heading">
+            <h2 id="comparison-table-title">
+              {tr("People, life stages and language groups")}
+            </h2>
+            <ComparisonTools />
+          </div>
           <div
-            id="people-heading"
             className="comparison-table-wrap"
             tabIndex={0}
             role="region"
             aria-label={tr("Municipality comparison")}
           >
-            <table className="comparison-table">
-              <caption>{tr("People, life stages and language groups")}</caption>
+            <table
+              className="comparison-table"
+              aria-labelledby="comparison-table-title"
+            >
               <thead>
                 <tr>
                   <th scope="col">{tr("Measure")}</th>

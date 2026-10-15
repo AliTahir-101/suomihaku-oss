@@ -1,3 +1,4 @@
+import { nextScheduledRun } from "./job-schedule";
 import {
   originScopes,
   originJob,
@@ -77,7 +78,10 @@ export async function queueJob(
       await tx.jobSchedule.update({
         where: { key: jobKey },
         data: {
-          nextRunAt: new Date(Date.now() + schedule.intervalHours * 3600000),
+          nextRunAt: nextScheduledRun(
+            schedule.nextRunAt,
+            schedule.intervalHours,
+          ),
         },
       });
     await tx.auditEvent.create({

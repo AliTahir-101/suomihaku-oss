@@ -91,3 +91,5 @@ Cytoscape.js **3.34.3**, exact root dependency pin, MIT, built-in TypeScript dec
 Added exact `fast-xml-parser@5.11.2` for bounded FMI XML parsing. DTD/entities are rejected before parsing. Unit fixtures and isolated Linux/OpenNext build passed. No provider secrets or production refresh activation are introduced.
 
 Local weather preview adds exact-pinned Apache ECharts 6.1.0 (Apache-2.0), lazy-loaded with only line/bar, grid, tooltip, ARIA and SVG renderer registered. npm audit reports zero vulnerabilities.
+
+Shared population/language charts were released in PR62/63; this release retains those components and adds weather legend/data-zoom modules.

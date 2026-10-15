@@ -10,4 +10,4 @@ All four interface locales include complete sentence templates. Local checks: li
 
 Review: http://127.0.0.1:18790/en/statistics/compare?areas=KU091%2CKU837%2CKU049%2CKU853&year=2025#housing-heading
 
-Service discovery is a separate release: PR54 merged to dev; PR55 is pending production migration approval. PR54 Cloudflare application build passed but the separate preview deployment failed because no preview bindings were configured. This is not a production build failure or a hosted preview pass.
+Service discovery is a separate release: PR54 merged to dev; PR55 is pending acceptance of the preview-deployment check limitation. The owner-approved production indexes are applied and valid. PR54 Cloudflare application build passed but the separate preview deployment failed because no preview bindings were configured. This is not a production build failure or a hosted preview pass.

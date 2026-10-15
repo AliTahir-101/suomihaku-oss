@@ -4,7 +4,7 @@ Employment and average-rent summaries reuse existing rows, handle partial/missin
 
 ## Service discovery — merged to dev; production pending (2026-10-15)
 
-PR54 merged to dev as b728b4bc39d88453f9c2d06f129010656292fcdd. PR55 prepares the production release. Production index migrations await explicit approval requested after automatic approval review rejected credential-bearing shell execution. No production migration or release has run. Cloudflare built the PR successfully; its unconfigured preview deploy failed. Older entries below record historical review states.
+PR54 merged to dev as b728b4bc39d88453f9c2d06f129010656292fcdd. PR55 prepares the production release. The owner explicitly approved the two production index migrations; both were applied atomically through the protected Neon connector, with committed-file checksums recorded in Prisma migration history. Both indexes are valid (335,872 bytes combined). No service records changed. Production merge is pending explicit acceptance of the failed separate preview-deployment check after automatic approval review held PR55. Cloudflare built the PR successfully; its unconfigured preview deploy failed. Older entries below record historical review states.
 
 ## Comparison navigation and independent housing quarter — local review
 

@@ -796,15 +796,7 @@
   "Statistics Finland · Source table identified by dataset": "Statistics Finland · Таблица источника указана в идентификаторе набора",
   "Imports the approved indicators and periods for this job across its configured areas. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot.": "Импортирует утверждённые показатели и периоды для настроенных территорий. Тестовые и исходные данные хранятся отдельно; при сбое сохраняется последняя успешная версия.",
   "On this page": "На этой странице",
-  "People & languages": "Население и языки",
   "Services": "Услуги",
-  "Open overview": "Открыть обзор",
-  "Municipality overviews": "Обзоры муниципалитетов",
-  "Municipality overview": "Обзор муниципалитета",
-  "Explore people, work, housing and services in one place.": "Население, работа, жильё и услуги в одном месте.",
-  "Compare with another municipality": "Сравнить с другим муниципалитетом",
-  "Service coverage can include local, regional and nationwide services.": "В подборке могут быть местные, региональные и общенациональные услуги.",
-  "Other mother tongues groups all registered languages except Finnish, Swedish and Sámi. These shares do not describe nationality.": "Другие родные языки включают все зарегистрированные языки, кроме финского, шведского и саамского. Эти доли не отражают гражданство.",
-  "Explore population and languages": "Подробнее о населении и языках",
-  "Statistics are temporarily unavailable.": "Статистика временно недоступна."
+  "People & languages": "Население и языки",
+  "Housing uses its own quarter, separate from the population reference year ({year}). The latest available quarter is selected initially.": "Данные об аренде имеют собственный квартал, независимо от отчётного года населения ({year}). По умолчанию выбран последний доступный квартал."
 }

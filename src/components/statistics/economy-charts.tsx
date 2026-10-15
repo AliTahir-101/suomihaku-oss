@@ -8,10 +8,12 @@ const colors = ["#12836f", "#b55b29", "#7864b0", "#287ac2"];
 const patterns = ["", "7 4", "2 4", "8 3 2 3"];
 export function EconomyCharts({
   codes,
+  referenceYear,
   snapshots,
   names,
 }: {
   codes: string[];
+  referenceYear: string;
   snapshots: EconomySnapshot[];
   names: Record<string, string>;
 }) {
@@ -277,6 +279,12 @@ export function EconomyCharts({
         <p className="chart-description">
           {tr(
             "Housing has its own period. Compare the same flat size; these are published rents, not current listings or a full cost-of-living estimate.",
+          )}
+        </p>
+        <p className="chart-description">
+          {tr(
+            "Housing uses its own quarter, separate from the population reference year ({year}). The latest available quarter is selected initially.",
+            { year: referenceYear || tr("Unavailable") },
           )}
         </p>
         <div className="economy-controls">

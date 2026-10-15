@@ -16,6 +16,10 @@ test("employment and housing retain their own dates, measures and honest coverag
   await expect(employment).toBeVisible();
   await expect(employment).toContainText("2024");
   await expect(housing).toContainText("2026Q2");
+  await expect(housing).toContainText("separate from the population reference year (2025)");
+  await page.getByRole("navigation", {name: "On this page"}).getByRole("link", {name: "Housing costs"}).click();
+  await expect(page.locator("#housing-heading")).toBeInViewport();
+  await expect(page.locator('a[href*="/municipalities"]')).toHaveCount(0);
   const old = await employment.locator("article strong").allTextContents();
   await chooseOption(
     page.getByRole("combobox", { name: "Employment measure" }),
@@ -40,7 +44,9 @@ test("employment and housing retain their own dates, measures and honest coverag
     page.getByRole("combobox", { name: "Housing quarter" }),
     "2025Q1",
   );
-  await expect(housing).toContainText("2025Q1");
+  await expect(page.getByRole("combobox", { name: "Housing quarter" })).toHaveValue("2025Q1");
+  await chooseOption(page.getByRole("combobox", { name: "Housing quarter" }), "2026Q2");
+  await expect(page.getByRole("combobox", { name: "Housing quarter" })).toHaveValue("2026Q2");
   await expect(page).toHaveURL(/year=2025/);
   for (const theme of ["light", "dark"] as const) {
     await chooseTheme(page, theme);

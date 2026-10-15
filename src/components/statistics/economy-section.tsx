@@ -5,7 +5,13 @@ import { readEnvironment } from "@/lib/config";
 import { readEconomy } from "@/lib/statistics/read-economy";
 import { EconomyCharts } from "./economy-charts";
 import { getTranslator } from "@/lib/i18n-server";
-export async function EconomySection({ codes }: { codes: string[] }) {
+export async function EconomySection({
+  codes,
+  referenceYear,
+}: {
+  codes: string[];
+  referenceYear: string;
+}) {
   const tr = await getTranslator();
   const locale = await serverLocale();
   const names = Object.fromEntries(
@@ -19,6 +25,7 @@ export async function EconomySection({ codes }: { codes: string[] }) {
     );
     return (
       <EconomyCharts
+        referenceYear={referenceYear}
         names={names}
         codes={codes}
         snapshots={snapshots.filter((s) => s !== null)}

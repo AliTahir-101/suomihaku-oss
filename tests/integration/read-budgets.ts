@@ -2,7 +2,6 @@ import {
   readComparisonLanguageCatalogue,
   readComparisonLanguageRows,
 } from "../../src/lib/statistics/read-comparison-languages";
-import { readEconomy } from "../../src/lib/statistics/read-economy";
 import { readComparison } from "../../src/lib/statistics/read-comparison";
 import { readServiceConnections } from "../../src/lib/ptv/read-connections";
 import assert from "node:assert/strict";
@@ -76,28 +75,6 @@ export async function verifyReadBudgets(db: PrismaClient, queries: string[]) {
   assert.ok(reads.every((sql) => !sql.includes('"metadata"')));
   // Six additional bounded summary reads: three economy datasets in two source modes.
   assert.ok(reads.length <= 19, "Bound the number of summary/version queries");
-  const singleStart = queries.length;
-  const single = await readComparison(db, "fixture", ["KU091"]);
-  assert.equal(single.length, 3);
-  assert.ok(single.every((s) => s.rows.every((r) => r.areaCode === "KU091")));
-  const singleReads = queries
-    .slice(singleStart)
-    .filter((sql) => sql.includes('"StatisticObservation"'));
-  assert.equal(singleReads.length, 3);
-  assert.ok(singleReads.every((sql) => /\bLIMIT\s+\$\d+/i.test(sql)));
-  const economyStart = queries.length;
-  const economy = await readEconomy(db, "fixture", ["KU091"]);
-  assert.ok(
-    economy.every(
-      (s) =>
-        s && s.rows.length > 0 && s.rows.every((r) => r.areaCode === "KU091"),
-    ),
-  );
-  const economyReads = queries
-    .slice(economyStart)
-    .filter((sql) => sql.includes('"StatisticObservation"'));
-  assert.equal(economyReads.length, 3);
-  assert.ok(economyReads.every((sql) => /\bLIMIT\s+\$\d+/i.test(sql)));
   const catalogue = await db.ptvCatalogue.findUniqueOrThrow({
     where: { key: "finland-v1-fixture" },
   });

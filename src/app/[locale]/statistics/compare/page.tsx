@@ -229,7 +229,7 @@ async function Content({
                   <th scope="col">{tr("Measure")}</th>
                   {codes.map((c) => (
                     <th scope="col" key={c}>
-                      <Link href={`/${locale}/municipalities/${c}`}>{name(c)}</Link>
+                      {name(c)}
                     </th>
                   ))}
                 </tr>
@@ -494,7 +494,9 @@ async function Content({
             )}
           </p>
           <section className="comparison-services">
-            <h2 id="services-heading">{tr("Find practical help in each place")}</h2>
+            <h2 id="services-heading">
+              {tr("Find practical help in each place")}
+            </h2>
             <p className="comparison-note">
               {tr(
                 "Browse published services. Directory counts do not measure service quality or availability.",
@@ -585,7 +587,7 @@ async function Content({
         </>
       )}
       <Suspense fallback={<SectionLoading kind="statistics" />}>
-        <EconomySection codes={codes} />
+        <EconomySection codes={codes} referenceYear={year} />
       </Suspense>
     </>
   );

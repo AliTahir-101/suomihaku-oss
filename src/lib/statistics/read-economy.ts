@@ -8,13 +8,12 @@ export async function readEconomy(
   codes: string[],
 ) {
   if (
-    codes.length < 1 ||
+    codes.length < 2 ||
     codes.length > 4 ||
     new Set(codes).size !== codes.length ||
     codes.some((c) => !/^KU\d{3}$/.test(c))
   )
     throw Error("COMPARISON_AREAS");
-  const budget = codes.length * 40 * 12;
   return Promise.all(
     economyScopes.map(async (scope) => {
       const dataset = await db.statisticDataset.findUnique({
@@ -64,9 +63,9 @@ export async function readEconomy(
               { period: "asc" },
               { measureCode: "asc" },
             ],
-            take: budget + 1,
+            take: 1921,
           });
-          if (rows.length > budget) throw Error("COMPARISON_BUDGET");
+          if (rows.length > 1920) throw Error("COMPARISON_BUDGET");
           return rows.map((r) => ({
             ...r,
             value: r.value?.toString() ?? null,

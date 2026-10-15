@@ -2427,15 +2427,6 @@ select:not([multiple]):not([size]) { appearance: none; padding-right: 2.75rem; b
 .place-sections a { border:1px solid var(--line); border-radius:2rem; padding:.6rem 1rem; text-decoration:none; background:var(--white); }
 .place-sections a:hover,.place-sections a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
 #people-heading,#employment-heading,#housing-heading,#services-heading { scroll-margin-top:6rem; }
-.municipality-picker { display:flex; flex-wrap:wrap; gap:1rem; align-items:end; margin-block:1.5rem; }
-.municipality-picker>div { min-width:0; flex:1; max-width:26rem; }
-.municipality-picker label { display:block; margin-bottom:.5rem; }
-.overview-people { padding:clamp(1rem,3vw,2rem); }
-.overview-facts { display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-block:1.5rem; }
-.overview-facts>div { padding:1rem; border:1px solid var(--line);border-radius:.75rem; }
-.overview-facts dt { font-size:.85rem; }
-.overview-facts dd { margin: .4rem 0 0;font-size:1.5rem;font-weight:600; }
 
 /* Long comparison pages use immediate anchor jumps so streamed layout does not race smooth scrolling. */
 html:has(.place-sections) { scroll-behavior:auto; }
-.municipality-page>section.panel { padding:clamp(1rem,3vw,2rem); }

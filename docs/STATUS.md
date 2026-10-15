@@ -1,6 +1,6 @@
-## Comparison navigation and municipality overviews — local review
+## Comparison navigation and independent housing quarter — local review
 
-15 October 2026: Section navigation and individual municipality overview pages reuse the existing published population, age, language, employment and housing data. Searchable selection, service links, four interface languages, source coverage and bounded single-area reads are included. No new ingestion or subscriptions. Local validation and review steps: [municipality overviews](MUNICIPALITY_OVERVIEWS.md). Not merged or deployed. The preceding employment/housing work was subsequently released through PRs #50/#51; older entries below describe their state at the time.
+15 October 2026: Removed the proposed municipality overviews after owner feedback. Comparison pages retain the new section navigation and existing multi-municipality housing charts, flat-size and quarter selectors. Housing defaults to its own latest available quarter (currently 2026Q2), explicitly separate from the population reference year. Historical housing quarters remain selectable. No new data, schedules or paid services. Not merged or deployed. Employment/housing were previously released through PRs #50/#51; older entries below describe their state at the time.
 
 ## Employment and housing comparisons ready for local review
 

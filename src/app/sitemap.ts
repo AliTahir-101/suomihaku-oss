@@ -5,7 +5,6 @@ import { publicPages, siteUrl } from "@/lib/site-metadata";
 // Editorial hints for public page changes, not source polling intervals or
 // promises of daily publication. Google ignores these optional fields.
 const pageHints = {
-  "/en/municipalities": { changeFrequency: "monthly", priority: 0.8 },
   "/en/statistics/compare": { changeFrequency: "monthly", priority: 0.8 },
   "/en": { changeFrequency: "monthly", priority: 1 },
   "/en/statistics": { changeFrequency: "monthly", priority: 0.9 },

@@ -16,7 +16,7 @@ export async function deliverEmail(
     "https://api.enginemailer.com/RESTAPI/V2/Submission/SendEmail",
     {
       method: "POST",
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(10000),
       headers: { "Content-Type": "application/json", APIKey: input.key },
       body: JSON.stringify({

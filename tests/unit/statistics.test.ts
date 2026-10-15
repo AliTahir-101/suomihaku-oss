@@ -54,7 +54,7 @@ void test("transport enforces retries, redirect policy, call reservations and by
     },
     Date.now() + 10000,
     async (_url, init) => {
-      assert.equal(init?.redirect, "error");
+      assert.equal(init?.redirect, "manual");
       calls++;
       return calls < 3
         ? new Response("", { status: 429, headers: { "Retry-After": "0" } })

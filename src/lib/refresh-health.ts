@@ -58,7 +58,13 @@ export async function reportRefreshFailures(
       html: `<h1>A data refresh needs attention</h1><p>The last verified public data remains available.</p><p>Jobs: ${jobs.join(", ")}</p><p><a href="https://suomihaku.fi/en/admin">Review refresh history</a></p><p>No further refresh alert will be attempted today. Source details and errors remain in your admin dashboard.</p>`,
     });
     await db.appMetadata.update({ where: { key }, data: { value: "sent" } });
-  } catch {
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: "refresh-alert-error",
+        name: error instanceof Error ? error.name : "unknown",
+      }),
+    );
     await db.appMetadata.update({
       where: { key },
       data: { value: "delivery-failed" },

@@ -21,7 +21,7 @@ export function ptvTransport(
       try {
         response = await fetcher(query(page), {
           headers: { "x-api-key": key, Accept: "application/json" },
-          redirect: "error",
+          redirect: "manual",
           cache: "no-store",
           signal: AbortSignal.timeout(Math.min(15000, remaining)),
         });

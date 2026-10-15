@@ -23,14 +23,20 @@ export function transport(
             : endpoint.replace("11ra.px", table + ".px"),
           {
             method: query ? "POST" : "GET",
-            redirect: "error",
+            redirect: "manual",
             cache: "no-store",
             headers: query ? { "Content-Type": "application/json" } : undefined,
             body: query ? JSON.stringify(query) : undefined,
             signal: AbortSignal.timeout(Math.min(15000, remaining)),
           },
         );
-      } catch {
+      } catch (error) {
+        console.error(
+          JSON.stringify({
+            event: "statfin-network-error",
+            name: error instanceof Error ? error.name : "unknown",
+          }),
+        );
         if (attempt === 2) throw new Error("SOURCE_NETWORK");
         continue;
       }

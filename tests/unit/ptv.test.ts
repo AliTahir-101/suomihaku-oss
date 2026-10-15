@@ -39,7 +39,7 @@ void test("PTV key stays on the fixed origin and authentication errors do not re
         new Headers(init?.headers).get("x-api-key"),
         "test-only-secret",
       );
-      assert.equal(init?.redirect, "error");
+      assert.equal(init?.redirect, "manual");
       return new Response("private error", { status: 401 });
     },
   );

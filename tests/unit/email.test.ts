@@ -29,7 +29,7 @@ void test("Enginemailer payload uses Suomihaku sender and rejects logical failur
     const payload = JSON.parse(String(init?.body)) as Record<string, string>;
     assert.equal(payload.SenderEmail, input.sender);
     assert.equal(payload.SenderName, "Suomihaku");
-    assert.equal(init?.redirect, "error");
+    assert.equal(init?.redirect, "manual");
     return Response.json({ Result: { StatusCode: "200" } });
   });
   await assert.rejects(

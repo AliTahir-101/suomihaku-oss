@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nextScheduledRun } from "../../src/lib/job-schedule";
-test("late and missed weekly ticks preserve the overnight slot without backlog", () => {
+await test("late and missed weekly ticks preserve the overnight slot without backlog", () => {
   const due = new Date("2026-10-16T00:00:00Z");
   assert.equal(
     nextScheduledRun(

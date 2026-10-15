@@ -7,7 +7,7 @@ import { SearchableSelect } from "@/components/searchable-select";
 import { useMemo, useEffect, useState, useId, memo } from "react";
 import { useSearchParams } from "next/navigation";
 import { statisticsFilters } from "@/lib/statistics/filters";
-import { ChartTooltip } from "./chart-tooltip";
+import { SeriesChart } from "./series-chart";
 import { ZoomableMap } from "./zoomable-map";
 import { MapHover } from "./map-hover";
 import { NamedLanguages } from "./named-languages";
@@ -275,19 +275,7 @@ export function StatisticsDashboard({
       ")"
     );
   };
-  const max = Math.max(1, ...series.map((r) => Number(r.value ?? 0)));
-  const chartX = (i: number) => 65 + (i * 475) / Math.max(1, series.length - 1),
-    chartY = (v: string) => 195 - (Number(v) / max) * 155;
-  const segments: string[] = [];
-  let segment = "";
-  series.forEach((r, i) => {
-    if (r.value === null) {
-      if (segment) segments.push(segment);
-      segment = "";
-    } else
-      segment += (segment ? " L" : "M") + chartX(i) + "," + chartY(r.value);
-  });
-  if (segment) segments.push(segment);
+
   return (
     <div className="statistics-dashboard">
       <div className="statistics-toolbar">
@@ -637,66 +625,16 @@ export function StatisticsDashboard({
             </div>
           </div>
           <h3>{tr("Population over time")}</h3>
-          <ChartTooltip
-            key={code}
-            describe={(period) => ({
-              name,
-              metric: tr("Population"),
-              year: period,
-              value:
-                count(series.find((r) => r.period === period)?.value ?? null) +
-                tr(" residents"),
-            })}
-          >
-            <svg
-              className="population-chart"
-              viewBox="0 0 570 235"
-              role="group"
-              aria-label={
-                name +
-                tr(" population trend. Exact values are in the table below.")
-              }
-            >
-              {[0, 0.5, 1].map((f) => (
-                <g key={f}>
-                  <line
-                    x1="65"
-                    x2="540"
-                    y1={195 - f * 155}
-                    y2={195 - f * 155}
-                    className="chart-grid"
-                  />
-                  <text x="59" y={199 - f * 155} textAnchor="end">
-                    {Math.round(max * f).toLocaleString(uiLocale)}
-                  </text>
-                </g>
-              ))}
-              {segments.map((d, i) => (
-                <path key={i} d={d} className="trend-line" />
-              ))}
-              {series.map((r, i) => (
-                <g key={r.period}>
-                  {r.value !== null && (
-                    <circle
-                      cx={chartX(i)}
-                      cy={chartY(r.value)}
-                      r={r.period === year ? 5 : 3}
-                      data-point={r.period}
-                      tabIndex={0}
-                      role="img"
-                      aria-label={
-                        r.period + ": " + count(r.value) + tr(" residents")
-                      }
-                      className="trend-dot"
-                    />
-                  )}
-                  <text x={chartX(i)} y="220" textAnchor="middle">
-                    {r.period}
-                  </text>
-                </g>
-              ))}
-            </svg>
-          </ChartTooltip>
+          <SeriesChart
+            label={
+              name +
+              tr(" population trend. Exact values are in the table below.")
+            }
+            periods={series.map((r) => r.period)}
+            series={[
+              { name: tr("Population"), values: series.map((r) => r.value === null ? null : Number(r.value)) },
+            ]}
+          />
           <details>
             <summary>
               {tr("Exact values for")} {name}

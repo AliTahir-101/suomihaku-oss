@@ -85,3 +85,7 @@ Identity/admin increment adds next-auth 5.0.0-beta.32 and @auth/prisma-adapter 2
 
 ## Connected Finland network
 Cytoscape.js **3.34.3**, exact root dependency pin, MIT, built-in TypeScript declarations. No React wrapper or layout extension dependency. Loaded dynamically inside the client network component; CoSE is built in. Install audit and `npm audit --omit=dev` report zero advisories on 11 October 2026. Runtime/build evidence is recorded in `reviews/CONNECTED_FINLAND.md`; no hosted deployment has been performed for this feature. Official documentation: https://js.cytoscape.org/.
+
+## Shared chart renderer
+
+ECharts 6.1.0 is pinned for population/language SVG charts. Only line, bar, pie, grid, tooltip and accessibility modules are registered; loaded on demand. Weather dependencies and routes are not part of this release.

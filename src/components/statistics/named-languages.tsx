@@ -1,4 +1,5 @@
 "use client";
+import { SeriesChart } from "./series-chart";
 import { useTranslation, useLocale } from "@/components/language-provider";
 
 import { SearchableSelect } from "@/components/searchable-select";
@@ -127,6 +128,22 @@ export function NamedLanguages({
                 ) + tr("% of residents")}
             {tr(". Percentages use the population of the same area and year.")}
           </p>
+          <SeriesChart
+            label={label + tr(" registered mother tongue")}
+            periods={snapshot.years}
+            series={[
+              {
+                name: label,
+                values: snapshot.years.map((y) =>
+                  languageShare(snapshot, area, y, selected),
+                ),
+              },
+            ]}
+            percent
+            digits={2}
+            maximum={scaleMax}
+            bars
+          />
           <ChartTooltip
             key={area + selected}
             describe={(period) => ({
@@ -162,14 +179,7 @@ export function NamedLanguages({
                     }
                   >
                     <span>{y}</span>
-                    <div className="demographic-track">
-                      <span
-                        style={{
-                          width: ((share ?? 0) / scaleMax) * 100 + "%",
-                          background: "var(--population-3)",
-                        }}
-                      />
-                    </div>
+
                     <strong>
                       {status === "suppressed"
                         ? tr("Withheld")

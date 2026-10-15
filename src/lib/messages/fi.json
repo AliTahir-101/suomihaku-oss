@@ -844,5 +844,6 @@
   "Copy comparison values": "Kopioi vertailun arvot",
   "Comparison values copied.": "Vertailun arvot kopioitu.",
   "Copy was blocked by your browser. Download the CSV instead.": "Selain esti kopioinnin. Lataa sen sijaan CSV-tiedosto.",
-  "Copy or download comparison": "Kopioi tai lataa vertailu"
+  "Copy or download comparison": "Kopioi tai lataa vertailu",
+  "Chart unavailable. Use the table below.": "Kaavio ei ole saatavilla. Käytä alla olevaa taulukkoa."
 }

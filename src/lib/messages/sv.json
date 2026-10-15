@@ -844,5 +844,6 @@
   "Copy comparison values": "Kopiera jämförelsevärden",
   "Comparison values copied.": "Jämförelsevärdena har kopierats.",
   "Copy was blocked by your browser. Download the CSV instead.": "Webbläsaren blockerade kopieringen. Ladda ner CSV-filen i stället.",
-  "Copy or download comparison": "Kopiera eller ladda ner jämförelsen"
+  "Copy or download comparison": "Kopiera eller ladda ner jämförelsen",
+  "Chart unavailable. Use the table below.": "Diagrammet är inte tillgängligt. Använd tabellen nedan."
 }

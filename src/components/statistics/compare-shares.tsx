@@ -2,7 +2,7 @@
 import { useTranslation, useLocale } from "@/components/language-provider";
 
 import { useState } from "react";
-import { ChartTooltip } from "./chart-tooltip";
+import { SeriesChart } from "./series-chart";
 import {
   demographicShare,
   type DemographicSnapshot,
@@ -50,9 +50,6 @@ export function CompareShares({
     focused && values.length
       ? Math.min(100, Math.max(low + 1, Math.ceil(Math.max(...values) + 1)))
       : 100;
-  const x = (i: number) =>
-    44 + (i * 480) / Math.max(1, snapshot.years.length - 1);
-  const y = (v: number) => 160 - ((v - low) / (high - low)) * 125;
   return (
     <div className="comparison-trends">
       <h3>{tr("How is the community changing?")}</h3>
@@ -94,106 +91,15 @@ export function CompareShares({
           </li>
         ))}
       </ul>
-      <ChartTooltip
-        describe={(year) => ({
-          name,
-          year,
-          metric: tr("Share of residents"),
-          value: series
-            .map(
-              (s) =>
-                s.label +
-                ": " +
-                format(s.values[snapshot.years.indexOf(year)], digits),
-            )
-            .join(" · "),
-        })}
-      >
-        <svg
-          className="population-chart"
-          viewBox="0 0 560 195"
-          role="group"
-          aria-label={tr("Compare group shares over time")}
-        >
-          {[low, (low + high) / 2, high].map((v) => (
-            <g key={v}>
-              <line
-                className="chart-grid"
-                x1="44"
-                x2="524"
-                y1={y(v)}
-                y2={y(v)}
-              />
-              <text x="38" y={y(v) + 4} textAnchor="end">
-                {v}%
-              </text>
-            </g>
-          ))}
-          {series.map((s, index) => {
-            let path = "",
-              connected = false;
-            for (let i = 0; i < s.values.length; i++) {
-              const v = s.values[i];
-              if (v === null) {
-                connected = false;
-                continue;
-              }
-              path += (connected ? "L" : "M") + x(i) + "," + y(v);
-              connected = true;
-            }
-            return (
-              <g
-                key={s.code}
-                style={{ color: `var(--demographic-${index + 1})` }}
-              >
-                <path
-                  d={path}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeDasharray={patterns[index]}
-                />
-                {s.values.map((v, i) =>
-                  v === null ? null : (
-                    <circle
-                      key={snapshot.years[i]}
-                      cx={x(i)}
-                      cy={y(v)}
-                      r="3"
-                      fill="currentColor"
-                    />
-                  ),
-                )}
-              </g>
-            );
-          })}
-          {snapshot.years.map((year, i) => (
-            <g key={year}>
-              <rect
-                className="comparison-year"
-                x={x(i) - 14}
-                y="30"
-                width="28"
-                height="135"
-                fill="transparent"
-                data-point={year}
-                tabIndex={0}
-                role="img"
-                aria-label={
-                  year +
-                  ": " +
-                  series
-                    .map((s) => s.label + " " + format(s.values[i], digits))
-                    .join(", ")
-                }
-              />
-              <text x={x(i)} y="184" textAnchor="middle">
-                {year}
-              </text>
-            </g>
-          ))}
-        </svg>
-      </ChartTooltip>
+      <SeriesChart
+        label={tr("Compare group shares over time")}
+        periods={snapshot.years}
+        series={series.map((s) => ({ name: s.label, values: s.values }))}
+        percent
+        digits={digits}
+        minimum={low}
+        maximum={high}
+      />
       <details>
         <summary>{tr("Compare groups: exact yearly values")}</summary>
         <div className="comparison-table">

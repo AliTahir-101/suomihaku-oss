@@ -844,5 +844,6 @@
   "Copy comparison values": "Копировать значения сравнения",
   "Comparison values copied.": "Значения сравнения скопированы.",
   "Copy was blocked by your browser. Download the CSV instead.": "Браузер заблокировал копирование. Скачайте CSV-файл.",
-  "Copy or download comparison": "Копировать или скачать сравнение"
+  "Copy or download comparison": "Копировать или скачать сравнение",
+  "Chart unavailable. Use the table below.": "График недоступен. Используйте таблицу ниже."
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useTranslation, useLocale } from "@/components/language-provider";
 
-import { ChartTooltip } from "./chart-tooltip";
+import { EChart } from "./echart";
 export function Composition({
   items,
   selected,
@@ -33,100 +33,97 @@ export function Composition({
     );
   const total = items.reduce((s, i) => s + i.value!, 0);
   if (total <= 0) return <p>{tr("No composition available.")}</p>;
-  let offset = 0;
+
   const active = items.find((i) => i.code === selected) ?? items[0];
   return (
-    <ChartTooltip
-      floating
-      describe={(code) => {
-        const item = items.find((item) => item.code === code)!;
-        return {
-          name: context,
-          metric: item.label,
-          year,
-          value:
-            item.value!.toLocaleString(uiLocale, {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            }) + tr("% of residents"),
-        };
-      }}
-    >
-      <div className="composition">
-        <svg
-          viewBox="0 0 200 200"
-          role="group"
-          aria-label={
-            title +
-            (hint
-              ? ""
-              : tr(" composition; select a segment to change its trend"))
-          }
-        >
-          {items.map((item, i) => {
-            const share = (item.value! / (denominator ?? total)) * 100,
-              start = offset;
-            offset += share;
-            return (
-              <circle
-                key={item.code}
-                data-point={item.code}
-                style={{ pointerEvents: "stroke" }}
-                cx="100"
-                cy="100"
-                r="70"
-                fill="none"
-                stroke={"var(--demographic-" + (i + 1) + ", var(--accent))"}
-                strokeWidth={item.code === selected ? 25 : 20}
-                pathLength="100"
-                strokeDasharray={share + " " + (100 - share)}
-                strokeDashoffset={-start}
-                transform="rotate(-90 100 100)"
-                tabIndex={0}
-                role="button"
-                aria-label={
-                  item.label +
-                  ": " +
-                  item.value!.toLocaleString(uiLocale, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  }) +
-                  (hint ? "%" : tr("%. Show trend"))
-                }
-                aria-pressed={item.code === selected}
-                onClick={() => onSelect(item.code)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onSelect(item.code);
-                  }
-                }}
-              />
-            );
-          })}
-          <text
-            x="100"
-            y="96"
-            textAnchor="middle"
-            className="composition-value"
+    <div className="composition-echart">
+      <EChart
+        label={title}
+        onSelect={(i) => {
+          if (items[i]) onSelect(items[i].code);
+        }}
+        options={(c) => ({
+          color: c.palette,
+          aria: { enabled: true },
+          tooltip: {
+            trigger: "item",
+            renderMode: "richText",
+            confine: true,
+            backgroundColor: c.paper,
+            borderColor: c.line,
+            textStyle: { color: c.ink },
+            formatter: (params: unknown) => {
+              const i = (params as { dataIndex: number }).dataIndex;
+              const item = items[i];
+              return item
+                ? context +
+                    " · " +
+                    year +
+                    "\n" +
+                    item.label +
+                    ": " +
+                    item.value!.toLocaleString(uiLocale, {
+                      maximumFractionDigits: 2,
+                    }) +
+                    "%"
+                : "";
+            },
+          },
+          series: [
+            {
+              type: "pie",
+              radius: ["50%", "75%"],
+              label: { show: false },
+              selectedMode: "single",
+              selectedOffset: 8,
+              data: [
+                ...items.map((i) => ({
+                  name: i.label,
+                  value: i.value,
+                  selected: i.code === selected,
+                })),
+                ...(denominator && denominator > total
+                  ? [
+                      {
+                        value: denominator - total,
+                        name: "",
+                        itemStyle: { color: c.line },
+                        tooltip: { show: false },
+                        emphasis: { disabled: true },
+                        select: { disabled: true },
+                      },
+                    ]
+                  : []),
+              ],
+            },
+          ],
+        })}
+      />
+      <p className="composition-selected">
+        {active.label}:{" "}
+        {active.value!.toLocaleString(uiLocale, { maximumFractionDigits: 2 })}%
+      </p>
+      <div className="composition-options" role="group" aria-label={title}>
+        {items.map((item) => (
+          <button
+            type="button"
+            className="text-link"
+            key={item.code}
+            aria-pressed={selected === item.code}
+            onClick={() => onSelect(item.code)}
           >
-            {active.value!.toLocaleString(uiLocale, {
-              minimumFractionDigits: 1,
-              maximumFractionDigits: 1,
-            })}
+            {item.label}:{" "}
+            {item.value!.toLocaleString(uiLocale, { maximumFractionDigits: 2 })}
             %
-          </text>
-          <text x="100" y="118" textAnchor="middle">
-            {active.label}
-          </text>
-        </svg>
-        <p>
-          {hint ??
-            tr(
-              "Select a ring segment to explore its trend. Exact source values appear below; segment sizes use the rounded shares.",
-            )}
-        </p>
+          </button>
+        ))}
       </div>
-    </ChartTooltip>
+      <p>
+        {hint ??
+          tr(
+            "Select a ring segment to explore its trend. Exact source values appear below; segment sizes use the rounded shares.",
+          )}
+      </p>
+    </div>
   );
 }

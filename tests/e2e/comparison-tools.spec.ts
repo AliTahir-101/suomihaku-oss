@@ -9,6 +9,7 @@ test("save, reopen, export and remove applied comparison without background requ
   page,
 }) => {
   await page.goto(url);
+  await page.locator(".comparison-tools-trigger").click();
   await chooseOption(
     page.getByRole("combobox", { name: "Flat size", exact: true }),
     "2",
@@ -52,6 +53,7 @@ test("save, reopen, export and remove applied comparison without background requ
   expect(csv).toContain('"not_published"');
   expect(requests).toEqual([]);
   await page.reload();
+  await page.locator(".comparison-tools-trigger").click();
   await page.getByText("Saved comparisons", { exact: false }).first().click();
   await page
     .getByRole("link", { name: "My saved places", exact: true })
@@ -62,6 +64,11 @@ test("save, reopen, export and remove applied comparison without background requ
   await expect(
     page.getByRole("combobox", { name: "Employment measure", exact: true }),
   ).toHaveValue("Unemployment rate");
+  if (
+    !(await page.locator(".comparison-tools-menu").getAttribute("open")) &&
+    !(await page.locator(".comparison-tools-panel").isVisible())
+  )
+    await page.locator(".comparison-tools-trigger").click();
   if (
     !(await page
       .getByRole("button", { name: "Remove My saved places", exact: true })
@@ -85,6 +92,7 @@ test("blocked browser storage is explained and does not prevent CSV download", a
     };
   });
   await page.goto(url);
+  await page.locator(".comparison-tools-trigger").click();
   await page.getByText("Saved comparisons", { exact: false }).first().click();
   await page
     .getByRole("button", { name: "Save comparison", exact: true })
@@ -109,6 +117,7 @@ test("unavailable reference year and malformed saved storage remain honest and u
     localStorage.setItem("suomihaku:comparisons:v1", "invalid-json"),
   );
   await page.goto(url.replace("year=2025", "year=2099"));
+  await page.locator(".comparison-tools-trigger").click();
   await expect(
     page.getByRole("heading", {
       name: "A fair comparison is not available yet",
@@ -134,9 +143,10 @@ test("saved comparison controls are translated in every interface language", asy
     ["ru", "Сохранённые сравнения"],
   ]) {
     await page.goto(url.replace("/en/", `/${locale}/`));
-    await expect(page.locator(".comparison-tools > details > summary").first()).toContainText(
-      label,
-    );
+    await page.locator(".comparison-tools-trigger").click();
+    await expect(
+      page.locator(".comparison-tools-panel > details > summary").first(),
+    ).toContainText(label);
     await expect(page.locator(".comparison-tools")).not.toContainText(
       "Download selected data",
     );
@@ -147,7 +157,11 @@ test("expanded comparison tools remain accessible in both themes", async ({
   page,
 }, testInfo) => {
   await page.goto(url);
-  await page.locator(".comparison-tools > details > summary").first().click();
+  await page.locator(".comparison-tools-trigger").click();
+  await page
+    .locator(".comparison-tools-panel > details > summary")
+    .first()
+    .click();
   await expect(
     page.getByRole("button", { name: "Save comparison", exact: true }),
   ).toBeEnabled();
@@ -166,10 +180,38 @@ test("expanded comparison tools remain accessible in both themes", async ({
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    await page
-      .locator(".comparison-tools")
-      .screenshot({
-        path: testInfo.outputPath(`comparison-tools-${theme}.png`),
-      });
+    await page.locator(".comparison-tools").screenshot({
+      path: testInfo.outputPath(`comparison-tools-${theme}.png`),
+    });
   }
+});
+
+test("optional tools occupy only a compact row until requested", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await expect(page.locator(".comparison-tools-trigger")).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: "Download selected data (CSV)",
+      exact: true,
+    }),
+  ).toBeHidden();
+  const box = await page.locator(".comparison-tools").boundingBox();
+  expect(box!.height).toBeLessThanOrEqual(55);
+  await page.locator(".comparison-tools-trigger").focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("button", {
+      name: "Download selected data (CSV)",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.locator(".comparison-tools-trigger").click();
+  await expect(
+    page.getByRole("button", {
+      name: "Download selected data (CSV)",
+      exact: true,
+    }),
+  ).toBeHidden();
 });

@@ -22,3 +22,5 @@ Unit tests cover filter validation, storage bounds, CSV quoting/formula safety, 
 
 
 Validation completed 15 October 2026: all 100 unit tests, the disposable local integration suite (including read budgets/cache behavior), 16 desktop/mobile comparison tests, lint, typecheck, documentation checks and isolated Linux/OpenNext Worker build passed. Expanded controls were checked visually and with accessibility checks in both themes. An initial build with symlinked dependencies failed in the build harness; copying the dependencies into the isolated workspace fixed it, and the final build passed. No production changes were made. Local review: http://127.0.0.1:18790/en/statistics/compare.
+
+Compact-tools revision: the optional workspace is now collapsed by default behind a 44px icon-and-label Save & export control. The saved count, list, form, download and explanatory text remain hidden until opened. Twelve revised desktop/mobile tests cover collapsed height, keyboard operation and expanded accessibility in both themes; typecheck and lint passed. Still local review only.

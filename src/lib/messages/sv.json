@@ -839,5 +839,6 @@
   "Includes all applied comparison results, employment trend years and the selected housing quarter and flat size, including sections below. CSV column names are in English; dates, sources and missing-value statuses are included.": "Innehåller alla tillämpade jämförelseresultat, sysselsättningstrendens år och valt bostadskvartal och lägenhetsstorlek, även från avsnitten nedan. CSV-kolumnnamnen är på engelska; datum, källor och status för saknade värden ingår.",
   "Employment and housing could not be loaded. The CSV will clearly mark this section as unavailable.": "Uppgifter om sysselsättning och boende kunde inte laddas. Avsnittet markeras tydligt som otillgängligt i CSV-filen.",
   "The saved housing quarter is unavailable. Showing the latest available quarter instead.": "Det sparade bostadskvartalet är inte tillgängligt. Det senaste tillgängliga kvartalet visas i stället.",
-  "What is included in the CSV?": "Vad ingår i CSV-filen?"
+  "What is included in the CSV?": "Vad ingår i CSV-filen?",
+  "Save & export": "Spara och exportera"
 }

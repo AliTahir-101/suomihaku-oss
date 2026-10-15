@@ -164,96 +164,118 @@ export function ComparisonWorkspace({
         className="comparison-tools"
         aria-label={tr("Save or download comparison")}
       >
-        <details>
-          <summary>
-            {tr("Saved comparisons")} ({saved.length}/10)
-          </summary>
-          <p className="comparison-note">
-            {tr(
-              "Saved only in this browser. Saves your applied choices, not a frozen copy of the data. Clearing browser data removes them.",
-            )}
-          </p>
-          <div className="comparison-save-form">
-            <label>
-              {tr("Comparison name")}
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={80}
-              />
-            </label>
-            <button
-              type="button"
-              className="primary-button"
-              disabled={!name.trim() || !economy}
-              onClick={save}
+        <details className="comparison-tools-menu">
+          <summary className="comparison-tools-trigger">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              {tr("Save comparison")}
-            </button>
-          </div>
-          {!saved.length && (
-            <p className="comparison-note">{tr("No saved comparisons yet.")}</p>
-          )}
-          <ul className="saved-comparison-list">
-            {saved.map((s) => (
-              <li key={s.query}>
-                <Link
-                  prefetch={false}
-                  href={`/${locale}/statistics/compare?${s.query}`}
-                >
-                  {s.name}
-                </Link>
+              <path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" />
+            </svg>
+            {tr("Save & export")}
+          </summary>
+          <div className="comparison-tools-panel">
+            <details>
+              <summary>
+                {tr("Saved comparisons")} ({saved.length}/10)
+              </summary>
+              <p className="comparison-note">
+                {tr(
+                  "Saved only in this browser. Saves your applied choices, not a frozen copy of the data. Clearing browser data removes them.",
+                )}
+              </p>
+              <div className="comparison-save-form">
+                <label>
+                  {tr("Comparison name")}
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    maxLength={80}
+                  />
+                </label>
                 <button
                   type="button"
-                  aria-label={tr("Remove {name}", { name: s.name })}
-                  onClick={() => {
-                    if (
-                      write(
-                        readSavedComparisons(snapshot()).filter(
-                          (x) => x.query !== s.query,
-                        ),
-                      )
-                    )
-                      setMessage("Saved comparison removed.");
-                  }}
+                  className="primary-button"
+                  disabled={!name.trim() || !economy}
+                  onClick={save}
                 >
-                  {tr("Remove")}
+                  {tr("Save comparison")}
                 </button>
-              </li>
-            ))}
-          </ul>
-        </details>
-        <button
-          type="button"
-          className="primary-button comparison-download"
-          disabled={!economy}
-          onClick={download}
-        >
-          {tr("Download selected data (CSV)")}
-        </button>
-        <details className="comparison-export-details">
-          <summary>{tr("What is included in the CSV?")}</summary>
-          <p className="comparison-note">
-            {tr(
-              "Includes all applied comparison results, employment trend years and the selected housing quarter and flat size, including sections below. CSV column names are in English; dates, sources and missing-value statuses are included.",
+              </div>
+              {!saved.length && (
+                <p className="comparison-note">
+                  {tr("No saved comparisons yet.")}
+                </p>
+              )}
+              <ul className="saved-comparison-list">
+                {saved.map((s) => (
+                  <li key={s.query}>
+                    <Link
+                      prefetch={false}
+                      href={`/${locale}/statistics/compare?${s.query}`}
+                    >
+                      {s.name}
+                    </Link>
+                    <button
+                      type="button"
+                      aria-label={tr("Remove {name}", { name: s.name })}
+                      onClick={() => {
+                        if (
+                          write(
+                            readSavedComparisons(snapshot()).filter(
+                              (x) => x.query !== s.query,
+                            ),
+                          )
+                        )
+                          setMessage("Saved comparison removed.");
+                      }}
+                    >
+                      {tr("Remove")}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+            <button
+              type="button"
+              className="primary-button comparison-download"
+              disabled={!economy}
+              onClick={download}
+            >
+              {tr("Download selected data (CSV)")}
+            </button>
+            <details className="comparison-export-details">
+              <summary>{tr("What is included in the CSV?")}</summary>
+              <p className="comparison-note">
+                {tr(
+                  "Includes all applied comparison results, employment trend years and the selected housing quarter and flat size, including sections below. CSV column names are in English; dates, sources and missing-value statuses are included.",
+                )}
+              </p>
+            </details>
+            {economy?.failed && (
+              <p role="status">
+                {tr(
+                  "Employment and housing could not be loaded. The CSV will clearly mark this section as unavailable.",
+                )}
+              </p>
             )}
-          </p>
+            <p role="status" className="comparison-note">
+              {message
+                ? tr(message)
+                : !economy
+                  ? tr("Preparing comparison tools…")
+                  : ""}
+            </p>
+          </div>
         </details>
-        {economy?.failed && (
-          <p role="status">
-            {tr(
-              "Employment and housing could not be loaded. The CSV will clearly mark this section as unavailable.",
-            )}
-          </p>
-        )}
-        <p role="status" className="comparison-note">
-          {message
-            ? tr(message)
-            : !economy
-              ? tr("Preparing comparison tools…")
-              : ""}
-        </p>
       </section>
       {children}
     </ExportContext.Provider>

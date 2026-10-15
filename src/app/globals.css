@@ -2437,9 +2437,13 @@ html:has(.place-sections) { scroll-behavior:auto; }
 .comparison-explanation p { margin: 0; }
 .comparison-explanation p + p { margin-top: .5rem; }
 
-.comparison-tools { margin: 1.25rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: 1rem; }
+.comparison-tools { margin: .5rem 0; }
+.comparison-tools-trigger { display: flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; width: fit-content; margin-inline-start: auto; padding: .45rem .75rem; border: 1px solid var(--line); border-radius: .6rem; font-size: .875rem; color: var(--ink); }
+.comparison-tools-trigger::-webkit-details-marker { display: none; }
+.comparison-tools-menu[open] > .comparison-tools-trigger { background: var(--soft); }
+.comparison-tools-panel { width: min(100%, 40rem); margin: .5rem 0 0 auto; padding: 1rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--paper); }
 .comparison-tools summary { cursor: pointer; font-weight: 650; }
-.comparison-tools > button { margin-top: .75rem; }
+.comparison-tools-panel > button { margin-top: .75rem; }
 .comparison-tools .comparison-note { margin-top: .65rem; }
 .comparison-save-form { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; margin-block: .75rem; }
 .comparison-save-form label { display: grid; gap: .4rem; flex: 1 1 14rem; }

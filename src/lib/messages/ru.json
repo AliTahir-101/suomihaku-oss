@@ -839,5 +839,6 @@
   "Includes all applied comparison results, employment trend years and the selected housing quarter and flat size, including sections below. CSV column names are in English; dates, sources and missing-value statuses are included.": "Включает все результаты применённого сравнения, годы динамики занятости и выбранные квартал и размер квартиры, включая разделы ниже. Названия столбцов CSV — на английском; указаны даты, источники и статусы отсутствующих значений.",
   "Employment and housing could not be loaded. The CSV will clearly mark this section as unavailable.": "Не удалось загрузить данные о занятости и жилье. В CSV этот раздел будет явно отмечен как недоступный.",
   "The saved housing quarter is unavailable. Showing the latest available quarter instead.": "Сохранённый квартал недоступен. Вместо него показан последний доступный квартал.",
-  "What is included in the CSV?": "Что включено в CSV?"
+  "What is included in the CSV?": "Что включено в CSV?",
+  "Save & export": "Сохранить и экспортировать"
 }

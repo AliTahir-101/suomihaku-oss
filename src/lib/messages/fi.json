@@ -839,5 +839,6 @@
   "Includes all applied comparison results, employment trend years and the selected housing quarter and flat size, including sections below. CSV column names are in English; dates, sources and missing-value statuses are included.": "Sisältää kaikki käyttöön otetun vertailun tulokset, työllisyystrendin vuodet sekä valitun asumisen vuosineljänneksen ja asuntokoon, myös alempana olevista osioista. CSV-sarakkeiden nimet ovat englanniksi. Mukana ovat päivämäärät, lähteet ja puuttuvien arvojen tilat.",
   "Employment and housing could not be loaded. The CSV will clearly mark this section as unavailable.": "Työllisyys- ja asumistietoja ei voitu ladata. Osio merkitään CSV-tiedostossa selvästi puuttuvaksi.",
   "The saved housing quarter is unavailable. Showing the latest available quarter instead.": "Tallennettu asumisen vuosineljännes ei ole saatavilla. Näytetään uusin saatavilla oleva vuosineljännes.",
-  "What is included in the CSV?": "Mitä CSV-tiedosto sisältää?"
+  "What is included in the CSV?": "Mitä CSV-tiedosto sisältää?",
+  "Save & export": "Tallenna ja vie"
 }

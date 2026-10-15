@@ -14,7 +14,7 @@ export default defineConfig({
   projects: [
     {
       name: "iphone-webkit",
-      testMatch: /selector-touch\.spec\.ts/,
+      testMatch: /selector-(touch|sitewide)\.spec\.ts/,
       use: { ...devices["iPhone 13"], browserName: "webkit" },
     },
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

@@ -1,3 +1,7 @@
+## Site-wide mobile selector audit — 16 October 2026
+
+All 25 public searchable selectors and 27 local admin selectors passed Safari-engine and mobile Chromium touch checks. The finalized public browser suite passed 12 tests, including actual form submission, language multi-selection and weather-hour selection. No further application defect found; the shared repair is already live. Added opt-in populated-data regression coverage; see [audit evidence](reviews/MOBILE_SELECTOR_AUDIT.md).
+
 ## Weather municipality request optimization — 16 October 2026
 
 Measured an intermediate default-station history request while a new municipality forecast was pending. History now waits for the selected forecast before resolving its nearest station. Delayed-response regression passed on desktop/mobile; lint and typecheck passed. Local mobile switching showed no long tasks. This does not change provider caches, schedules, or add services.

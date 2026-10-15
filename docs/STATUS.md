@@ -1,3 +1,7 @@
+## Comparison copy and CSV — release validation (2026-10-15)
+
+Owner approved release through dev to main. Final UI has only Copy values and Download CSV icons in the table heading; saved-comparison UI/storage code was removed. Both reuse applied results, preserve dates/status/source, and require no additional API or database reads. Local checks passed: 99 unit tests, 14 desktop/mobile comparison checks including the real clipboard API, typecheck, lint, documentation validation, dependency audit (zero vulnerabilities) and isolated Linux/OpenNext build. Integration/release evidence follows after completion. See [export contract](SAVED_COMPARISONS.md). Earlier local-review entries describe superseded UI iterations.
+
 ## Saved comparisons and selected CSV — local review (2026-10-15)
 
 Device-only saved selections and browser-generated comparison CSV are implemented, with no additional database reads or dependencies. Housing quarter, flat size and employment measure are included in saved/shareable selections. Missing values, source dates and boundary differences remain explicit. See [scope and validation](SAVED_COMPARISONS.md). All 100 unit tests, disposable local integration checks, 16 desktop/mobile browser tests, lint/typecheck/docs and isolated Linux/OpenNext build passed. Not merged or deployed; owner review required.

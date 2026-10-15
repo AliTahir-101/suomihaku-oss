@@ -840,5 +840,9 @@
   "Employment and housing could not be loaded. The CSV will clearly mark this section as unavailable.": "Työllisyys- ja asumistietoja ei voitu ladata. Osio merkitään CSV-tiedostossa selvästi puuttuvaksi.",
   "The saved housing quarter is unavailable. Showing the latest available quarter instead.": "Tallennettu asumisen vuosineljännes ei ole saatavilla. Näytetään uusin saatavilla oleva vuosineljännes.",
   "What is included in the CSV?": "Mitä CSV-tiedosto sisältää?",
-  "Save & export": "Tallenna ja vie"
+  "Save & export": "Tallenna ja vie",
+  "Copy comparison values": "Kopioi vertailun arvot",
+  "Comparison values copied.": "Vertailun arvot kopioitu.",
+  "Copy was blocked by your browser. Download the CSV instead.": "Selain esti kopioinnin. Lataa sen sijaan CSV-tiedosto.",
+  "Copy or download comparison": "Kopioi tai lataa vertailu"
 }

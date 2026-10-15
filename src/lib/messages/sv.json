@@ -840,5 +840,9 @@
   "Employment and housing could not be loaded. The CSV will clearly mark this section as unavailable.": "Uppgifter om sysselsättning och boende kunde inte laddas. Avsnittet markeras tydligt som otillgängligt i CSV-filen.",
   "The saved housing quarter is unavailable. Showing the latest available quarter instead.": "Det sparade bostadskvartalet är inte tillgängligt. Det senaste tillgängliga kvartalet visas i stället.",
   "What is included in the CSV?": "Vad ingår i CSV-filen?",
-  "Save & export": "Spara och exportera"
+  "Save & export": "Spara och exportera",
+  "Copy comparison values": "Kopiera jämförelsevärden",
+  "Comparison values copied.": "Jämförelsevärdena har kopierats.",
+  "Copy was blocked by your browser. Download the CSV instead.": "Webbläsaren blockerade kopieringen. Ladda ner CSV-filen i stället.",
+  "Copy or download comparison": "Kopiera eller ladda ner jämförelsen"
 }

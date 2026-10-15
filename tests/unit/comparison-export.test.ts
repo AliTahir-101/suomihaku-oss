@@ -6,44 +6,6 @@ import {
   peopleExport,
   type ExportRow,
 } from "../../src/lib/statistics/comparison-export";
-import {
-  readSavedComparisons,
-  safeComparisonQuery,
-} from "../../src/lib/statistics/saved-comparisons";
-
-void test("saved filters reject arbitrary destinations, oversized values and malformed storage", () => {
-  assert.equal(
-    safeComparisonQuery("areas=KU091,KU837&next=https://evil.test"),
-    null,
-  );
-  assert.equal(safeComparisonQuery("areas=KU091,KU091"), null);
-  assert.equal(safeComparisonQuery("areas=KU091,KU837&rooms=9"), null);
-  assert.equal(
-    safeComparisonQuery("areas=KU091,KU837&year=2024&year=2025"),
-    null,
-  );
-  assert.deepEqual(readSavedComparisons("broken"), []);
-  assert.deepEqual(readSavedComparisons("x".repeat(24001)), []);
-  const query = safeComparisonQuery(
-    "areas=KU091,KU837&languages=&measures=&quarter=2026Q2&rooms=2&employment=tyokay-tyottomyysaste",
-  );
-  assert.ok(query?.includes("quarter=2026Q2"));
-  assert.equal(
-    readSavedComparisons(
-      JSON.stringify([{ name: "My places", query, savedAt: "2026-10-15" }]),
-    ).length,
-    1,
-  );
-  assert.equal(
-    readSavedComparisons(
-      JSON.stringify(
-        Array(11).fill({ name: "X", query, savedAt: "2026-10-15" }),
-      ),
-    ).length,
-    0,
-  );
-});
-
 void test("CSV preserves numbers, escapes text and neutralizes spreadsheet formulas", () => {
   const row: ExportRow = {
     section: "test",

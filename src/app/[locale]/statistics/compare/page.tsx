@@ -178,12 +178,12 @@ async function Content({
   const name = (code: string) =>
     names.find((p) => p.code === code)?.name ?? code;
   const count = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-  const savedQuery = new URLSearchParams({
+  const exportQuery = new URLSearchParams({
     areas: codes.join(","),
     measures: selectedMeasures.join(","),
     languages: selectedLanguages.join(","),
   });
-  if (year) savedQuery.set("year", year);
+  if (year) exportQuery.set("year", year);
   const exportRows = peopleExport({
     codes,
     names: Object.fromEntries(codes.map((c) => [c, name(c)])),
@@ -199,9 +199,8 @@ async function Content({
 
   return (
     <ComparisonWorkspace
-      key={savedQuery.toString()}
+      key={exportQuery.toString()}
       rows={exportRows}
-      query={savedQuery.toString()}
       title={codes.map(name).join(" · ") + " · " + year}
     >
       {snapshots.some((s) => s.sourceMode === "fixture") && (

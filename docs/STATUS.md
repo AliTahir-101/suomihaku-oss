@@ -1,3 +1,11 @@
+## Saved comparisons and selected CSV — local review (2026-10-15)
+
+Device-only saved selections and browser-generated comparison CSV are implemented, with no additional database reads or dependencies. Housing quarter, flat size and employment measure are included in saved/shareable selections. Missing values, source dates and boundary differences remain explicit. See [scope and validation](SAVED_COMPARISONS.md). All 100 unit tests, disposable local integration checks, 16 desktop/mobile browser tests, lint/typecheck/docs and isolated Linux/OpenNext build passed. Not merged or deployed; owner review required.
+
+## Finnish redirects and header order — production verified (2026-10-15)
+
+PR58 merged to dev and PR59 to main (039eddb0bee3a35a3b2d2e576728dad476de9de0). Cloudflare build a047f10b-cd95-4c1c-a644-9878656c1822 succeeded; version 19c45cf0-9211-41f1-8581-eef925585c53 serves 100%. Live tests verified all six public aliases redirect to Finnish with queries intact and no restrictive robots headers, FI-first header order, public destinations index/follow, sign-in noindex/nofollow and XML sitemap/robots availability. Earlier local-review entries below are historical.
+
 ## Finnish public aliases — local review (2026-10-15)
 
 Root and the five known unprefixed public routes now use permanent 308 redirects to Finnish, preserving queries without noindex/nofollow redirect headers. Redirects are deterministic: cookie/browser-language negotiation no longer changes unprefixed destinations; explicit locale URLs and language switching remain. Unknown paths, API/assets and admin protections are unchanged. The sitemap retains 24 localized destination URLs. Local redirect, locale-switch and sitemap regression checks plus lint/typecheck and Linux/OpenNext build passed. Local Next was restarted after a config hot-reload error. Not deployed; Search Console revalidation awaits release. A redirect itself need not be indexed; its destination is the intended indexable URL. This fix is not proof of all reported Search Console causes.

@@ -1,3 +1,5 @@
+import { ComparisonWorkspace } from "@/components/statistics/comparison-workspace";
+import { peopleExport } from "@/lib/statistics/comparison-export";
 import { PlaceSections } from "@/components/statistics/place-sections";
 import { EconomySection } from "@/components/statistics/economy-section";
 import Link from "next/link";
@@ -173,8 +175,32 @@ async function Content({
   const name = (code: string) =>
     names.find((p) => p.code === code)?.name ?? code;
   const count = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  const savedQuery = new URLSearchParams({
+    areas: codes.join(","),
+    measures: selectedMeasures.join(","),
+    languages: selectedLanguages.join(","),
+  });
+  if (year) savedQuery.set("year", year);
+  const exportRows = peopleExport({
+    codes,
+    names: Object.fromEntries(codes.map((c) => [c, name(c)])),
+    year,
+    measures: selectedMeasures,
+    languages: selectedLanguages,
+    snapshots,
+    languageRows,
+    languageSource,
+    ready,
+    services: ready ? services : null,
+  });
+
   return (
-    <>
+    <ComparisonWorkspace
+      key={savedQuery.toString()}
+      rows={exportRows}
+      query={savedQuery.toString()}
+      title={codes.map(name).join(" · ") + " · " + year}
+    >
       {snapshots.some((s) => s.sourceMode === "fixture") && (
         <p role="status">{tr("Demo data — not official live figures")}</p>
       )}
@@ -589,6 +615,6 @@ async function Content({
       <Suspense fallback={<SectionLoading kind="statistics" />}>
         <EconomySection codes={codes} referenceYear={year} />
       </Suspense>
-    </>
+    </ComparisonWorkspace>
   );
 }

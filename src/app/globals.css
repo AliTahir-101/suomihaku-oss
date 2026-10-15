@@ -2436,3 +2436,19 @@ html:has(.place-sections) { scroll-behavior:auto; }
 .comparison-explanation { margin: 1rem 0; padding: .8rem 1rem; border-inline-start: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); border-radius: .35rem; }
 .comparison-explanation p { margin: 0; }
 .comparison-explanation p + p { margin-top: .5rem; }
+
+.comparison-tools { margin: 1.25rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: 1rem; }
+.comparison-tools summary { cursor: pointer; font-weight: 650; }
+.comparison-tools > button { margin-top: .75rem; }
+.comparison-tools .comparison-note { margin-top: .65rem; }
+.comparison-save-form { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; margin-block: .75rem; }
+.comparison-save-form label { display: grid; gap: .4rem; flex: 1 1 14rem; }
+.saved-comparison-list { list-style: none; padding: 0; }
+.saved-comparison-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .6rem; border-bottom: 1px solid var(--line); }
+.saved-comparison-list a { overflow-wrap: anywhere; min-width: 0; }
+.saved-comparison-list button { flex-shrink: 0; }
+
+.comparison-save-form input { width: 100%; min-width: 0; min-height: 44px; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: .6rem; color: var(--ink); background: var(--white); }
+.comparison-download { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.comparison-export-details { margin-top: .75rem; color: var(--muted); font-size: .875rem; }
+.comparison-tools .comparison-export-details summary { font-weight: 400; }

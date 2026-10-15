@@ -1,3 +1,4 @@
+import { EconomyExportUnavailable } from "./comparison-workspace";
 import places from "@/lib/statistics/municipalities-2026.json";
 import { serverLocale } from "@/lib/i18n-server";
 import { withDatabase } from "@/lib/db";
@@ -34,6 +35,7 @@ export async function EconomySection({
   } catch {
     return (
       <p role="status">
+        <EconomyExportUnavailable />
         {tr("Employment and housing data are temporarily unavailable.")}
       </p>
     );

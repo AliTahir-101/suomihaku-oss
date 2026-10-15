@@ -46,6 +46,11 @@ export function ComparisonFilters({
         const q = new URLSearchParams({
           areas: draft.filter(Boolean).join(","),
         });
+        const current = new URLSearchParams(window.location.search);
+        for (const key of ["employment", "rooms", "quarter"]) {
+          const value = current.get(key);
+          if (value) q.set(key, value);
+        }
         q.set("measures", selectedMeasures.join(","));
         q.set("languages", selectedLanguages.join(","));
         if (selectedYear) q.set("year", selectedYear);

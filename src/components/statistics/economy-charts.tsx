@@ -1,6 +1,9 @@
 "use client";
 import { ComparisonExplanation } from "./comparison-explanation";
-import { useState } from "react";
+import { useMemo } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEconomyExport } from "./comparison-workspace";
+import { economyExport } from "@/lib/statistics/comparison-export";
 import { useTranslation, useLocale } from "@/components/language-provider";
 import { SearchableSelect } from "@/components/searchable-select";
 import { ChartTooltip } from "./chart-tooltip";
@@ -20,15 +23,34 @@ export function EconomyCharts({
 }) {
   const tr = useTranslation(),
     locale = useLocale();
-  const [metric, setMetric] = useState("tyokay-tyollisyysaste"),
-    [room, setRoom] = useState("1"),
-    [quarter, setQuarter] = useState("");
+  const query = useSearchParams();
+  const metric =
+    query.get("employment") === "tyokay-tyottomyysaste"
+      ? "tyokay-tyottomyysaste"
+      : "tyokay-tyollisyysaste";
+  const room = ["1", "2", "3"].includes(query.get("rooms") ?? "")
+    ? query.get("rooms")!
+    : "1";
+  const quarter = query.get("quarter") ?? "";
+  const update = (key: string, value: string) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set(key, value);
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+  };
   const employment = snapshots.find((s) => s.scope === "employment"),
     rents = snapshots.find((s) => s.scope === "rents"),
     distribution = snapshots.find((s) => s.scope === "rent-distribution");
   const periods = rents?.periods ?? distribution?.periods ?? [],
     period = periods.includes(quarter) ? quarter : (periods.at(-1) ?? "");
   const year = employment?.periods.at(-1) ?? "";
+  const exportState = useMemo(
+    () => ({
+      rows: economyExport(snapshots, codes, names, metric, room, period),
+      filters: { employment: metric, rooms: room, quarter: period },
+    }),
+    [snapshots, codes, names, metric, room, period],
+  );
+  useEconomyExport(exportState);
   const name = (c: string) => names[c] ?? c;
   const value = (
     s: EconomySnapshot | undefined,
@@ -129,7 +151,7 @@ export function EconomyCharts({
             <SearchableSelect
               id="employment-measure"
               value={metric}
-              onChange={(e) => setMetric(e.target.value)}
+              onChange={(e) => update("employment", e.target.value)}
             >
               <option value="tyokay-tyollisyysaste">
                 {tr("Employment rate")}
@@ -302,13 +324,20 @@ export function EconomyCharts({
             { year: referenceYear || tr("Unavailable") },
           )}
         </p>
+        {quarter && period && !periods.includes(quarter) && (
+          <p role="status" className="comparison-note">
+            {tr(
+              "The saved housing quarter is unavailable. Showing the latest available quarter instead.",
+            )}
+          </p>
+        )}
         <div className="economy-controls">
           <div>
             <label htmlFor="housing-rooms">{tr("Flat size")}</label>
             <SearchableSelect
               id="housing-rooms"
               value={room}
-              onChange={(e) => setRoom(e.target.value)}
+              onChange={(e) => update("rooms", e.target.value)}
             >
               {["One-room flat", "Two-room flat", "Three-room flat+"].map(
                 (t, i) => (
@@ -324,7 +353,7 @@ export function EconomyCharts({
             <SearchableSelect
               id="housing-quarter"
               value={period}
-              onChange={(e) => setQuarter(e.target.value)}
+              onChange={(e) => update("quarter", e.target.value)}
               disabled={!periods.length}
             >
               {periods.map((p) => (

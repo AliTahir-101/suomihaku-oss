@@ -910,7 +910,7 @@
   "An asterisk marks incomplete observation coverage. Gaps are missing data, not zero. Rainfall with trace amounts is a lower bound.": "Tähti merkitsee puutteellista havaintokattavuutta. Aukot tarkoittavat puuttuvia tietoja, eivät nollaa. Vähäisiä sademääriä sisältävä sadesumma on alaraja.",
   "Weather": "Sää",
   "Preview": "Esikatselu",
-  "Forecasts, warnings and weather history": "Ennusteet, varoitukset ja säähistoria",
+  "Forecasts, warnings and weather history": "Sääennusteet, varoitukset ja säähistoria",
   "Condition unavailable": "Säätieto puuttuu",
   "Clear": "Selkeää",
   "Mostly clear": "Enimmäkseen selkeää",

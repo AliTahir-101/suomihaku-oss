@@ -910,7 +910,7 @@
   "An asterisk marks incomplete observation coverage. Gaps are missing data, not zero. Rainfall with trace amounts is a lower bound.": "En asterisk markerar ofullständig observationstäckning. Luckor är saknade data, inte noll. Nederbörd med spårmängder är en nedre gräns.",
   "Weather": "Väder",
   "Preview": "Förhandsvisning",
-  "Forecasts, warnings and weather history": "Prognoser, varningar och väderhistorik",
+  "Forecasts, warnings and weather history": "Väderprognoser, varningar och väderhistorik",
   "Condition unavailable": "Väderuppgift saknas",
   "Clear": "Klart",
   "Mostly clear": "Mestadels klart",

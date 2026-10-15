@@ -910,7 +910,7 @@
   "An asterisk marks incomplete observation coverage. Gaps are missing data, not zero. Rainfall with trace amounts is a lower bound.": "Звёздочка обозначает неполные наблюдения. Пропуски означают отсутствие данных, а не ноль. Осадки со следовыми количествами — нижняя граница.",
   "Weather": "Погода",
   "Preview": "Предпросмотр",
-  "Forecasts, warnings and weather history": "Прогнозы, предупреждения и история погоды",
+  "Forecasts, warnings and weather history": "Прогнозы погоды, предупреждения и история погоды",
   "Condition unavailable": "Данные об условиях отсутствуют",
   "Clear": "Ясно",
   "Mostly clear": "Преимущественно ясно",

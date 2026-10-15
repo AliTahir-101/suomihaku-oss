@@ -1,0 +1,65 @@
+# Schedule register
+
+The admin dashboard is the operational control panel. `JobSchedule` is the source of truth for enabled state, fixture/live mode, interval, next due time and revision. `JobRun` records execution; `AuditEvent` records configuration changes. This register describes purpose and proposed policy, not a second scheduler.
+
+## Deployment state — 15 October 2026
+
+- Production automatic refresh: **not activated**; owner review and cost/retention gates remain.
+- Isolated hosted rehearsal: **passed and disabled**, remote cron list empty.
+- Local runner: starts only when a developer runs `npm run jobs:work`; it is not a production schedule.
+- Cloudflare's proposed two-minute cron wakes one runner. It does not mean every dataset is imported every two minutes. Database schedules select due work; bounded KV idle hints reduce idle database checks.
+
+Use `npm run jobs:inventory` for a read-only local inventory, including missing registrations, source mode, next due time and the latest result per job. The command rejects remote databases. Inspect production through the authenticated admin dashboard; local settings do not establish production state.
+
+## Implemented jobs
+
+All cadences below are recommendations, **not activation instructions**. Enable live jobs individually after a verified manual import and budget review.
+
+| Job key | Purpose | Proposed cadence |
+| --- | --- | --- |
+| statfin-population-validate | Fixture validation, no live publication | Manual only |
+| statfin-population-import | National population | Weekly |
+| statfin-municipalities-import | Municipality population | Weekly |
+| statfin-age-import | Age groups | Weekly |
+| statfin-language-import | Broad language groups | Weekly |
+| statfin-languages-import | All published mother tongues | Weekly |
+| ptv-helsinki-import | Original Helsinki pilot | Manual only; national importer supersedes it |
+| ptv-finland-import | National services, channels and organisations | Weekly initially; review measured runtime before daily |
+| statfin-origins-arrivals | Recent arrivals | Weekly |
+| statfin-origins-birth-regions | Countries of birth by region | Weekly |
+| statfin-origins-birth-municipalities | Countries of birth by municipality | Weekly |
+
+## Timing and operation
+
+Intervals supported by admin are 24, 168 and 720 hours. The last is **every 30 days**, not a calendar month. All operational timestamps are UTC. Saving a schedule sets its next due time to now plus its interval. A delayed runner coalesces missed intervals rather than creating a backlog for each missed tick. Queue deduplication and a shared lease prevent overlapping work. An active resumable import continues on subsequent ticks. Disabling a schedule prevents future automatic queueing; it does not cancel existing work.
+
+An idle runner may take approximately 17 minutes to notice new work under healthy cron delivery. The admin history and runner heartbeat distinguish a due job from a completed job. A successful invocation alone does not prove publication; inspect its result and published source version. See [refresh operations](REFRESH_OPERATIONS.md).
+
+## History retention
+
+Keep the latest five terminal runs **per job and source mode**, plus all terminal runs from the last 30 days. Preserve queued/running jobs, unrecognised states, incomplete records, active claims and resumable results. This retains useful incident history while bounding ordinary steady-state growth by run frequency. Job history is separate from published datasets and PTV capture checkpoints; this cleanup never deletes those tables.
+
+`npm run jobs:history` previews local candidates; `npm run jobs:history -- --apply` removes at most 100 eligible local records per invocation. Re-run explicitly for a backlog. No scheduled or production deletion is activated by this change. Keep audit events and alert deduplication records intact until their separate security/retention policy is approved. Do not automatically remove the latest failure merely because an alert was sent.
+
+## Adding a schedule
+
+1. Define the source contract, owner, freshness goal, maximum runtime, provider limits and cost estimate in an integration spec.
+2. Add its supported key to `jobKeys`, a disabled migration registration, bounded handler and translated admin labels/controls. Do not add arbitrary executable commands or user-provided cron expressions.
+3. Test fixture/live separation, duplicate queueing, concurrent edits, leases, retries, interruption and last-good publication. Update the inventory and this register.
+4. Prove local and isolated hosted behavior, permissions and budget before owner-approved production activation.
+5. Record enabled mode, cadence and review date in the deployment evidence. Disable via admin when retiring a job; preserve recovery state until resolved.
+
+## Planned, not scheduled
+
+| Work | Gate before scheduling |
+| --- | --- |
+| Job-history cleanup | Local rehearsal and owner review; explicit restricted-role delete grants and hosted verification before automatic activation |
+| Snapshot retention | Separate snapshot audit, restore rehearsal and reviewed policy; job cleanup does not remove snapshots |
+| Housing/employment sources | Source contract, implementation and measured import costs |
+| Independent uptime monitoring | Free service review and explicit setup; no new subscription |
+
+## Inventory and history validation — 15 October 2026
+
+The local inventory found all 11 supported schedules registered and disabled; this does not assert production database settings. Local dry-run retention found no eligible rows and deleted none. Disposable-database tests cover latest-five retention independently per source mode, 30-day preservation, active/queued jobs, claims, incomplete and resumable results, 100-row batches, repeat no-op, and unchanged audit/publication/capture tables. Cleanup is local-only and explicitly applied; it is not called by the hosted runner and has no production delete grants.
+
+The combined branch passed 87 unit tests and the isolated Linux/OpenNext build (dependency audit: zero advisories). The existing hosted-tested runner and rehearsal source are unchanged by the dev merge and these local-only tools. Hosted success applies to the runner tested at commit `002d05b`, not to a second unperformed deployment of the final documentation/maintenance changes. GitHub Actions remains billing-disabled. Production activation and automatic history cleanup require separate review.

@@ -1,6 +1,6 @@
 ## Hosted refresh verified — production activation pending
 
-15 October 2026: The isolated scheduled rehearsal passed restricted-role checks, scheduled execution, idle skip, the 313,326-row import, repeat no-op and interruption preserving publication. Test cron removed and disabled deployment verified. Production refresh remains disabled. Schedule inventory and local history-retention tooling are being validated before owner review. Earlier entries describe their status at the time. See [operations](REFRESH_OPERATIONS.md) and [schedule register](SCHEDULE_REGISTRY.md).
+15 October 2026: The isolated scheduled rehearsal passed restricted-role checks, scheduled execution, idle skip, the 313,326-row import, repeat no-op and interruption preserving publication. Test cron removed and disabled deployment verified. Production refresh remains disabled. Schedule inventory and local-only history retention passed 87 unit tests, full disposable-database integration, static checks and an isolated Linux/OpenNext build; ready for owner review. Earlier entries describe their status at the time. See [operations](REFRESH_OPERATIONS.md) and [schedule register](SCHEDULE_REGISTRY.md).
 
 ## Idle-aware refresh — local validation passed; hosted scheduling blocked
 

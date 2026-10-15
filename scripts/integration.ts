@@ -1,3 +1,4 @@
+import { verifyJobHistory } from "../tests/integration/job-history";
 import { verifyRelatedCache } from "../tests/integration/related-cache";
 import { verifySnapshotAudit } from "../tests/integration/snapshot-audit";
 import { verifyComparison } from "../tests/integration/comparison";
@@ -86,6 +87,7 @@ try {
     assert.equal(extension[0]?.extname, "vector");
     await verifySnapshotAudit(db, url.href);
     await verifyIdentityJobs(db);
+    await verifyJobHistory(db);
     await verifyStatistics(db);
     await verifyDemographics(db);
     await verifyDirectoryLanguages(db);

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { copy, locales, localeNames, type Locale } from "@/lib/i18n";
+import { copy, localeNames, type Locale } from "@/lib/i18n";
 import { useTranslation } from "./language-provider";
 export function Navigation({ locale }: { locale: Locale }) {
   const tr = useTranslation();
@@ -26,7 +26,7 @@ export function Navigation({ locale }: { locale: Locale }) {
           })}
       </nav>
       <nav aria-label={tr("Language")} className="languages">
-        {locales.map((value) => (
+        {(["fi", "en", "sv", "ru"] as const).map((value) => (
           <a
             key={value}
             href={`/${value}${suffix ? "/" + suffix : ""}`}

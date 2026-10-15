@@ -44,3 +44,15 @@ test("public aliases use stable Finnish redirects without restrictive robots hea
     expect((await request.get(path, { maxRedirects: 0 })).status()).toBe(200);
   }
 });
+
+test("header lists Finnish first while keeping other languages available", async ({
+  page,
+}) => {
+  await page.goto("/en/about");
+  await expect(page.locator("nav.languages a")).toHaveText([
+    "FI",
+    "EN",
+    "SV",
+    "RU",
+  ]);
+});

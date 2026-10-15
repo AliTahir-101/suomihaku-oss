@@ -85,3 +85,9 @@ Identity/admin increment adds next-auth 5.0.0-beta.32 and @auth/prisma-adapter 2
 
 ## Connected Finland network
 Cytoscape.js **3.34.3**, exact root dependency pin, MIT, built-in TypeScript declarations. No React wrapper or layout extension dependency. Loaded dynamically inside the client network component; CoSE is built in. Install audit and `npm audit --omit=dev` report zero advisories on 11 October 2026. Runtime/build evidence is recorded in `reviews/CONNECTED_FINLAND.md`; no hosted deployment has been performed for this feature. Official documentation: https://js.cytoscape.org/.
+
+## FMI local preview (15 October 2026)
+
+Added exact `fast-xml-parser@5.11.2` for bounded FMI XML parsing. DTD/entities are rejected before parsing. Unit fixtures and isolated Linux/OpenNext build passed. No provider secrets or production refresh activation are introduced.
+
+Local weather preview adds exact-pinned Apache ECharts 6.1.0 (Apache-2.0), lazy-loaded with only line/bar, grid, tooltip, ARIA and SVG renderer registered. npm audit reports zero vulnerabilities.

@@ -10,12 +10,16 @@ test("searchable selectors filter, cancel, use keyboard and submit stored values
     exact: true,
   });
   await expect(control).toHaveValue("Helsinki");
+  await control.scrollIntoViewIfNeeded();
+  await control.click();
   await control.fill("zzzznotaplace");
   await expect(
     page.getByRole("status").filter({ hasText: "No matches" }),
   ).toBeVisible();
   await control.press("Escape");
   await expect(control).toHaveValue("Helsinki");
+  await control.scrollIntoViewIfNeeded();
+  await control.click();
   await control.fill("tamp");
   await expect(page.getByRole("option")).toHaveCount(1);
   await control.press("ArrowDown");
@@ -26,6 +30,8 @@ test("searchable selectors filter, cancel, use keyboard and submit stored values
     .click();
   await expect(page).toHaveURL(/municipality=837/);
   await expect(control).toHaveValue("Tampere");
+  await control.scrollIntoViewIfNeeded();
+  await control.click();
   await control.fill("hels");
   await control.press("Tab");
   await expect(control).toHaveValue("Tampere");

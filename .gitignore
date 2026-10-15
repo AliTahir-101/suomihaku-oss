@@ -35,3 +35,9 @@ src/workers/refresh-env.d.ts
 /artifacts/
 /tmp/
 *.backup
+
+# Python capture tooling caches
+__pycache__/
+*.pyc
+
+src/workers/weather-env.d.ts

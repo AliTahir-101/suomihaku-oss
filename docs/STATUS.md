@@ -1,3 +1,31 @@
+## Weather shared nearby fallback — local review
+
+Nearby forecasts now have bounded persistent fallback using shared forecast points, with visible approximation and stale-data notices. Local unit/browser/cache checks passed; production weather remains disabled. The previous emulator restart test was corrected and strengthened. See [current weather evidence and launch gates](reviews/FMI_LOCAL_PREVIEW.md).
+
+## Combined weather forecast — local review
+
+Temperature and wind share a dual-axis panel; precipitation stays below. Added linked time windows and compact expandable data notes. Fourteen weather browser checks, typecheck and lint passed; owner review remains required. [Evidence](reviews/FMI_LOCAL_PREVIEW.md).
+
+## Stacked hourly weather charts — local review
+
+Local weather preview now uses aligned temperature, hourly precipitation and wind panels with one Helsinki timeline, shared tooltips and keyboard time selection. FMI fields verified; missing values remain gaps. Existing cache/request count retained. 108 unit and 14 weather browser checks passed. Still local-only; production cache/refresh/retention gates remain. [Evidence](reviews/FMI_LOCAL_PREVIEW.md).
+
+## Shared population and language charts — local review
+
+ECharts now renders population and language trends, compositions and named-language history through a shared lazy runtime. Map/network unchanged. No extra data requests; exact tables remain. Local desktop/mobile smoke and weather chart regression checks passed. Owner review required before merge. See [review evidence](reviews/FMI_LOCAL_PREVIEW.md).
+
+## Weather chart local review
+
+Apache ECharts monthly temperature, rainfall and snow views reuse loaded history, preserve missing/partial coverage, and support both themes. Local weather browser checks (12), typecheck and lint passed. Not merged or deployed. See [review evidence](reviews/FMI_LOCAL_PREVIEW.md).
+
+## FMI location and national history — local review (2026-10-15)
+
+Local preview at /en/weather-preview adds opt-in coordinate forecasts and searchable station history for 2025 and 2026 through October 14. Local capture: 270 stations, 164,398 station-day tuples; measured weather-table/index footprint 57.8 MB. Per-field missing days and partial months are visible. No production import, schedule, merge or deployment. [Implementation and limits](FMI_HISTORY_PLAN.md), [future AI catalogue](WEATHER_AI_CATALOGUE.md). Long station-label testing found and fixed an input-scroll event closing searchable selectors; page scrolling still closes them. [Final validation evidence](reviews/FMI_LOCAL_PREVIEW.md): local unit/integration/browser/parser checks and Linux build passed; non-local entrypoint guards verified.
+
+## FMI daily history — feasibility only (2026-10-15)
+
+Prepared [coverage, storage and AI-history plan](FMI_HISTORY_PLAN.md). Bounded public probes verified 2025 daily temperature/rain/snow availability for two stations and temperature-only coverage at the sampled Rovaniemi station. Older sample windows demonstrate station-specific gaps. Storage/compute figures are estimates pending an isolated local import; no production database access, imports or schedules were made. Owner review precedes production work.
+
 ## Comparison copy and CSV — production verified (2026-10-15)
 
 PR60 merged into dev; PR61 merged into main as 1a70c2b849ff8747d332e991f8359ade64eb5d5f. Cloudflare build 8d57a3fe-58e4-49dc-a01d-2a13019da36d succeeded; version aa3624e4-b5f7-45d7-9d38-f0fcc13d7a4a serves 100%. Live browser verification covers actual clipboard access, matching CSV data, clipboard denial fallback, applied filters and accessibility on desktop/mobile. One initial network assertion counted unrelated Next link prefetches; trace headers confirmed next-router-prefetch=1. The test now excludes only explicitly marked prefetch traffic, not export or API requests. This verification/test-only follow-up does not change deployed application code.

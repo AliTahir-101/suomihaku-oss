@@ -122,6 +122,8 @@ export function SearchableSelect(
   useEffect(() => {
     if (!open) return;
     const reposition = (event?: Event) => {
+      // Typing a long label scrolls the input horizontally; only page scrolling closes it.
+      if (event?.target === input.current) return;
       if (
         event?.target instanceof Element &&
         event.target.closest(".searchable-popup")

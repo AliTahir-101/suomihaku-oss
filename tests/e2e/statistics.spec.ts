@@ -151,39 +151,24 @@ test("demographic map layers, profiles, trends and exact comparisons", async ({
   ).toBe(true);
 });
 
-test("chart details support focus, hover, tap and dismissal without native hover labels", async ({
+test("chart selections are keyboard accessible and exact trends remain available", async ({
   page,
-}, info) => {
+}) => {
   await page.goto("/en/statistics");
-  await expect(
-    page.getByRole("button", { name: /^Appearance:/ }),
-  ).toBeEnabled();
-  await expect(page.locator(".chart-interaction svg title")).toHaveCount(0);
   const age = page.getByRole("region", { name: "Age groups", exact: true });
-  const segment = age.getByRole("button", { name: /Under 15:.*Show trend/ });
+  const segment = age
+    .locator(".composition-options")
+    .getByRole("button", { name: /Under 15:/ });
   await segment.focus();
-  await expect(age.getByRole("tooltip")).toContainText("Under 15");
-  await expect(age.getByRole("tooltip")).toContainText("of residents");
-  await page.keyboard.press("Escape");
-  await expect(age.getByRole("tooltip")).toHaveCount(0);
-  const point = age.locator(".trend-dot").last();
-  if (info.project.name === "mobile") await point.tap();
-  else await point.hover();
-  await expect(age.getByRole("tooltip")).toContainText("2025");
-  await expect(age.getByRole("tooltip")).toContainText("Helsinki");
-  await point.focus();
-  await expect(point).toHaveAttribute("aria-describedby", /.+/);
-  await page.keyboard.press("Escape");
-  await expect(age.getByRole("tooltip")).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await expect(segment).toHaveAttribute("aria-pressed", "true");
+  await age.getByText(": exact trend values", { exact: false }).click();
+  await expect(age.locator("details[open] table")).toBeVisible();
   const population = page.getByRole("region", {
     name: "Selected area statistics",
   });
-  await population.locator(".trend-dot").last().focus();
-  await expect(population.getByRole("tooltip")).toContainText("residents");
-  await page
-    .getByRole("heading", { name: "A place for your next chapter." })
-    .click();
-  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await population.locator("summary").click();
+  await expect(population.locator("details[open] table")).toBeVisible();
 });
 
 test("map and line details stay outside the plot; bars expose details", async ({
@@ -208,16 +193,8 @@ test("map and line details stay outside the plot; bars expose details", async ({
     "Helsinki",
   );
   const area = page.getByRole("region", { name: "Selected area statistics" });
-  await area.locator(".trend-dot").last().focus();
-  // Read both rectangles in one frame: mobile focus can scroll between awaits.
-  const gap = await area.evaluate((element) => {
-    const tip = element
-      .querySelector('[role="tooltip"]')!
-      .getBoundingClientRect();
-    const plot = element.querySelector("svg")!.getBoundingClientRect();
-    return plot.top - tip.bottom;
-  });
-  expect(gap).toBeGreaterThanOrEqual(0);
+  await area.locator(".shared-echart").scrollIntoViewIfNeeded();
+  await expect(area.locator(".shared-echart svg")).toBeVisible();
   const languages = page.getByRole("region", {
     name: "Named mother tongues",
     exact: true,

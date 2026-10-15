@@ -8,6 +8,7 @@ import { ChartTooltip } from "./chart-tooltip";
 import { CompareShares } from "./compare-shares";
 import { TopLanguages } from "./top-languages";
 import type { LanguageSnapshot } from "@/lib/statistics/languages";
+import { SeriesChart } from "./series-chart";
 import { Composition } from "./composition";
 import {
   ageIndicators,
@@ -62,17 +63,6 @@ function Profile({
     period,
     value: demographicShare(snapshot, area, period, selected),
   }));
-  const x = (i: number) => 40 + (i * 490) / Math.max(1, points.length - 1);
-  const segments: string[] = [];
-  let segment = "";
-  for (let i = 0; i < points.length; i++) {
-    const value = points[i].value;
-    if (value === null) {
-      if (segment) segments.push(segment);
-      segment = "";
-    } else segment += (segment ? "L" : "M") + x(i) + "," + (160 - value * 1.25);
-  }
-  if (segment) segments.push(segment);
   return (
     <section className="statistics-card demographic-profile" aria-label={title}>
       <p className="eyebrow">
@@ -251,70 +241,16 @@ function Profile({
               <h3>
                 {groupName} {tr("over time")}
               </h3>
-              <ChartTooltip
-                key={selected + area}
-                describe={(period) => ({
-                  name,
-                  metric: groupName,
-                  year: period,
-                  value:
-                    shareText(
-                      points.find((p) => p.period === period)?.value ?? null,
-                      decimals,
-                    ) + tr(" of residents"),
-                })}
-              >
-                <svg
-                  className="population-chart"
-                  viewBox="0 0 560 195"
-                  role="group"
-                  aria-label={
-                    groupName +
-                    tr(
-                      " share over time, from 0 to 100 percent. Exact values below.",
-                    )
-                  }
-                >
-                  {[0, 50, 100].map((v) => (
-                    <g key={v}>
-                      <line
-                        className="chart-grid"
-                        x1="40"
-                        x2="530"
-                        y1={160 - v * 1.25}
-                        y2={160 - v * 1.25}
-                      />
-                      <text x="34" y={164 - v * 1.25} textAnchor="end">
-                        {v}%
-                      </text>
-                    </g>
-                  ))}
-                  {segments.map((d, i) => (
-                    <path className="trend-line" d={d} key={i} />
-                  ))}
-                  {points.map((p, i) => (
-                    <g key={p.period}>
-                      {p.value !== null && (
-                        <circle
-                          data-point={p.period}
-                          tabIndex={0}
-                          role="img"
-                          aria-label={
-                            p.period + ": " + shareText(p.value, decimals)
-                          }
-                          className="trend-dot"
-                          r={p.period === year ? 5 : 3}
-                          cx={x(i)}
-                          cy={160 - p.value * 1.25}
-                        />
-                      )}
-                      <text x={x(i)} y="184" textAnchor="middle">
-                        {p.period}
-                      </text>
-                    </g>
-                  ))}
-                </svg>
-              </ChartTooltip>
+              <SeriesChart
+                label={groupName + " " + tr("over time")}
+                periods={points.map((p) => p.period)}
+                series={[
+                  { name: groupName, values: points.map((p) => p.value) },
+                ]}
+                percent
+                digits={decimals}
+                maximum={100}
+              />
               <details>
                 <summary>
                   {groupName}

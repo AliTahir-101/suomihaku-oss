@@ -1,0 +1,13 @@
+{
+ "$schema":"node_modules/wrangler/config-schema.json",
+ "name":"suomihaku-weather-preview",
+ "main":"src/workers/weather.ts",
+ "compatibility_date":"2026-10-13",
+ "compatibility_flags":["nodejs_compat"],
+ "workers_dev":false,"preview_urls":false,
+ "vars":{"LOCAL_PREVIEW":"false"},
+ "observability":{"enabled":false},
+ "durable_objects":{"bindings":[{"name":"WEATHER_CACHE","class_name":"WeatherCache"}]},
+ "migrations":[{"tag":"v1","new_sqlite_classes":["WeatherCache"]}],
+ "triggers":{"crons":[]}
+}

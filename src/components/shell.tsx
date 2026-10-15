@@ -52,7 +52,12 @@ export async function Shell({
         </div>
       )}
       <main id="main" tabIndex={-1}>
-        <ExploreNavigation locale={locale}>{children}</ExploreNavigation>
+        <ExploreNavigation
+          locale={locale}
+          showWeatherPreview={process.env.APP_ENV === "local"}
+        >
+          {children}
+        </ExploreNavigation>
       </main>
       <footer className="site-footer">
         <div className="container footer-inner">

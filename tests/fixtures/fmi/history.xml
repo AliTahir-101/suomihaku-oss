@@ -1,0 +1,1674 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ns0:FeatureCollection xmlns:ns0="http://www.opengis.net/wfs/2.0" xmlns:ns10="http://www.opengis.net/swe/2.0" xmlns:ns2="http://inspire.ec.europa.eu/schemas/omso/3.0" xmlns:ns3="http://www.opengis.net/gml/3.2" xmlns:ns4="http://www.opengis.net/om/2.0" xmlns:ns5="http://www.w3.org/1999/xlink" xmlns:ns6="http://www.opengis.net/samplingSpatial/2.0" xmlns:ns7="http://www.opengis.net/sampling/2.0" xmlns:ns8="http://xml.fmi.fi/namespace/om/atmosphericfeatures/1.1" xmlns:ns9="http://www.opengis.net/gmlcov/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" timeStamp="2026-10-15T17:38:07Z" numberMatched="1" numberReturned="1" xsi:schemaLocation="http://www.opengis.net/wfs/2.0 http://schemas.opengis.net/wfs/2.0/wfs.xsd   http://www.opengis.net/gmlcov/1.0 http://schemas.opengis.net/gmlcov/1.0/gmlcovAll.xsd   http://www.opengis.net/sampling/2.0 http://schemas.opengis.net/sampling/2.0/samplingFeature.xsd   http://www.opengis.net/samplingSpatial/2.0 http://schemas.opengis.net/samplingSpatial/2.0/spatialSamplingFeature.xsd   http://www.opengis.net/swe/2.0 http://schemas.opengis.net/sweCommon/2.0/swe.xsd   http://inspire.ec.europa.eu/schemas/ompr/3.0 https://inspire.ec.europa.eu/schemas/ompr/3.0/Processes.xsd   http://inspire.ec.europa.eu/schemas/omso/3.0 https://inspire.ec.europa.eu/schemas/omso/3.0/SpecialisedObservations.xsd   http://xml.fmi.fi/namespace/om/atmosphericfeatures/1.1 https://xml.fmi.fi/schema/om/atmosphericfeatures/1.1/atmosphericfeatures.xsd">
+
+  <ns0:member>
+    <ns2:GridSeriesObservation ns3:id="WFS-ZrZMGWY_VOiM8ty9_L8_xoSMCNGJTowtYWbbpdOt.Lnl5dsPTTv3c3Trvlw9NGXk6dZMOnZ5dOtvXZ008N.nd0x7.2Xlhz5YWliy59O6pp25bVP8KFCNbFv67smndnhb_GMZoFgE1AyAgXAUUAxsfLnWpFoU47p00ZNXDOy7slTTty2qf4UKJ_r0iM7Xl899_LJU6NeXz338sl_f2y8u_LT0w4tmWJmbMPTLz6RMzZvx4dmWtTNpvxpK7r0zOGttw.Imnn0w7seWlauhAaW3D4i8N.PRznBVHMb23L0y76GHlh25emXlzrI6ZMPmsjpt07qyOm3D4rK5csmHzWRz3b.7W26efPTuz1MvjpWNOwzm1u67Z.an0w9NO_dznCa3Hrh2aenmTuzb4mtz6YemnfuqeeGWtzfwy7smHphv5MOnZ5bnPpv5ZcnHrl5eb.nJXWFm26XTrfi55eXbD00793N0675cPTRl5OnWTDp2eXTrb12dNPDfp3dMe_tl5Yc.VodNO3LT6ZeEzQ6aduW1v3ZaxqtSGA--">
+
+                 <ns4:phenomenonTime>
+        <ns3:TimePeriod ns3:id="time1-1-1">
+          <ns3:beginPosition>2025-01-01T00:00:00Z</ns3:beginPosition>
+          <ns3:endPosition>2025-01-02T23:59:59Z</ns3:endPosition>
+        </ns3:TimePeriod>
+      </ns4:phenomenonTime>
+      <ns4:resultTime>
+        <ns3:TimeInstant ns3:id="time2-1-1">
+          <ns3:timePosition>2025-01-02T23:59:59Z</ns3:timePosition>
+        </ns3:TimeInstant>
+      </ns4:resultTime>
+
+     <ns4:procedure ns5:href="http://xml.fmi.fi/inspire/process/opendata_daily" />
+                 <ns4:parameter>
+                <ns4:NamedValue>
+                    <ns4:name ns5:href="https://inspire.ec.europa.eu/codeList/ProcessParameterValue/value/groundObservation/observationIntent" />
+                    <ns4:value>
+			atmosphere
+                    </ns4:value>
+                </ns4:NamedValue>
+            </ns4:parameter>
+
+     <ns4:observedProperty ns5:href="https://opendata.fmi.fi/meta?observableProperty=observation&amp;param=tday,tmin,tmax,rrday,snow&amp;language=eng" />
+     	<ns4:featureOfInterest>
+        <ns6:SF_SpatialSamplingFeature ns3:id="sampling-feature-1-1-fmisid">
+
+          <ns7:sampledFeature>
+		<ns8:LocationCollection ns3:id="sampled-target-1-1">
+		    <ns8:member>
+		    <ns8:Location ns3:id="obsloc-fmisid-100683-pos">
+		        <ns3:identifier codeSpace="http://xml.fmi.fi/namespace/stationcode/fmisid">100683</ns3:identifier>
+			<ns3:name codeSpace="http://xml.fmi.fi/namespace/locationcode/name">Porvoo Kilpilahti satama</ns3:name>
+			<ns3:name codeSpace="http://xml.fmi.fi/namespace/locationcode/geoid">-16777356</ns3:name>
+			<ns3:name codeSpace="http://xml.fmi.fi/namespace/locationcode/wmo">2994</ns3:name>
+			<ns8:representativePoint ns5:href="#point-100683" />					
+			
+			
+			<ns8:region codeSpace="http://xml.fmi.fi/namespace/location/region">Porvoo</ns8:region>	   			
+			
+		    </ns8:Location></ns8:member>
+		    </ns8:LocationCollection>
+ 	   </ns7:sampledFeature>
+          <ns6:shape>
+            <ns3:MultiPoint ns3:id="mp-1-1-fmisid">
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100683" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Porvoo Kilpilahti satama</ns3:name>
+                <ns3:pos>60.30373 25.54916 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100907" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Jomala Maarianhamina lentoasema</ns3:name>
+                <ns3:pos>60.12735 19.90038 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100908" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Parainen Utö</ns3:name>
+                <ns3:pos>59.77909 21.37479 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100909" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Lemland Nyhamn</ns3:name>
+                <ns3:pos>59.95911 19.95374 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100917" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Jomala Jomalaby</ns3:name>
+                <ns3:pos>60.17824 19.98686 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100919" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Hammarland Märket</ns3:name>
+                <ns3:pos>60.30098 19.13142 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100921" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kökar Bogskär</ns3:name>
+                <ns3:pos>59.50454 20.34748 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100924" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Parainen Fagerholm</ns3:name>
+                <ns3:pos>60.11163 21.69828 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100928" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kumlinge kirkonkylä</ns3:name>
+                <ns3:pos>60.25823 20.74698 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100932" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Hanko Russarö</ns3:name>
+                <ns3:pos>59.77363 22.94868 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100934" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kaarina Yltöinen</ns3:name>
+                <ns3:pos>60.38690 22.55183 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100945" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kemiönsaari Vänö</ns3:name>
+                <ns3:pos>59.86949 22.19343 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100946" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Hanko Tulliniemi</ns3:name>
+                <ns3:pos>59.80864 22.91246 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100947" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Turku Rajakari</ns3:name>
+                <ns3:pos>60.37788 22.09640 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100949" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Turku Artukainen</ns3:name>
+                <ns3:pos>60.45439 22.17870 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100951" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kemiönsaari Kemiö</ns3:name>
+                <ns3:pos>60.17123 22.75768 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100953" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Hanko Tvärminne</ns3:name>
+                <ns3:pos>59.84383 23.24859 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100955" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Salo Kärkkä</ns3:name>
+                <ns3:pos>60.37392 23.11292 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100963" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Lohja Leppäkorpi</ns3:name>
+                <ns3:pos>60.49137 23.76629 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100965" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Raasepori Jussarö</ns3:name>
+                <ns3:pos>59.82076 23.57309 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100967" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Salo Kiikala lentokenttä</ns3:name>
+                <ns3:pos>60.46415 23.64976 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100968" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Vantaa Helsinki-Vantaan lentoasema</ns3:name>
+                <ns3:pos>60.32937 24.97274 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100969" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Inkoo Bågaskär</ns3:name>
+                <ns3:pos>59.93114 24.01408 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100971" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Helsinki Kaisaniemi</ns3:name>
+                <ns3:pos>60.17523 24.94459 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100974" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Lohja Porla</ns3:name>
+                <ns3:pos>60.24446 24.04951 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100976" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Vihti Maasoja</ns3:name>
+                <ns3:pos>60.41875 24.39862 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100996" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Helsinki Harmaja</ns3:name>
+                <ns3:pos>60.10512 24.97539 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-100997" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kirkkonummi Mäkiluoto</ns3:name>
+                <ns3:pos>59.91982 24.35023 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101003" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Helsinki Helsingin majakka</ns3:name>
+                <ns3:pos>59.94898 24.92631 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101004" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Helsinki Kumpula</ns3:name>
+                <ns3:pos>60.20307 24.96131 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101009" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Helsinki Malmi lentokenttä</ns3:name>
+                <ns3:pos>60.25299 25.04549 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101022" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Porvoo Kalbådagrund</ns3:name>
+                <ns3:pos>59.98568 25.59879 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101023" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Porvoo Emäsalo</ns3:name>
+                <ns3:pos>60.20382 25.62546 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101028" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Porvoo Harabacka</ns3:name>
+                <ns3:pos>60.39172 25.60730 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101030" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kotka Rankki</ns3:name>
+                <ns3:pos>60.37538 26.95893 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101039" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Loviisa Orrengrund</ns3:name>
+                <ns3:pos>60.27476 26.44759 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101042" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kotka Haapasaari</ns3:name>
+                <ns3:pos>60.28676 27.18482 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101044" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pori lentoasema</ns3:name>
+                <ns3:pos>61.46011 21.80839 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101049" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Uusikaupunki Itätulli</ns3:name>
+                <ns3:pos>60.80183 21.42478 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101059" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kustavi Isokari</ns3:name>
+                <ns3:pos>60.72220 21.02681 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101061" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Rauma Kylmäpihlaja</ns3:name>
+                <ns3:pos>61.14475 21.30273 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101064" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pori rautatieasema</ns3:name>
+                <ns3:pos>61.47893 21.78320 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101065" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Turku lentoasema</ns3:name>
+                <ns3:pos>60.51565 22.27916 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101068" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kokemäki Rausenkulma</ns3:name>
+                <ns3:pos>61.26002 22.22752 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101075" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Huittinen Sallila</ns3:name>
+                <ns3:pos>61.02353 22.69863 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101081" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Oripää Teinikivi</ns3:name>
+                <ns3:pos>60.90430 22.71165 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101093" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pöytyä Yläne</ns3:name>
+                <ns3:pos>60.87047 22.38611 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101103" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kokemäki Tulkkila</ns3:name>
+                <ns3:pos>61.25294 22.34613 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101104" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Jokioinen Ilmala</ns3:name>
+                <ns3:pos>60.81397 23.49825 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101116" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Nokia Tottijärvi</ns3:name>
+                <ns3:pos>61.39648 23.33637 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101118" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pirkkala Tampere-Pirkkala lentoasema</ns3:name>
+                <ns3:pos>61.41940 23.62256 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101124" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Tampere Härmälä</ns3:name>
+                <ns3:pos>61.46561 23.74678 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101128" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Somero Salkola</ns3:name>
+                <ns3:pos>60.64668 23.80559 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101130" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Hyvinkää Hyvinkäänkylä</ns3:name>
+                <ns3:pos>60.59589 24.80297 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101135" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Vihti Hiiskula</ns3:name>
+                <ns3:pos>60.51583 24.52403 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101143" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Hämeenlinna Pirttikoski</ns3:name>
+                <ns3:pos>61.00665 23.92006 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101150" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Hämeenlinna Katinen</ns3:name>
+                <ns3:pos>60.99920 24.49163 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101151" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Hattula Lepaa</ns3:name>
+                <ns3:pos>61.11454 24.32449 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101154" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Hämeenlinna Lammi Pappila</ns3:name>
+                <ns3:pos>61.05408 25.03844 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101185" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Asikkala Pulkkilanharju</ns3:name>
+                <ns3:pos>61.26521 25.52021 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101191" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kouvola Utti lentoasema</ns3:name>
+                <ns3:pos>60.89839 26.94882 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101194" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kouvola Anjala</ns3:name>
+                <ns3:pos>60.69650 26.81106 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101196" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Heinola Asemantaus</ns3:name>
+                <ns3:pos>61.20008 26.04967 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101211" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kouvola Voikoski</ns3:name>
+                <ns3:pos>61.25137 26.77904 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101231" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Virolahti Koivuniemi</ns3:name>
+                <ns3:pos>60.52720 27.67274 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101237" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Lappeenranta lentoasema</ns3:name>
+                <ns3:pos>61.04030 28.12916 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101246" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Lappeenranta Konnunsuo</ns3:name>
+                <ns3:pos>61.03879 28.56395 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101248" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Ruokolahti Kotaniemi</ns3:name>
+                <ns3:pos>61.36751 28.67649 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101252" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Lappeenranta Hiekkapakka</ns3:name>
+                <ns3:pos>61.19820 28.47308 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101254" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Parikkala Koitsanlahti</ns3:name>
+                <ns3:pos>61.44467 29.46108 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101256" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kaskinen Sälgrund</ns3:name>
+                <ns3:pos>62.33382 21.19081 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101257" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Merikarvia Tuorila</ns3:name>
+                <ns3:pos>61.84847 21.65092 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101258" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Isojoki Kärjenkoski</ns3:name>
+                <ns3:pos>62.13028 21.69872 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101262" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Teuva Kauppilankylä</ns3:name>
+                <ns3:pos>62.49206 21.75847 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101267" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pori Tahkoluoto satama</ns3:name>
+                <ns3:pos>61.63042 21.37620 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101268" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kristiinankaupunki Majakka</ns3:name>
+                <ns3:pos>62.20324 21.16983 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101272" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Karvia Alkkia</ns3:name>
+                <ns3:pos>62.18329 22.79983 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101285" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kurikka Hirvijärvi</ns3:name>
+                <ns3:pos>62.47295 22.90971 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101289" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kauhajoki Kuja-Kokko</ns3:name>
+                <ns3:pos>62.41345 22.18372 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101291" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kankaanpää Niinisalo lentokenttä</ns3:name>
+                <ns3:pos>61.83864 22.46368 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101305" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Alavus Sulkavankylä</ns3:name>
+                <ns3:pos>62.44881 23.55334 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101310" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Virrat Äijänneva</ns3:name>
+                <ns3:pos>62.32783 23.54228 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101311" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Tampere Siilinkari</ns3:name>
+                <ns3:pos>61.51757 23.75388 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101315" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Jämsä Halli lentoasema</ns3:name>
+                <ns3:pos>61.85551 24.80459 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101317" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Juupajoki Hyytiälä</ns3:name>
+                <ns3:pos>61.84591 24.28696 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101342" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Sysmä Joutsjärvi</ns3:name>
+                <ns3:pos>61.48528 25.83736 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101352" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Jyväskylä Muuratjärvi</ns3:name>
+                <ns3:pos>62.15685 25.42166 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101362" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Luhanka Judinsalo</ns3:name>
+                <ns3:pos>61.70448 25.50529 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101363" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Multia Pirttiperä</ns3:name>
+                <ns3:pos>62.41044 25.05035 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101367" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Joutsa Savenaho</ns3:name>
+                <ns3:pos>61.87942 26.09478 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101385" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kangasniemi kirkonkylä</ns3:name>
+                <ns3:pos>61.97842 26.63353 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101390" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Joutsa Pärnämäki</ns3:name>
+                <ns3:pos>61.76522 26.39156 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101418" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Juva Partala</ns3:name>
+                <ns3:pos>61.89230 27.88528 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101421" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Varkaus Kosulanniemi</ns3:name>
+                <ns3:pos>62.32221 27.90785 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101423" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Savonlinna Laukansaari</ns3:name>
+                <ns3:pos>61.79607 28.84608 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101430" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Savonlinna lentoasema</ns3:name>
+                <ns3:pos>61.94638 28.93238 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101436" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Rantasalmi Rukkasluoto</ns3:name>
+                <ns3:pos>62.06302 28.56618 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101441" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Savonlinna Punkaharju Laukansaari</ns3:name>
+                <ns3:pos>61.80186 29.31506 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101446" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Enonkoski Simanala</ns3:name>
+                <ns3:pos>62.05222 29.04213 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101448" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Savonlinna Savonranta</ns3:name>
+                <ns3:pos>62.16897 29.27713 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101450" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Rääkkylä kirkonkylä</ns3:name>
+                <ns3:pos>62.31142 29.62954 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101459" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Tohmajärvi Kemie</ns3:name>
+                <ns3:pos>62.23539 30.34662 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101460" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Joensuu Huhtilampi</ns3:name>
+                <ns3:pos>62.42668 30.40736 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101462" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Vaasa lentoasema</ns3:name>
+                <ns3:pos>63.05858 21.75460 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101464" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Mustasaari Valassaaret</ns3:name>
+                <ns3:pos>63.43508 21.06856 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101468" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Närpiö Ylimarkku</ns3:name>
+                <ns3:pos>62.62984 21.49353 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101474" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Mustasaari Riimala</ns3:name>
+                <ns3:pos>62.97003 21.78056 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101478" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kurikka Pyörni</ns3:name>
+                <ns3:pos>62.73372 21.96011 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101479" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Korsnäs Bredskäret</ns3:name>
+                <ns3:pos>62.93488 21.18485 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101481" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Maalahti Strömmingsbådan</ns3:name>
+                <ns3:pos>62.97839 20.74008 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101485" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Vaasa Klemettilä</ns3:name>
+                <ns3:pos>63.09871 21.63938 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101486" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Seinäjoki Pelmaa</ns3:name>
+                <ns3:pos>62.93808 22.48878 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101503" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kauhava lentokenttä</ns3:name>
+                <ns3:pos>63.12033 23.04364 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101520" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Ähtäri Inha</ns3:name>
+                <ns3:pos>62.55461 24.14239 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101528" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Halsua Purola</ns3:name>
+                <ns3:pos>63.44564 24.44422 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101533" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Alajärvi Möksy</ns3:name>
+                <ns3:pos>63.08898 24.26084 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101536" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Multia Karhila</ns3:name>
+                <ns3:pos>62.51044 24.80764 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101537" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Viitasaari Haapaniemi</ns3:name>
+                <ns3:pos>63.08225 25.85862 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101541" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Äänekoski Kalaniemi</ns3:name>
+                <ns3:pos>62.87574 25.86171 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101555" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Vesanto kirkonkylä</ns3:name>
+                <ns3:pos>62.92178 26.42470 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101569" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pielavesi Venetmäki</ns3:name>
+                <ns3:pos>63.31518 26.97915 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101570" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Siilinjärvi Kuopio lentoasema</ns3:name>
+                <ns3:pos>62.99842 27.80817 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101572" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kuopio Maaninka</ns3:name>
+                <ns3:pos>63.14343 27.31317 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101577" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Lapinlahti Lamminkäyrä</ns3:name>
+                <ns3:pos>63.38453 27.37450 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101578" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Suonenjoki Iisvesi</ns3:name>
+                <ns3:pos>62.66600 27.04383 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101579" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kuopio Karttula</ns3:name>
+                <ns3:pos>62.85198 27.27107 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101580" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kuopio Ritoniemi</ns3:name>
+                <ns3:pos>62.79892 27.90495 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101586" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kuopio Savilahti</ns3:name>
+                <ns3:pos>62.89256 27.63331 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101589" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Heinävesi Palokki</ns3:name>
+                <ns3:pos>62.57053 28.59248 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101590" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Outokumpu Viuruniemi</ns3:name>
+                <ns3:pos>62.61751 28.94241 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101599" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Rautavaara Ala-Luosta</ns3:name>
+                <ns3:pos>63.27192 28.47033 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101603" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Rautavaara Ylä-Luosta</ns3:name>
+                <ns3:pos>63.37806 28.66166 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101608" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Liperi Joensuu lentoasema</ns3:name>
+                <ns3:pos>62.65695 29.63608 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101609" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Juuka Niemelä</ns3:name>
+                <ns3:pos>63.23236 29.23397 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101610" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Joensuu Pyhäselkä</ns3:name>
+                <ns3:pos>62.51678 29.81092 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101616" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Lieksa Koli</ns3:name>
+                <ns3:pos>63.10839 29.76161 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101628" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Liperi Tuiskavanluoto</ns3:name>
+                <ns3:pos>62.54601 29.66818 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101632" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Joensuu Linnunlahti</ns3:name>
+                <ns3:pos>62.60179 29.72713 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101636" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Lieksa Lampela</ns3:name>
+                <ns3:pos>63.32108 30.04578 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101649" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Ilomantsi Pötsönvaara</ns3:name>
+                <ns3:pos>63.14166 31.04454 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101651" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Ilomantsi Mekrijärvi</ns3:name>
+                <ns3:pos>62.76942 30.97467 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101660" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pietarsaari Kallan</ns3:name>
+                <ns3:pos>63.75144 22.52282 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101661" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kokkola Tankar</ns3:name>
+                <ns3:pos>63.95114 22.84537 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101662" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kruunupyy Kokkola-Pietarsaari lentoasema</ns3:name>
+                <ns3:pos>63.72655 23.14359 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101665" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kaustinen Tastula</ns3:name>
+                <ns3:pos>63.59353 23.71761 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101673" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kalajoki Ulkokalla</ns3:name>
+                <ns3:pos>64.33073 23.44627 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101675" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kokkola Santahaka</ns3:name>
+                <ns3:pos>63.83882 23.09715 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101679" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Toholampi Oravala</ns3:name>
+                <ns3:pos>63.76627 24.28492 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101683" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kalajoki Pitkäsenkylä</ns3:name>
+                <ns3:pos>64.23103 24.01631 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101685" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kalajoki Mehtäkylä</ns3:name>
+                <ns3:pos>64.27381 24.20831 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101689" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Toholampi Laitala</ns3:name>
+                <ns3:pos>63.82133 24.16323 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101690" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Ylivieska lentokenttä</ns3:name>
+                <ns3:pos>64.05029 24.72468 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101691" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Ylivieska Vähäkangas</ns3:name>
+                <ns3:pos>64.06638 24.67714 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101695" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Haapavesi Mustikkamäki</ns3:name>
+                <ns3:pos>64.14263 25.42335 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101705" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pyhäjärvi Ojakylä</ns3:name>
+                <ns3:pos>63.73589 25.70573 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101712" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kiuruvesi Korpijoki</ns3:name>
+                <ns3:pos>63.72868 26.36981 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101717" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Siikalatva Kestilä</ns3:name>
+                <ns3:pos>64.35544 26.30033 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101725" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kajaani lentoasema</ns3:name>
+                <ns3:pos>64.28290 27.67114 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101726" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Vieremä Kaarakkala</ns3:name>
+                <ns3:pos>63.84090 27.22061 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101742" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kajaani Paltaniemi</ns3:name>
+                <ns3:pos>64.29154 27.63681 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101743" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Nurmes Valtimo</ns3:name>
+                <ns3:pos>63.66730 28.82927 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101753" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Ristijärvi Mustavaara</ns3:name>
+                <ns3:pos>64.47667 28.61739 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101756" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Sotkamo Kuolaniemi</ns3:name>
+                <ns3:pos>64.11197 28.33639 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101763" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Nurmes Mujejärvi</ns3:name>
+                <ns3:pos>63.82481 29.45480 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101771" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kuhmo Apaja</ns3:name>
+                <ns3:pos>64.06864 29.21975 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101773" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kuhmo Kalliojoki</ns3:name>
+                <ns3:pos>64.29756 30.17068 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101775" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Raahe Nahkiainen</ns3:name>
+                <ns3:pos>64.61178 23.89674 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101776" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Hailuoto Keskikylä</ns3:name>
+                <ns3:pos>65.01967 24.72758 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101783" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kemi I majakka</ns3:name>
+                <ns3:pos>65.38508 24.09568 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101784" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Hailuoto Marjaniemi</ns3:name>
+                <ns3:pos>65.03975 24.56118 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101785" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Raahe Lapaluoto satama</ns3:name>
+                <ns3:pos>64.66589 24.40695 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101786" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Oulu lentoasema</ns3:name>
+                <ns3:pos>64.93503 25.33920 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101787" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Siikajoki Ruukki</ns3:name>
+                <ns3:pos>64.68421 25.08919 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101794" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Oulu Vihreäsaari satama</ns3:name>
+                <ns3:pos>65.00637 25.39325 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101800" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Vaala Pelso</ns3:name>
+                <ns3:pos>64.50144 26.42386 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101805" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pudasjärvi lentokenttä</ns3:name>
+                <ns3:pos>65.40014 26.96311 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101809" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Utajärvi Särkijärvi</ns3:name>
+                <ns3:pos>64.92252 27.25125 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101812" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pudasjärvi Jaurakkajärvi</ns3:name>
+                <ns3:pos>65.16072 27.64664 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101822" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Suomussalmi Näljänkä</ns3:name>
+                <ns3:pos>65.23964 28.44834 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101826" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Suomussalmi Pesiö</ns3:name>
+                <ns3:pos>64.93125 28.74672 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101830" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Puolanka Kotila</ns3:name>
+                <ns3:pos>64.66594 28.02947 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101831" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Puolanka Paljakka</ns3:name>
+                <ns3:pos>64.66392 28.05670 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101840" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kemi Kemi-Tornio lentoasema</ns3:name>
+                <ns3:pos>65.78944 24.58278 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101846" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kemi Ajos</ns3:name>
+                <ns3:pos>65.67318 24.51519 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101851" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Tornio Kaakkuri</ns3:name>
+                <ns3:pos>65.84733 24.17369 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101873" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Ranua lentokenttä</ns3:name>
+                <ns3:pos>65.97717 26.36757 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101877" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pudasjärvi Sarakylä</ns3:name>
+                <ns3:pos>65.79614 27.33961 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101881" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Posio Raistakka</ns3:name>
+                <ns3:pos>65.97886 28.17124 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101885" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Taivalkoski kirkonkylä</ns3:name>
+                <ns3:pos>65.57489 28.21766 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101886" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kuusamo lentoasema</ns3:name>
+                <ns3:pos>65.99334 29.22715 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101887" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kuusamo Kiutaköngäs</ns3:name>
+                <ns3:pos>66.36999 29.31188 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101897" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kuusamo Rukatunturi</ns3:name>
+                <ns3:pos>66.16614 29.15177 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101898" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kuusamo Teeriranta</ns3:name>
+                <ns3:pos>65.51958 29.52435 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101899" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kuusamo Juuma</ns3:name>
+                <ns3:pos>66.32027 29.39967 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101908" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Ylitornio Meltosjärvi</ns3:name>
+                <ns3:pos>66.52952 24.64960 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101913" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kolari Kattilamaa</ns3:name>
+                <ns3:pos>67.38423 24.01188 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101914" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pello kirkonkylä</ns3:name>
+                <ns3:pos>66.77278 23.96303 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101928" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Rovaniemi rautatieasema</ns3:name>
+                <ns3:pos>66.49832 25.70880 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101932" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Sodankylä Tähtelä</ns3:name>
+                <ns3:pos>67.36663 26.62901 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101933" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Rovaniemi Apukka</ns3:name>
+                <ns3:pos>66.57944 26.01094 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101947" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pelkosenniemi kirkonkylä</ns3:name>
+                <ns3:pos>67.10025 27.50995 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101950" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kemijärvi lentokenttä</ns3:name>
+                <ns3:pos>66.71556 27.15906 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101952" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Savukoski kirkonkylä</ns3:name>
+                <ns3:pos>67.28296 28.17860 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101956" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Salla Kelloselkä</ns3:name>
+                <ns3:pos>66.94435 28.97693 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101958" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pelkosenniemi Pyhätunturi</ns3:name>
+                <ns3:pos>67.02191 27.21827 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101959" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Salla kirkonkylä</ns3:name>
+                <ns3:pos>66.81660 28.68829 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101966" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Salla Naruska</ns3:name>
+                <ns3:pos>67.16226 29.17766 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101968" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Enontekiö Kaaresuvanto</ns3:name>
+                <ns3:pos>68.44298 22.50613 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101976" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Enontekiö lentoasema</ns3:name>
+                <ns3:pos>68.36140 23.42755 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101980" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kittilä Pulju</ns3:name>
+                <ns3:pos>68.23014 24.83291 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101982" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Muonio Laukukero</ns3:name>
+                <ns3:pos>68.06284 24.03335 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101983" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Muonio Sammaltunturi</ns3:name>
+                <ns3:pos>67.97328 24.11559 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101985" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kittilä Matorova</ns3:name>
+                <ns3:pos>67.99996 24.24016 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101986" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kittilä lentoasema</ns3:name>
+                <ns3:pos>67.69168 24.85538 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101987" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kittilä Kenttärova</ns3:name>
+                <ns3:pos>67.98721 24.24301 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101990" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kittilä Pakatti</ns3:name>
+                <ns3:pos>67.66924 24.92927 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-101994" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kittilä Pokka</ns3:name>
+                <ns3:pos>68.16961 25.78316 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102000" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Sodankylä Lokka</ns3:name>
+                <ns3:pos>67.82147 27.74597 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102001" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Sodankylä Vuotso</ns3:name>
+                <ns3:pos>68.08422 27.18501 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102005" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Inari Saariselkä matkailukeskus</ns3:name>
+                <ns3:pos>68.41507 27.41323 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102006" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Inari Saariselkä Kaunispää</ns3:name>
+                <ns3:pos>68.43399 27.44515 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102008" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Inari Raja-Jooseppi Kontiojärvi</ns3:name>
+                <ns3:pos>68.47055 28.31572 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102009" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Inari Raja-Jooseppi</ns3:name>
+                <ns3:pos>68.47800 28.30123 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102012" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Salla Värriötunturi</ns3:name>
+                <ns3:pos>67.74858 29.61132 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102016" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Enontekiö Kilpisjärvi kyläkeskus</ns3:name>
+                <ns3:pos>69.03905 20.81379 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102017" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Enontekiö Kilpisjärvi Saana</ns3:name>
+                <ns3:pos>69.04277 20.85091 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102019" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Enontekiö Näkkälä</ns3:name>
+                <ns3:pos>68.60301 23.57595 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102026" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Inari Angeli Lintupuoliselkä</ns3:name>
+                <ns3:pos>68.90296 25.73646 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102033" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Inari Ivalo lentoasema</ns3:name>
+                <ns3:pos>68.61336 27.41890 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102035" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Utsjoki Kevo</ns3:name>
+                <ns3:pos>69.75637 27.00678 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102036" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Utsjoki Nuorgam</ns3:name>
+                <ns3:pos>70.08203 27.89650 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102042" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Inari Väylä</ns3:name>
+                <ns3:pos>69.07219 27.49250 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102046" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Inari kirkonkylä</ns3:name>
+                <ns3:pos>68.90523 27.01822 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102047" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Inari Kaamanen</ns3:name>
+                <ns3:pos>69.14089 27.26567 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102052" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Inari Nellim</ns3:name>
+                <ns3:pos>68.84928 28.29911 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-102055" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Inari Kirakkajärvi</ns3:name>
+                <ns3:pos>69.58250 28.89409 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-103794" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Mäntsälä Hirvihaara</ns3:name>
+                <ns3:pos>60.62773 25.19342 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-104796" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Lahti Sopenkorpi</ns3:name>
+                <ns3:pos>60.97465 25.62020 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-105302" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Siuntio Sjundby</ns3:name>
+                <ns3:pos>60.14333 24.26238 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-105392" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Sipoo Itätoukki</ns3:name>
+                <ns3:pos>60.10121 25.19439 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-105427" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Rauma Pyynpää</ns3:name>
+                <ns3:pos>61.13658 21.51518 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-106435" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Muonio Oustajärvi</ns3:name>
+                <ns3:pos>67.94823 23.70782 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-107029" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Pyhtää lentokenttä</ns3:name>
+                <ns3:pos>60.48595 26.59209 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-107113" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Sotkamo Tuhkakylä</ns3:name>
+                <ns3:pos>63.99618 28.05972 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-107201" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Tervola Loue</ns3:name>
+                <ns3:pos>66.15352 24.99031 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-107565" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Savukoski Tulppio</ns3:name>
+                <ns3:pos>67.76870 29.21102 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-107590" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Mikkeli Pitkäaho</ns3:name>
+                <ns3:pos>61.95922 27.26489 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-108020" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Inkoo Jakobramsjö</ns3:name>
+                <ns3:pos>59.99464 23.99560 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-108040" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Oulu Kaukovainio</ns3:name>
+                <ns3:pos>64.99685 25.52233 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-126736" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kajaani Petäisenniska</ns3:name>
+                <ns3:pos>64.21678 27.75194 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-126737" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Utsjoki Kevo Kevojärvi</ns3:name>
+                <ns3:pos>69.75700 27.01200 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-129963" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Inari Seitalaassa</ns3:name>
+                <ns3:pos>69.04853 27.75700 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-137188" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Ilmajoki Seinäjoki lentoasema</ns3:name>
+                <ns3:pos>62.68571 22.84272 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-137190" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Rovaniemi lentoasema AWOS</ns3:name>
+                <ns3:pos>66.57276 25.84848 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-137208" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Jyväskylä lentoasema AWOS</ns3:name>
+                <ns3:pos>62.39332 25.68862 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-150168" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Puumala kirkonkylä</ns3:name>
+                <ns3:pos>61.52242 28.18491 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-151028" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Helsinki Vuosaari satama</ns3:name>
+                <ns3:pos>60.20867 25.19590 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-151029" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Maarianhamina Länsisatama</ns3:name>
+                <ns3:pos>60.09136 19.92910 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-151048" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Lumparland Långnäs satama</ns3:name>
+                <ns3:pos>60.11584 20.29765 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-778135" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kittilä Lompolonvuoma</ns3:name>
+                <ns3:pos>67.99746 24.20955 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-806428" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Kuusamo Ruka Talvijärvi</ns3:name>
+                <ns3:pos>66.17160 29.13646 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-852678" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Espoo Nuuksio</ns3:name>
+                <ns3:pos>60.29128 24.56782 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-855522" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Mikkeli Lentoasema AWOS</ns3:name>
+                <ns3:pos>61.68751 27.20671 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+              <ns3:pointMember>
+              <ns3:Point ns3:id="point-874863" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                <ns3:name>Espoo Tapiola</ns3:name>
+                <ns3:pos>60.17797 24.78743 </ns3:pos>
+            </ns3:Point>
+	    </ns3:pointMember>
+	    </ns3:MultiPoint>
+          </ns6:shape>
+        </ns6:SF_SpatialSamplingFeature>
+      </ns4:featureOfInterest>
+
+           <ns4:result>
+        <ns9:MultiPointCoverage ns3:id="mpcv1-1-1">
+          <ns3:domainSet>
+            <ns9:SimpleMultiPoint ns3:id="mp1-1-1" srsName="http://xml.fmi.fi/gml/crs/compoundCRS.php?crs=4258&amp;time=unixtime" srsDimension="3">
+              <ns9:positions>60.30373 25.54916  1735689600
+                60.30373 25.54916  1735776000</ns9:positions>
+            </ns9:SimpleMultiPoint>
+          </ns3:domainSet>
+          <ns3:rangeSet>
+            <ns3:DataBlock>
+              <ns3:rangeParameters />
+              <ns3:doubleOrNilReasonTupleList>-1.9 -3.4 0.5 NaN NaN 
+                -5.7 -8.1 -3.3 NaN NaN </ns3:doubleOrNilReasonTupleList>
+            </ns3:DataBlock>
+          </ns3:rangeSet>
+          <ns3:coverageFunction>
+            <ns3:CoverageMappingRule>
+              <ns3:ruleDefinition>Linear</ns3:ruleDefinition>
+            </ns3:CoverageMappingRule>
+          </ns3:coverageFunction>
+          <ns9:rangeType>
+            <ns10:DataRecord>
+              <ns10:field name="tday" ns5:href="https://opendata.fmi.fi/meta?observableProperty=observation&amp;param=tday&amp;language=eng" />
+              <ns10:field name="tmin" ns5:href="https://opendata.fmi.fi/meta?observableProperty=observation&amp;param=tmin&amp;language=eng" />
+              <ns10:field name="tmax" ns5:href="https://opendata.fmi.fi/meta?observableProperty=observation&amp;param=tmax&amp;language=eng" />
+              <ns10:field name="rrday" ns5:href="https://opendata.fmi.fi/meta?observableProperty=observation&amp;param=rrday&amp;language=eng" />
+              <ns10:field name="snow" ns5:href="https://opendata.fmi.fi/meta?observableProperty=observation&amp;param=snow&amp;language=eng" />
+              </ns10:DataRecord>
+          </ns9:rangeType>
+        </ns9:MultiPointCoverage>
+      </ns4:result>
+
+    </ns2:GridSeriesObservation>
+  </ns0:member>
+</ns0:FeatureCollection>

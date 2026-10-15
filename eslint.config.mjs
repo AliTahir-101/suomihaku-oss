@@ -9,6 +9,7 @@ export default defineConfig([
     "**/.wrangler/**",
     "cloudflare-env.d.ts",
     "src/workers/refresh-env.d.ts",
+    "src/workers/weather-env.d.ts",
     "next-env.d.ts",
     "test-results/**",
     "playwright-report/**",

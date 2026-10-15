@@ -10,7 +10,7 @@
     "build": "prisma generate && next build --webpack",
     "start": "next start --hostname 127.0.0.1",
     "build:worker": "npm run types:worker && opennextjs-cloudflare build",
-    "types:worker": "wrangler types --strict-vars=false --env-interface CloudflareEnv cloudflare-env.d.ts && npm run types:refresh",
+    "types:worker": "wrangler types --strict-vars=false --env-interface CloudflareEnv cloudflare-env.d.ts && npm run types:refresh && npm run types:weather",
     "lint": "eslint src tests scripts next.config.ts prisma.config.ts playwright.config.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "tsx --test tests/unit/*.test.ts",
@@ -30,7 +30,9 @@
     "stats:origins": "tsx scripts/origins.ts",
     "types:refresh": "wrangler types --config wrangler.refresh.jsonc --env-interface RefreshEnv --strict-vars=false src/workers/refresh-env.d.ts",
     "jobs:inventory": "tsx scripts/job-maintenance.ts inventory",
-    "jobs:history": "tsx scripts/job-maintenance.ts history"
+    "jobs:history": "tsx scripts/job-maintenance.ts history",
+    "weather:cache": "wrangler dev --config wrangler.weather.jsonc --ip 127.0.0.1 --port 18792 --var LOCAL_PREVIEW:true --persist-to artifacts/weather-cache",
+    "types:weather": "wrangler types --strict-vars=false --config wrangler.weather.jsonc --env-interface WeatherEnv src/workers/weather-env.d.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "2.11.3",
@@ -38,6 +40,8 @@
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
     "cytoscape": "3.34.3",
+    "echarts": "6.1.0",
+    "fast-xml-parser": "5.11.2",
     "next": "16.3.8",
     "next-auth": "5.0.0-beta.32",
     "pg": "8.23.1",

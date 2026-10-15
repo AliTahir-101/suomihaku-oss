@@ -34,19 +34,32 @@ const destinations = [
 export function ExploreNavigation({
   children,
   locale,
+  showWeatherPreview = false,
 }: {
   children: ReactNode;
   locale: string;
+  showWeatherPreview?: boolean;
 }) {
   const tr = useTranslation();
   const pathname = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
-  const active = destinations.find(
+  const availableDestinations = showWeatherPreview
+    ? [
+        ...destinations,
+        {
+          path: "weather-preview",
+          label: "Weather",
+          detail: "Forecasts, warnings and weather history",
+          icon: "M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17m10-10 1.4-1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
+        },
+      ]
+    : destinations;
+  const active = availableDestinations.find(
     (item) => pathname === `/${locale}/${item.path}`,
   );
   if (!active) return children;
   const links = () =>
-    destinations.map((item) => (
+    availableDestinations.map((item) => (
       <Link
         key={item.path}
         href={`/${locale}/${item.path}`}
@@ -67,7 +80,12 @@ export function ExploreNavigation({
           <path d={item.icon} />
         </svg>
         <span>
-          <strong>{tr(item.label)}</strong>
+          <strong>
+            {tr(item.label)}
+            {item.path === "weather-preview" && (
+              <span className="explore-preview-label">{tr("Preview")}</span>
+            )}
+          </strong>
           <small>{tr(item.detail)}</small>
         </span>
       </Link>

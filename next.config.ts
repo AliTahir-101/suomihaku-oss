@@ -38,6 +38,19 @@ const config: NextConfig = {
           },
         ],
       },
+      ...(process.env.APP_ENV === "local"
+        ? [
+            {
+              source: "/:locale/weather-preview",
+              headers: [
+                {
+                  key: "Permissions-Policy",
+                  value: "camera=(), microphone=(), geolocation=(self)",
+                },
+              ],
+            },
+          ]
+        : []),
       {
         source: "/api/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],

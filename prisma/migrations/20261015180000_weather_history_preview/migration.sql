@@ -1,0 +1,3 @@
+CREATE TABLE "WeatherHistoryBuild" ("id" TEXT PRIMARY KEY, "start" TEXT NOT NULL, "end" TEXT NOT NULL, "metadata" JSONB NOT NULL, "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE "WeatherHistoryStation" ("buildId" TEXT NOT NULL, "stationId" TEXT NOT NULL, "name" TEXT NOT NULL, "region" TEXT NOT NULL, "latitude" DOUBLE PRECISION NOT NULL, "longitude" DOUBLE PRECISION NOT NULL, "periods" JSONB NOT NULL, PRIMARY KEY ("buildId","stationId"));
+CREATE TABLE "WeatherHistoryDay" ("buildId" TEXT NOT NULL, "stationId" TEXT NOT NULL, "day" TEXT NOT NULL, "mean" DOUBLE PRECISION, "minimum" DOUBLE PRECISION, "maximum" DOUBLE PRECISION, "rain" DOUBLE PRECISION, "snow" DOUBLE PRECISION, PRIMARY KEY ("buildId","stationId","day"));

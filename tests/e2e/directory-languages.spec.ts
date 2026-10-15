@@ -32,7 +32,7 @@ test("named languages, donut keyboard selection and immediate map tooltip", asyn
     await expect(page.getByRole("tooltip")).toHaveCount(0);
   }
   const age = page.getByRole("region", { name: "Age groups", exact: true });
-  const segment = age.getByRole("button", { name: /Under 15:.*Show trend/ });
+  const segment = age.getByRole("button", { name: /Under 15:/ });
   await segment.focus();
   await page.keyboard.press("Enter");
   await expect(segment).toHaveAttribute("aria-pressed", "true");

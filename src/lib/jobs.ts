@@ -1,3 +1,8 @@
+import {
+  weatherHistoryJob,
+  refreshWeatherHistory,
+} from "./weather/history-refresh";
+import { historyRefreshPlan } from "./weather/history-policy";
 import { economyScopes, economyJob } from "./statistics/economy";
 import { nextScheduledRun } from "./job-schedule";
 import {
@@ -24,6 +29,7 @@ import { importPopulation } from "./statistics/import";
 import { decode } from "./statistics/jsonstat";
 export const populationJob = "statfin-population-validate";
 export const jobKeys = [
+  weatherHistoryJob,
   ...economyScopes.map(economyJob),
   populationJob,
   importJob,
@@ -80,10 +86,10 @@ export async function queueJob(
       await tx.jobSchedule.update({
         where: { key: jobKey },
         data: {
-          nextRunAt: nextScheduledRun(
-            schedule.nextRunAt,
-            schedule.intervalHours,
-          ),
+          nextRunAt:
+            jobKey === weatherHistoryJob
+              ? new Date(historyRefreshPlan(Date.now()).nextRun)
+              : nextScheduledRun(schedule.nextRunAt, schedule.intervalHours),
         },
       });
     await tx.auditEvent.create({
@@ -110,6 +116,7 @@ export async function configureJob(
 ) {
   checkJob(jobKey);
   if (
+    (jobKey === weatherHistoryJob && input.intervalHours !== 24) ||
     typeof input.enabled !== "boolean" ||
     ![24, 168, 720].includes(input.intervalHours) ||
     !Number.isInteger(input.revision) ||
@@ -127,7 +134,10 @@ export async function configureJob(
           jobKey === populationJob
             ? "fixture"
             : (input.sourceMode ?? "fixture"),
-        nextRunAt: new Date(Date.now() + input.intervalHours * 3600000),
+        nextRunAt:
+          jobKey === weatherHistoryJob
+            ? new Date(historyRefreshPlan(Date.now()).nextRun)
+            : new Date(Date.now() + input.intervalHours * 3600000),
         revision: { increment: 1 },
       },
     });
@@ -203,42 +213,50 @@ async function runClaimedTick(db: PrismaClient) {
     Array<{ id: string; jobKey: string; sourceMode: SourceMode }>
   >`
     UPDATE "JobRun" SET "status"='running',"startedAt"=NOW(),"leaseUntil"=NOW()+INTERVAL '3 minutes',"claimToken"=${claim}
-    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${economyJob("employment")},${economyJob("rents")},${economyJob("rent-distribution")},${populationJob},${importJob},${municipalityJob},${demographicJobs.age},${demographicJobs.language},${languageJob},${ptvJob},${nationalJob},${originJob("arrivals")},${originJob("birth-regions")},${originJob("birth-municipalities")})
+    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${weatherHistoryJob},${economyJob("employment")},${economyJob("rents")},${economyJob("rent-distribution")},${populationJob},${importJob},${municipalityJob},${demographicJobs.age},${demographicJobs.language},${languageJob},${ptvJob},${nationalJob},${originJob("arrivals")},${originJob("birth-regions")},${originJob("birth-municipalities")})
     ORDER BY COALESCE("startedAt","createdAt"),"id" FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING "id","jobKey","sourceMode"`;
   const run = rows[0];
   if (!run) return false;
   try {
-    const result = run.jobKey.startsWith("statfin-origins-")
-      ? await runOriginJob(db, run, claim)
-      : run.jobKey === populationJob
-        ? validatePopulationFixture()
-        : run.jobKey === nationalJob
-          ? await importNationalPtv(db, {
-              mode: run.sourceMode,
-              job: { id: run.id, claim },
-            })
-          : run.jobKey === ptvJob
-            ? await importPtv(db, {
-                mode: run.sourceMode,
-                job: { id: run.id, claim },
-              })
-            : await importPopulation(db, {
-                mode: run.sourceMode,
-                scope:
-                  economyScopes.find(
-                    (scope) => economyJob(scope) === run.jobKey,
-                  ) ??
-                  (run.jobKey === languageJob
-                    ? "languages"
-                    : run.jobKey === demographicJobs.age
-                      ? "age"
-                      : run.jobKey === demographicJobs.language
-                        ? "language"
-                        : run.jobKey === municipalityJob
-                          ? "municipalities"
-                          : "national"),
-                job: { id: run.id, claim },
-              });
+    if (
+      run.jobKey === weatherHistoryJob &&
+      (process.env.APP_ENV !== "local" || run.sourceMode !== "live")
+    )
+      throw Error("WEATHER_LOCAL_LIVE_ONLY");
+    const result =
+      run.jobKey === weatherHistoryJob
+        ? await refreshWeatherHistory(db, { job: { id: run.id, claim } })
+        : run.jobKey.startsWith("statfin-origins-")
+          ? await runOriginJob(db, run, claim)
+          : run.jobKey === populationJob
+            ? validatePopulationFixture()
+            : run.jobKey === nationalJob
+              ? await importNationalPtv(db, {
+                  mode: run.sourceMode,
+                  job: { id: run.id, claim },
+                })
+              : run.jobKey === ptvJob
+                ? await importPtv(db, {
+                    mode: run.sourceMode,
+                    job: { id: run.id, claim },
+                  })
+                : await importPopulation(db, {
+                    mode: run.sourceMode,
+                    scope:
+                      economyScopes.find(
+                        (scope) => economyJob(scope) === run.jobKey,
+                      ) ??
+                      (run.jobKey === languageJob
+                        ? "languages"
+                        : run.jobKey === demographicJobs.age
+                          ? "age"
+                          : run.jobKey === demographicJobs.language
+                            ? "language"
+                            : run.jobKey === municipalityJob
+                              ? "municipalities"
+                              : "national"),
+                    job: { id: run.id, claim },
+                  });
     await db.jobRun.updateMany({
       where: {
         id: run.id,

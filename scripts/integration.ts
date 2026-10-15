@@ -1,3 +1,4 @@
+import {verifyWeatherHistory} from "../tests/integration/weather-history";
 import { verifyEconomy } from "../tests/integration/economy";
 import { verifyProviderAddresses } from "../tests/integration/provider-addresses";
 import { verifyJobHistory } from "../tests/integration/job-history";
@@ -90,6 +91,7 @@ try {
     await verifySnapshotAudit(db, url.href);
     await verifyIdentityJobs(db);
     await verifyJobHistory(db);
+    await verifyWeatherHistory(db);
     await verifyProviderAddresses(db);
     await verifyStatistics(db);
     await verifyEconomy(db);

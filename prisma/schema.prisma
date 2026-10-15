@@ -305,3 +305,33 @@ model PtvChange {
   record Json
   @@id([buildId, entity, kind, contentId])
 }
+
+// Local weather-history preview. Source sentinels retained; see FMI_HISTORY_PLAN.md.
+model WeatherHistoryBuild {
+  id String @id
+  start String
+  end String
+  metadata Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+model WeatherHistoryStation {
+  buildId String
+  stationId String
+  name String
+  region String
+  latitude Float
+  longitude Float
+  periods Json
+  @@id([buildId, stationId])
+}
+model WeatherHistoryDay {
+  buildId String
+  stationId String
+  day String
+  mean Float?
+  minimum Float?
+  maximum Float?
+  rain Float?
+  snow Float?
+  @@id([buildId, stationId, day])
+}

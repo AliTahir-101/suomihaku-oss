@@ -74,6 +74,8 @@ export async function queueJob(
 
     const sourceMode =
       jobKey === populationJob ? "fixture" : (mode ?? schedule.sourceMode);
+    if (jobKey === weatherHistoryJob && sourceMode !== "live")
+      throw new Error("Weather history requires live mode");
     if (active) {
       if (!scheduled && active.sourceMode !== sourceMode)
         throw new Error("Active job has a different source mode");
@@ -116,7 +118,9 @@ export async function configureJob(
 ) {
   checkJob(jobKey);
   if (
-    (jobKey === weatherHistoryJob && input.intervalHours !== 24) ||
+    (jobKey === weatherHistoryJob &&
+      (input.intervalHours !== 24 ||
+        (input.sourceMode !== undefined && input.sourceMode !== "live"))) ||
     typeof input.enabled !== "boolean" ||
     ![24, 168, 720].includes(input.intervalHours) ||
     !Number.isInteger(input.revision) ||
@@ -133,7 +137,9 @@ export async function configureJob(
         sourceMode:
           jobKey === populationJob
             ? "fixture"
-            : (input.sourceMode ?? "fixture"),
+            : jobKey === weatherHistoryJob
+              ? "live"
+              : (input.sourceMode ?? "fixture"),
         nextRunAt:
           jobKey === weatherHistoryJob
             ? new Date(historyRefreshPlan(Date.now()).nextRun)
@@ -220,7 +226,9 @@ async function runClaimedTick(db: PrismaClient) {
   try {
     if (
       run.jobKey === weatherHistoryJob &&
-      (process.env.APP_ENV !== "local" || run.sourceMode !== "live")
+      ((process.env.APP_ENV !== "local" &&
+        process.env.WEATHER_HISTORY_ENABLED !== "true") ||
+        run.sourceMode !== "live")
     )
       throw Error("WEATHER_LOCAL_LIVE_ONLY");
     const result =

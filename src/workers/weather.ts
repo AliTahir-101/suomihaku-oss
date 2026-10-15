@@ -1,4 +1,4 @@
-import { DurableObject } from "cloudflare:workers";
+import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
 import { loadForecast, loadWarnings } from "../lib/weather/upstream";
 import { coordinates, forecastArea } from "../lib/weather/location";
 import {
@@ -128,8 +128,12 @@ export class WeatherCache extends DurableObject<WeatherEnv> {
     return entry;
   }
 }
-export default {
-  async fetch(request, env) {
+export default class WeatherService extends WorkerEntrypoint<WeatherEnv> {
+  async snapshot(input: { kind: string; place?: string; point?: unknown }) {
+    return this.env.WEATHER_CACHE.getByName("national-v1").snapshot(input);
+  }
+  async fetch(request: Request) {
+    const env = this.env;
     // Production has no public HTTP endpoint. Only explicitly enabled loopback rehearsal.
     if (
       env.LOCAL_PREVIEW !== "true" ||
@@ -167,5 +171,5 @@ export default {
     } catch {
       return new Response(null, { status: 400 });
     }
-  },
-} satisfies ExportedHandler<WeatherEnv>;
+  }
+}

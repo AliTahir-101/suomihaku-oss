@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
@@ -18,8 +19,7 @@ type Chunk = {
   sha256: string;
   retrieved: string;
 };
-async function main() {
-  const target = loadLocalDatabase(); // Reject every cloud/non-local target before connecting.
+export async function importWeatherHistory(connectionString: string) {
   const manifest = JSON.parse(
     readFileSync("artifacts/fmi-history/manifest.json", "utf8"),
   );
@@ -81,7 +81,7 @@ async function main() {
   const id = createHash("sha256")
     .update(JSON.stringify(chunks.map((c) => c.sha256)))
     .digest("hex");
-  const db = new Client({ connectionString: target.connectionString });
+  const db = new Client({ connectionString: connectionString });
   await db.connect();
   try {
     const previous = await db.query(
@@ -179,7 +179,7 @@ async function main() {
     await db.end();
   }
 }
-main().catch(() => {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) importWeatherHistory(loadLocalDatabase().connectionString).catch(() => {
   console.error(
     "Local weather history import failed; publication preserved. Inspect local validation inputs.",
   );

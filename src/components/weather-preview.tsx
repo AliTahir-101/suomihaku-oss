@@ -17,7 +17,7 @@ import {
   type Forecast,
 } from "@/lib/weather/model";
 import type { Coordinates } from "@/lib/weather/location";
-export function WeatherPreview() {
+export function WeatherPreview({ preview = true }: { preview?: boolean }) {
   const tr = useTranslation(),
     locale = useLocale();
   const [panel, setPanel] = useState("forecast");
@@ -232,7 +232,7 @@ export function WeatherPreview() {
     );
   return (
     <>
-      <p className="eyebrow">{tr("LOCAL PROTOTYPE")}</p>
+      {preview && <p className="eyebrow">{tr("LOCAL PROTOTYPE")}</p>}
       <h1>{tr("Weather for your day")}</h1>
       <p className="lead">
         {tr(
@@ -527,25 +527,29 @@ export function WeatherPreview() {
           "No automatic network polling. Warnings are reused for up to 5 minutes; forecasts for up to 30 minutes. Check again or reload for updates.",
         )}
       </p>
-      <details className="weather-review">
-        <summary>{tr("Preview freshness states")}</summary>
-        <label>
-          {tr("Review scenario")}
-          <SearchableSelect
-            value={scenario}
-            onChange={(e) => setScenario(e.target.value)}
-          >
-            <option value="live">{tr("Live FMI response")}</option>
-            <option value="stale">{tr("Simulate older data")}</option>
-            <option value="missing">{tr("Simulate unavailable data")}</option>
-          </SearchableSelect>
-        </label>
-        {scenario !== "live" && (
-          <p role="status">
-            {tr("Simulated display state — this does not change the FMI data.")}
-          </p>
-        )}
-      </details>
+      {preview && (
+        <details className="weather-review">
+          <summary>{tr("Preview freshness states")}</summary>
+          <label>
+            {tr("Review scenario")}
+            <SearchableSelect
+              value={scenario}
+              onChange={(e) => setScenario(e.target.value)}
+            >
+              <option value="live">{tr("Live FMI response")}</option>
+              <option value="stale">{tr("Simulate older data")}</option>
+              <option value="missing">{tr("Simulate unavailable data")}</option>
+            </SearchableSelect>
+          </label>
+          {scenario !== "live" && (
+            <p role="status">
+              {tr(
+                "Simulated display state — this does not change the FMI data.",
+              )}
+            </p>
+          )}
+        </details>
+      )}
     </>
   );
 }

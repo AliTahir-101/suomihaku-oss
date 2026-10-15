@@ -3,6 +3,7 @@ import { locales, type Locale } from "./i18n";
 import type { Metadata } from "next";
 export const siteUrl = "https://suomihaku.fi";
 export const publicPages = {
+  "/en/weather": ["Weather", "Forecasts, warnings and weather history"],
   "/en/statistics/compare": [
     "Compare municipalities",
     "Compare population, growth, age and language groups across two to four Finnish municipalities.",

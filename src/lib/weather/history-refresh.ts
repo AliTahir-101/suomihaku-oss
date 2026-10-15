@@ -77,7 +77,10 @@ export async function refreshWeatherHistory(
       const current = await tx.appMetadata.findUnique({
         where: { key: "weather-history-local" },
       });
-      if (current?.value !== pointer.value)
+      if (
+        current?.value !== pointer.value ||
+        current.updatedAt.getTime() !== pointer.updatedAt.getTime()
+      )
         throw Error("WEATHER_PUBLICATION_CHANGED");
       let changed = 0;
       for (const c of chunks) {

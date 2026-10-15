@@ -1,3 +1,7 @@
+## Weather release verification — 16 October 2026
+
+Owner approved release. Local and actual hosted weather checks passed; production history staging is in progress. Website merge/deployment and enabled overnight job verification remain pending. See [release evidence](reviews/FMI_LOCAL_PREVIEW.md).
+
 ## Weather shared nearby fallback â€” local review
 
 Nearby forecasts now have bounded persistent fallback using shared forecast points, with visible approximation and stale-data notices. Local unit/browser/cache checks passed; production weather remains disabled. The previous emulator restart test was corrected and strengthened. See [current weather evidence and launch gates](reviews/FMI_LOCAL_PREVIEW.md).

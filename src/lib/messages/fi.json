@@ -945,5 +945,6 @@
   "Forecasts describe the selected place, not the whole municipality. Warnings cover wider areas. Times are Helsinki time.": "Ennuste koskee valittua paikkaa, ei koko kuntaa. Varoitukset koskevat laajempia alueita. Ajat ovat Suomen aikaa.",
   "Warning region could not be confirmed. Check FMI’s official map for your location.": "Varoitusaluetta ei voitu varmistaa. Tarkista sijaintisi Ilmatieteen laitoksen viralliselta kartalta.",
   "Showing saved results. The latest update could not be retrieved.": "Näytetään tallennetut tiedot. Uusinta päivitystä ei saatu haettua.",
-  "Near-me forecasts use a shared nearby point, up to about 1.3 km away. Precise device coordinates are not saved.": "Lähiennuste käyttää yhteistä lähipistettä, joka on enintään noin 1,3 km:n päässä. Laitteen tarkkoja koordinaatteja ei tallenneta."
+  "Near-me forecasts use a shared nearby point, up to about 1.3 km away. Precise device coordinates are not saved.": "Lähiennuste käyttää yhteistä lähipistettä, joka on enintään noin 1,3 km:n päässä. Laitteen tarkkoja koordinaatteja ei tallenneta.",
+  "FMI daily weather history": "FMI:n päivittäinen säähistoria"
 }

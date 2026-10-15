@@ -13,6 +13,7 @@ const config: NextConfig = {
       "/statistics/origins",
       "/statistics/compare",
       "/services",
+      "/weather",
     ].map((path) => ({
       source: path || "/",
       destination: "/fi" + path,
@@ -38,19 +39,17 @@ const config: NextConfig = {
           },
         ],
       },
-      ...(process.env.APP_ENV === "local"
-        ? [
+      ...[
+        {
+          source: "/:locale/weather:preview(-preview)?",
+          headers: [
             {
-              source: "/:locale/weather-preview",
-              headers: [
-                {
-                  key: "Permissions-Policy",
-                  value: "camera=(), microphone=(), geolocation=(self)",
-                },
-              ],
+              key: "Permissions-Policy",
+              value: "camera=(), microphone=(), geolocation=(self)",
             },
-          ]
-        : []),
+          ],
+        },
+      ],
       {
         source: "/api/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],

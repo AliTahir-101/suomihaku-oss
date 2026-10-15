@@ -177,7 +177,7 @@ export default async function AdminPage() {
             data-job-key={schedule.key}
           >
             <summary>
-              {schedule.key === "statfin-employment-import"
+              {schedule.key === "fmi-weather-history" ? tr("FMI daily weather history") : schedule.key === "statfin-employment-import"
                 ? tr("Employment rates importer")
                 : schedule.key === "statfin-rents-import"
                   ? tr("Rent averages importer")

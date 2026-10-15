@@ -1,10 +1,10 @@
+import { weatherEnabled } from "@/lib/weather/enabled";
 import { warningRegion } from "@/lib/weather/regions";
 import { boundedBody, requireSameOrigin } from "@/lib/auth-policy";
 import { coordinates } from "@/lib/weather/location";
 import { readLocationForecast, readWarnings } from "@/lib/weather/read";
 export async function POST(request: Request) {
-  if (process.env.APP_ENV !== "local")
-    return new Response(null, { status: 404 });
+  if (!weatherEnabled()) return new Response(null, { status: 404 });
   const headers = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
   try {
     requireSameOrigin(request);

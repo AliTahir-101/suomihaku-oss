@@ -945,5 +945,6 @@
   "Forecasts describe the selected place, not the whole municipality. Warnings cover wider areas. Times are Helsinki time.": "Прогноз относится к выбранному месту, а не ко всему муниципалитету. Предупреждения охватывают более широкие территории. Время указано по Хельсинки.",
   "Warning region could not be confirmed. Check FMI’s official map for your location.": "Не удалось подтвердить регион предупреждений. Проверьте своё местоположение на официальной карте FMI.",
   "Showing saved results. The latest update could not be retrieved.": "Показаны сохранённые данные. Последнее обновление получить не удалось.",
-  "Near-me forecasts use a shared nearby point, up to about 1.3 km away. Precise device coordinates are not saved.": "Прогноз рядом с вами использует общую точку на расстоянии до 1,3 км. Точные координаты устройства не сохраняются."
+  "Near-me forecasts use a shared nearby point, up to about 1.3 km away. Precise device coordinates are not saved.": "Прогноз рядом с вами использует общую точку на расстоянии до 1,3 км. Точные координаты устройства не сохраняются.",
+  "FMI daily weather history": "Ежедневная история погоды FMI"
 }

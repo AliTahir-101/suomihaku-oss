@@ -56,7 +56,22 @@ export function createLocalFetchBudget(limit = 10, clock = Date.now) {
 
 async function coordinated<T>(body: unknown): Promise<Snapshot<T>> {
   // Local adapter only. A production service binding must be reviewed before enablement.
-  if (process.env.APP_ENV !== "local") throw Error("WEATHER_PREVIEW_ONLY");
+  if (process.env.APP_ENV !== "local") {
+    if (process.env.WEATHER_ENABLED !== "true") throw Error("WEATHER_DISABLED");
+    try {
+      const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+      const { env } = await getCloudflareContext({ async: true });
+      const service = (
+        env as unknown as {
+          WEATHER_SERVICE?: { snapshot(input: unknown): Promise<Snapshot<T>> };
+        }
+      ).WEATHER_SERVICE;
+      if (!service) throw Error("WEATHER_BINDING");
+      return await service.snapshot(body);
+    } catch {
+      return { data: null, checked: null, failed: true };
+    }
+  }
   try {
     const response = await fetch("http://127.0.0.1:18792/snapshot", {
       method: "POST",

@@ -1,8 +1,8 @@
+import { weatherEnabled } from "@/lib/weather/enabled";
 import { pilotPlaces, type Place } from "@/lib/weather/model";
 import { readWeather } from "@/lib/weather/read";
 export async function GET(request: Request) {
-  if (process.env.APP_ENV !== "local")
-    return new Response(null, { status: 404 });
+  if (!weatherEnabled()) return new Response(null, { status: 404 });
   const query = new URL(request.url).searchParams,
     place = query.get("place") ?? "helsinki";
   if (

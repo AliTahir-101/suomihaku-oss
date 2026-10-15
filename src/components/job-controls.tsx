@@ -70,7 +70,7 @@ export function JobControls({
           <input name="enabled" type="checkbox" defaultChecked={enabled} />{" "}
           {tr("Enable automatic runs")}
         </label>
-        {jobKey !== "statfin-population-validate" && (
+        {jobKey !== "statfin-population-validate" && jobKey !== "fmi-weather-history" && (
           <>
             <label htmlFor={jobKey + "-mode"}>{tr("Data source")}</label>
             <SearchableSelect
@@ -99,8 +99,8 @@ export function JobControls({
           defaultValue={intervalHours}
         >
           <option value="24">{tr("Daily")}</option>
-          <option value="168">{tr("Weekly")}</option>
-          <option value="720">{tr("Every 30 days")}</option>
+          {jobKey !== "fmi-weather-history" && <option value="168">{tr("Weekly")}</option>}
+          {jobKey !== "fmi-weather-history" && <option value="720">{tr("Every 30 days")}</option>}
         </SearchableSelect>
         <button
           className="primary-button"

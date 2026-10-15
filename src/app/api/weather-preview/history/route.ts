@@ -1,7 +1,7 @@
+import { weatherEnabled } from "@/lib/weather/enabled";
 import { readWeatherHistory } from "@/lib/weather/history";
 export async function GET(request: Request) {
-  if (process.env.APP_ENV !== "local")
-    return new Response(null, { status: 404 });
+  if (!weatherEnabled()) return new Response(null, { status: 404 });
   const query = new URL(request.url).searchParams,
     station = query.get("station"),
     year = query.get("year") ?? "2025";

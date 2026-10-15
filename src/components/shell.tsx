@@ -55,6 +55,7 @@ export async function Shell({
         <ExploreNavigation
           locale={locale}
           showWeatherPreview={process.env.APP_ENV === "local"}
+          showWeather={process.env.WEATHER_ENABLED === "true"}
         >
           {children}
         </ExploreNavigation>

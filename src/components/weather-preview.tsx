@@ -507,6 +507,7 @@ export function WeatherPreview({ preview = true }: { preview?: boolean }) {
         </div>
       )}
       <WeatherHistoryPreview
+        selectionPending={!location && !data && !failed}
         location={location ?? data?.forecast.data ?? null}
         selectionKey={
           location

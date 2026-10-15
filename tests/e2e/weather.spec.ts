@@ -389,3 +389,37 @@ test("hour selector exposes every timestamp and native chart range renders", asy
     ),
   ).toBe(true);
 });
+
+test("municipality changes wait for coordinates before fetching station history", async ({ page }) => {
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  const historyRequests: string[] = [];
+  await page.route("**/api/weather-preview/history**", async route => {
+    const station = new URL(route.request().url()).searchParams.get("station");
+    if (station) historyRequests.push(station);
+    await route.fulfill({ json: station
+      ? { available: true, months: [], end: "2026-10-14" }
+      : { available: true, end: "2026-10-14", stations: [
+        { stationId: "100971", name: "Helsinki", region: "Uusimaa", latitude: 60.17, longitude: 24.94 },
+        { stationId: "137208", name: "Jyväskylä", region: "Central Finland", latitude: 62.24, longitude: 25.74 },
+      ] } });
+  });
+  await page.route("**/api/weather-preview?*", async route => {
+    const place = new URL(route.request().url()).searchParams.get("place")!;
+    const response = data(place);
+    if (place === "jyvaskyla") {
+      await pending;
+      response.forecast.data!.latitude = 62.24;
+      response.forecast.data!.longitude = 25.74;
+    }
+    await route.fulfill({ json: response });
+  });
+  await page.goto("/en/weather-preview");
+  await expect.poll(() => historyRequests).toEqual(["100971"]);
+  await chooseOption(page.getByRole("combobox", { name: "Municipality", exact: true }), "jyvaskyla");
+  await expect(page.locator('.weather-history-section .weather-skeleton')).toBeVisible();
+  expect(historyRequests).toEqual(["100971"]);
+  release();
+  await expect.poll(() => historyRequests).toEqual(["100971", "137208"]);
+  await expect(page.getByRole("combobox", { name: "Observation station", exact: true })).toHaveValue("Jyväskylä — Central Finland");
+});

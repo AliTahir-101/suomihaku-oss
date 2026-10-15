@@ -27,9 +27,11 @@ export type WeatherMonth = {
 export function WeatherHistoryPreview({
   location = null,
   selectionKey = "default",
+  selectionPending = false,
 }: {
   location?: Coordinates | null;
   selectionKey?: string;
+  selectionPending?: boolean;
 }) {
   const tr = useTranslation(),
     locale = useLocale();
@@ -78,7 +80,7 @@ export function WeatherHistoryPreview({
   }, []);
   useEffect(() => {
     const abort = new AbortController();
-    if (!stations.length || !year) return;
+    if (!stations.length || !year || selectionPending) return;
     async function load() {
       setBusy(true);
       setHistoryError(false);
@@ -109,7 +111,7 @@ export function WeatherHistoryPreview({
     }
     void load();
     return () => abort.abort();
-  }, [station, year, stations.length]);
+  }, [station, year, stations.length, selectionPending]);
   const selected = stations.find((s) => s.stationId === station);
   const n = (v: number | null) =>
     v === null
@@ -174,7 +176,7 @@ export function WeatherHistoryPreview({
           {selected?.name} · {tr("Latest captured day")}: {end || "—"}.{" "}
           {tr("Recent days may be incomplete or corrected later.")}
         </p>
-        {busy ? (
+        {busy || selectionPending ? (
           <div
             className="weather-skeleton"
             role="status"

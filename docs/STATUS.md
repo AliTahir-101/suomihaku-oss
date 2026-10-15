@@ -1,3 +1,7 @@
+## Weather municipality request optimization — 16 October 2026
+
+Measured an intermediate default-station history request while a new municipality forecast was pending. History now waits for the selected forecast before resolving its nearest station. Delayed-response regression passed on desktop/mobile; lint and typecheck passed. Local mobile switching showed no long tasks. This does not change provider caches, schedules, or add services.
+
 ## iPhone selector touch repair — 16 October 2026
 
 Safari/WebKit reproduced ignored option taps in the production shared selector. Cancelling pointerdown suppressed its touch-generated click. The picker now prevents only mouse-down focus transfer, preserving touch activation and list scrolling. Local WebKit/mobile Chromium touch tests and desktop/mobile keyboard/accessibility checks pass; lint and typecheck pass. The new touch test fails against the old production version, as expected. Release verification pending.

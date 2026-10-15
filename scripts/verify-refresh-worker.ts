@@ -58,6 +58,8 @@ try {
       "--test-scheduled",
       "--var",
       "REFRESH_ENABLED:true",
+      "--var",
+      "REFRESH_HISTORY_ENABLED:true",
     ],
     { env, stdio: ["ignore", "pipe", "pipe"] },
   );
@@ -113,6 +115,10 @@ try {
       ).rows[0].n,
       1,
     );
+    const cleanup = await db.query(
+      `SELECT value FROM "AppMetadata" WHERE key='job-history-maintenance'`,
+    );
+    assert.equal(JSON.parse(cleanup.rows[0].value).status, "succeeded");
     const trigger = () =>
       fetch("http://127.0.0.1:18889/cdn-cgi/handler/scheduled");
     await db.query(

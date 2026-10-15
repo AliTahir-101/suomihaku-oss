@@ -18,6 +18,7 @@
   },
   "vars": {
     "REFRESH_ENABLED": "false",
+    "REFRESH_HISTORY_ENABLED": "false",
     "REFRESH_ALERT_EMAIL": "contributor@example.test",
   },
   "kv_namespaces": [

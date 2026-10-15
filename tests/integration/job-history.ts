@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { PrismaClient } from "@prisma/client";
-import { jobHistory } from "../../src/lib/job-history";
+import { jobHistory, maintainJobHistory } from "../../src/lib/job-history";
 export async function verifyJobHistory(db: PrismaClient) {
   const key = "history-test";
   await db.jobSchedule.create({ data: { key } });
@@ -13,6 +13,9 @@ export async function verifyJobHistory(db: PrismaClient) {
       status: "queued",
       createdAt: new Date("2000-01-01"),
     },
+  });
+  await db.appMetadata.deleteMany({
+    where: { key: "job-history-maintenance" },
   });
   const beforeAudit = await db.auditEvent.count();
   const beforeVersions = await db.statisticVersion.count();
@@ -80,6 +83,17 @@ export async function verifyJobHistory(db: PrismaClient) {
   assert.equal(await db.auditEvent.count(), beforeAudit);
   assert.equal(await db.statisticVersion.count(), beforeVersions);
   assert.equal(await db.ptvBuild.count(), beforeBuilds);
+  const attempts = await Promise.all([
+    maintainJobHistory(db),
+    maintainJobHistory(db),
+  ]);
+  assert.equal(attempts.filter((r) => !r.skipped).length, 1);
+  assert.equal((await maintainJobHistory(db)).skipped, true);
+  const maintenance = await db.appMetadata.findUniqueOrThrow({
+    where: { key: "job-history-maintenance" },
+  });
+  assert.equal(JSON.parse(maintenance.value).status, "succeeded");
+  await db.appMetadata.delete({ where: { key: "job-history-maintenance" } });
   await db.jobRun.delete({ where: { id: "history-queued" } });
   await db.jobSchedule.delete({ where: { key: "history-queued" } });
   await db.jobRun.deleteMany({ where: { jobKey: key } });

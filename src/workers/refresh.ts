@@ -1,3 +1,4 @@
+import { maintainJobHistory } from "../lib/job-history";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { runJobTick } from "../lib/jobs";
@@ -24,6 +25,7 @@ export default {
     });
     try {
       const processed = await runJobTick(db);
+      if (env.REFRESH_HISTORY_ENABLED === "true") await maintainJobHistory(db);
       await reportRefreshFailures(db, {
         recipient: env.REFRESH_ALERT_EMAIL,
         key: process.env.ENGINEMAILER_API_KEY,

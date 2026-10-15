@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-/** Local maintenance only until production retention and role grants are reviewed.
+/** Bounded maintenance; production execution requires its explicit feature flag.
  * Re-check eligibility while deleting; never infer completion from an old lease. */
 export async function jobHistory(db: PrismaClient, apply = false) {
   return db.$transaction(
@@ -35,4 +35,35 @@ export async function jobHistory(db: PrismaClient, apply = false) {
     },
     { timeout: 10000 },
   );
+}
+
+/** One attempt per day, shared by all runners. Reuses an already-open connection. */
+export async function maintainJobHistory(db: PrismaClient) {
+  const claimed =
+    await db.$executeRaw`INSERT INTO "AppMetadata" (key,value,"updatedAt")
+    VALUES ('job-history-maintenance','attempting',NOW())
+    ON CONFLICT (key) DO UPDATE SET value='attempting',"updatedAt"=NOW()
+    WHERE "AppMetadata"."updatedAt" < NOW()-INTERVAL '24 hours'`;
+  if (!claimed) return { skipped: true };
+  try {
+    const report = await jobHistory(db, true);
+    await db.appMetadata.update({
+      where: { key: "job-history-maintenance" },
+      data: {
+        value: JSON.stringify({
+          status: "succeeded",
+          deleted: report.deleted,
+          batchLimit: report.batchLimit,
+        }),
+      },
+    });
+    return { skipped: false, deleted: report.deleted };
+  } catch {
+    await db.appMetadata.update({
+      where: { key: "job-history-maintenance" },
+      data: { value: JSON.stringify({ status: "failed" }) },
+    });
+    console.error(JSON.stringify({ event: "job-history-maintenance-failed" }));
+    return { skipped: false, failed: true };
+  }
 }

@@ -1,3 +1,4 @@
+import { discoveryFilters } from "@/lib/ptv/discovery";
 import { Suspense } from "react";
 import { SectionLoading } from "@/components/section-loading";
 import { serverLocale } from "@/lib/i18n-server";
@@ -24,6 +25,8 @@ async function ServicesContent({
 }: {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{
+    category?: string;
+    serviceLanguage?: string;
     q?: string;
     page?: string;
     municipality?: string;
@@ -37,6 +40,13 @@ async function ServicesContent({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const input = await searchParams;
+  let discovery;
+  try {
+    discovery = discoveryFilters(input.category, input.serviceLanguage);
+  } catch {
+    notFound();
+  }
+  const { category, serviceLanguage } = discovery;
   const q = typeof input.q === "string" ? input.q.trim().slice(0, 100) : "";
   const page =
     typeof input.page === "string" && /^\d{1,4}$/.test(input.page)
@@ -71,11 +81,15 @@ async function ServicesContent({
       region,
       county,
       relatedId,
+      category,
+      serviceLanguage,
     ),
   ).catch(() => null);
   if (national)
     return (
       <NationalDirectory
+        category={category}
+        serviceLanguage={serviceLanguage}
         data={national}
         locale={locale}
         q={q}
@@ -86,13 +100,15 @@ async function ServicesContent({
         focusedId={focusedId}
       />
     );
-  if (relatedId)
+  if (relatedId || category || serviceLanguage)
     return (
       <section className="container secondary-page">
         <h1>{tr("Find services")}</h1>
         <p>
           {tr(
-            "This organisation connection is unavailable in the current snapshot.",
+            relatedId
+              ? "This organisation connection is unavailable in the current snapshot."
+              : "Filtered services are temporarily unavailable. Please try again.",
           )}
         </p>
         <a href={`/${locale}/services`}>{tr("Return to Find services")}</a>

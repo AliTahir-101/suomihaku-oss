@@ -5,6 +5,8 @@ export function directoryHref(
   const query = new URLSearchParams();
   for (const key of [
     "q",
+    "category",
+    "serviceLanguage",
     "page",
     "municipality",
     "region",

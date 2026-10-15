@@ -1,0 +1,2526 @@
+{
+  "source": "https://api-gw.palvelutietovaranto.suomi.fi/api/v12/service-classes",
+  "retrieved": "2026-10-15",
+  "license": "CC0",
+  "items": [
+    {
+      "code": "P1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P1",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Asuminen",
+        "sv": "Boende",
+        "en": "Housing"
+      }
+    },
+    {
+      "code": "P10",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Työ ja työttömyys",
+        "sv": "Arbete och arbetslöshet",
+        "en": "Work and unemployment"
+      }
+    },
+    {
+      "code": "P10.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10",
+      "isValid": true,
+      "name": {
+        "fi": "Työnhaku ja työpaikat",
+        "sv": "Jobbsökning och arbetsplatser",
+        "en": "Jobseeking and jobs"
+      }
+    },
+    {
+      "code": "P10.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10",
+      "isValid": true,
+      "name": {
+        "fi": "Ammatinvalinta ja urasuunnittelu",
+        "sv": "Yrkesval och karriärplanering",
+        "en": "Career guidance and career planning"
+      }
+    },
+    {
+      "code": "P10.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10",
+      "isValid": true,
+      "name": {
+        "fi": "Työelämän säännöt ja työehtosopimukset",
+        "sv": "Arbetslivets regler och kollektivavtal",
+        "en": "Working life rules and collective agreements"
+      }
+    },
+    {
+      "code": "P10.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10",
+      "isValid": true,
+      "name": {
+        "fi": "Työkyky ja ammatillinen kuntoutus",
+        "sv": "Arbetsförmåga och yrkesinriktad rehabilitering",
+        "en": "Work ability and vocational rehabilitation"
+      }
+    },
+    {
+      "code": "P10.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10",
+      "isValid": true,
+      "name": {
+        "fi": "Työsuojelu",
+        "sv": "Arbetarskydd",
+        "en": "Occupational safety"
+      }
+    },
+    {
+      "code": "P10.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10",
+      "isValid": true,
+      "name": {
+        "fi": "Työttömän tuet ja etuudet",
+        "sv": "Stöd och förmåner för arbetslösa",
+        "en": "Support and benefits for the unemployed"
+      }
+    },
+    {
+      "code": "P10.7",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10.7",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10",
+      "isValid": true,
+      "name": {
+        "fi": "Tuettu työllistyminen",
+        "sv": "Stödd sysselsättning",
+        "en": "Subsidised employment"
+      }
+    },
+    {
+      "code": "P10.8",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10.8",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P10",
+      "isValid": true,
+      "name": {
+        "fi": "Työttömien kokemus-, vertais-, ja järjestötoiminta",
+        "sv": "Erfarenhets-, kamrat- och organisationsverksamhet för arbetslösa",
+        "en": "Experience, peer and organisational activities for the unemployed"
+      }
+    },
+    {
+      "code": "P11",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Elinkeinot",
+        "sv": "Näringar",
+        "en": "Industries"
+      }
+    },
+    {
+      "code": "P1.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P1.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P1",
+      "isValid": true,
+      "name": {
+        "fi": "Vuokra-asuminen",
+        "sv": "Hyresboende",
+        "en": "Rental housing"
+      }
+    },
+    {
+      "code": "P11.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11",
+      "isValid": true,
+      "name": {
+        "fi": "Yrityksen perustaminen",
+        "sv": "Etablering av företag",
+        "en": "Establishing an enterprise"
+      }
+    },
+    {
+      "code": "P11.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11",
+      "isValid": true,
+      "name": {
+        "fi": "Toimialakohtaiset luvat ja velvoitteet",
+        "sv": "Branschspecifika tillstånd och skyldigheter",
+        "en": "Sector-specific permits and obligations"
+      }
+    },
+    {
+      "code": "P11.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11",
+      "isValid": true,
+      "name": {
+        "fi": "Liiketoiminnan kehittäminen",
+        "sv": "Utveckling av affärsverksamheten",
+        "en": "Business development"
+      }
+    },
+    {
+      "code": "P11.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11",
+      "isValid": true,
+      "name": {
+        "fi": "Tuote- ja palvelukehitys",
+        "sv": "Utveckling av produkter och tjänster",
+        "en": "Product and service development"
+      }
+    },
+    {
+      "code": "P11.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11",
+      "isValid": true,
+      "name": {
+        "fi": "Yritysyhteistyö ja verkostoituminen",
+        "sv": "Företagssamarbete och nätverkande",
+        "en": "Business cooperation and networking"
+      }
+    },
+    {
+      "code": "P11.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11",
+      "isValid": true,
+      "name": {
+        "fi": "Kansainvälistymispalvelut",
+        "sv": "Internationaliseringstjänster",
+        "en": "Internationalisation services"
+      }
+    },
+    {
+      "code": "P11.7",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11.7",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11",
+      "isValid": true,
+      "name": {
+        "fi": "Tuonti ja vienti",
+        "sv": "Import och export",
+        "en": "Import and export"
+      }
+    },
+    {
+      "code": "P11.8",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11.8",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11",
+      "isValid": true,
+      "name": {
+        "fi": "Omistajanvaihdos",
+        "sv": "Ägarbyten",
+        "en": "Change of ownership"
+      }
+    },
+    {
+      "code": "P11.9",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11.9",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P11",
+      "isValid": true,
+      "name": {
+        "fi": "Yritystoiminnan lopettaminen",
+        "sv": "Nedläggning av företagsverksamhet",
+        "en": "Winding up an enterprise"
+      }
+    },
+    {
+      "code": "P12",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P12",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Työnantajan palvelut",
+        "sv": "Arbetsgivares tjänster",
+        "en": "Employer services"
+      }
+    },
+    {
+      "code": "P1.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P1.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P1",
+      "isValid": true,
+      "name": {
+        "fi": "Omistusasuminen",
+        "sv": "Ägarboende",
+        "en": "Owner-occupied housing"
+      }
+    },
+    {
+      "code": "P12.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P12.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P12",
+      "isValid": true,
+      "name": {
+        "fi": "Palvelut työnantajalle",
+        "sv": "Tjänster för arbetsgivare",
+        "en": "Services for employers"
+      }
+    },
+    {
+      "code": "P12.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P12.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P12",
+      "isValid": true,
+      "name": {
+        "fi": "Henkilöstöhankinta",
+        "sv": "Rekrytering",
+        "en": "Recruitments"
+      }
+    },
+    {
+      "code": "P12.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P12.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P12",
+      "isValid": true,
+      "name": {
+        "fi": "Kotitalous työnantajana",
+        "sv": "Hushåll som arbetsgivare",
+        "en": "A household as an employer"
+      }
+    },
+    {
+      "code": "P12.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P12.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P12",
+      "isValid": true,
+      "name": {
+        "fi": "Henkilöstön kehittäminen",
+        "sv": "Personalutveckling",
+        "en": "Personnel development"
+      }
+    },
+    {
+      "code": "P13",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P13",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Eläkkeet",
+        "sv": "Pensioner",
+        "en": "Pensions"
+      }
+    },
+    {
+      "code": "P1.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P1.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P1",
+      "isValid": true,
+      "name": {
+        "fi": "Osaomistus- ja asumisoikeusasuminen",
+        "sv": "Delägar- och bostadsrättsboende",
+        "en": "Partial ownership and right-of-occupancy housing"
+      }
+    },
+    {
+      "code": "P13.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P13.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P13",
+      "isValid": true,
+      "name": {
+        "fi": "Kansaneläke",
+        "sv": "Folkpension",
+        "en": "National pension"
+      }
+    },
+    {
+      "code": "P13.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P13.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P13",
+      "isValid": true,
+      "name": {
+        "fi": "Työeläkkeet",
+        "sv": "Arbetspensioner",
+        "en": "Earnings-related pensions"
+      }
+    },
+    {
+      "code": "P13.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P13.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P13",
+      "isValid": true,
+      "name": {
+        "fi": "Työkyvyttömyyseläke",
+        "sv": "Invalidpension",
+        "en": "Disability pension"
+      }
+    },
+    {
+      "code": "P13.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P13.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P13",
+      "isValid": true,
+      "name": {
+        "fi": "Suomalaisen eläketurva ulkomailla",
+        "sv": "Finländares pensionsskydd utomlands",
+        "en": "Pension security for expatriate Finns"
+      }
+    },
+    {
+      "code": "P13.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P13.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P13",
+      "isValid": true,
+      "name": {
+        "fi": "Suomessa pysyvästi asuvan ulkomaalaisen eläketurva Suomessa",
+        "sv": "Pensionsskydd för utländska medborgare som är permanent bosatta i Finland",
+        "en": "Pension security in Finland for foreigners who are permanently resident in the country"
+      }
+    },
+    {
+      "code": "P14",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P14",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Verotus ja julkinen talous",
+        "sv": "Beskattning och offentlig ekonomi",
+        "en": "Taxation and public finance"
+      }
+    },
+    {
+      "code": "P1.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P1.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P1",
+      "isValid": true,
+      "name": {
+        "fi": "Asumisen tukeminen",
+        "sv": "Stöd för boende",
+        "en": "Supporting housing"
+      }
+    },
+    {
+      "code": "P14.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P14.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P14",
+      "isValid": true,
+      "name": {
+        "fi": "Henkilöverotus",
+        "sv": "Personbeskattning",
+        "en": "Individual taxation"
+      }
+    },
+    {
+      "code": "P14.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P14.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P14",
+      "isValid": true,
+      "name": {
+        "fi": "Omaisuuden verotus",
+        "sv": "Egendomsbeskattning",
+        "en": "Net wealth taxation"
+      }
+    },
+    {
+      "code": "P14.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P14.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P14",
+      "isValid": true,
+      "name": {
+        "fi": "Ajoneuvojen verotus",
+        "sv": "Fordonsbeskattning",
+        "en": "Vehicle taxation"
+      }
+    },
+    {
+      "code": "P14.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P14.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P14",
+      "isValid": true,
+      "name": {
+        "fi": "Yritysverotus",
+        "sv": "Företagsbeskattning",
+        "en": "Corporate taxation"
+      }
+    },
+    {
+      "code": "P14.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P14.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P14",
+      "isValid": true,
+      "name": {
+        "fi": "Julkinen talous ja julkiset hankinnat",
+        "sv": "Offentlig ekonomi och upphandling",
+        "en": "Public finance and public procurements"
+      }
+    },
+    {
+      "code": "P15",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Yksityinen talous ja rahoitus",
+        "sv": "Privat ekonomi och finansiering",
+        "en": "Private finance and funding"
+      }
+    },
+    {
+      "code": "P1.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P1.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P1",
+      "isValid": true,
+      "name": {
+        "fi": "Muuttaminen Suomen sisällä ja väestötiedot",
+        "sv": "Flyttning inom Finland och befolkningsuppgifter",
+        "en": "Migration within Finland and population information"
+      }
+    },
+    {
+      "code": "P15.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15",
+      "isValid": true,
+      "name": {
+        "fi": "Henkilön talous- ja velkaneuvonta",
+        "sv": "Ekonomi- och skuldrådgivning för privatpersoner",
+        "en": "Financial and debt advisory services for individuals"
+      }
+    },
+    {
+      "code": "P15.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15",
+      "isValid": true,
+      "name": {
+        "fi": "Yrityksen talous- ja velkaneuvonta",
+        "sv": "Ekonomi- och skuldrådgivning för företag",
+        "en": "Financial and debt advisory services for companies"
+      }
+    },
+    {
+      "code": "P15.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15",
+      "isValid": true,
+      "name": {
+        "fi": "Lainat ja luottotiedot",
+        "sv": "Lån och kredituppgifter",
+        "en": "Loans and credit history"
+      }
+    },
+    {
+      "code": "P15.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15",
+      "isValid": true,
+      "name": {
+        "fi": "Konkurssi",
+        "sv": "Konkurs",
+        "en": "Bankruptcy"
+      }
+    },
+    {
+      "code": "P15.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15",
+      "isValid": true,
+      "name": {
+        "fi": "Ulosotto",
+        "sv": "Utsökning",
+        "en": "Enforcement"
+      }
+    },
+    {
+      "code": "P15.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15",
+      "isValid": true,
+      "name": {
+        "fi": "Pankit",
+        "sv": "Banker",
+        "en": "Banks"
+      }
+    },
+    {
+      "code": "P15.7",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15.7",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15",
+      "isValid": true,
+      "name": {
+        "fi": "Talletusten ja sijoitusten suoja",
+        "sv": "Insättnings- och placeringsskydd",
+        "en": "Protection of deposits and investments"
+      }
+    },
+    {
+      "code": "P15.8",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15.8",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15",
+      "isValid": true,
+      "name": {
+        "fi": "Yritysrahoitus",
+        "sv": "Företagsfinansiering",
+        "en": "Business funding"
+      }
+    },
+    {
+      "code": "P15.9",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15.9",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P15",
+      "isValid": true,
+      "name": {
+        "fi": "Rahoitusmarkkinat",
+        "sv": "Finansmarknaden",
+        "en": "Financial market"
+      }
+    },
+    {
+      "code": "P16",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Liikenne",
+        "sv": "Trafik",
+        "en": "Transport"
+      }
+    },
+    {
+      "code": "P16.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16",
+      "isValid": true,
+      "name": {
+        "fi": "Ajoneuvot ja rekisteröinti tieliikenteessä",
+        "sv": "Fordon och registrering för vägtrafik",
+        "en": "Vehicles and registration in road transport"
+      }
+    },
+    {
+      "code": "P16.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16",
+      "isValid": true,
+      "name": {
+        "fi": "Ajo-opetus ja ajoluvat tieliikenteessä",
+        "sv": "Körundervisning och körtillstånd i vägtrafik",
+        "en": "Driving instruction and driving permits in road transport"
+      }
+    },
+    {
+      "code": "P16.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16",
+      "isValid": true,
+      "name": {
+        "fi": "Liikenneturvallisuus ja liikennesäännöt tieliikenteessä",
+        "sv": "Trafiksäkerhet och trafikregler i vägtrafik",
+        "en": "Traffic safety and rules of the road"
+      }
+    },
+    {
+      "code": "P16.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16",
+      "isValid": true,
+      "name": {
+        "fi": "Pysäköinti",
+        "sv": "Parkering",
+        "en": "Parking"
+      }
+    },
+    {
+      "code": "P16.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16",
+      "isValid": true,
+      "name": {
+        "fi": "Joukkoliikenne",
+        "sv": "Kollektivtrafik",
+        "en": "Public transport"
+      }
+    },
+    {
+      "code": "P16.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16",
+      "isValid": true,
+      "name": {
+        "fi": "Ammattiliikenne tieliikenteessä",
+        "sv": "Professionell vägtrafik",
+        "en": "Professional road transport"
+      }
+    },
+    {
+      "code": "P16.7",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16.7",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16",
+      "isValid": true,
+      "name": {
+        "fi": "Tien- ja kadunpito",
+        "sv": "Väg- och gatuhållning",
+        "en": "Road and street maintenance"
+      }
+    },
+    {
+      "code": "P16.8",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16.8",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16",
+      "isValid": true,
+      "name": {
+        "fi": "Vesiliikenne",
+        "sv": "Vattentrafik",
+        "en": "Waterborne transport"
+      }
+    },
+    {
+      "code": "P16.9",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16.9",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P16",
+      "isValid": true,
+      "name": {
+        "fi": "Ilmailu",
+        "sv": "Luftfart",
+        "en": "Aviation"
+      }
+    },
+    {
+      "code": "P17",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P17",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Matkailu",
+        "sv": "Turism",
+        "en": "Tourism"
+      }
+    },
+    {
+      "code": "P17.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P17.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P17",
+      "isValid": true,
+      "name": {
+        "fi": "Matkailu Suomessa",
+        "sv": "Turism i Finland",
+        "en": "Tourism in Finland"
+      }
+    },
+    {
+      "code": "P17.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P17.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P17",
+      "isValid": true,
+      "name": {
+        "fi": "Matkailu EU-alueella",
+        "sv": "Turism i EU-området",
+        "en": "Tourism in the EU area"
+      }
+    },
+    {
+      "code": "P17.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P17.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P17",
+      "isValid": true,
+      "name": {
+        "fi": "Matkailu EU-alueen ulkopuolella",
+        "sv": "Turism utanför EU-området",
+        "en": "Tourism outside the EU area"
+      }
+    },
+    {
+      "code": "P18",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P18",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Paikkatieto",
+        "sv": "Geodata",
+        "en": "Geospatial data"
+      }
+    },
+    {
+      "code": "P18.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P18.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P18",
+      "isValid": true,
+      "name": {
+        "fi": "Kartat ja karttapalvelut",
+        "sv": "Kartor och karttjänster",
+        "en": "Maps and map services"
+      }
+    },
+    {
+      "code": "P18.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P18.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P18",
+      "isValid": true,
+      "name": {
+        "fi": "Paikkatietopalvelut",
+        "sv": "Geodatatjänster",
+        "en": "Geographic information services"
+      }
+    },
+    {
+      "code": "P19",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P19",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Turvallisuus",
+        "sv": "Säkerhet",
+        "en": "Safety and security"
+      }
+    },
+    {
+      "code": "P19.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P19.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P19",
+      "isValid": true,
+      "name": {
+        "fi": "Palo- ja pelastustoiminta",
+        "sv": "Brand- och räddningsverksamhet",
+        "en": "Fire and rescue activities"
+      }
+    },
+    {
+      "code": "P19.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P19.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P19",
+      "isValid": true,
+      "name": {
+        "fi": "Väestönsuojelu",
+        "sv": "Befolkningsskydd",
+        "en": "Civil defence"
+      }
+    },
+    {
+      "code": "P19.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P19.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P19",
+      "isValid": true,
+      "name": {
+        "fi": "Hätänumerot ja onnettomuustilanteet",
+        "sv": "Nödnummer och olyckor",
+        "en": "Emergency numbers and accidents"
+      }
+    },
+    {
+      "code": "P19.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P19.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P19",
+      "isValid": true,
+      "name": {
+        "fi": "Maanpuolustus",
+        "sv": "Försvar",
+        "en": "National defence"
+      }
+    },
+    {
+      "code": "P19.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P19.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P19",
+      "isValid": true,
+      "name": {
+        "fi": "Rajavalvonta",
+        "sv": "Gränsbevakning",
+        "en": "Border guarding"
+      }
+    },
+    {
+      "code": "P19.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P19.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P19",
+      "isValid": true,
+      "name": {
+        "fi": "Säteilyturvallisuus",
+        "sv": "Strålsäkerhet",
+        "en": "Radiation safety"
+      }
+    },
+    {
+      "code": "P2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P2",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Rakennettu ympäristö",
+        "sv": "Bebyggd miljö",
+        "en": "Built environment"
+      }
+    },
+    {
+      "code": "P20",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P20",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Järjestys",
+        "sv": "Ordning",
+        "en": "Public order"
+      }
+    },
+    {
+      "code": "P20.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P20.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P20",
+      "isValid": true,
+      "name": {
+        "fi": "Järjestyksen valvonta ja poliisin myöntämät luvat",
+        "sv": "Övervakning av ordning och tillstånd som beviljas av polisen",
+        "en": "Maintaining public order and licences and permits granted by the police"
+      }
+    },
+    {
+      "code": "P20.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P20.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P20",
+      "isValid": true,
+      "name": {
+        "fi": "Tilaisuuksien järjestämiseen liittyvät palvelut ja neuvonta",
+        "sv": "Rådgivning och tjänster för anordnande av evenemang",
+        "en": "Services and advice related to the organisation of public events"
+      }
+    },
+    {
+      "code": "P20.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P20.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P20",
+      "isValid": true,
+      "name": {
+        "fi": "Löytötavarat",
+        "sv": "Hittegods",
+        "en": "Lost and found property"
+      }
+    },
+    {
+      "code": "P21",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P21",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Kuluttaja-asiat",
+        "sv": "Konsumentärenden",
+        "en": "Consumer matters"
+      }
+    },
+    {
+      "code": "P2.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P2.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P2",
+      "isValid": true,
+      "name": {
+        "fi": "Rakentaminen",
+        "sv": "Byggande",
+        "en": "Construction"
+      }
+    },
+    {
+      "code": "P21.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P21.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P21",
+      "isValid": true,
+      "name": {
+        "fi": "Kuluttajansuoja",
+        "sv": "Konsumentskydd",
+        "en": "Consumer protection"
+      }
+    },
+    {
+      "code": "P21.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P21.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P21",
+      "isValid": true,
+      "name": {
+        "fi": "Vakuutukset",
+        "sv": "Försäkringar",
+        "en": "Insurance"
+      }
+    },
+    {
+      "code": "P22",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Maahan- ja maastamuutto",
+        "sv": "Immigration och emigration",
+        "en": "Immigration and emigration"
+      }
+    },
+    {
+      "code": "P2.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P2.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P2",
+      "isValid": true,
+      "name": {
+        "fi": "Korjaus- ja energia-avustukset",
+        "sv": "Reparations- och energibidrag",
+        "en": "Renovation and energy grants"
+      }
+    },
+    {
+      "code": "P22.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22",
+      "isValid": true,
+      "name": {
+        "fi": "Maahantuloluvat ja asiakirjat",
+        "sv": "Immigrationstillstånd och handlingar",
+        "en": "Authorisations to enter and documents"
+      }
+    },
+    {
+      "code": "P22.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22",
+      "isValid": true,
+      "name": {
+        "fi": "Maahanmuuttajan työskentely ja opiskelu",
+        "sv": "Invandrares arbete och studier",
+        "en": "Immigrants’ employment and studies"
+      }
+    },
+    {
+      "code": "P22.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22",
+      "isValid": true,
+      "name": {
+        "fi": "Kielikurssit",
+        "sv": "Språkkurser",
+        "en": "Language courses"
+      }
+    },
+    {
+      "code": "P22.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22",
+      "isValid": true,
+      "name": {
+        "fi": "Kansalaisuuden hakeminen",
+        "sv": "Ansökan om medborgarskap",
+        "en": "Citizenship applications"
+      }
+    },
+    {
+      "code": "P22.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22",
+      "isValid": true,
+      "name": {
+        "fi": "Muuttaminen Suomesta toiseen pohjoismaahan",
+        "sv": "Flyttning från Finland till ett annat nordiskt land",
+        "en": "Moving from Finland to another Nordic country"
+      }
+    },
+    {
+      "code": "P22.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22",
+      "isValid": true,
+      "name": {
+        "fi": "Muuttaminen Suomesta toiseen EU-valtioon",
+        "sv": "Flyttning från Finland till ett annat EU-land",
+        "en": "Moving from Finland to another EU Member State"
+      }
+    },
+    {
+      "code": "P22.7",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22.7",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22",
+      "isValid": true,
+      "name": {
+        "fi": "Muuttaminen Suomesta EU:n ulkopuolelle",
+        "sv": "Flyttning från Finland till ett land utanför EU",
+        "en": "Moving from Finland to a non-EU country"
+      }
+    },
+    {
+      "code": "P22.8",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22.8",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22",
+      "isValid": true,
+      "name": {
+        "fi": "Ulkosuomalaiset",
+        "sv": "Finländare i utlandet",
+        "en": "Expatriate Finns"
+      }
+    },
+    {
+      "code": "P22.9",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22.9",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P22",
+      "isValid": true,
+      "name": {
+        "fi": "Paluumuutto",
+        "sv": "Återvändande",
+        "en": "Return migration"
+      }
+    },
+    {
+      "code": "P23",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Ympäristö",
+        "sv": "Miljö",
+        "en": "The environment"
+      }
+    },
+    {
+      "code": "P2.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P2.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P2",
+      "isValid": true,
+      "name": {
+        "fi": "Maankäyttö, kaavoitus ja tontit",
+        "sv": "Markanvändning, planering och tomter",
+        "en": "Land use, land use planning and sites"
+      }
+    },
+    {
+      "code": "P23.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23",
+      "isValid": true,
+      "name": {
+        "fi": "Ympäristön- ja luonnonsuojelu",
+        "sv": "Miljö- och naturskydd",
+        "en": "Environmental protection and conservation"
+      }
+    },
+    {
+      "code": "P23.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23",
+      "isValid": true,
+      "name": {
+        "fi": "Jätehuolto",
+        "sv": "Avfallshantering",
+        "en": "Waste management"
+      }
+    },
+    {
+      "code": "P23.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23",
+      "isValid": true,
+      "name": {
+        "fi": "Vesihuolto",
+        "sv": "Vattenförsörjning",
+        "en": "Water supply"
+      }
+    },
+    {
+      "code": "P23.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23",
+      "isValid": true,
+      "name": {
+        "fi": "Ympäristöilmoitukset ja -luvat",
+        "sv": "Miljöanmälan och -tillstånd",
+        "en": "Environmental notifications and permits"
+      }
+    },
+    {
+      "code": "P23.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23",
+      "isValid": true,
+      "name": {
+        "fi": "Rakennusperintö ja kulttuuriympäristöt",
+        "sv": "Bebyggda miljöer och kulturmiljöer",
+        "en": "Building heritage and cultural environments"
+      }
+    },
+    {
+      "code": "P23.7",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23.7",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23",
+      "isValid": true,
+      "name": {
+        "fi": "Ympäristövalvonta ja -terveydenhuolto",
+        "sv": "Miljötillsyn och -hälsovård",
+        "en": "Environmental oversight and hygiene"
+      }
+    },
+    {
+      "code": "P24",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P24",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Luonnonvarat, eläimet ja kasvit",
+        "sv": "Naturresurser, djur och växter",
+        "en": "Natural resources, flora and fauna"
+      }
+    },
+    {
+      "code": "P2.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P2.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P2",
+      "isValid": true,
+      "name": {
+        "fi": "Kiinteistöt",
+        "sv": "Fastigheter",
+        "en": "Properties"
+      }
+    },
+    {
+      "code": "P24.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P24.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P24",
+      "isValid": true,
+      "name": {
+        "fi": "Luonnonvaraiset kasvit ja eläimet",
+        "sv": "Vilda växter och djur",
+        "en": "Wild plants and animals"
+      }
+    },
+    {
+      "code": "P24.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P24.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P24",
+      "isValid": true,
+      "name": {
+        "fi": "Kasvintuotanto",
+        "sv": "Växtproduktion",
+        "en": "Plant production"
+      }
+    },
+    {
+      "code": "P24.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P24.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P24",
+      "isValid": true,
+      "name": {
+        "fi": "Tuotantoeläimet",
+        "sv": "Produktionsdjur",
+        "en": "Production animals"
+      }
+    },
+    {
+      "code": "P24.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P24.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P24",
+      "isValid": true,
+      "name": {
+        "fi": "Elintarviketuotanto",
+        "sv": "Livsmedelsproduktion",
+        "en": "Food production"
+      }
+    },
+    {
+      "code": "P24.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P24.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P24",
+      "isValid": true,
+      "name": {
+        "fi": "Eläinten hyvinvointiin liittyvät palvelut",
+        "sv": "Tjänster i anslutning till djurens välbefinnande",
+        "en": "Animal welfare services"
+      }
+    },
+    {
+      "code": "P24.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P24.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P24",
+      "isValid": true,
+      "name": {
+        "fi": "Metsä-, vesi- ja mineraalivarat",
+        "sv": "Skogs-, vatten och mineralresurser",
+        "en": "Forest, water and mineral resources"
+      }
+    },
+    {
+      "code": "P25",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Kulttuuri ja vapaa-aika",
+        "sv": "Kultur och fritid",
+        "en": "Culture and leisure time"
+      }
+    },
+    {
+      "code": "P2.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P2.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P2",
+      "isValid": true,
+      "name": {
+        "fi": "Toimitilat",
+        "sv": "Kontorslokaler",
+        "en": "Premises"
+      }
+    },
+    {
+      "code": "P25.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25",
+      "isValid": true,
+      "name": {
+        "fi": "Kirjastot",
+        "sv": "Bibliotek",
+        "en": "Libraries"
+      }
+    },
+    {
+      "code": "P25.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25",
+      "isValid": true,
+      "name": {
+        "fi": "Taiteet",
+        "sv": "Konst",
+        "en": "Arts"
+      }
+    },
+    {
+      "code": "P25.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25",
+      "isValid": true,
+      "name": {
+        "fi": "Museot",
+        "sv": "Museer",
+        "en": "Museums"
+      }
+    },
+    {
+      "code": "P25.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25",
+      "isValid": true,
+      "name": {
+        "fi": "Arkistot",
+        "sv": "Arkiv",
+        "en": "Archives"
+      }
+    },
+    {
+      "code": "P25.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25",
+      "isValid": true,
+      "name": {
+        "fi": "Vapaa-ajan palvelut",
+        "sv": "Fritidstjänster",
+        "en": "Free-time services"
+      }
+    },
+    {
+      "code": "P25.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25",
+      "isValid": true,
+      "name": {
+        "fi": "Uskonnollisten ja elämänkatsomuksellisten yhteisöjen palvelut",
+        "sv": "Tjänster som tillhandahålls av religiösa och livsåskådningsmässiga samfund",
+        "en": "Religious and non-confessional communities’ services"
+      }
+    },
+    {
+      "code": "P25.7",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25.7",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P25",
+      "isValid": true,
+      "name": {
+        "fi": "Yleissivistävä vapaatavoitteinen koulutus",
+        "sv": "Allmänbildande utbildning med fri inriktning",
+        "en": "General education"
+      }
+    },
+    {
+      "code": "P26",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P26",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Viestintä",
+        "sv": "Kommunikation",
+        "en": "Communications"
+      }
+    },
+    {
+      "code": "P26.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P26.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P26",
+      "isValid": true,
+      "name": {
+        "fi": "Joukkoviestimet",
+        "sv": "Massmedier",
+        "en": "Mass media"
+      }
+    },
+    {
+      "code": "P26.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P26.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P26",
+      "isValid": true,
+      "name": {
+        "fi": "Postipalvelut",
+        "sv": "Posttjänster",
+        "en": "Postal services"
+      }
+    },
+    {
+      "code": "P26.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P26.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P26",
+      "isValid": true,
+      "name": {
+        "fi": "Tietoliikenne",
+        "sv": "Datakommunikation",
+        "en": "Data communications"
+      }
+    },
+    {
+      "code": "P27",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P27",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Liikunta ja ulkoilu",
+        "sv": "Motion och friluftsliv",
+        "en": "Sports and outdoor activities"
+      }
+    },
+    {
+      "code": "P27.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P27.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P27",
+      "isValid": true,
+      "name": {
+        "fi": "Liikunta ja urheilu",
+        "sv": "Motion och idrott",
+        "en": "Sports and exercise"
+      }
+    },
+    {
+      "code": "P27.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P27.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P27",
+      "isValid": true,
+      "name": {
+        "fi": "Ulkoliikunta ja retkeily",
+        "sv": "Motion utomhus och friluftsliv",
+        "en": "Outdoor sports and hiking"
+      }
+    },
+    {
+      "code": "P27.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P27.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P27",
+      "isValid": true,
+      "name": {
+        "fi": "Veneily",
+        "sv": "Båtliv",
+        "en": "Boating"
+      }
+    },
+    {
+      "code": "P27.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P27.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P27",
+      "isValid": true,
+      "name": {
+        "fi": "Metsästys",
+        "sv": "Jakt",
+        "en": "Hunting"
+      }
+    },
+    {
+      "code": "P27.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P27.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P27",
+      "isValid": true,
+      "name": {
+        "fi": "Kalastus",
+        "sv": "Fiske",
+        "en": "Fishing"
+      }
+    },
+    {
+      "code": "P3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Perheiden palvelut",
+        "sv": "Tjänster för familjer",
+        "en": "Services for families"
+      }
+    },
+    {
+      "code": "P3.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3",
+      "isValid": true,
+      "name": {
+        "fi": "Pari- ja monisuhde",
+        "sv": "Par- och mångrelationer",
+        "en": "Monogamous and polyamorous relationships"
+      }
+    },
+    {
+      "code": "P3.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3",
+      "isValid": true,
+      "name": {
+        "fi": "Lapsen saaminen",
+        "sv": "Att få barn",
+        "en": "Having a child"
+      }
+    },
+    {
+      "code": "P3.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3",
+      "isValid": true,
+      "name": {
+        "fi": "Vanhemmuuden selvittäminen",
+        "sv": "Utredning av föräldraskap",
+        "en": "Determination of parenthood"
+      }
+    },
+    {
+      "code": "P3.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3",
+      "isValid": true,
+      "name": {
+        "fi": "Varhaiskasvatus",
+        "sv": "Småbarnspedagogik",
+        "en": "Day care"
+      }
+    },
+    {
+      "code": "P3.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3",
+      "isValid": true,
+      "name": {
+        "fi": "Perheasioiden sovittelu ja perheoikeus",
+        "sv": "Medling i familjeärenden och familjerätten",
+        "en": "Family mediation and family law"
+      }
+    },
+    {
+      "code": "P3.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3",
+      "isValid": true,
+      "name": {
+        "fi": "Lapsiperheiden sosiaalipalvelut ja tuki",
+        "sv": "Socialservice och stöd för barnfamiljer",
+        "en": "Social services and support for families with children"
+      }
+    },
+    {
+      "code": "P3.7",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3.7",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3",
+      "isValid": true,
+      "name": {
+        "fi": "Perheiden ohjaus ja neuvonta",
+        "sv": "Handledning och rådgivning för familjer",
+        "en": "Family guidance and counselling"
+      }
+    },
+    {
+      "code": "P3.8",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3.8",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3",
+      "isValid": true,
+      "name": {
+        "fi": "Lastensuojelu",
+        "sv": "Barnskydd",
+        "en": "Child welfare"
+      }
+    },
+    {
+      "code": "P3.9",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3.9",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P3",
+      "isValid": true,
+      "name": {
+        "fi": "Elatusapu ja -tuki",
+        "sv": "Underhållsbidrag och underhållsstöd",
+        "en": "Child maintenance and support"
+      }
+    },
+    {
+      "code": "P4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Sosiaalipalvelut",
+        "sv": "Socialtjänster",
+        "en": "Social services"
+      }
+    },
+    {
+      "code": "P4.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "isValid": true,
+      "name": {
+        "fi": "Asumispalvelut",
+        "sv": "Boendetjänster",
+        "en": "Housing services"
+      }
+    },
+    {
+      "code": "P4.10",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4.10",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "isValid": true,
+      "name": {
+        "fi": "Toimeentulon tukeminen",
+        "sv": "Stöd för utkomsten",
+        "en": "Income support"
+      }
+    },
+    {
+      "code": "P4.11",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4.11",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "isValid": true,
+      "name": {
+        "fi": "Kotoutumista tukeva toiminta",
+        "sv": "Verksamhet som stöder integration",
+        "en": "Activities supporting individual integration"
+      }
+    },
+    {
+      "code": "P4.12",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4.12",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "isValid": true,
+      "name": {
+        "fi": "Sosiaalialan vertais-, vapaaehtois- ja kokemustoiminta",
+        "sv": "Kamrat-, frivillig- och erfarenhetsverksamhet inom det sociala området",
+        "en": "Peer, voluntary and experience activities in the social sector"
+      }
+    },
+    {
+      "code": "P4.13",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4.13",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "isValid": true,
+      "name": {
+        "fi": "Sosiaalialan neuvonta- ja ohjauspalvelut",
+        "sv": "Rådgivnings- och handledningstjänster inom det sociala området",
+        "en": "Counselling and guidance services in the social sector"
+      }
+    },
+    {
+      "code": "P4.14",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4.14",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "isValid": true,
+      "name": {
+        "fi": "Sosiaalipalveluita täydentävät oheis- ja tukipalvelut",
+        "sv": "Tilläggs- och stödtjänster som kompletterar socialservicen",
+        "en": "Auxiliary and support services complementing social services"
+      }
+    },
+    {
+      "code": "P4.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "isValid": true,
+      "name": {
+        "fi": "Ikääntyneiden palvelut",
+        "sv": "Tjänster för äldre",
+        "en": "Services for the elderly"
+      }
+    },
+    {
+      "code": "P4.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "isValid": true,
+      "name": {
+        "fi": "Kotihoito",
+        "sv": "Hemvård",
+        "en": "Home care"
+      }
+    },
+    {
+      "code": "P4.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "isValid": true,
+      "name": {
+        "fi": "Vammaispalvelut",
+        "sv": "Handikappservice",
+        "en": "Services for the disabled"
+      }
+    },
+    {
+      "code": "P4.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "isValid": true,
+      "name": {
+        "fi": "Henkilökohtainen apu",
+        "sv": "Personlig assistans",
+        "en": "Personal assistance"
+      }
+    },
+    {
+      "code": "P4.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "isValid": true,
+      "name": {
+        "fi": "Perhehoito",
+        "sv": "Familjevård",
+        "en": "Family care"
+      }
+    },
+    {
+      "code": "P4.7",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4.7",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "isValid": true,
+      "name": {
+        "fi": "Kehitysvammahuolto",
+        "sv": "Omsorgen om utvecklingsstörda",
+        "en": "Care for persons with intellectual disabilities"
+      }
+    },
+    {
+      "code": "P4.8",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4.8",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "isValid": true,
+      "name": {
+        "fi": "Työllistyjän tukeminen",
+        "sv": "Stöd för sysselsättning",
+        "en": "Support for jobseekers"
+      }
+    },
+    {
+      "code": "P4.9",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4.9",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P4",
+      "isValid": true,
+      "name": {
+        "fi": "Oppilas- ja opiskeluhuollon sosiaalipalvelut",
+        "sv": "Socialservice inom elev- och studerandevården",
+        "en": "Social services of pupil and student welfare"
+      }
+    },
+    {
+      "code": "P5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Terveydenhuolto, sairaanhoito sekä terveyden ja hyvinvoinnin edistäminen",
+        "sv": "Hälso- och sjukvård samt främjande av hälsa och välfärd",
+        "en": "Public health services, medical care and promotion of health and well-being"
+      }
+    },
+    {
+      "code": "P5.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Perusterveydenhuolto",
+        "sv": "Primärvård",
+        "en": "Primary health care"
+      }
+    },
+    {
+      "code": "P5.10",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.10",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Suun ja hampaiden terveydenhuolto",
+        "sv": "Mun- och tandhälsovård",
+        "en": "Oral and dental health care"
+      }
+    },
+    {
+      "code": "P5.11",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.11",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Itse- ja omahoito",
+        "sv": "Själv- och egenvård",
+        "en": "Self-care and self-management"
+      }
+    },
+    {
+      "code": "P5.12",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.12",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Työterveyshuolto",
+        "sv": "Företagshälsovården",
+        "en": "Occupational health care"
+      }
+    },
+    {
+      "code": "P5.13",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.13",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Kuntoutus",
+        "sv": "Rehabilitering",
+        "en": "Rehabilitation"
+      }
+    },
+    {
+      "code": "P5.14",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.14",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Kotisairaanhoito, kotisairaalahoito ja omaishoito",
+        "sv": "Hemsjukvård, hemsjukhusvård och närståendevård",
+        "en": "Home nursing, hospital care at home and informal care"
+      }
+    },
+    {
+      "code": "P5.15",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.15",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Lääkkeet ja apteekit",
+        "sv": "Läkemedel och apotek",
+        "en": "Medicines and pharmacies"
+      }
+    },
+    {
+      "code": "P5.16",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.16",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Terveyden ja hyvinvoinnin vertais-, vapaaehtois- ja kokemustoiminta",
+        "sv": "Kamrat-, frivillig- och erfarenhetsverksamhet inom hälsa och välfärd",
+        "en": "Peer, voluntary and experience activities related to health and well-being"
+      }
+    },
+    {
+      "code": "P5.17",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.17",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Terveyden ja hyvinvoinnin neuvonta- ja ohjauspalvelut",
+        "sv": "Hälsovårdens rådgivnings- och handledningstjänster",
+        "en": "Advisory and guidance services for health and well-being"
+      }
+    },
+    {
+      "code": "P5.18",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.18",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Terveydenhuollon tukipalvelut",
+        "sv": "Stödtjänster inom hälso- och sjukvården",
+        "en": "Health care support services"
+      }
+    },
+    {
+      "code": "P5.19",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.19",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Potilaan oikeudet",
+        "sv": "Patientombudsmannen och patientens rättigheter",
+        "en": "Patient’s rights"
+      }
+    },
+    {
+      "code": "P5.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Neuvolapalvelut",
+        "sv": "Rådgivningstjänster",
+        "en": "Health clinic services"
+      }
+    },
+    {
+      "code": "P5.20",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.20",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Ravitsemus",
+        "sv": "Näring",
+        "en": "Nutrition"
+      }
+    },
+    {
+      "code": "P5.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Rokotukset",
+        "sv": "Vaccinationer",
+        "en": "Vaccinations"
+      }
+    },
+    {
+      "code": "P5.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Röntgen, laboratorio ja muut tutkimuspalvelut",
+        "sv": "Röntgen, laboratorium och övriga undersökningstjänster",
+        "en": "Imaging, laboratory and other examination services"
+      }
+    },
+    {
+      "code": "P5.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Ensiapu, terveydenhuollon päivystys, sosiaalipäivystys ja kriisiapu",
+        "sv": "Första hjälpen, hälso- och sjukvårdens jour, socialjour och krishjälp",
+        "en": "First aid, health care emergency services, social emergency services and crisis assistance"
+      }
+    },
+    {
+      "code": "P5.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Erikoissairaanhoito",
+        "sv": "Specialiserad sjukvård",
+        "en": "Specialised medical care"
+      }
+    },
+    {
+      "code": "P5.7",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.7",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Päihde- tai mielenterveyspalvelut",
+        "sv": "Missbrukar- eller mentalvårdstjänster",
+        "en": "Substance abuse or mental health services"
+      }
+    },
+    {
+      "code": "P5.8",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.8",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Terveystarkastukset",
+        "sv": "Hälsoundersökningar",
+        "en": "Health examinations"
+      }
+    },
+    {
+      "code": "P5.9",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.9",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Koulu- ja opiskelijaterveydenhuolto",
+        "sv": "Skol- och studerandehälsovården",
+        "en": "Pupil and student health care"
+      }
+    },
+    {
+      "code": "P6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Koulutus",
+        "sv": "Utbildning",
+        "en": "Education and training"
+      }
+    },
+    {
+      "code": "P6.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Esiopetus",
+        "sv": "Förskoleundervisning",
+        "en": "Pre-school education"
+      }
+    },
+    {
+      "code": "P6.10",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.10",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Aikuis- ja täydennyskoulutus",
+        "sv": "Vuxen- och kompletteringsutbildning",
+        "en": "Adult and continuing education"
+      }
+    },
+    {
+      "code": "P6.11",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.11",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Yrityskoulutus",
+        "sv": "Företagsutbildning",
+        "en": "Enterprise training"
+      }
+    },
+    {
+      "code": "P6.12",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.12",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Yrittäjäkoulutus",
+        "sv": "Företagarutbildning",
+        "en": "Entrepreneur training"
+      }
+    },
+    {
+      "code": "P6.13",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.13",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Opiskelu ulkomailla",
+        "sv": "Studier utomlands",
+        "en": "Studying abroad"
+      }
+    },
+    {
+      "code": "P6.14",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.14",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Opintojen tukeminen",
+        "sv": "Stöd för studier",
+        "en": "Financial support for studies"
+      }
+    },
+    {
+      "code": "P6.15",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.15",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Tiede ja tutkimus",
+        "sv": "Vetenskap och undersökning",
+        "en": "Science and research"
+      }
+    },
+    {
+      "code": "P6.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Perusopetus",
+        "sv": "Grundläggande utbildning",
+        "en": "Basic education"
+      }
+    },
+    {
+      "code": "P6.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Aamu- ja iltapäiväkerhotoiminta",
+        "sv": "Morgon- och eftermiddagsverksamhet",
+        "en": "Morning and afternoon club activities"
+      }
+    },
+    {
+      "code": "P6.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Ammatinvalinta ja opintojen ohjaus",
+        "sv": "Yrkesval och studiehandledning",
+        "en": "Career guidance and guidance counselling"
+      }
+    },
+    {
+      "code": "P6.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Koulutukseen hakeminen",
+        "sv": "Hur man söker till utbildning",
+        "en": "Applying for a place in education and training"
+      }
+    },
+    {
+      "code": "P6.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Toisen asteen ammatillinen koulutus",
+        "sv": "Yrkesutbildning på andra stadiet",
+        "en": "Vocational upper secondary education and training"
+      }
+    },
+    {
+      "code": "P6.7",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.7",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Oppisopimus",
+        "sv": "Läroavtal",
+        "en": "Apprenticeship training"
+      }
+    },
+    {
+      "code": "P6.8",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.8",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Lukiokoulutus",
+        "sv": "Gymnasieutbildning",
+        "en": "General upper secondary education"
+      }
+    },
+    {
+      "code": "P6.9",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6.9",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P6",
+      "isValid": true,
+      "name": {
+        "fi": "Korkeakoulutus",
+        "sv": "Högskoleutbildning",
+        "en": "Higher education"
+      }
+    },
+    {
+      "code": "P7",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Oikeusturva",
+        "sv": "Rättssäkerhet",
+        "en": "Legal protection"
+      }
+    },
+    {
+      "code": "P7.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7",
+      "isValid": true,
+      "name": {
+        "fi": "Kansalaisten perusoikeudet",
+        "sv": "Medborgarnas grundläggande rättigheter",
+        "en": "Citizens’ fundamental rights"
+      }
+    },
+    {
+      "code": "P7.10",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7.10",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7",
+      "isValid": true,
+      "name": {
+        "fi": "Vähemmistöt",
+        "sv": "Minoriteter",
+        "en": "Minorities"
+      }
+    },
+    {
+      "code": "P7.11",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7.11",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7",
+      "isValid": true,
+      "name": {
+        "fi": "Edunvalvonta",
+        "sv": "Intressebevakning",
+        "en": "Public guardianship"
+      }
+    },
+    {
+      "code": "P7.12",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7.12",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7",
+      "isValid": true,
+      "name": {
+        "fi": "Immateriaalioikeudet",
+        "sv": "Immateriella rättigheter",
+        "en": "Intellectual property rights"
+      }
+    },
+    {
+      "code": "P7.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7",
+      "isValid": true,
+      "name": {
+        "fi": "Lait ja asetukset",
+        "sv": "Lagar och förordningar",
+        "en": "Acts and decrees"
+      }
+    },
+    {
+      "code": "P7.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7",
+      "isValid": true,
+      "name": {
+        "fi": "Laillisuusvalvonta",
+        "sv": "Laglighetsövervakning",
+        "en": "Legal protection and legality"
+      }
+    },
+    {
+      "code": "P7.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7",
+      "isValid": true,
+      "name": {
+        "fi": "Rikosten ilmoittaminen",
+        "sv": "Anmälan om brottsmål",
+        "en": "Reporting crimes"
+      }
+    },
+    {
+      "code": "P7.9",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7.9",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7",
+      "isValid": true,
+      "name": {
+        "fi": "Tietosuoja ja henkilötiedot",
+        "sv": "Datasekretess och personuppgifter",
+        "en": "Data protection and personal data"
+      }
+    },
+    {
+      "code": "P8",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P8",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Demokratia",
+        "sv": "Demokrati",
+        "en": "Democracy"
+      }
+    },
+    {
+      "code": "P8.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P8.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P8",
+      "isValid": true,
+      "name": {
+        "fi": "Puolueet",
+        "sv": "Partier",
+        "en": "Political parties"
+      }
+    },
+    {
+      "code": "P8.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P8.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P8",
+      "isValid": true,
+      "name": {
+        "fi": "Vaalit",
+        "sv": "Val",
+        "en": "Elections"
+      }
+    },
+    {
+      "code": "P8.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P8.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P8",
+      "isValid": true,
+      "name": {
+        "fi": "Kansalaisvaikuttaminen",
+        "sv": "Medborgarnas medverkan",
+        "en": "Civic participation"
+      }
+    },
+    {
+      "code": "P8.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P8.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P8",
+      "isValid": true,
+      "name": {
+        "fi": "Kansalaisjärjestöjen toiminta",
+        "sv": "Frivilligorganisationers verksamhet",
+        "en": "Activities of non-governmental organisations"
+      }
+    },
+    {
+      "code": "P9",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P9",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Yleiset tieto- ja hallintopalvelut",
+        "sv": "Almänna informations- och förvaltningstjänster",
+        "en": "General information and administrative services"
+      }
+    },
+    {
+      "code": "P5.21",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5.21",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P5",
+      "isValid": true,
+      "name": {
+        "fi": "Elintarviketurvallisuus",
+        "sv": "Livsmedelssäkerhet",
+        "en": "Food safety"
+      }
+    },
+    {
+      "code": "P7.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7",
+      "isValid": true,
+      "name": {
+        "fi": "Oikeusapu",
+        "sv": "Rättshjälp",
+        "en": "Legal aid"
+      }
+    },
+    {
+      "code": "P7.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7",
+      "isValid": true,
+      "name": {
+        "fi": "Syyttäjän palvelut",
+        "sv": "Åklagarens tjänster",
+        "en": "Prosecutor services"
+      }
+    },
+    {
+      "code": "P7.7",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7.7",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7",
+      "isValid": true,
+      "name": {
+        "fi": "Tuomioistuimet",
+        "sv": "Domstolarna",
+        "en": "Courts of law"
+      }
+    },
+    {
+      "code": "P7.8",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7.8",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P7",
+      "isValid": true,
+      "name": {
+        "fi": "Rangaistukset ja muut rikosseuraamukset",
+        "sv": "Straff och andra brottspåföljder",
+        "en": "Sentences and other criminal sanctions"
+      }
+    },
+    {
+      "code": "P23.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P23",
+      "isValid": true,
+      "name": {
+        "fi": "Energiahuolto",
+        "sv": "Energiförsörjning",
+        "en": "Energy supply"
+      }
+    },
+    {
+      "code": "P9.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P9.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P9",
+      "isValid": true,
+      "name": {
+        "fi": "Tilasto- ja tietopalvelut",
+        "sv": "Statistik- och informationstjänster",
+        "en": "Statistics and information services"
+      }
+    },
+    {
+      "code": "P9.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P9.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P9",
+      "isValid": true,
+      "name": {
+        "fi": "Asiakirja- ja tietopyynnöt",
+        "sv": "Begäran om dokument och information",
+        "en": "Requests for public documents and information"
+      }
+    },
+    {
+      "code": "P9.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P9.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P9",
+      "isValid": true,
+      "name": {
+        "fi": "Rekisterit ja tietokannat",
+        "sv": "Register och databaser",
+        "en": "Government (state and local) registers and databases"
+      }
+    },
+    {
+      "code": "P9.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P9.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P9",
+      "isValid": true,
+      "name": {
+        "fi": "Asioinnin tukipalvelut",
+        "sv": "Stödtjänster för ärendehantering",
+        "en": "Support services for public services users"
+      }
+    },
+    {
+      "code": "P9.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P9.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P9",
+      "isValid": true,
+      "name": {
+        "fi": "Viranomaisten kuulutukset ja ilmoitukset",
+        "sv": "Myndigheters kungörelser och annonser",
+        "en": "Official notifications and declarations"
+      }
+    },
+    {
+      "code": "P9.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P9.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P9",
+      "isValid": true,
+      "name": {
+        "fi": "Hallinnon yleiset neuvontapalvelut",
+        "sv": "Förvaltningens generella rådgivningstjänster",
+        "en": "General advisory services in the public sector"
+      }
+    },
+    {
+      "code": "P7.13",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass/code/P7.13",
+      "parentUri": null,
+      "isValid": false,
+      "name": {
+        "fi": "Immateriaalioikeudet",
+        "sv": "Immateriella rättigheter",
+        "en": "Intellectual property rights"
+      }
+    },
+    {
+      "code": "P28",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28",
+      "parentUri": null,
+      "isValid": true,
+      "name": {
+        "fi": "Nuorisopalvelut",
+        "sv": "Ungdomstjänster",
+        "en": "Youth services"
+      }
+    },
+    {
+      "code": "P28.1",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28.1",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28",
+      "isValid": true,
+      "name": {
+        "fi": "Avoin nuorisotyö",
+        "sv": "Öppet ungdomsarbete",
+        "en": "Open youth work"
+      }
+    },
+    {
+      "code": "P28.2",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28.2",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28",
+      "isValid": true,
+      "name": {
+        "fi": "Nuorten harrastukset ja omaehtoinen toiminta",
+        "sv": "Ungas hobbyer och verksamhet på eget initiativ",
+        "en": "Young people's hobbies and independent activities"
+      }
+    },
+    {
+      "code": "P28.3",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28.3",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28",
+      "isValid": true,
+      "name": {
+        "fi": "Nuorten työpajatoiminta",
+        "sv": "Verkstadsverksamhet för unga",
+        "en": "Youth workshop activities"
+      }
+    },
+    {
+      "code": "P28.4",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28.4",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28",
+      "isValid": true,
+      "name": {
+        "fi": "Etsivä nuorisotyö",
+        "sv": "Uppsökande ungdomsarbete",
+        "en": "Outreach youth work"
+      }
+    },
+    {
+      "code": "P28.5",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28.5",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28",
+      "isValid": true,
+      "name": {
+        "fi": "Nuorten tieto-, neuvonta- ja ohjauspalvelut",
+        "sv": "Informations-, rådgivnings- och handledningstjänster för unga",
+        "en": "Information, advice and guidance services for young people"
+      }
+    },
+    {
+      "code": "P28.6",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28.6",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28",
+      "isValid": true,
+      "name": {
+        "fi": "Nuorten yhteiskunnallista osallisuutta tukevat palvelut",
+        "sv": "Tjänster som stöder ungas delaktighet i samhället",
+        "en": "Services supporting young people’s societal inclusion"
+      }
+    },
+    {
+      "code": "P28.7",
+      "uri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28.7",
+      "parentUri": "http://uri.suomi.fi/codelist/ptv/ptvserclass2/code/P28",
+      "isValid": true,
+      "name": {
+        "fi": "Kansainvälinen nuorisotoiminta",
+        "sv": "Internationell ungdomsverksamhet",
+        "en": "International youth activities"
+      }
+    }
+  ]
+}

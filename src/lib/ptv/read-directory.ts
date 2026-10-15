@@ -1,3 +1,4 @@
+import { discoveryWhere } from "./discovery";
 import {
   directoryBypass,
   reportDirectoryMeasurement,
@@ -16,7 +17,10 @@ export async function readNationalDirectory(
   region: string,
   county: string,
   relatedId = "",
+  category = "",
+  serviceLanguage = "",
 ) {
+  const filters = discoveryWhere(category, serviceLanguage);
   if (relatedId) relatedId = uuid(relatedId);
   const catalogue = await db.ptvCatalogue.findUnique({
     where: { key: nationalKey(mode) },
@@ -31,7 +35,18 @@ export async function readNationalDirectory(
   const cache = bypass === "none" ? await publicDirectoryCache() : undefined;
   const data = await cachedDirectory(
     cache,
-    [mode, buildId, q, page, municipality, region, county, relatedId],
+    [
+      mode,
+      buildId,
+      q,
+      page,
+      municipality,
+      region,
+      county,
+      relatedId,
+      category,
+      serviceLanguage,
+    ],
     async () => {
       const coverage = coverageFor(municipality, region, county);
       let relatedTo:
@@ -66,6 +81,7 @@ export async function readNationalDirectory(
         };
       }
       const where = {
+        AND: filters,
         buildId,
         entity: "service",
         ...(publisherId

@@ -40,6 +40,11 @@ export async function verifyRelatedCache(db: PrismaClient, queries: string[]) {
           entity: "service",
           contentId: id(i),
           organizationId: id(100),
+          payload: {
+            serviceClasses: [i % 2 === 0 ? "P10.1" : "P1.1"],
+            serviceLanguages: [i % 3 === 0 ? "en" : "fi"],
+            languageVersions: { en: { name: "An English description" } },
+          },
           name: `${label} service ${String(i).padStart(2, "0")}`,
         })),
       ],
@@ -73,6 +78,52 @@ export async function verifyRelatedCache(db: PrismaClient, queries: string[]) {
     assert.ok(
       !queries.some((q) => q.includes('"PtvEntity"')),
       "a hit avoids all entity and relationship reads",
+    );
+    const discovery = (category: string, language: string, area = "091") =>
+      readNationalDirectory(
+        db,
+        "fixture",
+        "",
+        1,
+        area,
+        "",
+        "",
+        id(0),
+        category,
+        language,
+      );
+    const workEnglish = await discovery("work", "en");
+    assert.equal(workEnglish?.count, 4);
+    assert.ok(
+      workEnglish?.services.every((s) =>
+        [6, 12, 18, 24].map(id).includes(s.contentId),
+      ),
+    );
+    assert.equal((await discovery("work", "fi"))?.count, 8);
+    assert.equal((await discovery("housing", "en"))?.count, 4);
+    assert.equal((await discovery("work", "hi"))?.count, 0);
+    assert.equal(
+      (
+        await readNationalDirectory(
+          db,
+          "fixture",
+          "",
+          1,
+          "837",
+          "",
+          "",
+          "",
+          "work",
+          "en",
+        )
+      )?.count,
+      0,
+    );
+    queries.length = 0;
+    assert.deepEqual(await discovery("work", "en"), workEnglish);
+    assert.ok(
+      !queries.some((q) => q.includes('"PtvEntity"')),
+      "filtered cache hit avoids entity reads",
     );
     const b = await read(id(1));
     assert.equal(b?.relatedTo?.id, id(1));

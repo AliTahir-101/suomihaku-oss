@@ -2430,3 +2430,5 @@ select:not([multiple]):not([size]) { appearance: none; padding-right: 2.75rem; b
 
 /* Long comparison pages use immediate anchor jumps so streamed layout does not race smooth scrolling. */
 html:has(.place-sections) { scroll-behavior:auto; }
+
+.service-search .chart-description { grid-column:1/-1; margin:.25rem 0; }

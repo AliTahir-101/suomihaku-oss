@@ -1,3 +1,8 @@
+import {
+  helpCategories,
+  serviceLanguages,
+  serviceLanguageLabel,
+} from "@/lib/ptv/discovery";
 import { directoryHref } from "@/lib/ptv/directory-url";
 import { getTranslator } from "@/lib/i18n-server";
 import { ConnectedDashboard } from "@/components/statistics/connected-dashboard";
@@ -44,6 +49,8 @@ export async function NationalDirectory({
   region,
   county,
   focusedId = "",
+  category = "",
+  serviceLanguage = "",
 }: {
   data: Data;
   locale: string;
@@ -53,11 +60,15 @@ export async function NationalDirectory({
   region: string;
   county: string;
   focusedId?: string;
+  category?: string;
+  serviceLanguage?: string;
 }) {
   const tr = await getTranslator();
   const next = (p: number, service?: string) =>
     directoryHref(locale, {
       q,
+      category,
+      serviceLanguage,
       page: p,
       municipality,
       region,
@@ -148,6 +159,21 @@ export async function NationalDirectory({
         )}
       </p>
       <form role="search" className="service-search">
+        <label htmlFor="service-category">
+          {tr("What do you need help with?")}
+        </label>
+        <SearchableSelect
+          id="service-category"
+          name="category"
+          defaultValue={category}
+        >
+          <option value="">{tr("All help categories")}</option>
+          {helpCategories.map((c) => (
+            <option key={c.key} value={c.key}>
+              {tr(c.label)}
+            </option>
+          ))}
+        </SearchableSelect>
         <label htmlFor="service-search">{tr("Search service names")}</label>
         <input id="service-search" name="q" maxLength={100} defaultValue={q} />
         <label htmlFor="service-municipality">{tr("Municipality")}</label>
@@ -184,6 +210,33 @@ export async function NationalDirectory({
               </option>
             ))}
         </SearchableSelect>
+        <label htmlFor="service-language">{tr("Service language")}</label>
+        <SearchableSelect
+          id="service-language"
+          name="serviceLanguage"
+          defaultValue={serviceLanguage}
+        >
+          <option value="">{tr("Any service language")}</option>
+          {serviceLanguages
+            .map((code) => ({
+              code,
+              label: serviceLanguageLabel(code, locale),
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label, locale))
+            .map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.label}
+              </option>
+            ))}
+        </SearchableSelect>
+        {data.relatedTo && (
+          <input type="hidden" name="related" value={data.relatedTo.id} />
+        )}
+        <p className="chart-description">
+          {tr(
+            "Categories follow the provider’s PTV classifications. Language filters use declared service languages, not description translations. Confirm the language of your contact channel with the provider.",
+          )}
+        </p>
         <button className="primary-button">{tr("Search services")}</button>
       </form>
       <p>
@@ -209,7 +262,17 @@ export async function NationalDirectory({
           </p>
           <a
             className="text-link"
-            href={"?" + new URLSearchParams({ municipality, region, county })}
+            href={
+              "?" +
+              new URLSearchParams({
+                municipality,
+                region,
+                county,
+                category,
+                serviceLanguage,
+                q,
+              })
+            }
           >
             {tr("Browse all publishers")}
           </a>
@@ -241,10 +304,19 @@ export async function NationalDirectory({
                 region,
                 county,
                 related: focused.contentId,
+                category,
+                serviceLanguage,
               })
             }
           />
         </section>
+      )}
+      {data.count === 0 && (
+        <p role="status">
+          {tr(
+            "No services match these filters. Try another category or language, or broaden the area. Missing language information does not mean a service is unavailable.",
+          )}
+        </p>
       )}
       <div className="service-grid" id="service-results">
         {data.services.map((service) => {
@@ -281,6 +353,16 @@ export async function NationalDirectory({
                         text(orgRaw.organizationType),
                     )
                   : ""}
+              </p>
+              <p>
+                <strong>{tr("Declared service languages:")}</strong>{" "}
+                {Array.isArray(raw.serviceLanguages) &&
+                raw.serviceLanguages.length
+                  ? raw.serviceLanguages
+                      .filter((x): x is string => typeof x === "string")
+                      .map((c) => serviceLanguageLabel(c, locale))
+                      .join(", ")
+                  : tr("Not specified")}
               </p>
               <p>
                 <strong>{tr("Description language:")}</strong>{" "}
@@ -392,13 +474,6 @@ export async function NationalDirectory({
           );
         })}
       </div>
-      {!data.services.length && (
-        <p>
-          {tr(
-            "No matching services. Try a broader search; this does not establish that help is unavailable.",
-          )}
-        </p>
-      )}
       {data.truncated && (
         <p>
           {tr(

@@ -1,5 +1,10 @@
 ## Comparison navigation and independent housing quarter — local review
 
+## Service discovery — ready for local review (2026-10-15)
+
+Help categories and searchable declared service-language filters now complement existing municipality coverage on the services page. Existing PTV payloads are reused; no new ingestion or paid service. Filtered pagination, connections and publication-version cache keys are tested. Local migrations add small expression indexes. Lint, typecheck, 95 unit tests, full local integration suite, desktop/mobile browser checks (both themes and filter accessibility), docs checks and Linux OpenNext Worker build passed. Existing vendor Edge-runtime and middleware-deprecation warnings remain. Not merged or deployed; awaiting owner review. Details and limitations: [Service discovery](SERVICE_DISCOVERY.md).
+
+
 15 October 2026: Removed the proposed municipality overviews after owner feedback. Comparison pages retain the new section navigation and existing multi-municipality housing charts, flat-size and quarter selectors. Housing defaults to its own latest available quarter (currently 2026Q2), explicitly separate from the population reference year. Historical housing quarters remain selectable. No new data, schedules or paid services. Not merged or deployed. Employment/housing were previously released through PRs #50/#51; older entries below describe their state at the time.
 
 ## Employment and housing comparisons ready for local review

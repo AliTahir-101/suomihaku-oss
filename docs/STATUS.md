@@ -1,3 +1,7 @@
+## Comparison navigation and municipality overviews — local review
+
+15 October 2026: Section navigation and individual municipality overview pages reuse the existing published population, age, language, employment and housing data. Searchable selection, service links, four interface languages, source coverage and bounded single-area reads are included. No new ingestion or subscriptions. Local validation and review steps: [municipality overviews](MUNICIPALITY_OVERVIEWS.md). Not merged or deployed. The preceding employment/housing work was subsequently released through PRs #50/#51; older entries below describe their state at the time.
+
 ## Employment and housing comparisons ready for local review
 
 15 October 2026: Added separate employment rate/trend, rent-per-square-metre and median/interquartile rent visualizations, with independent dates and honest municipality coverage. Imported 5,960 official observations into the local database only. Three low-frequency refresh jobs are registered disabled pending review. Admin sign-out now uses the existing protected Auth.js flow. 93 unit tests, static checks, disposable database integration, targeted desktop/mobile browser and accessibility checks, and the Linux/OpenNext build passed. The full fixture browser suite is not claimed against live data; see [coverage, verification and rollout gates](EMPLOYMENT_HOUSING.md). Not merged or deployed.

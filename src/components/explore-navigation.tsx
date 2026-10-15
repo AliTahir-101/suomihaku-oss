@@ -7,6 +7,12 @@ import { useRef, type ReactNode } from "react";
 
 const destinations = [
   {
+    path: "municipalities",
+    label: "Municipality overviews",
+    detail: "Explore people, work, housing and services in one place.",
+    icon: "M3 21V7l9-4 9 4v14M9 21v-7h6v7",
+  },
+  {
     path: "statistics/compare",
     label: "Compare municipalities",
     detail: "Explore places side by side",
@@ -42,7 +48,10 @@ export function ExploreNavigation({
   const pathname = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
   const active = destinations.find(
-    (item) => pathname === `/${locale}/${item.path}`,
+    (item) =>
+      pathname === `/${locale}/${item.path}` ||
+      (item.path === "municipalities" &&
+        pathname.startsWith(`/${locale}/municipalities/`)),
   );
   if (!active) return children;
   const links = () =>

@@ -15,7 +15,7 @@ export async function readComparison(
   codes: string[],
 ): Promise<ComparisonSnapshot[]> {
   if (
-    codes.length < 2 ||
+    codes.length < 1 ||
     codes.length > 4 ||
     new Set(codes).size !== codes.length ||
     codes.some((c) => !/^KU\d{3}$/.test(c))

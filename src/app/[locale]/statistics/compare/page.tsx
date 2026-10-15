@@ -1,3 +1,4 @@
+import { PlaceSections } from "@/components/statistics/place-sections";
 import { EconomySection } from "@/components/statistics/economy-section";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -177,6 +178,7 @@ async function Content({
       {snapshots.some((s) => s.sourceMode === "fixture") && (
         <p role="status">{tr("Demo data — not official live figures")}</p>
       )}
+      <PlaceSections services={ready} />
       <ComparisonFilters
         key={
           codes.join(",") +
@@ -198,7 +200,7 @@ async function Content({
         places={names}
       />
       {!ready ? (
-        <div className="coming-panel" role="status">
+        <div id="people-heading" className="coming-panel" role="status">
           <h2>{tr("A fair comparison is not available yet")}</h2>
           <p>
             {tr(
@@ -214,6 +216,7 @@ async function Content({
             })}
           </p>
           <div
+            id="people-heading"
             className="comparison-table-wrap"
             tabIndex={0}
             role="region"
@@ -226,7 +229,7 @@ async function Content({
                   <th scope="col">{tr("Measure")}</th>
                   {codes.map((c) => (
                     <th scope="col" key={c}>
-                      {name(c)}
+                      <Link href={`/${locale}/municipalities/${c}`}>{name(c)}</Link>
                     </th>
                   ))}
                 </tr>
@@ -491,7 +494,7 @@ async function Content({
             )}
           </p>
           <section className="comparison-services">
-            <h2>{tr("Find practical help in each place")}</h2>
+            <h2 id="services-heading">{tr("Find practical help in each place")}</h2>
             <p className="comparison-note">
               {tr(
                 "Browse published services. Directory counts do not measure service quality or availability.",

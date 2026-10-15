@@ -794,5 +794,17 @@
   "Count": "Lukumäärä",
   "Published statistics": "Julkaistut tilastot",
   "Statistics Finland · Source table identified by dataset": "Tilastokeskus · Lähdetaulukko ilmoitettu aineiston tunnisteessa",
-  "Imports the approved indicators and periods for this job across its configured areas. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot.": "Tuo tämän tehtävän hyväksytyt tunnusluvut ja ajanjaksot määritetyiltä alueilta. Testi- ja lähdeaineistot pidetään erillään; epäonnistunut tuonti säilyttää viimeisen onnistuneen aineiston."
+  "Imports the approved indicators and periods for this job across its configured areas. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot.": "Tuo tämän tehtävän hyväksytyt tunnusluvut ja ajanjaksot määritetyiltä alueilta. Testi- ja lähdeaineistot pidetään erillään; epäonnistunut tuonti säilyttää viimeisen onnistuneen aineiston.",
+  "On this page": "Tällä sivulla",
+  "People & languages": "Väestö ja kielet",
+  "Services": "Palvelut",
+  "Open overview": "Avaa yleiskatsaus",
+  "Municipality overviews": "Kuntien yleiskatsaukset",
+  "Municipality overview": "Kunnan yleiskatsaus",
+  "Explore people, work, housing and services in one place.": "Tutustu kunnan väestöön, työhön, asumiseen ja palveluihin yhdessä paikassa.",
+  "Compare with another municipality": "Vertaa toiseen kuntaan",
+  "Service coverage can include local, regional and nationwide services.": "Palveluihin voi sisältyä paikallisia, alueellisia ja valtakunnallisia palveluja.",
+  "Other mother tongues groups all registered languages except Finnish, Swedish and Sámi. These shares do not describe nationality.": "Muut äidinkielet sisältää kaikki rekisteröidyt kielet paitsi suomen, ruotsin ja saamen. Osuudet eivät kuvaa kansalaisuutta.",
+  "Explore population and languages": "Tutustu väestöön ja kieliin",
+  "Statistics are temporarily unavailable.": "Tilastot eivät ole tilapäisesti saatavilla."
 }

@@ -794,5 +794,17 @@
   "Count": "Antal",
   "Published statistics": "Publicerad statistik",
   "Statistics Finland · Source table identified by dataset": "Statistikcentralen · Källtabell anges i datamängdens identifierare",
-  "Imports the approved indicators and periods for this job across its configured areas. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot.": "Importerar godkända indikatorer och perioder för detta jobb och dess områden. Test- och källdata hålls åtskilda; misslyckade importer behåller senast godkända data."
+  "Imports the approved indicators and periods for this job across its configured areas. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot.": "Importerar godkända indikatorer och perioder för detta jobb och dess områden. Test- och källdata hålls åtskilda; misslyckade importer behåller senast godkända data.",
+  "On this page": "På den här sidan",
+  "People & languages": "Befolkning och språk",
+  "Services": "Tjänster",
+  "Open overview": "Öppna översikt",
+  "Municipality overviews": "Kommunöversikter",
+  "Municipality overview": "Kommunöversikt",
+  "Explore people, work, housing and services in one place.": "Utforska befolkning, arbete, boende och tjänster på ett ställe.",
+  "Compare with another municipality": "Jämför med en annan kommun",
+  "Service coverage can include local, regional and nationwide services.": "Utbudet kan omfatta lokala, regionala och rikstäckande tjänster.",
+  "Other mother tongues groups all registered languages except Finnish, Swedish and Sámi. These shares do not describe nationality.": "Övriga modersmål omfattar alla registrerade språk utom finska, svenska och samiska. Andelarna beskriver inte nationalitet.",
+  "Explore population and languages": "Utforska befolkning och språk",
+  "Statistics are temporarily unavailable.": "Statistiken är tillfälligt otillgänglig."
 }

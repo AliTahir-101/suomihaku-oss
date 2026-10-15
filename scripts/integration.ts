@@ -1,3 +1,5 @@
+import { verifyRelatedCache } from "../tests/integration/related-cache";
+import { verifySnapshotAudit } from "../tests/integration/snapshot-audit";
 import { verifyComparison } from "../tests/integration/comparison";
 import { verifyConnectionRecovery } from "../tests/integration/connection-recovery";
 import { verifyReadBudgets } from "../tests/integration/read-budgets";
@@ -82,6 +84,7 @@ try {
       Array<{ extname: string }>
     >`SELECT extname FROM pg_extension WHERE extname = 'vector'`;
     assert.equal(extension[0]?.extname, "vector");
+    await verifySnapshotAudit(db, url.href);
     await verifyIdentityJobs(db);
     await verifyStatistics(db);
     await verifyDemographics(db);
@@ -92,6 +95,7 @@ try {
     await verifyOrigins(db);
     captureReadQueries = true;
     await verifyReadBudgets(db, readQueries);
+    await verifyRelatedCache(db, readQueries);
     captureReadQueries = false;
   } finally {
     await db.$disconnect();

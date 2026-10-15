@@ -6,7 +6,7 @@ export default defineConfig([
     "experiments/**",
     ".next/**",
     ".open-next/**",
-    ".wrangler/**",
+    "**/.wrangler/**",
     "cloudflare-env.d.ts",
     "src/workers/refresh-env.d.ts",
     "next-env.d.ts",

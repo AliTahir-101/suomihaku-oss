@@ -726,5 +726,8 @@
   "Annual change unavailable": "Годовое изменение недоступно",
   "Rate unavailable": "Темп изменения недоступен",
   "{change} people": "{change} чел.",
-  "vs previous year": "к предыдущему году"
+  "vs previous year": "к предыдущему году",
+  "New published data is available.": "Доступны новые опубликованные данные.",
+  "Refreshing data…": "Обновление данных…",
+  "Refresh data": "Обновить данные"
 }

@@ -1,3 +1,7 @@
+## Hosted refresh verified — production activation pending
+
+15 October 2026: The isolated scheduled rehearsal passed restricted-role checks, scheduled execution, idle skip, the 313,326-row import, repeat no-op and interruption preserving publication. Test cron removed and disabled deployment verified. Production refresh remains disabled. Schedule inventory and local history-retention tooling are being validated before owner review. Earlier entries describe their status at the time. See [operations](REFRESH_OPERATIONS.md) and [schedule register](SCHEDULE_REGISTRY.md).
+
 ## Idle-aware refresh — local validation passed; hosted scheduling blocked
 
 14 October 2026: Bounded KV idle hints prevent unnecessary database connections while preserving active-job continuation and database publication/lease authority. Admin guidance in all four locales discloses the approximately 17-minute idle pickup limit. 74 unit tests, full database integration, local Workers idle/full-size language rehearsals, static checks and an isolated Linux/OpenNext build passed. The restricted-role, single-attempt hosted rehearsal was deployed to a separate test database, but its cron never recorded an execution. Cloudflare reports an active Cron Trigger Activation Issues incident. The test trigger has been disabled; hosted verification and production activation remain pending. No new paid subscription or production deployment. See [operations and cost model](REFRESH_OPERATIONS.md#idle-aware-scheduling--implementation-14-october-2026).
@@ -6,6 +10,21 @@
 
 13 October 2026: The owner approved starting the next reliability priority without an additional paid monitoring subscription. Both the default scheduled-Worker rehearsal and the 313,326-row language-import rehearsal passed in disposable local databases. Cloudflare inventory confirms that only the website Worker is deployed. A permanent two-minute idle database poll could prevent Neon from suspending, so production activation remains gated on idle-aware scheduling, hosted permissions/runtime rehearsal and incremental cost evidence. Existing Enginemailer alerts require no separate Cloudflare email subscription. See [readiness and cost gates](REFRESH_OPERATIONS.md#refresh-readiness-and-cost-gate--13-october-2026).
 
+## Related-service and statistics caching — local review
+
+14 October 2026: Added bounded 24-hour versioned public-data caching and an update notice that reuses existing data responses, with no background requests. Local database, runtime and desktop/mobile checks passed. Awaiting owner review; not merged or deployed. See [cache behavior and validation](PUBLIC_DIRECTORY_CACHE.md). PR33 remains separately blocked by the Cloudflare scheduling incident.
+
+## Public directory measurements — local review
+
+14 October 2026: Initial production baseline collected using existing analytics. Added privacy-safe sampled cache outcomes for review; no new service or cache-policy expansion. See [measurement limits and validation](CACHE_MEASUREMENT_BASELINE.md). Not deployed; PR33 remains separate.
+
+## Public directory efficiency — local review
+
+14 October 2026: PR34 storage audit merged into dev. The next change adds bounded public directory JSON caching, cleaner pagination URLs and training-crawler directives, preserving search access and fresh publication pointers. Not deployed. See [behavior and evidence](PUBLIC_DIRECTORY_CACHE.md). PR33 hosted scheduling verification remains independent.
+
+## Snapshot storage audit — local review
+
+14 October 2026: Independent read-only local storage/snapshot audit implemented while PR33 waits for hosted scheduling recovery. Reports measured relation sizes and protects current publications, rollback history and incomplete/recoverable captures. No deletion or production access. See [policy and validation](SNAPSHOT_STORAGE_AUDIT.md).
 ## Municipality comparison and precision — deployed
 
 13 October 2026: PR #29 merged to dev and PR #30 to main. Cloudflare build succeeded for commit 639aa330b8b0784f71f9fbae4a2607c7a780d89b. Production comparison routes in all four locales, applied language filters, statistics, services and the XML sitemap were verified. The precision migration was rehearsed in an isolated Neon branch, then applied to production while preserving 1,403,916 observations and their exact sum. See [implementation and validation](reviews/MUNICIPALITY_COMPARISON.md).

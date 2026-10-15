@@ -9,7 +9,10 @@ export async function GET(request: Request) {
     query.getAll("language").length !== 1 ||
     [...query.keys()].some((k) => k !== "language")
   )
-    return Response.json({ error: "Invalid language" }, { status: 400 });
+    return Response.json(
+      { error: "Invalid language" },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
   try {
     const data = await withDatabase((db) =>
       readLanguages(
@@ -26,7 +29,7 @@ export async function GET(request: Request) {
       );
     return Response.json(data, {
       headers: {
-        "Cache-Control": "public, max-age=60, s-maxage=300",
+        "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
       },
     });

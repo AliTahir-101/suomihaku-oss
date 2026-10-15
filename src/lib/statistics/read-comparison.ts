@@ -1,3 +1,4 @@
+import { cachedStatistics } from "./public-cache";
 import type { PrismaClient } from "@prisma/client";
 import { datasetKey, area, measure, type SourceMode } from "./catalogue";
 import { measureCodes, isAgeMeasure } from "./indicators";
@@ -62,30 +63,39 @@ export async function readComparison(
             throw Error("COMPARISON_UNITS");
         }
         const budget = codes.length * 20 * measures.length;
-        const rows = await db.statisticObservation.findMany({
-          where: {
-            versionId: v.id,
-            areaCode: { in: codes },
-            measureCode: { in: measures },
-            languageCode: "SSS",
-            countryCode: "SSS",
-            ageCode: "SSS",
+        const rows = await cachedStatistics(
+          ["comparison", mode, kind, v.id, [...codes].sort(), measures, budget],
+          async () => {
+            const rows = await db.statisticObservation.findMany({
+              where: {
+                versionId: v.id,
+                areaCode: { in: codes },
+                measureCode: { in: measures },
+                languageCode: "SSS",
+                countryCode: "SSS",
+                ageCode: "SSS",
+              },
+              select: {
+                areaCode: true,
+                period: true,
+                measureCode: true,
+                value: true,
+                status: true,
+              },
+              orderBy: [
+                { areaCode: "asc" },
+                { period: "asc" },
+                { measureCode: "asc" },
+              ],
+              take: budget + 1,
+            });
+            if (rows.length > budget) throw Error("COMPARISON_BUDGET");
+            return rows.map((r) => ({
+              ...r,
+              value: r.value?.toString() ?? null,
+            }));
           },
-          select: {
-            areaCode: true,
-            period: true,
-            measureCode: true,
-            value: true,
-            status: true,
-          },
-          orderBy: [
-            { areaCode: "asc" },
-            { period: "asc" },
-            { measureCode: "asc" },
-          ],
-          take: budget + 1,
-        });
-        if (rows.length > budget) throw Error("COMPARISON_BUDGET");
+        );
         return {
           kind,
           versionId: v.id,
@@ -93,7 +103,7 @@ export async function readComparison(
           classification: area,
           sourceUpdatedAt: v.sourceUpdatedAt.toISOString(),
           retrievedAt: v.retrievedAt.toISOString(),
-          rows: rows.map((r) => ({ ...r, value: r.value?.toString() ?? null })),
+          rows,
         };
       },
     ),

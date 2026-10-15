@@ -5,19 +5,22 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules:
       String(process.env.APP_ENV) === "production"
-        ? {
-            userAgent: "*",
-            allow: "/",
-            disallow: [
-              "/api/",
-              "/*/admin",
-              "/*/dashboard",
-              "/*/signin",
-              "/*/dev",
-              "/*/business",
-              "/*/statistics/explore",
-            ],
-          }
+        ? [
+            {
+              userAgent: "*",
+              allow: "/",
+              disallow: [
+                "/api/",
+                "/*/admin",
+                "/*/dashboard",
+                "/*/signin",
+                "/*/dev",
+                "/*/business",
+                "/*/statistics/explore",
+              ],
+            },
+            { userAgent: ["GPTBot", "ClaudeBot"], disallow: "/" },
+          ]
         : { userAgent: "*", disallow: "/" },
     sitemap: siteUrl + "/sitemap.xml",
   };

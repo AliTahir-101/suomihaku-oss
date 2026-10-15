@@ -20,6 +20,7 @@
     "db:migrate:local": "tsx scripts/migrate-local.ts",
     "local:setup": "node scripts/setup-local.mjs",
     "check:docs": "node scripts/check-docs.mjs",
+    "data:audit": "tsx scripts/snapshot-audit.ts",
     "jobs:tick": "tsx scripts/jobs.ts",
     "jobs:work": "tsx scripts/jobs.ts --watch",
     "stats:import": "tsx scripts/statistics.ts",

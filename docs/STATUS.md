@@ -1,4 +1,8 @@
-## Weather release verification � 16 October 2026
+## Weather live; location navigation correction — 16 October 2026
+
+Weather was released through PRs #64/#65. Production history and the overnight 04:00 Helsinki schedule are verified. A reported browser geolocation issue was reproduced: client navigation retains the original document policy. A consistent self-only location policy and a real browser geolocation navigation test are being validated; permission remains opt-in.
+
+## Weather release verification — 16 October 2026
 
 Owner approved release. Local and actual hosted weather checks passed; production history staging is in progress. Website merge/deployment and enabled overnight job verification remain pending. See [release evidence](reviews/FMI_LOCAL_PREVIEW.md).
 

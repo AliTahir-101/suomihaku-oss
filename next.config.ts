@@ -31,7 +31,9 @@ const config: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
+            // Client navigation retains the initial document policy. Location remains
+            // opt-in: only Weather near me calls the browser geolocation API.
+            value: "camera=(), microphone=(), geolocation=(self)",
           },
           {
             key: "Content-Security-Policy",
@@ -39,17 +41,6 @@ const config: NextConfig = {
           },
         ],
       },
-      ...[
-        {
-          source: "/:locale/weather:preview(-preview)?",
-          headers: [
-            {
-              key: "Permissions-Policy",
-              value: "camera=(), microphone=(), geolocation=(self)",
-            },
-          ],
-        },
-      ],
       {
         source: "/api/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],

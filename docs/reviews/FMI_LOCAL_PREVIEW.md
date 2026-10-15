@@ -124,9 +124,9 @@ Validation: 113 unit tests, 24 desktop/mobile weather checks, full lint and type
 Launch gates still open: owner local review; Linux/OpenNext release build and isolated hosted service-binding/cache rehearsal; replace local-only forecast adapter with private production binding; production history migration/import permissions and verified initial publication; enable reviewed 04:00 Europe/Helsinki history schedule and verify its first run. All existing local-only guards stay in place. Region feed matching remains conservative; custom/local/marine warning areas are referred to FMI, never represented as an all-clear.
 
 
-## Approved release verification, 15–16 October 2026
+## Approved release verification, 15â€“16 October 2026
 
-Owner authorized dev/main release, initial history import and overnight refresh. Latest main was merged without reverting shared charts. Final Linux/OpenNext build, 113 unit tests, disposable database integration (20 migrations), lint/typecheck and 24 scoped weather browser tests passed. Native chart interactions measured 67–98 ms. An initial browser command inadvertently included fixture-dependent desktop prerequisites against the live-data preview; those unrelated failures were not treated as passing evidence. The correctly scoped weather suite passed in both themes and viewport sizes.
+Owner authorized dev/main release, initial history import and overnight refresh. Latest main was merged without reverting shared charts. Final Linux/OpenNext build, 113 unit tests, disposable database integration (20 migrations), lint/typecheck and 24 scoped weather browser tests passed. Native chart interactions measured 67â€“98 ms. An initial browser command inadvertently included fixture-dependent desktop prerequisites against the live-data preview; those unrelated failures were not treated as passing evidence. The correctly scoped weather suite passed in both themes and viewport sizes.
 
 Actual hosted rehearsal proved single-flight, nearby-point reuse, saved fallback after Worker redeployment/provider outage, private service RPC and a real 26-point FMI forecast. Isolated Neon import verified 164,398 daily rows, 270 stations and 57,753,600 bytes for 2025-01-01 through 2026-10-14. Actual hosted restricted-role history refresh passed: two FMI requests, five corrected rows. No production success is inferred from this rehearsal.
 

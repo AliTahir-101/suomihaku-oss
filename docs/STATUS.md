@@ -1,3 +1,7 @@
+## Comparison copy and CSV — production verified (2026-10-15)
+
+PR60 merged into dev; PR61 merged into main as 1a70c2b849ff8747d332e991f8359ade64eb5d5f. Cloudflare build 8d57a3fe-58e4-49dc-a01d-2a13019da36d succeeded; version aa3624e4-b5f7-45d7-9d38-f0fcc13d7a4a serves 100%. Live browser verification covers actual clipboard access, matching CSV data, clipboard denial fallback, applied filters and accessibility on desktop/mobile. One initial network assertion counted unrelated Next link prefetches; trace headers confirmed next-router-prefetch=1. The test now excludes only explicitly marked prefetch traffic, not export or API requests. This verification/test-only follow-up does not change deployed application code.
+
 ## Comparison copy and CSV — release validation (2026-10-15)
 
 Owner approved release through dev to main. Final UI has only Copy values and Download CSV icons in the table heading; saved-comparison UI/storage code was removed. Both reuse applied results, preserve dates/status/source, and require no additional API or database reads. Local checks passed: 99 unit tests, 14 desktop/mobile comparison checks including the real clipboard API, typecheck, lint, documentation validation, dependency audit (zero vulnerabilities) and isolated Linux/OpenNext build. The isolated disposable integration suite also passed, including publication integrity, read budgets and cache behavior. Production deployment verification follows after merge. See [export contract](SAVED_COMPARISONS.md). Earlier local-review entries describe superseded UI iterations.

@@ -26,7 +26,10 @@ test("two export actions copy the same complete data as CSV without extra reques
   await expect(copy).toBeEnabled();
   const requests: string[] = [];
   page.on("request", (r) => {
-    if (["fetch", "xhr"].includes(r.resourceType())) requests.push(r.url());
+    if (
+      ["fetch", "xhr"].includes(r.resourceType()) &&
+      r.headers()["next-router-prefetch"] !== "1"
+    ) requests.push(r.url());
   });
   await copy.click();
   await expect(tools.getByRole("status")).toHaveText(

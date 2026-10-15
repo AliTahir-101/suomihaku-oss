@@ -2313,3 +2313,94 @@ select:not([multiple]):not([size]) { appearance: none; padding-right: 2.75rem; b
 .publication-notice {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin:1rem 0;padding:.85rem 1rem;border:1px solid var(--line);border-radius:.75rem;background:var(--soft);font-size:.9rem;}
 .publication-notice button {cursor:pointer;padding:.45rem .8rem;border:1px solid var(--line);border-radius:.5rem;color:var(--ink);background:var(--paper);font:inherit;}
 .publication-notice button:focus-visible {outline:2px solid currentColor;outline-offset:3px;}
+
+.admin-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1.25rem;
+}
+.admin-navigation a {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  text-decoration: none;
+}
+.admin-section {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  margin-block: 1rem;
+  scroll-margin-top: 6rem;
+}
+.admin-section > summary {
+  cursor: pointer;
+  padding: 1rem 1.25rem;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+.admin-section-content {
+  padding: 0 1.25rem 1.25rem;
+  overflow-wrap: anywhere;
+}
+.admin-job {
+  border-top: 1px solid var(--line);
+  padding-block: 0.75rem;
+}
+.admin-job > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 0.5rem;
+}
+.admin-job-state {
+  float: right;
+  font-weight: 400;
+  font-size: 0.8rem;
+  margin-left: 0.75rem;
+}
+.admin-job .account-form {
+  max-width: 40rem;
+  margin-block: 1rem;
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+.admin-actions p {
+  flex-basis: 100%;
+}
+.admin-address {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 3fr;
+  gap: 0.5rem 1rem;
+  margin-block: 1rem;
+  font-size: 0.9rem;
+}
+.admin-address dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.admin-result {
+  white-space: pre-wrap;
+  max-width: 35rem;
+  font-size: 0.8rem;
+}
+@media (max-width: 600px) {
+  .admin-address {
+    grid-template-columns: 1fr;
+  }
+  .admin-section-content {
+    padding-inline: 0.75rem;
+  }
+  .admin-job-state {
+    float: none;
+    display: block;
+    margin-left: 0;
+  }
+}
+
+.admin-overview { border:1px solid var(--line); border-radius:1rem; padding:1.25rem; margin-block:1.25rem; }
+.admin-overview h2 { margin:0 0 .75rem; font-size:1.35rem; }
+.admin-overview p { margin-block:.35rem; }

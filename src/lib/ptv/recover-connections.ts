@@ -1,3 +1,4 @@
+import { managedProviderFetch } from "../provider-addresses";
 import { randomUUID } from "node:crypto";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { decodeNationalPage, nationalQuery, uuid } from "./national-contract";
@@ -72,7 +73,7 @@ export async function recoverConnectionBatch(
             if (delay) await new Promise((r) => setTimeout(r, delay));
           },
           deadline,
-          fetch,
+          await managedProviderFetch(db),
           (page) => {
             const url = nationalQuery("connection", page);
             for (const id of services)

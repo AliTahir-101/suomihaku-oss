@@ -1,3 +1,7 @@
+## Automatic refresh live; admin address review in progress
+
+15 October 2026: Production live population refresh succeeded with a correct unchanged-data no-op. Daily bounded history cleanup succeeded (zero eligible rows). Nine weekly live schedules are enabled at overnight Helsinki times; their first complete weekly cycle is still ahead. See [production evidence](PRODUCTION_REFRESH.md). Compact admin address management is implemented on a separate, unmerged review branch; see [scope and safety](ADMIN_ADDRESS_REVIEW.md).
+
 ## Hosted refresh verified — production activation pending
 
 15 October 2026: The isolated scheduled rehearsal passed restricted-role checks, scheduled execution, idle skip, the 313,326-row import, repeat no-op and interruption preserving publication. Test cron removed and disabled deployment verified. Production refresh remains disabled. Schedule inventory and local-only history retention passed 87 unit tests, full disposable-database integration, static checks and an isolated Linux/OpenNext build; ready for owner review. Earlier entries describe their status at the time. See [operations](REFRESH_OPERATIONS.md) and [schedule register](SCHEDULE_REGISTRY.md).

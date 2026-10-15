@@ -1,3 +1,4 @@
+import { chooseTheme } from "./theme-helper";
 import { chooseOption } from "./select-helper";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
@@ -81,10 +82,16 @@ test("verified admin can inspect jobs and queue one active run", async ({
   await expect(
     page.getByRole("heading", { name: "Keep Suomihaku healthy." }),
   ).toBeVisible({ timeout: 20000 });
+  await page
+    .locator('details[data-job-key="statfin-population-validate"] > summary')
+    .click();
   await page.getByRole("button", { name: "Queue validation now" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "Run queued" }),
   ).toHaveCount(1);
+  await expect(
+    page.locator('details[data-job-key="statfin-population-validate"] form'),
+  ).toHaveAttribute("aria-busy", "false");
   const origin = new URL(page.url()).origin;
   const calls = await Promise.all(
     [1, 2].map(() =>
@@ -101,10 +108,10 @@ test("verified admin can inspect jobs and queue one active run", async ({
   );
   expect(ids[0]).toBeTruthy();
   expect(ids[0]).toBe(ids[1]);
-  const importer = page.getByRole("region", {
-    name: "statfin-population-import",
-    exact: true,
-  });
+  const importer = page.locator(
+    'details[data-job-key="statfin-population-import"]',
+  );
+  await importer.locator("summary").first().click();
   await chooseOption(importer.getByLabel("Import data source"), "live");
   await expect(importer.getByLabel("Import data source")).toHaveValue(
     "Live Statistics Finland",
@@ -123,7 +130,8 @@ test("verified admin can inspect jobs and queue one active run", async ({
       ? "ptv-finland-import"
       : "statfin-languages-import",
   ]) {
-    const demographic = page.getByRole("region", { name: key, exact: true });
+    const demographic = page.locator('details[data-job-key="' + key + '"]');
+    await demographic.locator("summary").first().click();
     await chooseOption(demographic.getByLabel("Import data source"), "fixture");
     await chooseOption(demographic.getByLabel("Frequency"), "168");
     await demographic.getByRole("button", { name: "Save schedule" }).click();
@@ -133,6 +141,36 @@ test("verified admin can inspect jobs and queue one active run", async ({
     await demographic.getByRole("button", { name: "Queue import now" }).click();
     await expect(demographic.getByRole("status")).toContainText("Run queued");
   }
+  await page
+    .getByRole("link", { name: "Provider addresses", exact: true })
+    .click();
+  await expect(page.locator("#addresses")).toHaveAttribute("open", "");
+  await expect(page.getByText("No address changes need review.")).toBeVisible();
+  while (await page.locator("details.admin-job[open]").count())
+    await page
+      .locator("details.admin-job[open]")
+      .first()
+      .locator("summary")
+      .first()
+      .click();
+  for (const theme of ["light", "dark"] as const) {
+    await chooseTheme(page, theme);
+    await expect(page.locator("body")).not.toHaveCSS("overflow-x", "scroll");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: testInfo.outputPath("admin-" + theme + ".png"),
+      fullPage: true,
+    });
+  }
+  const forbiddenAddress = await page.request.post("/api/admin/addresses", {
+    headers: { Origin: "https://untrusted.example" },
+    data: { key: "provider-address:0", action: "approve", revision: "invalid" },
+  });
+  expect(forbiddenAddress.status()).toBe(400);
   const forbiddenJob = await page.request.post("/api/admin/jobs", {
     headers: { Origin: origin },
     data: { action: "run", jobKey: "arbitrary-url" },
@@ -158,6 +196,18 @@ test("non-admin cannot request a magic link", async ({ page }) => {
   await page.getByLabel("Email address").fill(email);
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
   await expect(page.getByRole("status")).toContainText("could not send");
+  expect(
+    (
+      await page.request.post("/api/admin/addresses", {
+        headers: { Origin: new URL(page.url()).origin },
+        data: {
+          key: "provider-address:0",
+          action: "approve",
+          revision: "invalid",
+        },
+      })
+    ).status(),
+  ).toBe(403);
   const response = await page.request.get("/api/dev/mail");
   const data = await response.json();
   expect(

@@ -1,3 +1,4 @@
+import { managedProviderFetch } from "../provider-addresses";
 import {
   reconcileResource,
   saveRecords,
@@ -96,7 +97,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
             process.env.PTV_API_KEY ?? "",
             reserve,
             deadline,
-            fetch,
+            await managedProviderFetch(db),
             (page) => nationalQuery(entity, page),
           )
         : null;
@@ -183,7 +184,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
               process.env.PTV_API_KEY ?? "",
               reserve,
               deadline,
-              fetch,
+              await managedProviderFetch(db),
               () => verificationUrl,
             )
           : null;

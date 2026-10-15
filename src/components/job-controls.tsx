@@ -4,7 +4,7 @@ import { useTranslation } from "@/components/language-provider";
 import { SearchableSelect } from "@/components/searchable-select";
 
 import { useHydrated } from "./use-hydrated";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 export function JobControls({
   jobKey,
@@ -23,6 +23,7 @@ export function JobControls({
   const [mode, setMode] = useState(sourceMode);
   const hydrated = useHydrated();
   const [pending, setPending] = useState(false);
+  const [refreshing, startTransition] = useTransition();
   const [message, setMessage] = useState("");
   const router = useRouter();
   async function submit(body: object) {
@@ -40,7 +41,7 @@ export function JobControls({
           ? tr("Run queued. The background runner will process it.")
           : tr("Schedule saved."),
       );
-      router.refresh();
+      startTransition(() => router.refresh());
     } catch {
       setMessage(
         tr("Could not update this job. Reload the page and try again."),
@@ -52,6 +53,7 @@ export function JobControls({
   return (
     <div className="account-form">
       <form
+        aria-busy={pending || refreshing}
         key={revision}
         onSubmit={(event) => {
           event.preventDefault();
@@ -69,9 +71,10 @@ export function JobControls({
           {tr("Enable automatic runs")}
         </label>
         {jobKey !== "statfin-population-validate" && (
-          <label>
-            {tr("Data source")}
+          <>
+            <label htmlFor={jobKey + "-mode"}>{tr("Data source")}</label>
             <SearchableSelect
+              id={jobKey + "-mode"}
               aria-label={tr("Import data source")}
               value={mode}
               onChange={(event) =>
@@ -87,7 +90,7 @@ export function JobControls({
                   : tr("Live Statistics Finland")}
               </option>
             </SearchableSelect>
-          </label>
+          </>
         )}
         <label htmlFor={jobKey + "-frequency"}>{tr("Frequency")}</label>
         <SearchableSelect
@@ -99,13 +102,16 @@ export function JobControls({
           <option value="168">{tr("Weekly")}</option>
           <option value="720">{tr("Every 30 days")}</option>
         </SearchableSelect>
-        <button className="primary-button" disabled={!hydrated || pending}>
+        <button
+          className="primary-button"
+          disabled={!hydrated || pending || refreshing}
+        >
           {tr("Save schedule")}
         </button>
       </form>
       <button
         className="primary-button"
-        disabled={!hydrated || pending}
+        disabled={!hydrated || pending || refreshing}
         onClick={() => {
           void submit({ action: "run" });
         }}

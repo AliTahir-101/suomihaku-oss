@@ -1,3 +1,4 @@
+import { managedProviderFetch } from "../provider-addresses";
 import { isOrigin, originKey, originTables, prepareOrigins } from "./origins";
 import { originFixture } from "./origin-fixtures";
 import {
@@ -91,7 +92,7 @@ export async function importPopulation(
         : transport(
             reserve,
             deadline,
-            fetch,
+            await managedProviderFetch(db),
             options.scope && isOrigin(options.scope)
               ? originTables[options.scope]
               : options.scope === "languages"

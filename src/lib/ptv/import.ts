@@ -1,3 +1,4 @@
+import { managedProviderFetch } from "../provider-addresses";
 import { createHash, randomUUID } from "node:crypto";
 import type { PrismaClient, Prisma } from "@prisma/client";
 import { canonical } from "../statistics/jsonstat";
@@ -50,7 +51,12 @@ export async function importPtv(db: PrismaClient, options: PtvImportOptions) {
       options.read ??
       (options.mode === "fixture"
         ? async () => fixture
-        : ptvTransport(process.env.PTV_API_KEY ?? "", reserve, deadline));
+        : ptvTransport(
+            process.env.PTV_API_KEY ?? "",
+            reserve,
+            deadline,
+            await managedProviderFetch(db),
+          ));
     const first = decodeServicePage(await read(1), 1),
       records: ServiceRecord[] = [...first.items];
     for (let page = 2; page <= first.totalPages; page++) {
@@ -128,14 +134,12 @@ export async function importPtv(db: PrismaClient, options: PtvImportOptions) {
           });
           for (let i = 0; i < records.length; i += 100)
             await tx.serviceRecord.createMany({
-              data: records
-                .slice(i, i + 100)
-                .map((r) => ({
-                  ...r,
-                  versionId: version!.id,
-                  publishedAt: r.publishedAt ? new Date(r.publishedAt) : null,
-                  classifications: r.classifications as Prisma.InputJsonValue,
-                })),
+              data: records.slice(i, i + 100).map((r) => ({
+                ...r,
+                versionId: version!.id,
+                publishedAt: r.publishedAt ? new Date(r.publishedAt) : null,
+                classifications: r.classifications as Prisma.InputJsonValue,
+              })),
             });
         }
         await tx.serviceCatalogue.update({

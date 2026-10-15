@@ -1,14 +1,16 @@
+import { economyScopes, economyKey } from "./economy";
 import type { PrismaClient } from "@prisma/client";
 import { datasetKey } from "./catalogue";
 
 /** Root-level limits are intentional: Prisma can fetch all child rows before
  * applying a nested take across several parent versions in the application. */
 export async function readAdminStatistics(db: PrismaClient) {
-  const keys = (["fixture", "live"] as const).flatMap((mode) =>
-    (
+  const keys = (["fixture", "live"] as const).flatMap((mode) => [
+    ...economyScopes.map((scope) => economyKey(scope, mode)),
+    ...(
       ["national", "municipalities", "age", "language", "languages"] as const
     ).map((scope) => datasetKey(mode, scope)),
-  );
+  ]);
   const datasets = await db.statisticDataset.findMany({
     where: { key: { in: keys } },
     orderBy: { key: "asc" },

@@ -1,3 +1,4 @@
+import { economyScopes, economyJob } from "./statistics/economy";
 import { nextScheduledRun } from "./job-schedule";
 import {
   originScopes,
@@ -23,6 +24,7 @@ import { importPopulation } from "./statistics/import";
 import { decode } from "./statistics/jsonstat";
 export const populationJob = "statfin-population-validate";
 export const jobKeys = [
+  ...economyScopes.map(economyJob),
   populationJob,
   importJob,
   municipalityJob,
@@ -201,7 +203,7 @@ async function runClaimedTick(db: PrismaClient) {
     Array<{ id: string; jobKey: string; sourceMode: SourceMode }>
   >`
     UPDATE "JobRun" SET "status"='running',"startedAt"=NOW(),"leaseUntil"=NOW()+INTERVAL '3 minutes',"claimToken"=${claim}
-    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${populationJob},${importJob},${municipalityJob},${demographicJobs.age},${demographicJobs.language},${languageJob},${ptvJob},${nationalJob},${originJob("arrivals")},${originJob("birth-regions")},${originJob("birth-municipalities")})
+    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${economyJob("employment")},${economyJob("rents")},${economyJob("rent-distribution")},${populationJob},${importJob},${municipalityJob},${demographicJobs.age},${demographicJobs.language},${languageJob},${ptvJob},${nationalJob},${originJob("arrivals")},${originJob("birth-regions")},${originJob("birth-municipalities")})
     ORDER BY COALESCE("startedAt","createdAt"),"id" FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING "id","jobKey","sourceMode"`;
   const run = rows[0];
   if (!run) return false;
@@ -223,7 +225,10 @@ async function runClaimedTick(db: PrismaClient) {
             : await importPopulation(db, {
                 mode: run.sourceMode,
                 scope:
-                  run.jobKey === languageJob
+                  economyScopes.find(
+                    (scope) => economyJob(scope) === run.jobKey,
+                  ) ??
+                  (run.jobKey === languageJob
                     ? "languages"
                     : run.jobKey === demographicJobs.age
                       ? "age"
@@ -231,7 +236,7 @@ async function runClaimedTick(db: PrismaClient) {
                         ? "language"
                         : run.jobKey === municipalityJob
                           ? "municipalities"
-                          : "national",
+                          : "national"),
                 job: { id: run.id, claim },
               });
     await db.jobRun.updateMany({

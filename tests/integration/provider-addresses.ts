@@ -118,7 +118,9 @@ export async function verifyProviderAddresses(db: PrismaClient) {
     }),
     2,
   );
-  const ptvSource = sourceAddresses[5],
+  const ptvSource = sourceAddresses.find((s) =>
+      s.includes("/organization/search"),
+    )!,
     ptvTarget = ptvSource.replace("/v12/", "/v13/");
   const ptvRead = await managedProviderFetch(
     db,

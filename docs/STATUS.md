@@ -1,3 +1,7 @@
+## Employment and housing comparisons ready for local review
+
+15 October 2026: Added separate employment rate/trend, rent-per-square-metre and median/interquartile rent visualizations, with independent dates and honest municipality coverage. Imported 5,960 official observations into the local database only. Three low-frequency refresh jobs are registered disabled pending review. Admin sign-out now uses the existing protected Auth.js flow. 93 unit tests, static checks, disposable database integration, targeted desktop/mobile browser and accessibility checks, and the Linux/OpenNext build passed. The full fixture browser suite is not claimed against live data; see [coverage, verification and rollout gates](EMPLOYMENT_HOUSING.md). Not merged or deployed.
+
 ## Automatic refresh live; admin address review in progress
 
 15 October 2026: Production live population refresh succeeded with a correct unchanged-data no-op. Daily bounded history cleanup succeeded (zero eligible rows). Nine weekly live schedules are enabled at overnight Helsinki times; their first complete weekly cycle is still ahead. See [production evidence](PRODUCTION_REFRESH.md). Compact admin address management is implemented on a separate, unmerged review branch; see [scope and safety](ADMIN_ADDRESS_REVIEW.md).

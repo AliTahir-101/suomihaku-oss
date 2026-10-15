@@ -35,6 +35,6 @@ await test("address policy pins exact origins, resource identity, and hides unsa
     proposal(source, new URL(source), new URL(target).pathname).target,
     target,
   );
-  assert.equal(sourceAddresses.length, 15);
+  assert.equal(sourceAddresses.length, 18);
 });
 

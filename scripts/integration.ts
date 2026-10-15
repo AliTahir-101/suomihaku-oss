@@ -1,3 +1,4 @@
+import { verifyEconomy } from "../tests/integration/economy";
 import { verifyProviderAddresses } from "../tests/integration/provider-addresses";
 import { verifyJobHistory } from "../tests/integration/job-history";
 import { verifyRelatedCache } from "../tests/integration/related-cache";
@@ -91,6 +92,7 @@ try {
     await verifyJobHistory(db);
     await verifyProviderAddresses(db);
     await verifyStatistics(db);
+    await verifyEconomy(db);
     await verifyDemographics(db);
     await verifyDirectoryLanguages(db);
     await verifyComparison(db);

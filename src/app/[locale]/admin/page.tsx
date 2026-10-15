@@ -1,3 +1,4 @@
+import { SignOutButton } from "@/components/signin-form";
 import { AdminNavigation } from "@/components/admin-navigation";
 import { AdminSection } from "@/components/admin-section";
 import { AddressControls } from "@/components/address-controls";
@@ -83,6 +84,7 @@ export default async function AdminPage() {
           "Schedules require an active background runner. When idle, the hosted runner may take about 17 minutes to pick up a newly queued job.",
         )}
       </p>
+      <SignOutButton />
       <AdminNavigation />
       <section className="admin-overview" aria-label={tr("Refresh health")}>
         <h2>{tr("Refresh health")}</h2>
@@ -175,28 +177,36 @@ export default async function AdminPage() {
             data-job-key={schedule.key}
           >
             <summary>
-              {schedule.key.startsWith("statfin-origins-")
-                ? tr("Origin statistics · ") +
-                  schedule.key.slice("statfin-origins-".length)
-                : schedule.key === "ptv-finland-import"
-                  ? tr("Suomi.fi PTV: all-Finland linked directory")
-                  : schedule.key === "ptv-helsinki-import"
-                    ? tr("Suomi.fi PTV: Helsinki services importer")
-                    : schedule.key === populationJob
-                      ? tr("Statistics Finland: population validation")
-                      : schedule.key === "statfin-municipalities-import"
-                        ? tr("Statistics Finland: municipality importer")
-                        : schedule.key === "statfin-age-import"
-                          ? tr("Statistics Finland: age groups importer")
-                          : schedule.key === "statfin-language-import"
-                            ? tr(
-                                "Statistics Finland: language demographics importer",
-                              )
-                            : schedule.key === "statfin-languages-import"
-                              ? tr(
-                                  "Statistics Finland: named languages importer",
-                                )
-                              : tr("Statistics Finland: population importer")}
+              {schedule.key === "statfin-employment-import"
+                ? tr("Employment rates importer")
+                : schedule.key === "statfin-rents-import"
+                  ? tr("Rent averages importer")
+                  : schedule.key === "statfin-rent-distribution-import"
+                    ? tr("Rent distributions importer")
+                    : schedule.key.startsWith("statfin-origins-")
+                      ? tr("Origin statistics · ") +
+                        schedule.key.slice("statfin-origins-".length)
+                      : schedule.key === "ptv-finland-import"
+                        ? tr("Suomi.fi PTV: all-Finland linked directory")
+                        : schedule.key === "ptv-helsinki-import"
+                          ? tr("Suomi.fi PTV: Helsinki services importer")
+                          : schedule.key === populationJob
+                            ? tr("Statistics Finland: population validation")
+                            : schedule.key === "statfin-municipalities-import"
+                              ? tr("Statistics Finland: municipality importer")
+                              : schedule.key === "statfin-age-import"
+                                ? tr("Statistics Finland: age groups importer")
+                                : schedule.key === "statfin-language-import"
+                                  ? tr(
+                                      "Statistics Finland: language demographics importer",
+                                    )
+                                  : schedule.key === "statfin-languages-import"
+                                    ? tr(
+                                        "Statistics Finland: named languages importer",
+                                      )
+                                    : tr(
+                                        "Statistics Finland: population importer",
+                                      )}
               <span className="admin-job-state">
                 {schedule.enabled ? tr("Enabled") : tr("Disabled")}
               </span>
@@ -219,7 +229,7 @@ export default async function AdminPage() {
                           "Checks the captured sample without publishing data.",
                         )
                       : tr(
-                          "Imports the approved year-end indicators for this job across its configured areas. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot.",
+                          "Imports the approved indicators and periods for this job across its configured areas. Fixture and live snapshots are kept separate; failed imports retain the last good snapshot.",
                         )}
             </p>
             <p>
@@ -357,14 +367,14 @@ export default async function AdminPage() {
           ))}
         </ul>
       </AdminSection>
-      <AdminSection id="snapshots" title={tr("Published population snapshots")}>
+      <AdminSection id="snapshots" title={tr("Published statistics")}>
         <p>
           {tr("Source:")}{" "}
           <a
             className="text-link"
             href="https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11ra.px/"
           >
-            {tr("Statistics Finland, population structure (11ra)")}
+            {tr("Source: Statistics Finland")}
           </a>{" "}
           {tr(
             ". CC BY 4.0. Population on 31 December; regional classification: 1 January 2026.",
@@ -408,10 +418,28 @@ export default async function AdminPage() {
                           {tr(
                             [...ageIndicators, ...languageIndicators].find(
                               (i) => i.code === row.measureCode,
-                            )?.label ?? "Population",
+                            )?.label ??
+                              (dataset.key.startsWith("economy-")
+                                ? row.measureCode
+                                : "Population"),
                           )}{" "}
-                          ({isAgeMeasure(row.measureCode) ? "%" : tr("People")})
-                          / {row.languageCode}
+                          (
+                          {isAgeMeasure(row.measureCode) ||
+                          row.measureCode.startsWith("tyokay-")
+                            ? "%"
+                            : row.measureCode.startsWith("asvu_")
+                              ? row.measureCode.includes("_lkm:")
+                                ? tr("Count")
+                                : row.measureCode.startsWith(
+                                      "asvu_keskineliovuokra:",
+                                    ) ||
+                                    row.measureCode.startsWith(
+                                      "asvu_keskineliovuokra_u:",
+                                    )
+                                  ? "€/m²"
+                                  : "€"
+                              : tr("People")}
+                          ) / {row.languageCode}
                         </td>
                         <td>{row.value?.toString() ?? tr("Unavailable")}</td>
                         <td>{tr(row.status)}</td>

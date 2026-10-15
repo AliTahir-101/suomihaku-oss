@@ -16,7 +16,7 @@ export async function verifyReadBudgets(db: PrismaClient, queries: string[]) {
     admin.reduce(
       (sum, d) => sum + (d.currentVersion?.observations.length ?? 0),
       0,
-    ) <= 240,
+    ) <= 384,
   );
   const language = await readPublishedSnapshot(
     db,
@@ -73,7 +73,8 @@ export async function verifyReadBudgets(db: PrismaClient, queries: string[]) {
     "Every observation read must enforce its bound in SQL, not after transfer",
   );
   assert.ok(reads.every((sql) => !sql.includes('"metadata"')));
-  assert.ok(reads.length <= 13, "Bound the number of summary/version queries");
+  // Six additional bounded summary reads: three economy datasets in two source modes.
+  assert.ok(reads.length <= 19, "Bound the number of summary/version queries");
   const catalogue = await db.ptvCatalogue.findUniqueOrThrow({
     where: { key: "finland-v1-fixture" },
   });

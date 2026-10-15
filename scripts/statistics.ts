@@ -1,3 +1,4 @@
+import { economyScopes } from "../src/lib/statistics/economy";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { loadLocalDatabase } from "./local-env";
@@ -8,6 +9,7 @@ if (
   args.some(
     (a) =>
       ![
+        ...economyScopes.map((s) => "--" + s),
         "--live",
         "--dry-run",
         "--municipalities",
@@ -22,7 +24,13 @@ if (
   );
 if (
   args.filter((a) =>
-    ["--municipalities", "--age", "--language", "--languages"].includes(a),
+    [
+      ...economyScopes.map((s) => "--" + s),
+      "--municipalities",
+      "--age",
+      "--language",
+      "--languages",
+    ].includes(a),
   ).length > 1
 )
   throw Error("Choose one dataset scope");
@@ -35,15 +43,17 @@ try {
       await importPopulation(db, {
         mode: args.includes("--live") ? "live" : "fixture",
         dryRun: args.includes("--dry-run"),
-        scope: args.includes("--languages")
-          ? "languages"
-          : args.includes("--age")
-            ? "age"
-            : args.includes("--language")
-              ? "language"
-              : args.includes("--municipalities")
-                ? "municipalities"
-                : "national",
+        scope:
+          economyScopes.find((s) => args.includes("--" + s)) ??
+          (args.includes("--languages")
+            ? "languages"
+            : args.includes("--age")
+              ? "age"
+              : args.includes("--language")
+                ? "language"
+                : args.includes("--municipalities")
+                  ? "municipalities"
+                  : "national"),
       }),
     ),
   );

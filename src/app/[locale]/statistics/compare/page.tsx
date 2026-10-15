@@ -1,3 +1,4 @@
+import { EconomySection } from "@/components/statistics/economy-section";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -580,6 +581,9 @@ async function Content({
           </details>
         </>
       )}
+      <Suspense fallback={<SectionLoading kind="statistics" />}>
+        <EconomySection codes={codes} />
+      </Suspense>
     </>
   );
 }

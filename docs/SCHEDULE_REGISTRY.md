@@ -2,7 +2,19 @@
 
 The admin dashboard is the operational control panel. `JobSchedule` is the source of truth for enabled state, fixture/live mode, interval, next due time and revision. `JobRun` records execution; `AuditEvent` records configuration changes. This register describes purpose and proposed policy, not a second scheduler.
 
-## Deployment state — 15 October 2026
+## Current deployment state — 15 October 2026
+
+Production automatic refresh and bounded history cleanup are active; see [verified rollout](PRODUCTION_REFRESH.md). New employment and housing schedules are **registered locally, disabled and not deployed**. Their 720-hour cadence means every 30 days. Proposed activation slots are 00:40, 00:50 and 01:00 UTC (overnight in Helsinki year-round); set those anchors during the separately approved rollout.
+
+| New job | Coverage | Review state |
+| --- | --- | --- |
+| statfin-employment-import | 115x employment and unemployment | Local import verified; disabled |
+| statfin-rents-import | 15fa rents per square metre | Local import verified; disabled |
+| statfin-rent-distribution-import | 15fc median and quartiles | Local import verified; disabled |
+
+See [employment and housing contract](EMPLOYMENT_HOUSING.md). Existing published datasets, shared provider pacing and idle hints are reused.
+
+## Earlier deployment state — 15 October 2026
 
 - Production automatic refresh: **not activated**; owner review and cost/retention gates remain.
 - Isolated hosted rehearsal: **passed and disabled**, remote cron list empty.

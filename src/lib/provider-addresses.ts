@@ -8,6 +8,10 @@ export const sourceAddresses = [
     (t) => stat + "/PxWeb/api/v1/en/StatFin/vaerak/" + t + ".px",
   ),
   stat + "/PxWeb/api/v1/en/StatFin/muutl/11a9.px",
+  stat + "/PxWeb/api/v1/en/StatFin/tyokay/115x.px",
+  ...["15fa", "15fc"].map(
+    (t) => stat + "/PxWeb/api/v1/en/StatFin/asvu/" + t + ".px",
+  ),
   ...[
     "organization",
     "general-description",

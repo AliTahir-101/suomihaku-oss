@@ -58,16 +58,21 @@ export function SignOutButton() {
   const tr = useTranslation();
   const locale = useLocale();
   const hydrated = useHydrated();
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   return (
     <>
       <button
         className="primary-button"
-        disabled={!hydrated}
+        type="button"
+        disabled={!hydrated || pending}
         onClick={() => {
-          void signOut({ redirectTo: `/${locale}` }).catch(() =>
-            setError(tr("Could not sign out. Please try again.")),
-          );
+          setPending(true);
+          setError("");
+          void signOut({ redirectTo: `/${locale}` }).catch(() => {
+            setError(tr("Could not sign out. Please try again."));
+            setPending(false);
+          });
         }}
       >
         {tr("Sign out")}

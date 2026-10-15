@@ -5,7 +5,15 @@ export function transport(
   reserve: () => Promise<void>,
   deadline: number,
   fetcher: typeof fetch = fetch,
-  table: "11ra" | "11rm" | "11a9" | "11rp" | "11rq" = "11ra",
+  table:
+    | "11ra"
+    | "11rm"
+    | "11a9"
+    | "11rp"
+    | "11rq"
+    | "115x"
+    | "15fa"
+    | "15fc" = "11ra",
 ) {
   let requests = 0;
   return async (query?: unknown): Promise<unknown> => {
@@ -18,9 +26,13 @@ export function transport(
       let response: Response;
       try {
         response = await fetcher(
-          table === "11a9"
-            ? "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/muutl/11a9.px"
-            : endpoint.replace("11ra.px", table + ".px"),
+          table === "115x"
+            ? "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/tyokay/115x.px"
+            : ["15fa", "15fc"].includes(table)
+              ? `https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/asvu/${table}.px`
+              : table === "11a9"
+                ? "https://pxdata.stat.fi/PxWeb/api/v1/en/StatFin/muutl/11a9.px"
+                : endpoint.replace("11ra.px", table + ".px"),
           {
             method: query ? "POST" : "GET",
             redirect: "manual",

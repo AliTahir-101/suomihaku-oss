@@ -59,6 +59,7 @@ test("verified admin sign-in, scanner protection, logout and token reuse", async
         .analyze()
     ).violations,
   ).toEqual([]);
+  await page.goto("/en/admin");
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect
     .poll(async () =>

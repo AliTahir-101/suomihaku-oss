@@ -1,3 +1,7 @@
+## Service discovery — production verified (2026-10-15)
+
+PR54 merged to dev; PR55 merged to main as f9bfeff6eca2d1d64268af9b6011083da7bfe201 with owner acceptance of the separate preview-deployment limitation. Both approved additive migrations were applied atomically via protected Neon connector with committed SQL checksums in Prisma history. Both indexes are valid (335,872 bytes combined). Cloudflare build 93c36801-db8f-4b8a-b978-ab6c2c3bb294 succeeded for that exact commit; version 0372b3a5-e1ff-4c1a-beb7-8c4a1ccb225e serves 100%. Live desktop/mobile category, municipality, language, paging, connection, no-result, invalid-input, theme and accessibility flows passed. A separate Python HTTP smoke request received 403; browser tests passed, and no firewall policy was weakened. Comparison explanations remain only on the unmerged review branch. Older entries below describe earlier states.
+
 ## Comparison explanations — local review (2026-10-15)
 
 Employment and average-rent summaries reuse existing rows, handle partial/missing data and precision ties, and update with the controls. No extra database or AI requests. Unit/static and desktop/mobile checks passed. Unmerged review branch; see [comparison explanations](COMPARISON_EXPLANATIONS.md).

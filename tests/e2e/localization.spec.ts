@@ -82,7 +82,7 @@ for (const locale of locales) {
     expect(errors).toEqual([]);
   });
 }
-test("explicit language is remembered across reload and root visits; filters and fragment survive", async ({
+test("explicit language survives reload; public root is Finnish; filters and fragment survive", async ({
   page,
   context,
 }) => {
@@ -105,18 +105,18 @@ test("explicit language is remembered across reload and root visits; filters and
   await page.goto("/");
   await expect(page).toHaveURL(/\/fi$/);
 });
-test("first visit follows supported browser language; sitemap has only public localized routes", async ({
+test("first visit uses Finnish; sitemap has only public localized routes", async ({
   request,
 }) => {
   const response = await request.get("/", {
     headers: { "Accept-Language": "sv-FI,fi;q=0.8" },
     maxRedirects: 0,
   });
-  expect(response.status()).toBe(307);
-  expect(response.headers().location).toMatch(/\/sv$/);
-  expect(response.headers()["cache-control"]).toContain("no-store");
+  expect(response.status()).toBe(308);
+  expect(response.headers().location).toMatch(/\/fi$/);
+  expect(response.headers()["x-robots-tag"] ?? "").not.toMatch(/noindex|nofollow/);
   const xml = await (await request.get("/sitemap.xml")).text();
-  expect(xml.match(/<loc>/g)?.length).toBe(20);
+  expect(xml.match(/<loc>/g)?.length).toBe(24);
   expect(xml).not.toMatch(/\/(admin|businesses|dashboard|signin|explore)</);
   for (const locale of locales) {
     const response = await request.get(`/${locale}/admin`, { maxRedirects: 0 });

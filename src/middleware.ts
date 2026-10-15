@@ -1,22 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isLocale } from "./lib/i18n";
 import { contentSecurityPolicy } from "./lib/security-headers";
-import { preferredLocale } from "./lib/translation-core";
 export function middleware(request: NextRequest) {
-  if (request.nextUrl.pathname === "/") {
-    const url = request.nextUrl.clone();
-    url.pathname =
-      "/" +
-      preferredLocale(
-        request.cookies.get("suomihaku-language")?.value,
-        request.headers.get("accept-language") ?? "",
-      );
-    const response = NextResponse.redirect(url);
-    response.headers.set("Cache-Control", "private, no-store");
-    response.headers.set("Vary", "Cookie, Accept-Language");
-    response.headers.set("X-Robots-Tag", "noindex, nofollow");
-    return response;
-  }
   const locale = request.nextUrl.pathname.split("/")[1];
   const headers = new Headers(request.headers);
   const nonce = btoa(crypto.randomUUID());
@@ -44,5 +29,5 @@ export function middleware(request: NextRequest) {
   return response;
 }
 export const config = {
-  matcher: ["/", "/en/:path*", "/fi/:path*", "/sv/:path*", "/ru/:path*"],
+  matcher: ["/en/:path*", "/fi/:path*", "/sv/:path*", "/ru/:path*"],
 };

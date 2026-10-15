@@ -4,6 +4,21 @@ const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   serverExternalPackages: ["@prisma/client", ".prisma/client"],
+  async redirects() {
+    // Stable public aliases only: never rewrite unknown paths, APIs or assets.
+    return [
+      "",
+      "/about",
+      "/statistics",
+      "/statistics/origins",
+      "/statistics/compare",
+      "/services",
+    ].map((path) => ({
+      source: path || "/",
+      destination: "/fi" + path,
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       {

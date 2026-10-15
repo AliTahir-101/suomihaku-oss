@@ -12,6 +12,11 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
+    {
+      name: "iphone-webkit",
+      testMatch: /selector-touch\.spec\.ts/,
+      use: { ...devices["iPhone 13"], browserName: "webkit" },
+    },
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     {
       name: "mobile",

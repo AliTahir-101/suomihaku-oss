@@ -299,7 +299,10 @@ export function SearchableSelect(
             tabIndex={0}
             aria-label={tr("Search options")}
             style={{ position: "fixed", ...position }}
-            onPointerDown={(e) => e.preventDefault()}
+            onMouseDown={(e) => {
+              // Preserve focus without suppressing Safari touch-generated clicks.
+              e.preventDefault();
+            }}
           >
             <ul
               id={listId}

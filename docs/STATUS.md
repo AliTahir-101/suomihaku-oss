@@ -1,3 +1,7 @@
+## iPhone selector touch repair — 16 October 2026
+
+Safari/WebKit reproduced ignored option taps in the production shared selector. Cancelling pointerdown suppressed its touch-generated click. The picker now prevents only mouse-down focus transfer, preserving touch activation and list scrolling. Local WebKit/mobile Chromium touch tests and desktop/mobile keyboard/accessibility checks pass; lint and typecheck pass. The new touch test fails against the old production version, as expected. Release verification pending.
+
 ## Weather live; location navigation correction — 16 October 2026
 
 Weather was released through PRs #64/#65. Production history and the overnight 04:00 Helsinki schedule are verified. A reported browser geolocation issue was reproduced: client navigation retains the original document policy. A consistent self-only location policy and a real browser geolocation navigation test are being validated; permission remains opt-in.

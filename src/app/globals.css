@@ -2432,3 +2432,7 @@ select:not([multiple]):not([size]) { appearance: none; padding-right: 2.75rem; b
 html:has(.place-sections) { scroll-behavior:auto; }
 
 .service-search .chart-description { grid-column:1/-1; margin:.25rem 0; }
+
+.comparison-explanation { margin: 1rem 0; padding: .8rem 1rem; border-inline-start: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); border-radius: .35rem; }
+.comparison-explanation p { margin: 0; }
+.comparison-explanation p + p { margin-top: .5rem; }

@@ -1,4 +1,5 @@
 "use client";
+import { ComparisonExplanation } from "./comparison-explanation";
 import { useState } from "react";
 import { useTranslation, useLocale } from "@/components/language-provider";
 import { SearchableSelect } from "@/components/searchable-select";
@@ -38,7 +39,11 @@ export function EconomyCharts({
     const r = s?.rows.find(
       (r) => r.areaCode === c && r.period === p && r.measureCode === m,
     );
-    return r?.status === "observed" && r.value !== null
+    return r?.status === "observed" &&
+      r.value !== null &&
+      r.value.trim() !== "" &&
+      Number.isFinite(Number(r.value)) &&
+      Number(r.value) >= 0
       ? Number(r.value)
       : null;
   };
@@ -133,6 +138,16 @@ export function EconomyCharts({
                 {tr("Unemployment rate")}
               </option>
             </SearchableSelect>
+            <ComparisonExplanation
+              values={codes.map((code) => ({
+                code,
+                value: value(employment, code, year, metric),
+              }))}
+              names={names}
+              period={year}
+              digits={1}
+              unit="%"
+            />
             <div className="economy-cards">
               {codes.map((c, i) => {
                 const now = value(employment, c, year, metric),
@@ -319,6 +334,16 @@ export function EconomyCharts({
           </div>
         </div>
         <h3>{tr("Average monthly rent per square metre")}</h3>
+        <ComparisonExplanation
+          values={codes.map((code) => ({
+            code,
+            value: value(rents, code, period, rentCode),
+          }))}
+          names={names}
+          period={period}
+          digits={2}
+          unit="€/m²"
+        />
         {codes.map((c, i) => {
           const v = value(rents, c, period, rentCode);
           return (

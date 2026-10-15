@@ -815,5 +815,9 @@
   "Housing": "Boende",
   "Social services": "Socialtjänster",
   "Youth services": "Ungdomstjänster",
-  "Immigration and emigration": "Immigration och emigration"
+  "Immigration and emigration": "Immigration och emigration",
+  "A comparison needs available figures for at least two selected municipalities in the same period. No missing values have been estimated.": "En jämförelse kräver tillgängliga uppgifter för minst två valda kommuner under samma period. Saknade värden har inte uppskattats.",
+  "For {period}, the available figures for the selected municipalities are all {value} at the precision shown.": "För {period} är de tillgängliga värdena för de valda kommunerna alla {value} med den precision som visas.",
+  "For {period}, available figures range from {low} ({lowPlaces}) to {high} ({highPlaces}) among the selected municipalities.": "För {period} varierar tillgängliga värden bland de valda kommunerna från {low} ({lowPlaces}) till {high} ({highPlaces}).",
+  "No usable figure for this selection: {places}. Missing or withheld figures are not zero.": "Ingen användbar uppgift för detta urval: {places}. Saknade eller sekretessbelagda värden är inte noll."
 }

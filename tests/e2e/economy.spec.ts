@@ -16,10 +16,27 @@ test("employment and housing retain their own dates, measures and honest coverag
   await expect(employment).toBeVisible();
   await expect(employment).toContainText("2024");
   await expect(housing).toContainText("2026Q2");
-  await expect(housing).toContainText("separate from the population reference year (2025)");
-  await page.getByRole("navigation", {name: "On this page"}).getByRole("link", {name: "Housing costs"}).click();
+  await expect(housing).toContainText(
+    "separate from the population reference year (2025)",
+  );
+  await page
+    .getByRole("navigation", { name: "On this page" })
+    .getByRole("link", { name: "Housing costs" })
+    .click();
   await expect(page.locator("#housing-heading")).toBeInViewport();
   await expect(page.locator('a[href*="/municipalities"]')).toHaveCount(0);
+  await expect(employment.locator(".comparison-explanation")).toContainText(
+    "For 2024",
+  );
+  await expect(housing.locator(".comparison-explanation")).toContainText(
+    "For 2026Q2",
+  );
+  await expect(housing.locator(".comparison-explanation")).toContainText(
+    "No usable figure for this selection: Espoo",
+  );
+  const oldSummary = await employment
+    .locator(".comparison-explanation")
+    .textContent();
   const old = await employment.locator("article strong").allTextContents();
   await chooseOption(
     page.getByRole("combobox", { name: "Employment measure" }),
@@ -28,6 +45,9 @@ test("employment and housing retain their own dates, measures and honest coverag
   await expect
     .poll(() => employment.locator("article strong").allTextContents())
     .not.toEqual(old);
+  await expect(employment.locator(".comparison-explanation")).not.toHaveText(
+    oldSummary!,
+  );
   const point = employment.locator("circle[data-point]").first();
   await point.focus();
   await expect(employment.getByRole("tooltip")).toBeVisible();
@@ -37,6 +57,9 @@ test("employment and housing retain their own dates, measures and honest coverag
   const before = await rent.textContent();
   await chooseOption(page.getByRole("combobox", { name: "Flat size" }), "2");
   await expect(rent).not.toHaveText(before!);
+  await expect(housing.locator(".comparison-explanation")).toContainText(
+    "€/m²",
+  );
   await expect(
     housing.locator(".economy-rent-row").filter({ hasText: "Espoo" }).first(),
   ).toContainText("Not published for this municipality");
@@ -44,9 +67,19 @@ test("employment and housing retain their own dates, measures and honest coverag
     page.getByRole("combobox", { name: "Housing quarter" }),
     "2025Q1",
   );
-  await expect(page.getByRole("combobox", { name: "Housing quarter" })).toHaveValue("2025Q1");
-  await chooseOption(page.getByRole("combobox", { name: "Housing quarter" }), "2026Q2");
-  await expect(page.getByRole("combobox", { name: "Housing quarter" })).toHaveValue("2026Q2");
+  await expect(
+    page.getByRole("combobox", { name: "Housing quarter" }),
+  ).toHaveValue("2025Q1");
+  await expect(housing.locator(".comparison-explanation")).toContainText(
+    "For 2025Q1",
+  );
+  await chooseOption(
+    page.getByRole("combobox", { name: "Housing quarter" }),
+    "2026Q2",
+  );
+  await expect(
+    page.getByRole("combobox", { name: "Housing quarter" }),
+  ).toHaveValue("2026Q2");
   await expect(page).toHaveURL(/year=2025/);
   for (const theme of ["light", "dark"] as const) {
     await chooseTheme(page, theme);
@@ -66,4 +99,20 @@ test("employment and housing retain their own dates, measures and honest coverag
   await housing.screenshot({
     path: `test-results/economy-${test.info().project.name}.png`,
   });
+});
+
+test("housing explains a selection without comparable published figures", async ({
+  page,
+}) => {
+  await page.goto("/en/statistics/compare?areas=KU005%2CKU009&year=2025");
+  const housing = page.locator('section[aria-labelledby="housing-heading"]');
+  await expect(housing.locator(".comparison-explanation")).toContainText(
+    "A comparison needs available figures for at least two selected municipalities",
+  );
+  await expect(housing.locator(".comparison-explanation")).toContainText(
+    "Missing or withheld figures are not zero",
+  );
+  await expect(housing.locator(".comparison-explanation")).not.toContainText(
+    "range from",
+  );
 });

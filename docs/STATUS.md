@@ -1,3 +1,11 @@
+## Comparison explanations — local review (2026-10-15)
+
+Employment and average-rent summaries reuse existing rows, handle partial/missing data and precision ties, and update with the controls. No extra database or AI requests. Unit/static and desktop/mobile checks passed. Unmerged review branch; see [comparison explanations](COMPARISON_EXPLANATIONS.md).
+
+## Service discovery — merged to dev; production pending (2026-10-15)
+
+PR54 merged to dev as b728b4bc39d88453f9c2d06f129010656292fcdd. PR55 prepares the production release. Production index migrations await explicit approval requested after automatic approval review rejected credential-bearing shell execution. No production migration or release has run. Cloudflare built the PR successfully; its unconfigured preview deploy failed. Older entries below record historical review states.
+
 ## Comparison navigation and independent housing quarter — local review
 
 ## Service discovery — ready for local review (2026-10-15)

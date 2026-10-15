@@ -815,5 +815,9 @@
   "Housing": "Жильё",
   "Social services": "Социальные услуги",
   "Youth services": "Молодёжные услуги",
-  "Immigration and emigration": "Иммиграция и эмиграция"
+  "Immigration and emigration": "Иммиграция и эмиграция",
+  "A comparison needs available figures for at least two selected municipalities in the same period. No missing values have been estimated.": "Для сравнения нужны данные как минимум по двум выбранным муниципалитетам за один и тот же период. Пропущенные значения не оценивались.",
+  "For {period}, the available figures for the selected municipalities are all {value} at the precision shown.": "За {period} все доступные значения для выбранных муниципалитетов равны {value} с указанной точностью.",
+  "For {period}, available figures range from {low} ({lowPlaces}) to {high} ({highPlaces}) among the selected municipalities.": "За {period} доступные значения среди выбранных муниципалитетов составляют от {low} ({lowPlaces}) до {high} ({highPlaces}).",
+  "No usable figure for this selection: {places}. Missing or withheld figures are not zero.": "Для этого выбора нет пригодных данных: {places}. Отсутствующие или скрытые значения не означают ноль."
 }

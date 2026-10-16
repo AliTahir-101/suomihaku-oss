@@ -177,36 +177,51 @@ export default async function AdminPage() {
             data-job-key={schedule.key}
           >
             <summary>
-              {schedule.key === "fmi-weather-history" ? tr("FMI daily weather history") : schedule.key === "statfin-employment-import"
-                ? tr("Employment rates importer")
-                : schedule.key === "statfin-rents-import"
-                  ? tr("Rent averages importer")
-                  : schedule.key === "statfin-rent-distribution-import"
-                    ? tr("Rent distributions importer")
-                    : schedule.key.startsWith("statfin-origins-")
-                      ? tr("Origin statistics · ") +
-                        schedule.key.slice("statfin-origins-".length)
-                      : schedule.key === "ptv-finland-import"
-                        ? tr("Suomi.fi PTV: all-Finland linked directory")
-                        : schedule.key === "ptv-helsinki-import"
-                          ? tr("Suomi.fi PTV: Helsinki services importer")
-                          : schedule.key === populationJob
-                            ? tr("Statistics Finland: population validation")
-                            : schedule.key === "statfin-municipalities-import"
-                              ? tr("Statistics Finland: municipality importer")
-                              : schedule.key === "statfin-age-import"
-                                ? tr("Statistics Finland: age groups importer")
-                                : schedule.key === "statfin-language-import"
+              {schedule.key === "statfin-crime-import"
+                ? tr("Recorded crime importer")
+                : schedule.key === "statfin-road-accidents-import"
+                  ? tr("Road accident importer")
+                  : schedule.key === "fmi-weather-history"
+                    ? tr("FMI daily weather history")
+                    : schedule.key === "statfin-employment-import"
+                      ? tr("Employment rates importer")
+                      : schedule.key === "statfin-rents-import"
+                        ? tr("Rent averages importer")
+                        : schedule.key === "statfin-rent-distribution-import"
+                          ? tr("Rent distributions importer")
+                          : schedule.key.startsWith("statfin-origins-")
+                            ? tr("Origin statistics · ") +
+                              schedule.key.slice("statfin-origins-".length)
+                            : schedule.key === "ptv-finland-import"
+                              ? tr("Suomi.fi PTV: all-Finland linked directory")
+                              : schedule.key === "ptv-helsinki-import"
+                                ? tr("Suomi.fi PTV: Helsinki services importer")
+                                : schedule.key === populationJob
                                   ? tr(
-                                      "Statistics Finland: language demographics importer",
+                                      "Statistics Finland: population validation",
                                     )
-                                  : schedule.key === "statfin-languages-import"
+                                  : schedule.key ===
+                                      "statfin-municipalities-import"
                                     ? tr(
-                                        "Statistics Finland: named languages importer",
+                                        "Statistics Finland: municipality importer",
                                       )
-                                    : tr(
-                                        "Statistics Finland: population importer",
-                                      )}
+                                    : schedule.key === "statfin-age-import"
+                                      ? tr(
+                                          "Statistics Finland: age groups importer",
+                                        )
+                                      : schedule.key ===
+                                          "statfin-language-import"
+                                        ? tr(
+                                            "Statistics Finland: language demographics importer",
+                                          )
+                                        : schedule.key ===
+                                            "statfin-languages-import"
+                                          ? tr(
+                                              "Statistics Finland: named languages importer",
+                                            )
+                                          : tr(
+                                              "Statistics Finland: population importer",
+                                            )}
               <span className="admin-job-state">
                 {schedule.enabled ? tr("Enabled") : tr("Disabled")}
               </span>

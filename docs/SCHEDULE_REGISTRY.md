@@ -81,3 +81,7 @@ The combined branch passed 87 unit tests and the isolated Linux/OpenNext build (
 The owner approved automatic history retention on 15 October. The production Worker now has a separately gated daily maintenance hook, using the same retention policy and 100-row batch cap. A durable claim prevents concurrent or frequent attempts. Local inventory/cleanup commands remain local-only. See [rollout and verification](PRODUCTION_REFRESH.md); earlier local-only entries describe the reviewed PR33 baseline.
 
 Overnight scheduling: production weekly jobs use 00:00–01:20 UTC anchors, remaining overnight in Europe/Helsinki in both winter and summer. Delayed ticks now advance from their previous due slot rather than execution time, preventing cumulative drift. See [actual rollout schedule](PRODUCTION_REFRESH.md#helsinki-overnight-start-windows).
+
+## Crime and road accident refresh — 16 October 2026
+
+`statfin-crime-import` and `statfin-road-accidents-import` are registered disabled by migration. Owner approved weekly overnight activation after first successful publication. Use Saturday 00:40 UTC and 01:00 UTC respectively (03:40/04:00 Helsinki summer, 02:40/03:00 winter). Both reuse the existing runner; no extra cron or service. The initial reviewed annual window is 2020–2025, with preliminary road values retained. These jobs check source revisions, not live incidents. New reference years need a completeness/classification review before extending the contract. Existing job-history retention applies; unchanged imports create no new snapshot.

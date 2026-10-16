@@ -1,3 +1,4 @@
+import { safetyScopes, safetyJob } from "./statistics/safety";
 import {
   weatherHistoryJob,
   refreshWeatherHistory,
@@ -31,6 +32,7 @@ export const populationJob = "statfin-population-validate";
 export const jobKeys = [
   weatherHistoryJob,
   ...economyScopes.map(economyJob),
+  ...safetyScopes.map(safetyJob),
   populationJob,
   importJob,
   municipalityJob,
@@ -74,7 +76,11 @@ export async function queueJob(
 
     const sourceMode =
       jobKey === populationJob ? "fixture" : (mode ?? schedule.sourceMode);
-    if (jobKey === weatherHistoryJob && sourceMode !== "live")
+    if (
+      (jobKey === weatherHistoryJob ||
+        safetyScopes.some((s) => safetyJob(s) === jobKey)) &&
+      sourceMode !== "live"
+    )
       throw new Error("Weather history requires live mode");
     if (active) {
       if (!scheduled && active.sourceMode !== sourceMode)
@@ -219,7 +225,7 @@ async function runClaimedTick(db: PrismaClient) {
     Array<{ id: string; jobKey: string; sourceMode: SourceMode }>
   >`
     UPDATE "JobRun" SET "status"='running',"startedAt"=NOW(),"leaseUntil"=NOW()+INTERVAL '3 minutes',"claimToken"=${claim}
-    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${weatherHistoryJob},${economyJob("employment")},${economyJob("rents")},${economyJob("rent-distribution")},${populationJob},${importJob},${municipalityJob},${demographicJobs.age},${demographicJobs.language},${languageJob},${ptvJob},${nationalJob},${originJob("arrivals")},${originJob("birth-regions")},${originJob("birth-municipalities")})
+    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${safetyJob("crime")},${safetyJob("road-accidents")},${weatherHistoryJob},${economyJob("employment")},${economyJob("rents")},${economyJob("rent-distribution")},${populationJob},${importJob},${municipalityJob},${demographicJobs.age},${demographicJobs.language},${languageJob},${ptvJob},${nationalJob},${originJob("arrivals")},${originJob("birth-regions")},${originJob("birth-municipalities")})
     ORDER BY COALESCE("startedAt","createdAt"),"id" FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING "id","jobKey","sourceMode"`;
   const run = rows[0];
   if (!run) return false;
@@ -251,6 +257,9 @@ async function runClaimedTick(db: PrismaClient) {
                 : await importPopulation(db, {
                     mode: run.sourceMode,
                     scope:
+                      safetyScopes.find(
+                        (scope) => safetyJob(scope) === run.jobKey,
+                      ) ??
                       economyScopes.find(
                         (scope) => economyJob(scope) === run.jobKey,
                       ) ??

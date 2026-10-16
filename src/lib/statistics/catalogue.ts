@@ -1,3 +1,4 @@
+import type { SafetyScope } from "./safety";
 import type { EconomyScope } from "./economy";
 import type { OriginScope } from "./origins";
 import { measureCodes, type DemographicKind } from "./indicators";
@@ -7,6 +8,7 @@ export type PopulationScope =
   | "national"
   | "municipalities"
   | "languages"
+  | SafetyScope
   | EconomyScope
   | DemographicKind
   | OriginScope;

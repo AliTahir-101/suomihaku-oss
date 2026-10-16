@@ -1,3 +1,6 @@
+import { safetyMetrics } from "@/lib/statistics/safety";
+import { readSafety, safetyExport } from "@/lib/statistics/read-safety";
+import { SafetyComparisonRows } from "@/components/statistics/safety-comparison-rows";
 import { weatherExport } from "@/lib/weather/comparison-export";
 import { WeatherComparisonRows } from "@/components/statistics/weather-comparison-rows";
 import { weatherMetrics } from "@/lib/weather/comparison";
@@ -124,11 +127,17 @@ async function Content({
   const years = commonComparisonYears(snapshots, codes);
   const requested = typeof query.year === "string" ? query.year : "";
   const year = requested || years.at(-1) || "";
+  const safetyPreview = readEnvironment(process.env).sourceMode === "live";
+  const optionalSafety = safetyPreview ? safetyMetrics : [];
   const requestedMeasures = comparisonSelection(
     query.measures,
     defaultComparisonMeasures,
-    new Set([...comparisonMetrics, ...weatherMetrics].map((m) => m.code)),
-    comparisonMetrics.length + weatherMetrics.length,
+    new Set(
+      [...comparisonMetrics, ...weatherMetrics, ...optionalSafety].map(
+        (m) => m.code,
+      ),
+    ),
+    comparisonMetrics.length + weatherMetrics.length + optionalSafety.length,
   );
   const selectedMeasures =
     requestedMeasures === null
@@ -197,6 +206,15 @@ async function Content({
           readWeatherComparison(db, codes, year),
         ).catch(() => null)
       : null;
+  const wantsSafety = optionalSafety.some((m) =>
+    selectedMeasures.includes(m.code),
+  );
+  const safety =
+    wantsSafety && ready
+      ? await withDatabase((db) =>
+          readSafety(db, codes, year, selectedMeasures),
+        ).catch(() => null)
+      : null;
   const exportRows = peopleExport({
     codes,
     names: Object.fromEntries(codes.map((c) => [c, name(c)])),
@@ -210,6 +228,15 @@ async function Content({
     services: ready ? services : null,
   });
 
+  exportRows.push(
+    ...safetyExport(
+      safety,
+      codes,
+      Object.fromEntries(codes.map((c) => [c, name(c)])),
+      year,
+      selectedMeasures,
+    ),
+  );
   exportRows.push(
     ...weatherExport(
       codes,
@@ -230,6 +257,7 @@ async function Content({
       )}
       <PlaceSections services={ready} />
       <ComparisonFilters
+        safetyPreview={safetyPreview}
         key={
           codes.join(",") +
           year +
@@ -262,9 +290,15 @@ async function Content({
       ) : (
         <>
           <p className="comparison-note">
-            {tr("Reference year: {year} · Municipality classification: 2026", {
-              year,
-            })}
+            {wantsSafety
+              ? tr(
+                  "Reference year: {year}. Population uses 2026 boundaries; crime and accidents use their published source boundaries.",
+                  { year },
+                )
+              : tr(
+                  "Reference year: {year} · Municipality classification: 2026",
+                  { year },
+                )}
           </p>
           {wantsWeather && (
             <p className="comparison-note">
@@ -279,6 +313,11 @@ async function Content({
             </h2>
             <ComparisonTools />
           </div>
+          <p className="comparison-note">
+            {tr(
+              "Green indicates an increase; red indicates a decrease—not whether the change is good or bad.",
+            )}
+          </p>
           <div
             className="comparison-table-wrap"
             tabIndex={0}
@@ -529,6 +568,14 @@ async function Content({
                     })}
                   </tr>
                 ))}
+                {wantsSafety && (
+                  <SafetyComparisonRows
+                    codes={codes}
+                    year={year}
+                    measures={selectedMeasures}
+                    data={safety}
+                  />
+                )}
                 {wantsWeather && (
                   <WeatherComparisonRows
                     codes={codes}

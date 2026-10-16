@@ -1,3 +1,7 @@
+## Crime and road accidents — local review, 16 October 2026
+
+Optional measures with official rates/counts, clear preliminary/missing data and directional-colour note. Local 2020–2025 import and source-value checks passed, along with 121 unit tests, integration, lint/typecheck and three desktop/mobile browser checks. [Evidence](reviews/CRIME_ROAD_PREVIEW.md). Awaiting owner review; no merge or production changes.
+
 ## Rent benchmark clarity — local review, 16 October 2026
 
 Nine official Q2 rates matched local data. Added transparent rate/area formulas and optional advertised-rent comparison, preserving missing data and excluding electricity. Lint/typecheck, 118 unit tests and three browser checks passed. [Evidence](reviews/RENT_BENCHMARK_CLARITY.md). Awaiting review; not merged or deployed.

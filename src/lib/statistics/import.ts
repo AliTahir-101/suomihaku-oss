@@ -1,3 +1,5 @@
+import { prepareSafety } from "./safety-import";
+import { isSafety, safetyKey, safetyTables } from "./safety";
 import {
   isEconomy,
   economyKey,
@@ -43,14 +45,18 @@ export async function importPopulation(
   db: PrismaClient,
   options: ImportOptions,
 ) {
+  if (options.scope && isSafety(options.scope) && options.mode !== "live")
+    throw Error("SAFETY_REQUIRES_LIVE_MODE");
   const token = randomUUID(),
     deadline = Date.now() + 120000,
     key =
-      options.scope && isEconomy(options.scope)
-        ? economyKey(options.scope, options.mode)
-        : options.scope && isOrigin(options.scope)
-          ? originKey(options.scope, options.year ?? "", options.mode)
-          : datasetKey(options.mode, options.scope);
+      options.scope && isSafety(options.scope)
+        ? safetyKey(options.scope)
+        : options.scope && isEconomy(options.scope)
+          ? economyKey(options.scope, options.mode)
+          : options.scope && isOrigin(options.scope)
+            ? originKey(options.scope, options.year ?? "", options.mode)
+            : datasetKey(options.mode, options.scope);
   const acquired = await db.$queryRaw<Array<{ key: string }>>`
     INSERT INTO "ProviderLease" ("key","token","expiresAt","nextCallAt") VALUES ('statfin',${token},NOW()+INTERVAL '150 seconds',NOW())
     ON CONFLICT ("key") DO UPDATE SET "token"=EXCLUDED."token","expiresAt"=EXCLUDED."expiresAt"
@@ -104,13 +110,15 @@ export async function importPopulation(
             reserve,
             deadline,
             await managedProviderFetch(db),
-            options.scope && isEconomy(options.scope)
-              ? economyTables[options.scope]
-              : options.scope && isOrigin(options.scope)
-                ? originTables[options.scope]
-                : options.scope === "languages"
-                  ? "11rm"
-                  : "11ra",
+            options.scope && isSafety(options.scope)
+              ? safetyTables[options.scope]
+              : options.scope && isEconomy(options.scope)
+                ? economyTables[options.scope]
+                : options.scope && isOrigin(options.scope)
+                  ? originTables[options.scope]
+                  : options.scope === "languages"
+                    ? "11rm"
+                    : "11ra",
           ));
     let streamedCount = 0;
     const streamedHash = createHash("sha256").update('{"rows":[');
@@ -157,25 +165,27 @@ export async function importPopulation(
       }
     };
     const decoded =
-      options.scope && isEconomy(options.scope)
-        ? await prepareEconomy(read, options.scope)
-        : options.scope && isOrigin(options.scope)
-          ? await prepareOrigins(read, options.scope, options.year ?? "")
-          : options.scope === "languages"
-            ? await prepareLanguages(
-                read,
-                options.mode === "live",
-                consumeLanguages,
-              )
-            : await (async () => {
-                const spec = plan(await read(), options.scope);
-                return decode(
-                  await read(spec.query),
-                  spec.years,
-                  spec.areas,
-                  spec.measures,
-                );
-              })();
+      options.scope && isSafety(options.scope)
+        ? await prepareSafety(read, options.scope)
+        : options.scope && isEconomy(options.scope)
+          ? await prepareEconomy(read, options.scope)
+          : options.scope && isOrigin(options.scope)
+            ? await prepareOrigins(read, options.scope, options.year ?? "")
+            : options.scope === "languages"
+              ? await prepareLanguages(
+                  read,
+                  options.mode === "live",
+                  consumeLanguages,
+                )
+              : await (async () => {
+                  const spec = plan(await read(), options.scope);
+                  return decode(
+                    await read(spec.query),
+                    spec.years,
+                    spec.areas,
+                    spec.measures,
+                  );
+                })();
     if (options.scope === "age" || options.scope === "language")
       validateDemographics(decoded.rows, options.scope);
     if (Date.now() >= deadline) throw new Error("RUN_BUDGET");

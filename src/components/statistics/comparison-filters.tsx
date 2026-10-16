@@ -1,4 +1,5 @@
 "use client";
+import { safetyMetrics } from "@/lib/statistics/safety";
 import { weatherMetrics } from "@/lib/weather/comparison";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -13,7 +14,9 @@ export function ComparisonFilters({
   measures,
   languages,
   languageOptions,
+  safetyPreview = false,
 }: {
+  safetyPreview?: boolean;
   measures: string[];
   languages: string[];
   languageOptions: { code: string; label: string }[];
@@ -154,6 +157,31 @@ export function ComparisonFilters({
               ))}
             </div>
           </fieldset>
+          {safetyPreview && (
+            <fieldset>
+              <legend>
+                {tr("Recorded crime and road accidents (local preview)")}
+              </legend>
+              <div className="comparison-checks">
+                {safetyMetrics.map((m) => (
+                  <label key={m.code}>
+                    <input
+                      type="checkbox"
+                      checked={selectedMeasures.includes(m.code)}
+                      onChange={(e) =>
+                        setMeasures(
+                          e.target.checked
+                            ? [...selectedMeasures, m.code]
+                            : selectedMeasures.filter((c) => c !== m.code),
+                        )
+                      }
+                    />
+                    {tr(m.label)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
           <fieldset>
             <legend>{tr("Registered mother tongues (up to five)")}</legend>
             <label>

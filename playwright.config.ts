@@ -15,7 +15,7 @@ export default defineConfig({
     {
       name: "iphone-webkit",
       testMatch:
-        /(selector-(touch|sitewide)|weather-comparison|service-contact-actions|housing-estimate)\.spec\.ts/,
+        /(selector-(touch|sitewide)|safety-comparison|weather-comparison|service-contact-actions|housing-estimate)\.spec\.ts/,
       use: { ...devices["iPhone 13"], browserName: "webkit" },
     },
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

@@ -1,3 +1,7 @@
+import { weatherExport } from "@/lib/weather/comparison-export";
+import { WeatherComparisonRows } from "@/components/statistics/weather-comparison-rows";
+import { weatherMetrics } from "@/lib/weather/comparison";
+import { readWeatherComparison } from "@/lib/weather/read-comparison";
 import {
   ComparisonWorkspace,
   ComparisonTools,
@@ -123,8 +127,8 @@ async function Content({
   const requestedMeasures = comparisonSelection(
     query.measures,
     defaultComparisonMeasures,
-    new Set(comparisonMetrics.map((m) => m.code)),
-    comparisonMetrics.length,
+    new Set([...comparisonMetrics, ...weatherMetrics].map((m) => m.code)),
+    comparisonMetrics.length + weatherMetrics.length,
   );
   const selectedMeasures =
     requestedMeasures === null
@@ -184,6 +188,15 @@ async function Content({
     languages: selectedLanguages.join(","),
   });
   if (year) exportQuery.set("year", year);
+  const wantsWeather = weatherMetrics.some((m) =>
+    selectedMeasures.includes(m.code),
+  );
+  const weather =
+    wantsWeather && ready
+      ? await withDatabase((db) =>
+          readWeatherComparison(db, codes, year),
+        ).catch(() => null)
+      : null;
   const exportRows = peopleExport({
     codes,
     names: Object.fromEntries(codes.map((c) => [c, name(c)])),
@@ -197,6 +210,15 @@ async function Content({
     services: ready ? services : null,
   });
 
+  exportRows.push(
+    ...weatherExport(
+      codes,
+      Object.fromEntries(codes.map((c) => [c, name(c)])),
+      year,
+      selectedMeasures,
+      weather,
+    ),
+  );
   return (
     <ComparisonWorkspace
       key={exportQuery.toString()}
@@ -244,9 +266,16 @@ async function Content({
               year,
             })}
           </p>
+          {wantsWeather && (
+            <p className="comparison-note">
+              {tr(
+                "Weather values are station observations, not municipality averages. Changes require complete coverage at the same station for matching calendar periods; missing days are not zero.",
+              )}
+            </p>
+          )}
           <div id="people-heading" className="comparison-table-heading">
             <h2 id="comparison-table-title">
-              {tr("People, life stages and language groups")}
+              {tr("Selected measures and language groups")}
             </h2>
             <ComparisonTools />
           </div>
@@ -500,6 +529,14 @@ async function Content({
                     })}
                   </tr>
                 ))}
+                {wantsWeather && (
+                  <WeatherComparisonRows
+                    codes={codes}
+                    year={year}
+                    measures={selectedMeasures}
+                    data={weather}
+                  />
+                )}
               </tbody>
             </table>
           </div>
@@ -578,7 +615,7 @@ async function Content({
             <summary>{tr("Sources and comparison details")}</summary>
             <p>
               {tr(
-                "All figures use the 2026 municipality classification. Earlier years describe those boundaries, not necessarily the municipalities as they existed then.",
+                "Population and language figures use the 2026 municipality classification. Weather uses the station municipality reported by FMI.",
               )}
             </p>
             <p>
@@ -594,6 +631,20 @@ async function Content({
             <a href={sourceUrl} target="_blank" rel="noreferrer">
               {tr("Source: Statistics Finland · Table 11ra · CC BY 4.0")}
             </a>
+            {wantsWeather && (
+              <>
+                <p>
+                  {tr(
+                    "One station per municipality is selected by reporting coverage and retained for both years. Incomplete values describe reported days only. Frost days have a daily minimum below 0°C. Calendar years may have 365 or 366 days; no climate trend is inferred.",
+                  )}
+                </p>
+                <a href="https://en.ilmatieteenlaitos.fi/open-data">
+                  {tr(
+                    "Source: Finnish Meteorological Institute, CC BY 4.0. Values are selected and reformatted by Suomihaku.",
+                  )}
+                </a>
+              </>
+            )}
             <ul>
               {snapshots.map((s) => (
                 <li key={s.kind}>

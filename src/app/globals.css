@@ -2309,7 +2309,7 @@ select:not([multiple]):not([size]) { appearance: none; padding-right: 2.75rem; b
 .comparison-table td small {display:block;margin-top:.3rem;}
 
 .comparison-table td .comparison-population-change {margin-top:.5rem;font-weight:500;line-height:1.5;}
-.comparison-period {display:block;color:var(--muted);font-size:.75rem;font-weight:400;}
+.comparison-period {display:block;color:inherit;font-size:.75rem;font-weight:400;}
 .publication-notice {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin:1rem 0;padding:.85rem 1rem;border:1px solid var(--line);border-radius:.75rem;background:var(--soft);font-size:.9rem;}
 .publication-notice button {cursor:pointer;padding:.45rem .8rem;border:1px solid var(--line);border-radius:.5rem;color:var(--ink);background:var(--paper);font:inherit;}
 .publication-notice button:focus-visible {outline:2px solid currentColor;outline-offset:3px;}
@@ -2540,3 +2540,6 @@ html:has(.place-sections) { scroll-behavior:auto; }
 .weather-location-controls .primary-button { margin: 0; min-height: 46px; align-self: end; padding-block: 10px; }
 .weather-location-controls label { margin: 0; }
 
+
+.weather-cell-details {font-size:.75rem; color:var(--muted); margin-top:.4rem;}
+.weather-cell-details summary {cursor:pointer;}

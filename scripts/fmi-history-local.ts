@@ -25,12 +25,12 @@ export async function importWeatherHistory(connectionString: string) {
   );
   if (
     manifest.version !== 1 ||
-    manifest.start !== "2025-01-01" ||
-    manifest.chunks.length > 24
+    !["2024-01-01", "2025-01-01"].includes(manifest.start) ||
+    manifest.chunks.length > 36
   )
     throw Error("MANIFEST");
   const chunks: Chunk[] = manifest.chunks.map((name: string) => {
-    if (!/^202[56]-\d{2}-\d{2}_202[56]-\d{2}-\d{2}\.json\.gz$/.test(name))
+    if (!/^202[456]-\d{2}-\d{2}_202[456]-\d{2}-\d{2}\.json\.gz$/.test(name))
       throw Error("CHUNK_PATH");
     return JSON.parse(
       gunzipSync(readFileSync(`artifacts/fmi-history/${name}`), {

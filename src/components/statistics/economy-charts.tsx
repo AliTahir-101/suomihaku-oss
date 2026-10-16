@@ -1,4 +1,5 @@
 "use client";
+import { EChart } from "./echart";
 import { ComparisonExplanation } from "./comparison-explanation";
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
@@ -116,10 +117,6 @@ export function EconomyCharts({
     }),
   );
   const rentCode = "asvu_keskineliovuokra:rooms-" + room;
-  const maxRent = Math.max(
-    1,
-    ...codes.map((c) => value(rents, c, period, rentCode) ?? 0),
-  );
   const maxTotal = Math.max(
     1,
     ...codes.map(
@@ -373,7 +370,73 @@ export function EconomyCharts({
           digits={2}
           unit="€/m²"
         />
-        {codes.map((c, i) => {
+        <div data-testid="rent-bar-chart">
+          <EChart
+            label={tr("Average monthly rent per square metre")}
+            height={300}
+            options={(theme) => ({
+              legend: {
+                type: "scroll",
+                top: 0,
+                textStyle: { color: theme.ink },
+              },
+              grid: { top: 55, bottom: 45, left: 65, right: 20 },
+              tooltip: {
+                trigger: "axis",
+                confine: true,
+                valueFormatter: (v: unknown) =>
+                  typeof v === "number"
+                    ? fmt(v, 2) + " €/m²"
+                    : tr("Unavailable"),
+              },
+              xAxis: {
+                type: "category",
+                data: [
+                  period +
+                    " · " +
+                    tr(
+                      ["One-room flat", "Two-room flat", "Three-room flat+"][
+                        Number(room) - 1
+                      ],
+                    ),
+                ],
+                axisLabel: {
+                  color: theme.muted,
+                  overflow: "break",
+                  width: 260,
+                },
+                axisLine: { lineStyle: { color: theme.line } },
+              },
+              yAxis: {
+                type: "value",
+                min: 0,
+                name: "€/m²",
+                nameTextStyle: { color: theme.muted },
+                axisLabel: { color: theme.muted },
+                splitLine: { lineStyle: { color: theme.line } },
+              },
+              series: codes.map((c) => ({
+                id: c,
+                name: name(c),
+                type: "bar",
+                barMaxWidth: 65,
+                label: {
+                  show: true,
+                  position: "top",
+                  color: theme.ink,
+                  fontSize: 11,
+                  formatter: (params: { value: unknown }) =>
+                    typeof params.value === "number"
+                      ? fmt(params.value, 2)
+                      : "",
+                },
+                data: [value(rents, c, period, rentCode)],
+                emphasis: { focus: "series" },
+              })),
+            })}
+          />
+        </div>
+        {codes.map((c) => {
           const v = value(rents, c, period, rentCode);
           return (
             <div className="economy-rent-row" key={c}>
@@ -381,20 +444,6 @@ export function EconomyCharts({
               <strong>
                 {v === null ? missing(rents, c, rentCode) : fmt(v, 2) + " €/m²"}
               </strong>
-              {v !== null && (
-                <div
-                  className="economy-bar"
-                  role="img"
-                  aria-label={`${name(c)}: ${fmt(v, 2)} €/m²`}
-                >
-                  <span
-                    style={{
-                      width: `${(v / maxRent) * 100}%`,
-                      background: colors[i],
-                    }}
-                  />
-                </div>
-              )}
             </div>
           );
         })}

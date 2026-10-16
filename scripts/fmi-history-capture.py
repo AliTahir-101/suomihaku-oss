@@ -37,11 +37,11 @@ def parse(body, start, end):
     if not rows: raise ValueError("empty chunk")
     return {"start":start,"end":end,"stations":stations,"rows":rows,"sha256":hashlib.sha256(body).hexdigest(),"retrieved":dt.datetime.now(dt.timezone.utc).isoformat()}
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument("--live",action="store_true");args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument("--live",action="store_true");ap.add_argument("--start-year",type=int,choices=[2024,2025],default=2025);args=ap.parse_args()
     if not args.live: raise SystemExit("Explicit --live required; public requests, local artifacts only")
     out=pathlib.Path("artifacts/fmi-history");out.mkdir(parents=True,exist_ok=True)
     yesterday=dt.datetime.now(dt.timezone.utc).date()-dt.timedelta(days=1)
-    end=min(yesterday,dt.date(2026,12,31)); cursor=dt.date(2025,1,1); chunks=[];requests=0
+    end=min(yesterday,dt.date(2026,12,31)); cursor=dt.date(args.start_year,1,1); chunks=[];requests=0
     while cursor<=end:
         last=min(dt.date(cursor.year,cursor.month,calendar.monthrange(cursor.year,cursor.month)[1]),end)
         target=out/(cursor.isoformat()+"_"+last.isoformat()+".json.gz")
@@ -51,13 +51,13 @@ def main():
         else:
             q={"service":"WFS","version":"2.0.0","request":"getFeature","storedquery_id":"fmi::observations::weather::daily::multipointcoverage","bbox":"19,59,32,71","starttime":cursor.isoformat()+"T00:00:00Z","endtime":last.isoformat()+"T23:59:59Z","parameters":",".join(PARAMS)}
             requests+=1
-            if requests>24: raise ValueError("request budget")
+            if requests>36: raise ValueError("request budget")
             with urllib.request.urlopen("https://opendata.fmi.fi/wfs?"+urllib.parse.urlencode(q),timeout=45) as response: body=response.read(4000001)
             item=parse(body,cursor.isoformat(),last.isoformat())
             tmp=target.with_suffix(".tmp");tmp.write_bytes(gzip.compress(json.dumps(item,ensure_ascii=False,separators=(",",":")).encode()));tmp.replace(target)
             time.sleep(1)
         chunks.append(target.name);print(item["start"],item["end"],len(item["stations"]),len(item["rows"]),flush=True)
         cursor=last+dt.timedelta(days=1)
-    manifest={"version":1,"start":"2025-01-01","end":end.isoformat(),"chunks":chunks,"parameters":PARAMS,"source":"FMI daily observations; CC BY 4.0","scope":"FMI stations returned within Finland bounding box; not municipality averages"}
+    manifest={"version":1,"start":f"{args.start_year}-01-01","end":end.isoformat(),"chunks":chunks,"parameters":PARAMS,"source":"FMI daily observations; CC BY 4.0","scope":"FMI stations returned within Finland bounding box; not municipality averages"}
     temp=out/"manifest.tmp";temp.write_text(json.dumps(manifest,indent=2));temp.replace(out/"manifest.json")
 if __name__=="__main__":main()

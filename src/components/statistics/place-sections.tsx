@@ -8,7 +8,7 @@ export async function PlaceSections({
   return (
     <nav className="place-sections" aria-label={tr("On this page")}>
       {[
-        ["people-heading", "People & languages"],
+        ["people-heading", "Selected measures"],
         ["employment-heading", "Work and employment"],
         ["housing-heading", "Housing costs"],
         ...(services ? [["services-heading", "Services"]] : []),

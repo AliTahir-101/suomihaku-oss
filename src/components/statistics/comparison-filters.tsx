@@ -1,4 +1,5 @@
 "use client";
+import { weatherMetrics } from "@/lib/weather/comparison";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { comparisonMetrics } from "@/lib/statistics/comparison";
@@ -130,6 +131,27 @@ export function ComparisonFilters({
                     {tr(m.label)}
                   </label>
                 ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{tr("Weather (optional)")}</legend>
+            <div className="comparison-checks">
+              {weatherMetrics.map((m) => (
+                <label key={m.code}>
+                  <input
+                    type="checkbox"
+                    checked={selectedMeasures.includes(m.code)}
+                    onChange={(e) =>
+                      setMeasures(
+                        e.target.checked
+                          ? [...selectedMeasures, m.code]
+                          : selectedMeasures.filter((c) => c !== m.code),
+                      )
+                    }
+                  />
+                  {tr(m.label)}
+                </label>
+              ))}
             </div>
           </fieldset>
           <fieldset>

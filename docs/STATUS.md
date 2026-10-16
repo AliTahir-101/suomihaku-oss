@@ -1,3 +1,7 @@
+## Optional annual weather comparisons — local review, 16 October 2026
+
+Weather measures now belong to the main comparison selector/table; the separate monthly section is removed. Local 2024 history enables 2025 comparisons with same-station, complete-period gates. Missing coverage is explicit, and copy/CSV includes selected weather. No production changes. [Review evidence](reviews/WEATHER_COMPARISON.md). Owner review required before merging.
+
 ## Site-wide mobile selector audit — 16 October 2026
 
 All 25 public searchable selectors and 27 local admin selectors passed Safari-engine and mobile Chromium touch checks. The finalized public browser suite passed 12 tests, including actual form submission, language multi-selection and weather-hour selection. No further application defect found; the shared repair is already live. Added opt-in populated-data regression coverage; see [audit evidence](reviews/MOBILE_SELECTOR_AUDIT.md).

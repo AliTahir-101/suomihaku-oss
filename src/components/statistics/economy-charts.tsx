@@ -325,7 +325,7 @@ export function EconomyCharts({
         )}
         <div className="economy-controls">
           <div>
-            <label htmlFor="housing-rooms">{tr("Flat size")}</label>
+            <label htmlFor="housing-rooms">{tr("Flat type")}</label>
             <SearchableSelect
               id="housing-rooms"
               value={room}

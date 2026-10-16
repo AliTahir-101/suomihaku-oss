@@ -1,3 +1,7 @@
+## Rent benchmark clarity — local review, 16 October 2026
+
+Nine official Q2 rates matched local data. Added transparent rate/area formulas and optional advertised-rent comparison, preserving missing data and excluding electricity. Lint/typecheck, 118 unit tests and three browser checks passed. [Evidence](reviews/RENT_BENCHMARK_CLARITY.md). Awaiting review; not merged or deployed.
+
 ## Service contacts and housing estimates — release validation, 16 October 2026
 
 Owner approved dev and production release. Local lint, typecheck, 117 unit tests, docs and dependency audit passed. Contact actions and rent estimate presets/custom sizing passed desktop and iPhone browser checks. Integration/Linux build and production verification are release gates; no migrations, data imports or schedule changes required.

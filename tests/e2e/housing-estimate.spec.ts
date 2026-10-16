@@ -33,8 +33,13 @@ test("optional rent estimate uses selected rates and preserves missing values", 
       "",
     ),
   );
-  await estimate.locator("details summary").click();
-  const amount = estimate.locator("tbody tr").first().locator("td");
+  await estimate.getByTestId("rent-estimate-values").locator("summary").click();
+  const amount = estimate
+    .getByTestId("rent-estimate-values")
+    .locator("tbody tr")
+    .first()
+    .locator("td")
+    .first();
   const parse = (s: string) => Number(s.replace(/[^0-9.]/g, ""));
   expect(parse(await amount.innerText())).toBe(Math.round(rate * 50));
   let requests = 0;
@@ -78,7 +83,12 @@ test("optional rent estimate uses selected rates and preserves missing values", 
   expect(parse(await amount.innerText())).toBe(Math.round(rate * 100));
   expect(requests).toBe(0);
   await expect(
-    estimate.locator("tbody tr").nth(2).locator("td"),
+    estimate
+      .getByTestId("rent-estimate-values")
+      .locator("tbody tr")
+      .nth(2)
+      .locator("td")
+      .first(),
   ).not.toContainText("€");
   await input.fill("");
   await expect(estimate.getByRole("status")).toBeVisible();
@@ -93,6 +103,25 @@ test("optional rent estimate uses selected rates and preserves missing values", 
   await expect(estimate.getByTestId("estimate-flat-type")).toContainText(
     "Two-room flat",
   );
+  await expect(estimate.getByTestId("rent-area-note")).toContainText(
+    "not your floor area",
+  );
+  await expect(input).toHaveValue("50");
+  const advertised = estimate.locator(".advertised-rent-comparison");
+  await advertised.locator("summary").click();
+  await advertised.getByLabel("Advertised monthly rent (€)").fill("1000");
+  await expect(advertised.getByTestId("advertised-rate-formula")).toContainText(
+    "20.00 €/m²",
+  );
+  await expect(advertised.locator("tbody tr").first()).toContainText(
+    "Percentage difference",
+  );
+  await expect(advertised.locator("tbody tr").nth(2)).toContainText(
+    "Not published",
+  );
+  await advertised.getByLabel("Advertised monthly rent (€)").fill("0");
+  await expect(advertised.getByRole("status")).toBeVisible();
+  await advertised.getByLabel("Advertised monthly rent (€)").fill("1000");
   for (const theme of ["light", "dark"]) {
     await page.evaluate(
       (t) => document.documentElement.setAttribute("data-theme", t),

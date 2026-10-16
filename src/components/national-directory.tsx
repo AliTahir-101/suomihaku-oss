@@ -15,7 +15,8 @@ import areas from "@/lib/ptv/area-labels.json";
 
 import { localized, optionalObject, text } from "@/lib/ptv/national-contract";
 import { publicServiceUrl } from "@/lib/ptv/contract";
-import { channelView } from "@/lib/ptv/contacts";
+import { ServiceContactActions } from "@/components/service-contact-actions";
+import { channelView, phoneHref } from "@/lib/ptv/contacts";
 const channelLabels: Record<string, string> = {
   ServiceLocation: "Visit in person",
   WebPage: "Website",
@@ -416,50 +417,64 @@ export async function NationalDirectory({
                   );
                 const info = channelView(channel.payload, c.payload, locale);
                 return (
-                  <details key={c.contentId} className="service-channel">
-                    <summary>
-                      {info.name || tr("Contact channel")} ·{" "}
-                      {tr(channelLabels[info.type] ?? info.type)}
-                    </summary>
-                    <p>{info.summary}</p>
-                    {info.instructions && (
-                      <p>
-                        <strong>{tr("For this service:")}</strong>{" "}
-                        {info.instructions}
-                      </p>
-                    )}
-                    <p>
-                      {tr("Description:")} {tr(languageName(info.language))}{" "}
-                      {tr("· Service languages:")}{" "}
-                      {info.languages
-                        .map((l) => tr(languageName(l)))
-                        .join(", ") || tr("Not specified")}
-                    </p>
-                    {info.addresses.map((a, i) => (
-                      <p key={i}>
-                        <strong>{tr(info.addressLabel)}:</strong> {a}
-                      </p>
-                    ))}
-                    {info.phones.map((p, i) => (
-                      <p key={i}>
-                        <strong>{tr("Phone:")}</strong> {p.number}{" "}
-                        {p.charge ? " · " + p.charge : ""}
-                      </p>
-                    ))}
-                    {info.links.map((l, i) => (
-                      <p key={i}>
-                        <a className="text-link" href={l.url} rel="noreferrer">
-                          {l.name || tr("Open provider website")} →
-                        </a>
-                      </p>
-                    ))}
-                    {info.chargeInformation && <p>{info.chargeInformation}</p>}
-                    <p>
-                      {tr(
-                        "Check the official service page for current hours, exceptions, identification requirements and further contact details.",
+                  <div key={c.contentId} className="service-contact-group">
+                    <details className="service-channel">
+                      <summary>
+                        {info.name || tr("Contact channel")} ·{" "}
+                        {tr(channelLabels[info.type] ?? info.type)}
+                      </summary>
+                      <p>{info.summary}</p>
+                      {info.instructions && (
+                        <p>
+                          <strong>{tr("For this service:")}</strong>{" "}
+                          {info.instructions}
+                        </p>
                       )}
-                    </p>
-                  </details>
+                      <p>
+                        {tr("Description:")} {tr(languageName(info.language))}{" "}
+                        {tr("· Service languages:")}{" "}
+                        {info.languages
+                          .map((l) => tr(languageName(l)))
+                          .join(", ") || tr("Not specified")}
+                      </p>
+                      {info.addresses.map((a, i) => (
+                        <p key={i}>
+                          <strong>{tr(info.addressLabel)}:</strong> {a}
+                        </p>
+                      ))}
+                      {info.phones.map((p, i) => (
+                        <p key={i}>
+                          <strong>{tr("Phone:")}</strong>{" "}
+                          {phoneHref(p.number) ? (
+                            <a href={phoneHref(p.number)!}>{p.number}</a>
+                          ) : (
+                            p.number
+                          )}{" "}
+                          {p.charge ? " · " + p.charge : ""}
+                        </p>
+                      ))}
+                      {info.links.map((l, i) => (
+                        <p key={i}>
+                          <a
+                            className="text-link"
+                            href={l.url}
+                            rel="noreferrer"
+                          >
+                            {l.name || tr("Open provider website")} →
+                          </a>
+                        </p>
+                      ))}
+                      {info.chargeInformation && (
+                        <p>{info.chargeInformation}</p>
+                      )}
+                      <p>
+                        {tr(
+                          "Check the official service page for current hours, exceptions, identification requirements and further contact details.",
+                        )}
+                      </p>
+                    </details>
+                    <ServiceContactActions info={info} tr={tr} />
+                  </div>
                 );
               })}
               <p>

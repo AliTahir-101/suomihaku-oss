@@ -49,6 +49,7 @@ export function channelView(
       ? raw.serviceLanguages.filter((v): v is string => typeof v === "string")
       : [],
     phones: phones
+      .filter((p) => text(p.number))
       .map((p) => ({
         number: text(p.number).startsWith("+")
           ? text(p.number)
@@ -78,3 +79,15 @@ export function channelView(
 }
 
 export type ChannelView = ReturnType<typeof channelView>;
+
+/** Only dial unambiguous published numbers; preserve uncertain formats as text. */
+export function phoneHref(number: string): string | null {
+  const value = number.trim();
+  if (
+    !/^\+?[0-9 ().-]+$/.test(value) ||
+    (value.startsWith("+") && value.includes("(0)"))
+  )
+    return null;
+  const normalized = value.replace(/[ ().-]/g, "");
+  return /^\+?\d{3,15}$/.test(normalized) ? "tel:" + normalized : null;
+}

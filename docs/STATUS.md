@@ -1,3 +1,15 @@
+## Service contacts and housing estimates — release validation, 16 October 2026
+
+Owner approved dev and production release. Local lint, typecheck, 117 unit tests, docs and dependency audit passed. Contact actions and rent estimate presets/custom sizing passed desktop and iPhone browser checks. Integration/Linux build and production verification are release gates; no migrations, data imports or schedule changes required.
+
+## Optional monthly rent estimate — local review, 16 October 2026
+
+Housing is simplified with an optional floor-area estimate and clear missing values. Desktop/iPhone browser checks, lint and typecheck passed. [Evidence](reviews/HOUSING_RENT_ESTIMATE.md). Awaiting owner review; no merge or deployment.
+
+## Service contact actions — local review, 16 October 2026
+
+Provider links and safe tap-to-call actions are visible beside named contact channels, with clear missing-contact states and no extra database requests. Local validation passed. [Review evidence](reviews/SERVICE_CONTACT_ACTIONS.md). Awaiting owner review; not merged or deployed.
+
 ## Optional annual weather comparisons — local review, 16 October 2026
 
 Weather measures now belong to the main comparison selector/table; the separate monthly section is removed. Local 2024 history enables 2025 comparisons with same-station, complete-period gates. Missing coverage is explicit, and copy/CSV includes selected weather. No production changes. [Review evidence](reviews/WEATHER_COMPARISON.md). Owner review required before merging.

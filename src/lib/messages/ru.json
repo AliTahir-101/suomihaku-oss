@@ -965,5 +965,15 @@
   "Weather values are station observations, not municipality averages. Changes require complete coverage at the same station for matching calendar periods; missing days are not zero.": "Значения погоды — наблюдения станции, а не средние по муниципалитету. Изменения требуют полных данных одной станции за соответствующие календарные периоды; пропущенные дни — не ноль.",
   "Population and language figures use the 2026 municipality classification. Weather uses the station municipality reported by FMI.": "Данные о населении и языках используют муниципальное деление 2026 года. Для погоды используется муниципалитет станции по данным FMI.",
   "One station per municipality is selected by reporting coverage and retained for both years. Incomplete values describe reported days only. Frost days have a daily minimum below 0°C. Calendar years may have 365 or 366 days; no climate trend is inferred.": "Для обоих лет выбирается одна станция по полноте наблюдений. Неполные значения относятся только к дням с данными. В дни с заморозками минимум ниже 0 °C. В году 365 или 366 дней; вывод о климатическом тренде не делается.",
-  "Selected measures": "Выбранные показатели"
+  "Selected measures": "Выбранные показатели",
+  "No direct phone, address or website is available in this snapshot. Check the service on Suomi.fi.": "В этой версии данных нет прямого номера телефона, адреса или сайта. Проверьте услугу на Suomi.fi.",
+  "Estimate rent for a flat": "Рассчитать аренду квартиры",
+  "Floor area (m²)": "Площадь (м²)",
+  "Estimated monthly rent": "Расчётная месячная аренда",
+  "Enter a floor area between 10 and 500 m².": "Введите площадь от 10 до 500 м².",
+  "Estimate = published average rent per m² × floor area, using the selected flat type and quarter. Not a rental offer or a prediction; additional charges are not estimated.": "Расчёт = опубликованная средняя аренда за м² × площадь для выбранного типа квартиры и квартала. Это не предложение аренды и не прогноз; дополнительные платежи не рассчитываются.",
+  "Rent averages cover 26 individual municipalities. Espoo–Kauniainen is published only as a combined area and is excluded here. Unavailable figures are never zero.": "Средние ставки охватывают 26 муниципалитетов. Эспоо–Кауниайнен публикуется только как объединённая территория и здесь исключён. Недоступные значения не равны нулю.",
+  "Flat type": "Тип квартиры",
+  "Custom size": "Другая площадь",
+  "Actual rents vary by neighbourhood, building and condition. Residential flats only; not commercial premises.": "Фактическая аренда зависит от района, здания и состояния. Только жилые квартиры, не коммерческие помещения."
 }

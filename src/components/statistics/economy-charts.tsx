@@ -1,4 +1,5 @@
 "use client";
+import { RentEstimate } from "./rent-estimate";
 import { EChart } from "./echart";
 import { ComparisonExplanation } from "./comparison-explanation";
 import { useMemo } from "react";
@@ -117,12 +118,6 @@ export function EconomyCharts({
     }),
   );
   const rentCode = "asvu_keskineliovuokra:rooms-" + room;
-  const maxTotal = Math.max(
-    1,
-    ...codes.map(
-      (c) => value(distribution, c, period, "asvu_q3:rooms-" + room) ?? 0,
-    ),
-  );
   return (
     <div className="economy-sections">
       {snapshots.some((s) => s.mode === "fixture") && (
@@ -436,73 +431,53 @@ export function EconomyCharts({
             })}
           />
         </div>
-        {codes.map((c) => {
-          const v = value(rents, c, period, rentCode);
-          return (
-            <div className="economy-rent-row" key={c}>
-              <span>{name(c)}</span>
-              <strong>
-                {v === null ? missing(rents, c, rentCode) : fmt(v, 2) + " €/m²"}
-              </strong>
-            </div>
-          );
-        })}
-        <h3>{tr("Typical monthly rent and range")}</h3>
-        <p className="chart-description">
-          {tr(
-            "The dot is the median; the line contains the middle 50% of rents. It is not a minimum–maximum range.",
+        <details>
+          <summary>{tr("Exact values")}</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>{tr("Municipality")}</th>
+                <th>€/m²</th>
+              </tr>
+            </thead>
+            <tbody>
+              {codes.map((c) => (
+                <tr key={c}>
+                  <th scope="row">{name(c)}</th>
+                  <td>
+                    {value(rents, c, period, rentCode) === null
+                      ? missing(rents, c, rentCode)
+                      : fmt(value(rents, c, period, rentCode), 2)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+        {codes
+          .filter((c) => value(rents, c, period, rentCode) === null)
+          .map((c) => (
+            <p className="chart-description" key={c}>
+              {name(c)}: {missing(rents, c, rentCode)}
+            </p>
+          ))}
+        <RentEstimate
+          rows={codes.map((c) => ({
+            code: c,
+            name: name(c),
+            rate: value(rents, c, period, rentCode),
+            missing: missing(rents, c, rentCode),
+          }))}
+          flatType={tr(
+            ["One-room flat", "Two-room flat", "Three-room flat+"][
+              Number(room) - 1
+            ],
           )}
-        </p>
-        {codes.map((c, i) => {
-          const med = value(
-              distribution,
-              c,
-              period,
-              "asvu_mediaani:rooms-" + room,
-            ),
-            lo = value(distribution, c, period, "asvu_q1:rooms-" + room),
-            hi = value(distribution, c, period, "asvu_q3:rooms-" + room);
-          return (
-            <div className="economy-rent-row" key={c}>
-              <span>{name(c)}</span>
-              <strong>
-                {med === null
-                  ? missing(distribution, c, "asvu_mediaani:rooms-" + room)
-                  : fmt(med, 0) + " €"}
-              </strong>
-              {med !== null && lo !== null && hi !== null && (
-                <>
-                  <svg
-                    viewBox="0 0 540 24"
-                    role="img"
-                    aria-label={`${name(c)}: ${fmt(lo, 0)}–${fmt(hi, 0)} €, ${tr("Median")} ${fmt(med, 0)} €`}
-                  >
-                    <line
-                      x1={10 + (lo / maxTotal) * 520}
-                      x2={10 + (hi / maxTotal) * 520}
-                      y1="12"
-                      y2="12"
-                      stroke={colors[i]}
-                      strokeWidth="5"
-                    />
-                    <circle
-                      cx={10 + (med / maxTotal) * 520}
-                      cy="12"
-                      r="7"
-                      fill={colors[i]}
-                    />
-                  </svg>
-                  <small>
-                    {fmt(lo, 0)}–{fmt(hi, 0)} € · {tr("Middle 50%")}
-                  </small>
-                </>
-              )}
-            </div>
-          );
-        })}
+          period={period}
+        />
         <p className="chart-description">
           {tr(
-            "Rent averages cover 26 individual municipalities; rent ranges cover 14. Espoo–Kauniainen is published only as a combined area and is excluded here. Unavailable figures are never zero.",
+            "Rent averages cover 26 individual municipalities. Espoo–Kauniainen is published only as a combined area and is excluded here. Unavailable figures are never zero.",
           )}
         </p>
         <p className="chart-description">

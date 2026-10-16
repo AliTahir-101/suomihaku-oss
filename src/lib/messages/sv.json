@@ -965,5 +965,15 @@
   "Weather values are station observations, not municipality averages. Changes require complete coverage at the same station for matching calendar periods; missing days are not zero.": "Vädervärdena är stationsobservationer, inte kommunmedelvärden. Förändringar kräver fullständiga observationer vid samma station för motsvarande kalenderperioder; saknade dagar är inte noll.",
   "Population and language figures use the 2026 municipality classification. Weather uses the station municipality reported by FMI.": "Befolknings- och språkuppgifter använder kommunindelningen 2026. Vädret använder stationens kommun enligt FMI.",
   "One station per municipality is selected by reporting coverage and retained for both years. Incomplete values describe reported days only. Frost days have a daily minimum below 0°C. Calendar years may have 365 or 366 days; no climate trend is inferred.": "En station per kommun väljs efter observationstäckning och används för båda åren. Ofullständiga värden gäller bara rapporterade dagar. Frostdagar har en minimitemperatur under 0 °C. Kalenderår kan ha 365 eller 366 dagar; ingen klimattrend härleds.",
-  "Selected measures": "Valda mått"
+  "Selected measures": "Valda mått",
+  "No direct phone, address or website is available in this snapshot. Check the service on Suomi.fi.": "Det finns inget direkt telefonnummer, adress eller webbplats i denna dataversion. Kontrollera tjänsten på Suomi.fi.",
+  "Estimate rent for a flat": "Uppskatta hyran för en lägenhet",
+  "Floor area (m²)": "Golvyta (m²)",
+  "Estimated monthly rent": "Uppskattad månadshyra",
+  "Enter a floor area between 10 and 500 m².": "Ange en golvyta mellan 10 och 500 m².",
+  "Estimate = published average rent per m² × floor area, using the selected flat type and quarter. Not a rental offer or a prediction; additional charges are not estimated.": "Uppskattning = publicerad genomsnittshyra per m² × golvyta för vald lägenhetstyp och kvartal. Inte ett hyreserbjudande eller en prognos; extra avgifter uppskattas inte.",
+  "Rent averages cover 26 individual municipalities. Espoo–Kauniainen is published only as a combined area and is excluded here. Unavailable figures are never zero.": "Genomsnittshyrorna omfattar 26 kommuner. Esbo–Grankulla publiceras endast som ett gemensamt område och ingår inte här. Saknade värden är aldrig noll.",
+  "Flat type": "Lägenhetstyp",
+  "Custom size": "Annan yta",
+  "Actual rents vary by neighbourhood, building and condition. Residential flats only; not commercial premises.": "Faktiska hyror varierar med område, byggnad och skick. Endast bostäder, inte affärslokaler."
 }

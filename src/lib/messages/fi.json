@@ -965,5 +965,15 @@
   "Weather values are station observations, not municipality averages. Changes require complete coverage at the same station for matching calendar periods; missing days are not zero.": "Sääarvot ovat asemahavaintoja, eivät kuntakeskiarvoja. Muutokset edellyttävät saman aseman täydellisiä havaintoja vastaavilta kalenterijaksoilta. Puuttuvat päivät eivät ole nollia.",
   "Population and language figures use the 2026 municipality classification. Weather uses the station municipality reported by FMI.": "Väestö- ja kielitiedot käyttävät vuoden 2026 kuntaluokitusta. Sää perustuu Ilmatieteen laitoksen ilmoittamaan aseman kuntaan.",
   "One station per municipality is selected by reporting coverage and retained for both years. Incomplete values describe reported days only. Frost days have a daily minimum below 0°C. Calendar years may have 365 or 366 days; no climate trend is inferred.": "Kunnasta valitaan havaintokattavuuden perusteella yksi asema molemmille vuosille. Puutteelliset arvot koskevat vain havaintopäiviä. Pakkaspäivän alin lämpötila on alle 0 °C. Kalenterivuodessa voi olla 365 tai 366 päivää; ilmastotrendiä ei päätellä.",
-  "Selected measures": "Valitut mittarit"
+  "Selected measures": "Valitut mittarit",
+  "No direct phone, address or website is available in this snapshot. Check the service on Suomi.fi.": "Tässä aineistoversiossa ei ole suoraa puhelinnumeroa, osoitetta tai verkkosivua. Tarkista palvelu Suomi.fi:stä.",
+  "Estimate rent for a flat": "Arvioi asunnon vuokra",
+  "Floor area (m²)": "Pinta-ala (m²)",
+  "Estimated monthly rent": "Arvioitu kuukausivuokra",
+  "Enter a floor area between 10 and 500 m².": "Anna pinta-ala väliltä 10–500 m².",
+  "Estimate = published average rent per m² × floor area, using the selected flat type and quarter. Not a rental offer or a prediction; additional charges are not estimated.": "Arvio = julkaistu keskineliövuokra × pinta-ala valitun asuntotyypin ja vuosineljänneksen mukaan. Ei vuokratarjous eikä ennuste; lisämaksuja ei arvioida.",
+  "Rent averages cover 26 individual municipalities. Espoo–Kauniainen is published only as a combined area and is excluded here. Unavailable figures are never zero.": "Keskivuokrat kattavat 26 kuntaa. Espoo–Kauniainen julkaistaan vain yhteisenä alueena, eikä se sisälly tähän. Puuttuvia lukuja ei esitetä nollina.",
+  "Flat type": "Asuntotyyppi",
+  "Custom size": "Muu pinta-ala",
+  "Actual rents vary by neighbourhood, building and condition. Residential flats only; not commercial premises.": "Todelliset vuokrat vaihtelevat kaupunginosan, rakennuksen ja kunnon mukaan. Vain asunnoille, ei liiketiloille."
 }

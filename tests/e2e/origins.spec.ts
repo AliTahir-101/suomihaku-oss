@@ -15,14 +15,17 @@ test("origin views distinguish arrivals, birth countries and unsupported municip
       .getByRole("listitem"),
   ).toHaveCount(10);
   await expect(
-    page.getByText("Counts moves, so one person can appear more than once.", {
+    page.getByText("Counts moves during the year, not people.", {
       exact: false,
     }),
   ).toBeVisible();
   await expect(
     page.getByRole("columnheader", { name: "Moves", exact: true }).first(),
   ).toBeVisible();
-  await chooseOption(page.getByLabel("Age group", { exact: true }), "25-34");
+  await chooseOption(
+    page.getByRole("combobox", { name: "Age group", exact: true }),
+    "25-34",
+  );
   await page.getByRole("button", { name: "Update view" }).click();
   await expect(page).toHaveURL(/age=25-34/);
   const ranking = page.getByRole("region", {
@@ -37,15 +40,20 @@ test("origin views distinguish arrivals, birth countries and unsupported municip
       .first(),
   ).toBeVisible();
   await chooseOption(
-    page.getByLabel("Population view"),
+    page.getByRole("combobox", { name: "Population view", exact: true }),
     "birth-municipalities",
   );
   await page.getByRole("button", { name: "Update view" }).click();
-  await expect(page.getByLabel("Age group", { exact: true })).toBeDisabled();
+  await expect(
+    page.getByRole("combobox", { name: "Age group", exact: true }),
+  ).toBeDisabled();
   await expect(
     page.getByRole("columnheader", { name: "People", exact: true }).first(),
   ).toBeVisible();
-  await chooseOption(page.getByLabel("Area", { exact: true }), "KU091");
+  await chooseOption(
+    page.getByRole("combobox", { name: "Area", exact: true }),
+    "KU091",
+  );
   await page.getByRole("button", { name: "Update view" }).click();
   await expect(
     page.locator(".origin-heading").getByText(/Helsinki/),
@@ -69,7 +77,9 @@ test("origin counts and filters remain usable without JavaScript", async ({
 }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto("/en/statistics/origins?view=birth-regions&country=586");
+  await page.goto(
+    "/en/statistics/origins?view=birth-regions&country=586&plain=1",
+  );
   await expect(
     page.getByRole("heading", { name: "Pakistan", exact: true }),
   ).toBeVisible();

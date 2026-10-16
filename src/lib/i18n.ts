@@ -12,17 +12,17 @@ export function isLocale(value: string): value is Locale {
 // English source copy. Interface translations live in messages/{fi,sv,ru}.json.
 export const copy = {
   brand: "suomihaku",
-  tagline: "Feel more at home in Finland.",
+  tagline: "Get to know Finland. Find your footing.",
   nav: { search: "Search", statistics: "Statistics", businesses: "Businesses" },
   preview: "Development preview",
   translation:
     "This language is being prepared. You're viewing the English preview.",
   search: {
-    eyebrow: "FOR EVERYONE WHO CALLS FINLAND HOME",
-    title: "Life in Finland.",
-    emphasis: "A little clearer.",
+    eyebrow: "Moi!",
+    title: "Get to know Finland.",
+    emphasis: "Find your footing.",
     intro:
-      "Already at home here, planning a move, or simply curious? Get to know Finland’s people and places, and find services to help with your next step.",
+      "Official numbers, facts and 30,000+ public services across Finland, in one calm place.",
     label: "What would you like to know about Finland?",
     placeholder: "For example, how do I register my right of residence?",
     pending: "Something helpful is brewing",
@@ -82,7 +82,7 @@ export const copy = {
     intro:
       "Suomihaku is an independent project for people living in or moving to Finland. We are not a government service.",
   },
-  footer: "Feel more at home in Finland.",
+  footer: "Get to know Finland. Find your footing.",
   loading: "Loading this page…",
   error: "We couldn't load this page.",
   retry: "Try again",

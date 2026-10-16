@@ -1,3 +1,11 @@
+## Homepage and origins clarity — approved release, 16 October 2026
+
+Localized homepage identity, metadata/sharing previews and selected-year origins definitions are ready locally. 16 desktop/mobile browser checks, static checks and 121 unit tests passed. [Evidence](reviews/ORIGINS_COPY_CLARITY.md). Owner approved dev/main release; isolated Linux build passed. Production verification pending.
+
+## Crime and road accidents — production verified, 16 October 2026
+
+PR79/80 merged dev/main, exact-main Cloudflare deployment succeeded, both scheduled first imports published and three live browser checks passed. Weekly overnight refresh enabled after publication. [Release evidence](reviews/CRIME_ROAD_PREVIEW.md#production-verified--16-october-2026).
+
 ## Crime and road accidents — local review, 16 October 2026
 
 Optional measures with official rates/counts, clear preliminary/missing data and directional-colour note. Local 2020–2025 import and source-value checks passed, along with 121 unit tests, integration, lint/typecheck and three desktop/mobile browser checks. [Evidence](reviews/CRIME_ROAD_PREVIEW.md). Awaiting owner review; no merge or production changes.

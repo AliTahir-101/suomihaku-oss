@@ -82,6 +82,7 @@ async function OriginsContent({
       age: ageCode,
       year,
       country: code,
+      ...(one("plain") === "1" ? { plain: "1" } : {}),
       ...(!foreignOnly ? { includeFinland: "yes" } : {}),
     });
     return `/${locale}/statistics/origins?${q}`;
@@ -94,7 +95,7 @@ async function OriginsContent({
         <h1>{tr("Where people come from.")}</h1>
         <p>
           {tr(
-            "Explore new arrivals and the countries where today’s residents were born. Two different stories, from official statistics.",
+            "Explore moves from abroad during a selected year, or residents by country of birth at the end of that year.",
           )}
         </p>
         <span className="source-badge">
@@ -107,15 +108,10 @@ async function OriginsContent({
       <Form
         action=""
         scroll={false}
-        key={[
-          scope,
-          areaCode,
-          year,
-          ageCode,
-          String(foreignOnly),
-        ].join("|")}
+        key={[scope, areaCode, year, ageCode, String(foreignOnly)].join("|")}
         className="origin-filters"
       >
+        {one("plain") === "1" && <input type="hidden" name="plain" value="1" />}
         {one("country") && (
           <input type="hidden" name="country" value={one("country")} />
         )}
@@ -126,14 +122,12 @@ async function OriginsContent({
             name="view"
             defaultValue={scope}
           >
-            <option value="arrivals">
-              {tr("Recent arrivals · Finland and regions")}
-            </option>
+            <option value="arrivals">{tr("Moves to Finland")}</option>
             <option value="birth-regions">
-              {tr("Residents’ countries of birth · Finland and regions")}
+              {tr("Residents by country of birth · Finland and regions")}
             </option>
             <option value="birth-municipalities">
-              {tr("Residents’ countries of birth · municipalities")}
+              {tr("Residents by country of birth · municipalities")}
             </option>
           </SearchableSelect>
         </label>
@@ -202,16 +196,36 @@ async function OriginsContent({
           "When switching between regions and municipalities, choose Update view first to load the matching area and age options.",
         )}
       </p>
-      <p>
-        {scope === "arrivals"
-          ? tr(
-              "Previous country of residence before immigration during the year. Counts moves, so one person can appear more than once. Includes Finnish citizens returning from abroad. Age is measured at the time of the move.",
-            )
-          : tr(
-              "Registered country of birth of residents on 31 December. This is not nationality, ethnicity or arrival year.",
-            )}{" "}
-        {scope === "birth-municipalities" &&
-          tr("The municipality table does not publish age breakdowns.")}
+      <div className="origin-note" data-origin-explanation>
+        <strong>
+          {tr(
+            scope === "arrivals"
+              ? "Moves from abroad to {area} during {year}"
+              : "Residents in {area} on 31 December {year}",
+            { area: label, year },
+          )}
+        </strong>
+        <p>
+          {tr(
+            scope === "arrivals"
+              ? "Counts moves during the year, not people. One person can move more than once. Includes Finnish citizens returning from abroad. This is not nationality or residence permits."
+              : "Everyone resident at year end, including people who moved here many years ago. Country of birth is not nationality, identity or language. This is not a live population count.",
+          )}
+        </p>
+      </div>
+      <p className="origin-note">
+        <a href={source} target="_blank" rel="noreferrer">
+          {tr("Source: Statistics Finland · Table {table} · {year}", {
+            table: originTables[scope],
+            year,
+          })}
+        </a>
+        {scope === "birth-municipalities" && (
+          <>
+            {" "}
+            · {tr("The municipality table does not publish age breakdowns.")}
+          </>
+        )}
       </p>
       {!data ? (
         <div className="coming-panel">

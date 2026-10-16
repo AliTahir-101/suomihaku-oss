@@ -10,11 +10,11 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL("https://suomihaku.fi"),
     applicationName: "Suomihaku",
     title: {
-      default: tr("Suomihaku — Life in Finland, a little clearer"),
+      default: tr("Suomihaku — Get to know Finland. Find your footing."),
       template: "%s · Suomihaku",
     },
     description: tr(
-      "Explore Finland’s people, places and public services. Clear statistics and useful connections to help you feel more at home.",
+      "Official numbers, facts and 30,000+ public services across Finland, in one calm place.",
     ),
     icons: {
       icon: { url: "/suomihaku-icon.svg", type: "image/svg+xml", sizes: "any" },

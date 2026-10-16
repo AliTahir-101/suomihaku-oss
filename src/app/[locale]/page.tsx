@@ -20,7 +20,7 @@ export default async function SearchPage({
         <div className="hero-copy">
           <p className="eyebrow">{tr(copy.search.eyebrow)}</p>
           <h1>
-            {tr(copy.search.title)}
+            {tr(copy.search.title)}{" "}
             <br />
             <span>{tr(copy.search.emphasis)}</span>
           </h1>

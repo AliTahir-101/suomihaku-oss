@@ -9,8 +9,8 @@ export const publicPages = {
     "Compare population, growth, age and language groups across two to four Finnish municipalities.",
   ],
   "/en": [
-    "Feel more at home in Finland",
-    "Get to know Finland through its people, places and public services. Explore clear statistics and find practical ways to get help.",
+    "Get to know Finland. Find your footing.",
+    "Official numbers, facts and 30,000+ public services across Finland, in one calm place.",
   ],
   "/en/statistics": [
     "Get to know Finland",
@@ -18,7 +18,7 @@ export const publicPages = {
   ],
   "/en/statistics/origins": [
     "Where people come from",
-    "Explore the journeys that connect Finland to the world through official statistics on arrivals and countries of birth.",
+    "Explore moves from abroad during a selected year, or residents by country of birth at the end of that year.",
   ],
   "/en/services": [
     "Find help across Finland",
@@ -58,11 +58,11 @@ export function pageMetadata(
       type: "website",
       images: [
         {
-          url: `${siteUrl}/social/suomihaku-${locale}-v1.png`,
+          url: `${siteUrl}/social/suomihaku-${locale}-v2.png`,
           width: 1200,
           height: 630,
           type: "image/png",
-          alt: tr("Suomihaku — Life in Finland, a little clearer"),
+          alt: tr("Suomihaku — Get to know Finland. Find your footing."),
         },
       ],
     },
@@ -72,8 +72,8 @@ export function pageMetadata(
       description,
       images: [
         {
-          url: `${siteUrl}/social/suomihaku-${locale}-v1.png`,
-          alt: tr("Suomihaku — Life in Finland, a little clearer"),
+          url: `${siteUrl}/social/suomihaku-${locale}-v2.png`,
+          alt: tr("Suomihaku — Get to know Finland. Find your footing."),
         },
       ],
     },

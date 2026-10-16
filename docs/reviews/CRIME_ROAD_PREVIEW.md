@@ -47,3 +47,13 @@ Owner approved dev/main release, production import and overnight refresh. Live c
 Linux OpenNext Worker build, 121 unit tests, lint/typecheck, full disposable integration and actual local Worker rehearsal passed. Isolated live scheduler test completed both imports and repeat no-ops, rejected fixture jobs and deduplicated queue requests. Existing local queued jobs were left untouched. Prior desktop/mobile/iPhone comparison tests passed.
 
 Refresh initially checks the reviewed 2020–2025 annual window for revisions weekly. Extending to a new reference year requires reviewing its completeness/source classification; it does not silently include partial 2026 data. Production first-run and deployment verification remain pending.
+
+## Production verified — 16 October 2026
+
+PR79 merged dev as 6e1e3b5525b6b8e33beeef899f29a2ffbb3dd1e2. PR80 merged main as c59ba15069ad9e0e74a482adaac5b23858b53a3c. Exact-main Cloudflare build 1dc825fb-1061-4927-800b-b6c35c38c06d succeeded; independent refresh Worker version 40e21410-b28c-4aa4-9a0f-cdac3d40688d deployed with existing cron unchanged.
+
+Owner explicitly approved correcting three migration checksums after proving committed LF and local CRLF files had identical SQL. Protected Neon correction returned all three expected committed hashes.
+
+Actual scheduled production imports succeeded and published 14,784 crime cells and 5,526 road cells. Hashes match the validated local source snapshots. Versions: crime 1728afa0-7d72-4796-a353-de429e5f0485; road 4340abf8-eaf8-4366-a2c3-49fdfbcf9e68. Production desktop/mobile/iPhone tests passed (3/3), covering values, units, preliminary/missing statuses, filters, CSV and accessibility.
+
+Weekly schedules enabled only after successful imports: next crime 17 October 00:40 UTC, road 01:00 UTC (03:40/04:00 Helsinki summer, 02:40/03:00 winter). No extra cron or paid service. Clearing an idle hint was rejected by automatic approval review; no bypass used, and the existing cron completed both imports normally. Future weekly executions are configured, not yet observed.

@@ -18,7 +18,12 @@ export function Navigation({ locale }: { locale: Locale }) {
               <Link
                 key={key}
                 href={href}
-                aria-current={pathname === href ? "page" : undefined}
+                aria-current={
+                  pathname === href ||
+                  (key !== "search" && pathname.startsWith(href + "/"))
+                    ? "page"
+                    : undefined
+                }
               >
                 {tr(label)}
               </Link>

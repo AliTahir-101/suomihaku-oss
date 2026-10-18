@@ -13,7 +13,7 @@ export function isLocale(value: string): value is Locale {
 export const copy = {
   brand: "suomihaku",
   tagline: "Get to know Finland. Find your footing.",
-  nav: { search: "Search", statistics: "Statistics", businesses: "Businesses" },
+  nav: { search: "Search", services: "Find services", statistics: "Statistics", businesses: "Businesses" },
   preview: "Development preview",
   translation:
     "This language is being prepared. You're viewing the English preview.",

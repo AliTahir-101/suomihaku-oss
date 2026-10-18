@@ -24,12 +24,6 @@ const destinations = [
     detail: "Explore arrivals and countries of birth",
     icon: "M3 12h18m-6-6 6 6-6 6M3 5h6M3 19h6",
   },
-  {
-    path: "services",
-    label: "Find services",
-    detail: "Find organisations and ways to get help",
-    icon: "M4 21V7l8-4 8 4v14M9 21v-6h6v6M8 9h1m6 0h1M8 12h1m6 0h1",
-  },
 ];
 export function ExploreNavigation({
   children,

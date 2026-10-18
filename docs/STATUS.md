@@ -1,3 +1,9 @@
+## Find Services navigation release — 18 October 2026
+
+Isolated from the unmerged Brain branch: main navigation now orders Search, Find services, Statistics; services is removed from Explore Finland, and nested service/statistics pages retain the active main tab. Existing four-language labels are reused. No AI changes, dependencies, database/schema changes or service-data imports are included.
+
+Local validation passed: lint, TypeScript, 121 unit tests, integration suite against a separate local database, documentation check, dependency audit (zero vulnerabilities), and Linux OpenNext Worker build. Browser checks passed for fi/en/sv/ru on desktop Chromium and mobile WebKit: order, links, active tab, no duplicate services entry and no horizontal overflow. GitHub Actions remains manually disabled; no hosted CI pass is claimed. Production verification follows the approved dev-to-main release.
+
 ## Homepage and origins clarity — approved release, 16 October 2026
 
 Localized homepage identity, metadata/sharing previews and selected-year origins definitions are ready locally. 16 desktop/mobile browser checks, static checks and 121 unit tests passed. [Evidence](reviews/ORIGINS_COPY_CLARITY.md). Owner approved dev/main release; isolated Linux build passed. Production verification pending.

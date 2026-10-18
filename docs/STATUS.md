@@ -1,3 +1,9 @@
+## Standalone services layout — 18 October 2026
+
+Ported only the reviewed local Find Services form layout: full content width, grouped label/control fields, three desktop columns (search spans two), two tablet columns and one mobile column. Existing card grid aligns at the top. Filtering, source text, data access and AI features are unchanged.
+
+Local checks passed: lint, TypeScript, 121 unit tests, isolated database integration suite, documentation, zero-vulnerability audit and Linux OpenNext Worker build. Sixteen layout checks cover fi/en/sv/ru, desktop Chromium/mobile WebKit and light/dark themes; filter search/selection and submitted query parameters also passed. Reviewed screenshots. GitHub Actions remains disabled; release follows dev to main with live verification.
+
 ## Find Services navigation release — 18 October 2026
 
 Isolated from the unmerged Brain branch: main navigation now orders Search, Find services, Statistics; services is removed from Explore Finland, and nested service/statistics pages retain the active main tab. Existing four-language labels are reused. No AI changes, dependencies, database/schema changes or service-data imports are included.

@@ -2567,3 +2567,38 @@ html:has(.place-sections) { scroll-behavior:auto; }
 .rent-custom-size label { display: block; margin-bottom: .4rem; }
 .rent-custom-size input { display: block; box-sizing: border-box; width: 10rem; max-width: 100%; min-height: 44px; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: .6rem; background: var(--white); color: var(--ink); font: inherit; font-size: 1rem; }
 .rent-custom-size input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Standalone service discovery: readable controls across the page width. */
+.service-search-wide {
+  max-width: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--paper);
+  align-items: end;
+}
+.service-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  min-width: 0;
+}
+.service-filter-field label {
+  font-weight: 600;
+  line-height: 1.4;
+}
+.service-filter-field > * { min-width: 0; }
+.service-search-wide > .primary-button { justify-self: start; }
+.service-directory .service-grid { align-items: start; }
+@media (min-width: 1100px) {
+  .service-search-wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .service-filter-query { grid-column: span 2; }
+}
+@media (max-width: 640px) {
+  .service-search-wide { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .service-search-wide > .primary-button { width: 100%; }
+}
+
+.service-search-wide input { min-height: 46px; font: inherit; }

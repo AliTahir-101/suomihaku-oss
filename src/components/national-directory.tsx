@@ -159,77 +159,92 @@ export async function NationalDirectory({
           "Service descriptions use the languages published by the provider and may differ from your interface language. Confirm service languages, eligibility, fees and opening hours with the provider.",
         )}
       </p>
-      <form role="search" className="service-search">
-        <label htmlFor="service-category">
-          {tr("What do you need help with?")}
-        </label>
-        <SearchableSelect
-          id="service-category"
-          name="category"
-          defaultValue={category}
-        >
-          <option value="">{tr("All help categories")}</option>
-          {helpCategories.map((c) => (
-            <option key={c.key} value={c.key}>
-              {tr(c.label)}
-            </option>
-          ))}
-        </SearchableSelect>
-        <label htmlFor="service-search">{tr("Search service names")}</label>
-        <input id="service-search" name="q" maxLength={100} defaultValue={q} />
-        <label htmlFor="service-municipality">{tr("Municipality")}</label>
-        <SearchableSelect
-          id="service-municipality"
-          name="municipality"
-          defaultValue={municipality}
-        >
-          <option value="">{tr("All municipalities")}</option>
-          {areas["municipality-codes"]
-            .filter((a) => a.isValid)
-            .sort((a, b) => a.name.en.localeCompare(b.name.en))
-            .map((a) => (
-              <option key={a.code} value={a.code}>
-                {a.name.en || a.name.fi}
+      <form role="search" className="service-search service-search-wide">
+        <div className="service-filter-field">
+          <label htmlFor="service-category">
+            {tr("What do you need help with?")}
+          </label>
+          <SearchableSelect
+            id="service-category"
+            name="category"
+            defaultValue={category}
+          >
+            <option value="">{tr("All help categories")}</option>
+            {helpCategories.map((c) => (
+              <option key={c.key} value={c.key}>
+                {tr(c.label)}
               </option>
             ))}
-        </SearchableSelect>
-        <label htmlFor="service-region">
-          {tr("Region (when no municipality is selected)")}
-        </label>
-        <SearchableSelect
-          id="service-region"
-          name="region"
-          defaultValue={region}
-        >
-          <option value="">{tr("All regions")}</option>
-          {areas["region-codes"]
-            .filter((a) => a.isValid)
-            .sort((a, b) => a.name.en.localeCompare(b.name.en))
-            .map((a) => (
-              <option key={a.code} value={a.code}>
-                {a.name.en || a.name.fi}
-              </option>
-            ))}
-        </SearchableSelect>
-        <label htmlFor="service-language">{tr("Service language")}</label>
-        <SearchableSelect
-          id="service-language"
-          name="serviceLanguage"
-          defaultValue={serviceLanguage}
-        >
-          <option value="">{tr("Any service language")}</option>
-          {serviceLanguages
-            .map((code) => ({
-              code,
-              label: serviceLanguageLabel(code, locale),
-            }))
-            .sort((a, b) => a.label.localeCompare(b.label, locale))
-            .map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.label}
-              </option>
-            ))}
-        </SearchableSelect>
+          </SearchableSelect>
+        </div>
+        <div className="service-filter-field service-filter-query">
+          <label htmlFor="service-search">{tr("Search service names")}</label>
+          <input
+            id="service-search"
+            name="q"
+            maxLength={100}
+            defaultValue={q}
+          />
+        </div>
+        <div className="service-filter-field">
+          <label htmlFor="service-municipality">{tr("Municipality")}</label>
+          <SearchableSelect
+            id="service-municipality"
+            name="municipality"
+            defaultValue={municipality}
+          >
+            <option value="">{tr("All municipalities")}</option>
+            {areas["municipality-codes"]
+              .filter((a) => a.isValid)
+              .sort((a, b) => a.name.en.localeCompare(b.name.en))
+              .map((a) => (
+                <option key={a.code} value={a.code}>
+                  {a.name.en || a.name.fi}
+                </option>
+              ))}
+          </SearchableSelect>
+        </div>
+        <div className="service-filter-field">
+          <label htmlFor="service-region">
+            {tr("Region (when no municipality is selected)")}
+          </label>
+          <SearchableSelect
+            id="service-region"
+            name="region"
+            defaultValue={region}
+          >
+            <option value="">{tr("All regions")}</option>
+            {areas["region-codes"]
+              .filter((a) => a.isValid)
+              .sort((a, b) => a.name.en.localeCompare(b.name.en))
+              .map((a) => (
+                <option key={a.code} value={a.code}>
+                  {a.name.en || a.name.fi}
+                </option>
+              ))}
+          </SearchableSelect>
+        </div>
+        <div className="service-filter-field">
+          <label htmlFor="service-language">{tr("Service language")}</label>
+          <SearchableSelect
+            id="service-language"
+            name="serviceLanguage"
+            defaultValue={serviceLanguage}
+          >
+            <option value="">{tr("Any service language")}</option>
+            {serviceLanguages
+              .map((code) => ({
+                code,
+                label: serviceLanguageLabel(code, locale),
+              }))
+              .sort((a, b) => a.label.localeCompare(b.label, locale))
+              .map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.label}
+                </option>
+              ))}
+          </SearchableSelect>
+        </div>
         {data.relatedTo && (
           <input type="hidden" name="related" value={data.relatedTo.id} />
         )}

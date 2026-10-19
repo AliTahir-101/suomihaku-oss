@@ -8,7 +8,7 @@ export function contentSecurityPolicy(
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'", // Interactive chart positions and Tailwind inline styles.
-    "img-src 'self' data: blob:",
+    `img-src 'self' data: blob:${development ? " https://tile.openstreetmap.org" : ""}`,
     "font-src 'self'",
     "connect-src 'self'",
     "worker-src 'self' blob:",

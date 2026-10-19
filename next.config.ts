@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   output: "standalone",
+  // Keep the local framework badge from covering full-height chat controls.
+  devIndicators: false,
   poweredByHeader: false,
   serverExternalPackages: ["@prisma/client", ".prisma/client"],
   async redirects() {

@@ -41,3 +41,5 @@ __pycache__/
 *.pyc
 
 src/workers/weather-env.d.ts
+
+src/workers/brain-fetch-env.d.ts

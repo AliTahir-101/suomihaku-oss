@@ -13,7 +13,12 @@ export function isLocale(value: string): value is Locale {
 export const copy = {
   brand: "suomihaku",
   tagline: "Get to know Finland. Find your footing.",
-  nav: { search: "Search", statistics: "Statistics", businesses: "Businesses" },
+  nav: {
+    search: "Search",
+    services: "Find services",
+    statistics: "Statistics",
+    businesses: "Businesses",
+  },
   preview: "Development preview",
   translation:
     "This language is being prepared. You're viewing the English preview.",
@@ -22,7 +27,7 @@ export const copy = {
     title: "Get to know Finland.",
     emphasis: "Find your footing.",
     intro:
-      "Official numbers, facts and 30,000+ public services across Finland, in one calm place.",
+      "Explore Finland through official data and 30,000+ public services, explained in our own words with sources you can check.",
     label: "What would you like to know about Finland?",
     placeholder: "For example, how do I register my right of residence?",
     pending: "Something helpful is brewing",

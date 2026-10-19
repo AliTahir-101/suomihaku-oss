@@ -1,0 +1,142 @@
+{
+  "population-municipalities-2026": {
+    "topic": "population",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11ra.px/",
+    "description": "Year-end residents; not arrivals."
+  },
+  "population-fi": {
+    "topic": "national-population",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11ra.px/",
+    "description": "National year-end population; never sum with municipality rows."
+  },
+  "age-municipalities-2026": {
+    "topic": "age",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11ra.px/",
+    "description": "Age group percentages, not counts. Retain reference year and age limits."
+  },
+  "language-municipalities-2026": {
+    "topic": "language-groups",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11ra.px/",
+    "description": "Broad registered mother-tongue counts; not language proficiency."
+  },
+  "languages-municipalities-2026": {
+    "topic": "languages",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rm.px/",
+    "description": "Registered mother tongue at year end. Total SSS and aggregate 02 overlap named languages; never sum overlapping groups."
+  },
+  "economy-employment-live": {
+    "topic": "employment",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__tyokay/115x.px/",
+    "description": "Employment and unemployment rates have different denominators and source age definitions. Use published measure labels and units; changes in rates are percentage points."
+  },
+  "economy-rents-live": {
+    "topic": "rents",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__asvu/15fa.px/",
+    "description": "Quarterly average rent per square metre for the selected room type and funding class. Not a quote for a particular flat. Count measures are sample counts, not rent. Preserve :rooms- suffix."
+  },
+  "economy-rent-distribution-live": {
+    "topic": "rent-distribution",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__asvu/15fc.px/",
+    "description": "Rent distribution by room type; median and quartiles are not minimum/maximum or an individual price guarantee. Check source unit before any size multiplication."
+  },
+  "safety-preview-crime-live": {
+    "topic": "crime",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__rpk/13h4.px/",
+    "description": "Recorded offences, not convictions, unique victims or all actual crime. Counts and rates differ; missing is not zero. Geographic boundaries differ from population data."
+  },
+  "safety-preview-road-accidents-live": {
+    "topic": "road-accidents",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__ton/12qh.px/",
+    "description": "Reported road accidents involving injury/death, injured persons and fatalities are different measures. Does not cover every incident; retain preliminary status."
+  },
+  "origins-arrivals-2020-live": {
+    "topic": "arrivals",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__muutl/11a9.px/",
+    "description": "Moves to Finland during the year by previous country of residence. Includes returning Finns and potentially repeated moves; not unique immigrants."
+  },
+  "origins-arrivals-2021-live": {
+    "topic": "arrivals",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__muutl/11a9.px/",
+    "description": "Moves to Finland during the year by previous country of residence. Includes returning Finns and potentially repeated moves; not unique immigrants."
+  },
+  "origins-arrivals-2022-live": {
+    "topic": "arrivals",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__muutl/11a9.px/",
+    "description": "Moves to Finland during the year by previous country of residence. Includes returning Finns and potentially repeated moves; not unique immigrants."
+  },
+  "origins-arrivals-2023-live": {
+    "topic": "arrivals",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__muutl/11a9.px/",
+    "description": "Moves to Finland during the year by previous country of residence. Includes returning Finns and potentially repeated moves; not unique immigrants."
+  },
+  "origins-arrivals-2024-live": {
+    "topic": "arrivals",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__muutl/11a9.px/",
+    "description": "Moves to Finland during the year by previous country of residence. Includes returning Finns and potentially repeated moves; not unique immigrants."
+  },
+  "origins-arrivals-2025-live": {
+    "topic": "arrivals",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__muutl/11a9.px/",
+    "description": "Moves to Finland during the year by previous country of residence. Includes returning Finns and potentially repeated moves; not unique immigrants."
+  },
+  "origins-birth-municipalities-2020-live": {
+    "topic": "birth-municipalities",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rq.px/",
+    "description": "Residents at 31 December by country of birth; not nationality or new arrivals."
+  },
+  "origins-birth-municipalities-2021-live": {
+    "topic": "birth-municipalities",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rq.px/",
+    "description": "Residents at 31 December by country of birth; not nationality or new arrivals."
+  },
+  "origins-birth-municipalities-2022-live": {
+    "topic": "birth-municipalities",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rq.px/",
+    "description": "Residents at 31 December by country of birth; not nationality or new arrivals."
+  },
+  "origins-birth-municipalities-2023-live": {
+    "topic": "birth-municipalities",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rq.px/",
+    "description": "Residents at 31 December by country of birth; not nationality or new arrivals."
+  },
+  "origins-birth-municipalities-2024-live": {
+    "topic": "birth-municipalities",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rq.px/",
+    "description": "Residents at 31 December by country of birth; not nationality or new arrivals."
+  },
+  "origins-birth-municipalities-2025-live": {
+    "topic": "birth-municipalities",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rq.px/",
+    "description": "Residents at 31 December by country of birth; not nationality or new arrivals."
+  },
+  "origins-birth-regions-2020-live": {
+    "topic": "birth-regions",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rp.px/",
+    "description": "Regional residents at 31 December by country of birth and source age group. Regions are not municipalities; overlapping totals must not be summed."
+  },
+  "origins-birth-regions-2021-live": {
+    "topic": "birth-regions",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rp.px/",
+    "description": "Regional residents at 31 December by country of birth and source age group. Regions are not municipalities; overlapping totals must not be summed."
+  },
+  "origins-birth-regions-2022-live": {
+    "topic": "birth-regions",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rp.px/",
+    "description": "Regional residents at 31 December by country of birth and source age group. Regions are not municipalities; overlapping totals must not be summed."
+  },
+  "origins-birth-regions-2023-live": {
+    "topic": "birth-regions",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rp.px/",
+    "description": "Regional residents at 31 December by country of birth and source age group. Regions are not municipalities; overlapping totals must not be summed."
+  },
+  "origins-birth-regions-2024-live": {
+    "topic": "birth-regions",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rp.px/",
+    "description": "Regional residents at 31 December by country of birth and source age group. Regions are not municipalities; overlapping totals must not be summed."
+  },
+  "origins-birth-regions-2025-live": {
+    "topic": "birth-regions",
+    "source": "https://statfin.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__vaerak/11rp.px/",
+    "description": "Regional residents at 31 December by country of birth and source age group. Regions are not municipalities; overlapping totals must not be summed."
+  }
+}

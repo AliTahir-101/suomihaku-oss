@@ -55,15 +55,22 @@ export function requireSameOrigin(request: Request) {
 export async function boundedBody(
   request: Pick<Request, "body">,
   limit = 4096,
+  signal?: AbortSignal,
 ) {
+  signal?.throwIfAborted();
   if (!request.body) return "";
   const reader = request.body.getReader();
+  const abort = () => {
+    void reader.cancel().catch(() => {});
+  };
+  signal?.addEventListener("abort", abort, { once: true });
   const decoder = new TextDecoder();
   let bytes = 0,
     text = "";
   try {
     while (true) {
       const part = await reader.read();
+      signal?.throwIfAborted();
       if (part.done) break;
       bytes += part.value.byteLength;
       if (bytes > limit) {
@@ -74,6 +81,7 @@ export async function boundedBody(
     }
     return text + decoder.decode();
   } finally {
+    signal?.removeEventListener("abort", abort);
     reader.releaseLock();
   }
 }

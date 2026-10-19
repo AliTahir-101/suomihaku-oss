@@ -93,3 +93,8 @@ Added exact `fast-xml-parser@5.11.2` for bounded FMI XML parsing. DTD/entities a
 Local weather preview adds exact-pinned Apache ECharts 6.1.0 (Apache-2.0), lazy-loaded with only line/bar, grid, tooltip, ARIA and SVG renderer registered. npm audit reports zero vulnerabilities.
 
 Shared population/language charts were released in PR62/63; this release retains those components and adds weather legend/data-zoom modules.
+
+
+## Local Brain table renderer — 18 October 2026
+
+Added exact `remark-gfm@4.0.1` for standard Markdown table parsing in the existing react-markdown renderer. Raw HTML remains disabled and links keep the existing source allowlist. npm installation audit: zero vulnerabilities. Unit SSR rendering, TypeScript and scoped lint are required; Linux Worker build remains a pre-merge gate for this unmerged Brain branch.

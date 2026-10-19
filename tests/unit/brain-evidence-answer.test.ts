@@ -1,0 +1,160 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  evidencePackets,
+  checkAnswerDocument,
+  renderAnswerDocument,
+  type AnswerDocument,
+} from "../../src/lib/brain/evidence-answer";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+const db = {
+  markdown: "Municipality A: 12000 residents in 2025.",
+  sources: [
+    {
+      url: "https://statfin.stat.fi/example",
+      period: "2025",
+      version: "fixture",
+    },
+  ],
+};
+const web = {
+  url: "https://www.infofinland.fi/en/example",
+  title: "Fixture",
+  quote: "Check the course list and follow the provider's instructions.",
+  retrievedAt: "2026-10-18",
+  sourceUpdatedAt: null,
+};
+const packets = evidencePackets([db], [web]);
+const doc: AnswerDocument = {
+  coverage: "complete",
+  blocks: [
+    {
+      kind: "table",
+      headers: ["Municipality", "Residents"],
+      rows: [{ cells: ["A — 2025", "12000"], evidence: [1] }],
+    },
+    {
+      kind: "steps",
+      headers: [],
+      rows: [
+        { cells: ["Check the course list."], evidence: [2] },
+        { cells: ["Follow the provider's instructions."], evidence: [2] },
+      ],
+    },
+  ],
+};
+void test("one source-checked answer renders real tables and numbered steps in four languages", () => {
+  for (const language of ["en", "fi", "sv", "ru"] as const) {
+    const result = renderAnswerDocument(
+      checkAnswerDocument(doc, packets),
+      packets,
+      language,
+    );
+    const html = renderToStaticMarkup(
+      createElement(Markdown, {
+        remarkPlugins: [remarkGfm],
+        skipHtml: true,
+        children: result.markdown,
+      }),
+    );
+    assert.match(html, /<table>/);
+    assert.match(html, /<thead>/);
+    assert.match(html, /<ol>/);
+    assert.match(html, /12000/);
+    assert.equal(result.sources.length, 2);
+    assert.equal(result.sources[0].period, "2025");
+  }
+});
+void test("unsupported numbers, citations and unsafe formatting are rejected", () => {
+  for (const edit of [
+    (d: AnswerDocument) => (d.blocks[0].rows[0].cells[1] = "99999"),
+    (d: AnswerDocument) => (d.blocks[0].rows[0].evidence = [99]),
+    (d: AnswerDocument) =>
+      (d.blocks[0].rows[0].cells[0] = "<script>alert(1)</script>"),
+    (d: AnswerDocument) =>
+      (d.blocks[0].rows[0].cells[0] = "https://evil.example"),
+    (d: AnswerDocument) => d.blocks[0].rows[0].cells.pop(),
+  ]) {
+    const d = structuredClone(doc);
+    edit(d);
+    assert.throws(() => checkAnswerDocument(d, packets));
+  }
+});
+void test("stale, quote-only, link-only and untrusted database sources never enter the writer", () => {
+  const result = evidencePackets(
+    [
+      {
+        ...db,
+        sources: [{ url: "https://evil.example", period: "", version: "" }],
+      },
+    ],
+    [
+      { ...web, savedState: "stale" },
+      { ...web, url: "https://poliisi.fi/en/identity-card" },
+      { ...web, url: "https://yle.fi/a/74-123" },
+    ],
+  );
+  assert.deepEqual(result, []);
+});
+
+void test("source URLs and retrieval dates cannot justify invented factual numbers", () => {
+  const e = evidencePackets(
+    [],
+    [
+      {
+        ...web,
+        url: "https://www.infofinland.fi/en/page-99",
+        retrievedAt: "2026-10-18",
+      },
+    ],
+  );
+  for (const value of ["99", "2026"]) {
+    assert.throws(() =>
+      checkAnswerDocument(
+        {
+          coverage: "complete",
+          blocks: [
+            {
+              kind: "paragraph",
+              headers: [],
+              rows: [{ cells: [value], evidence: [1] }],
+            },
+          ],
+        },
+        e,
+      ),
+    );
+  }
+});
+
+void test("directory evidence retains non-exhaustive service-record scope", () => {
+ const packets = evidencePackets([{ ...db, directoryCoverage: "non-exhaustive-service-records" }], []);
+ assert.match(packets[0].text, /not a physical-facility inventory/);
+});
+
+void test("consecutive community paragraphs share a label, but official text resets it", () => {
+  const community = { ...packets[0], kind: "context" as const };
+  const official = { ...packets[0], id: 2, kind: "official" as const };
+  const document: AnswerDocument = {
+    coverage: "partial",
+    blocks: [{ kind: "paragraph", headers: [], rows: [1, 1, 2, 1].map(id => ({cells: ["Supported explanation."], evidence: [id]})) }],
+  };
+  for (const language of ["en", "fi", "sv", "ru"] as const) {
+    const result = renderAnswerDocument(document, [community, official], language);
+    const first = renderAnswerDocument({ ...document, blocks: [{...document.blocks[0], rows: [document.blocks[0].rows[0]]}] }, [community], language);
+    const label = first.markdown.split("\n\n")[1].split("Supported")[0];
+    assert.equal(result.markdown.split(label).length - 1, 2);
+    assert.equal((result.markdown.match(/Supported explanation/g) ?? []).length, 4);
+  }
+});
+
+void test("redundant model emphasis does not render as literal asterisks", () => {
+  const d = structuredClone(doc);
+  d.blocks[0].rows[0].cells[1] = "**12000**";
+  const result = renderAnswerDocument(checkAnswerDocument(d, packets), packets, "en");
+  assert.ok(!result.markdown.includes("\\*"));
+  assert.match(result.markdown, /\*\*12000\*\*/);
+});

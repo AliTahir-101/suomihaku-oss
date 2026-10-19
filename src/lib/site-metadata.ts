@@ -10,7 +10,7 @@ export const publicPages = {
   ],
   "/en": [
     "Get to know Finland. Find your footing.",
-    "Official numbers, facts and 30,000+ public services across Finland, in one calm place.",
+    "Explore Finland through official data and 30,000+ public services, explained in our own words with sources you can check.",
   ],
   "/en/statistics": [
     "Get to know Finland",

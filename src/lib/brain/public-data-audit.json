@@ -1,0 +1,399 @@
+{
+  "version": 1,
+  "tables": {
+    "AppMetadata": {
+      "view": null,
+      "reason": "Private identity/authentication or operational state; never answer evidence.",
+      "columns": {
+        "key": "excluded",
+        "value": "excluded",
+        "updatedAt": "excluded"
+      }
+    },
+    "User": {
+      "view": null,
+      "reason": "Private identity/authentication or operational state; never answer evidence.",
+      "columns": {
+        "id": "excluded",
+        "name": "excluded",
+        "email": "excluded",
+        "emailVerified": "excluded",
+        "image": "excluded",
+        "accounts": "excluded",
+        "sessions": "excluded",
+        "createdAt": "excluded"
+      }
+    },
+    "Account": {
+      "view": null,
+      "reason": "Private identity/authentication or operational state; never answer evidence.",
+      "columns": {
+        "id": "excluded",
+        "userId": "excluded",
+        "type": "excluded",
+        "provider": "excluded",
+        "providerAccountId": "excluded",
+        "refresh_token": "excluded",
+        "access_token": "excluded",
+        "expires_at": "excluded",
+        "token_type": "excluded",
+        "scope": "excluded",
+        "id_token": "excluded",
+        "session_state": "excluded",
+        "user": "excluded"
+      }
+    },
+    "Session": {
+      "view": null,
+      "reason": "Private identity/authentication or operational state; never answer evidence.",
+      "columns": {
+        "id": "excluded",
+        "sessionToken": "excluded",
+        "userId": "excluded",
+        "expires": "excluded",
+        "user": "excluded"
+      }
+    },
+    "VerificationToken": {
+      "view": null,
+      "reason": "Private identity/authentication or operational state; never answer evidence.",
+      "columns": {
+        "identifier": "excluded",
+        "token": "excluded",
+        "expires": "excluded"
+      }
+    },
+    "RateBucket": {
+      "view": null,
+      "reason": "Private identity/authentication or operational state; never answer evidence.",
+      "columns": {
+        "key": "excluded",
+        "count": "excluded",
+        "expires": "excluded"
+      }
+    },
+    "CapturedEmail": {
+      "view": null,
+      "reason": "Private identity/authentication or operational state; never answer evidence.",
+      "columns": {
+        "id": "excluded",
+        "recipient": "excluded",
+        "subject": "excluded",
+        "link": "excluded",
+        "expires": "excluded",
+        "createdAt": "excluded"
+      }
+    },
+    "JobSchedule": {
+      "view": null,
+      "reason": "Private identity/authentication or operational state; never answer evidence.",
+      "columns": {
+        "sourceMode": "excluded",
+        "key": "excluded",
+        "enabled": "excluded",
+        "intervalHours": "excluded",
+        "nextRunAt": "excluded",
+        "updatedAt": "excluded",
+        "revision": "excluded",
+        "runs": "excluded"
+      }
+    },
+    "JobRun": {
+      "view": null,
+      "reason": "Private identity/authentication or operational state; never answer evidence.",
+      "columns": {
+        "sourceMode": "excluded",
+        "id": "excluded",
+        "jobKey": "excluded",
+        "schedule": "excluded",
+        "status": "excluded",
+        "requestedBy": "excluded",
+        "createdAt": "excluded",
+        "startedAt": "excluded",
+        "finishedAt": "excluded",
+        "leaseUntil": "excluded",
+        "claimToken": "excluded",
+        "result": "excluded",
+        "errorCode": "excluded"
+      }
+    },
+    "AuditEvent": {
+      "view": null,
+      "reason": "Private identity/authentication or operational state; never answer evidence.",
+      "columns": {
+        "id": "excluded",
+        "actorId": "excluded",
+        "action": "excluded",
+        "target": "excluded",
+        "detail": "excluded",
+        "createdAt": "excluded"
+      }
+    },
+    "StatisticDataset": {
+      "view": "statistics",
+      "reason": "Published aggregate data; only named view fields are readable.",
+      "columns": {
+        "key": "view",
+        "currentVersionId": "view",
+        "currentVersion": "excluded",
+        "versions": "excluded",
+        "lastCheckedAt": "excluded"
+      }
+    },
+    "StatisticVersion": {
+      "view": "statistics",
+      "reason": "Published aggregate data; only named view fields are readable.",
+      "columns": {
+        "id": "view",
+        "datasetKey": "view",
+        "dataset": "excluded",
+        "currentFor": "excluded",
+        "contentHash": "excluded",
+        "sourceMode": "excluded",
+        "sourceUpdatedAt": "view",
+        "retrievedAt": "view",
+        "publishedAt": "view",
+        "metadata": "excluded",
+        "observations": "excluded"
+      }
+    },
+    "StatisticObservation": {
+      "view": "statistics",
+      "reason": "Published aggregate data; only named view fields are readable.",
+      "columns": {
+        "versionId": "view",
+        "version": "excluded",
+        "period": "view",
+        "countryCode": "view",
+        "ageCode": "view",
+        "languageCode": "view",
+        "measureCode": "view",
+        "coordinate": "excluded",
+        "areaCode": "view",
+        "value": "view",
+        "status": "view"
+      }
+    },
+    "StatisticSync": {
+      "view": null,
+      "reason": "Private identity/authentication or operational state; never answer evidence.",
+      "columns": {
+        "id": "excluded",
+        "datasetKey": "excluded",
+        "sourceMode": "excluded",
+        "status": "excluded",
+        "startedAt": "excluded",
+        "finishedAt": "excluded",
+        "errorCode": "excluded",
+        "versionId": "excluded"
+      }
+    },
+    "ProviderLease": {
+      "view": null,
+      "reason": "Private identity/authentication or operational state; never answer evidence.",
+      "columns": {
+        "key": "excluded",
+        "token": "excluded",
+        "expiresAt": "excluded",
+        "nextCallAt": "excluded"
+      }
+    },
+    "ServiceCatalogue": {
+      "view": "legacy_services",
+      "reason": "Published legacy public service records remain readable and distinctly labelled; national PTV is the preferred search source.",
+      "columns": {
+        "key": "view",
+        "currentVersionId": "view",
+        "currentVersion": "excluded",
+        "versions": "excluded",
+        "lastCheckedAt": "excluded"
+      }
+    },
+    "ServiceVersion": {
+      "view": "legacy_services",
+      "reason": "Published legacy public service records remain readable and distinctly labelled; national PTV is the preferred search source.",
+      "columns": {
+        "id": "view",
+        "catalogueKey": "view",
+        "catalogue": "excluded",
+        "currentFor": "excluded",
+        "contentHash": "excluded",
+        "sourceMode": "excluded",
+        "recordCount": "excluded",
+        "retrievedAt": "view",
+        "records": "excluded"
+      }
+    },
+    "ServiceRecord": {
+      "view": "legacy_services",
+      "reason": "Published legacy public service records remain readable and distinctly labelled; national PTV is the preferred search source.",
+      "columns": {
+        "versionId": "view",
+        "version": "excluded",
+        "contentId": "view",
+        "organizationId": "view",
+        "name": "view",
+        "summary": "view",
+        "description": "view",
+        "instructions": "view",
+        "conditions": "view",
+        "chargeType": "view",
+        "chargeInformation": "view",
+        "serviceType": "view",
+        "publishedAt": "view",
+        "serviceLanguages": "view",
+        "municipalities": "view",
+        "classifications": "view"
+      }
+    },
+    "DirectorySync": {
+      "view": null,
+      "reason": "Private identity/authentication or operational state; never answer evidence.",
+      "columns": {
+        "id": "excluded",
+        "catalogueKey": "excluded",
+        "sourceMode": "excluded",
+        "status": "excluded",
+        "errorCode": "excluded",
+        "versionId": "excluded",
+        "startedAt": "excluded",
+        "finishedAt": "excluded"
+      }
+    },
+    "PtvCatalogue": {
+      "view": "service_directory",
+      "reason": "Published aggregate data; only named view fields are readable.",
+      "columns": {
+        "key": "view",
+        "currentBuildId": "view",
+        "currentBuild": "excluded",
+        "builds": "excluded"
+      }
+    },
+    "PtvBuild": {
+      "view": "service_directory",
+      "reason": "Published aggregate data; only named view fields are readable.",
+      "columns": {
+        "id": "view",
+        "catalogueKey": "excluded",
+        "catalogue": "excluded",
+        "currentFor": "excluded",
+        "status": "excluded",
+        "entityIndex": "excluded",
+        "nextPage": "excluded",
+        "expectedTotal": "excluded",
+        "firstPageHash": "excluded",
+        "captureVersion": "excluded",
+        "reconciliationPass": "excluded",
+        "resourceTotals": "excluded",
+        "syncState": "excluded",
+        "errorCode": "excluded",
+        "startedAt": "excluded",
+        "updatedAt": "excluded",
+        "publishedAt": "view",
+        "records": "excluded",
+        "changes": "excluded"
+      }
+    },
+    "PtvEntity": {
+      "view": "service_directory",
+      "reason": "Published PTV services and public contact channels through reviewed projections, including contact details; no whole-payload access.",
+      "columns": {
+        "buildId": "view",
+        "build": "excluded",
+        "entity": "view",
+        "contentId": "view",
+        "organizationId": "excluded",
+        "serviceId": "view",
+        "channelId": "view",
+        "name": "view",
+        "searchText": "view",
+        "areaType": "view",
+        "municipalities": "view",
+        "regions": "view",
+        "counties": "view",
+        "payload": "projected-public-content",
+        "scanEpoch": "excluded"
+      }
+    },
+    "PtvChange": {
+      "view": null,
+      "reason": "Private identity/authentication or operational state; never answer evidence.",
+      "columns": {
+        "buildId": "excluded",
+        "build": "excluded",
+        "entity": "excluded",
+        "kind": "excluded",
+        "contentId": "excluded",
+        "fingerprint": "excluded",
+        "record": "excluded"
+      }
+    },
+    "WeatherHistoryBuild": {
+      "view": "weather_days",
+      "reason": "Published aggregate data; only named view fields are readable.",
+      "columns": {
+        "id": "view",
+        "start": "view",
+        "end": "view",
+        "metadata": "excluded",
+        "createdAt": "excluded"
+      }
+    },
+    "WeatherHistoryStation": {
+      "view": "weather_days",
+      "reason": "Published aggregate data; only named view fields are readable.",
+      "columns": {
+        "buildId": "view",
+        "stationId": "view",
+        "name": "view",
+        "region": "view",
+        "latitude": "view",
+        "longitude": "view",
+        "periods": "view"
+      }
+    },
+    "WeatherHistoryDay": {
+      "view": "weather_days",
+      "reason": "Published aggregate data; only named view fields are readable.",
+      "columns": {
+        "buildId": "view",
+        "stationId": "view",
+        "day": "view",
+        "mean": "view",
+        "minimum": "view",
+        "maximum": "view",
+        "rain": "view",
+        "snow": "excluded"
+      }
+    },
+    "BrainWebSource": {
+      "view": null,
+      "reason": "Dedicated permission-aware RAG reader only; exclude from generic SQL agent.",
+      "columns": {
+        "url": "excluded",
+        "title": "excluded",
+        "publisher": "excluded",
+        "language": "excluded",
+        "fingerprint": "excluded",
+        "sections": "excluded",
+        "fetchedAt": "excluded",
+        "checkedAt": "excluded",
+        "retryAt": "excluded",
+        "space": "excluded",
+        "chunks": "excluded"
+      }
+    },
+    "BrainWebChunk": {
+      "view": null,
+      "reason": "Dedicated permission-aware RAG reader only; exclude from generic SQL agent.",
+      "columns": {
+        "id": "excluded",
+        "url": "excluded",
+        "source": "excluded",
+        "text": "excluded",
+        "embedding": "excluded"
+      }
+    }
+  }
+}

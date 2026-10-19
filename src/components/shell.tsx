@@ -2,6 +2,7 @@ import { getTranslator } from "@/lib/i18n-server";
 import { ExploreNavigation } from "./explore-navigation";
 import Link from "next/link";
 import { BrandIcon } from "./brand-icon";
+import { BackToTop } from "./back-to-top";
 import { ThemeControl } from "./theme-control";
 import type { ReactNode } from "react";
 import { Navigation } from "./navigation";
@@ -15,7 +16,7 @@ export async function Shell({
 }) {
   const tr = await getTranslator();
   return (
-    <>
+    <div className="site-shell">
       <a href="#main" className="skip-link">
         {tr("Skip to content")}
       </a>
@@ -100,7 +101,7 @@ export async function Shell({
           <a href="https://nextgenfolks.com">{tr("NextGenFolks")}</a>
         </p>
       </footer>
-      <nav aria-label={tr("Page tools")}>
+      <BackToTop><nav aria-label={tr("Page tools")}>
         <a
           className="back-to-top"
           href="#page-top"
@@ -121,7 +122,7 @@ export async function Shell({
           </svg>
           <span className="back-to-top-label">{tr("Back to top")}</span>
         </a>
-      </nav>
-    </>
+      </nav></BackToTop>
+    </div>
   );
 }

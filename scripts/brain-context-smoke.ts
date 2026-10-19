@@ -1,0 +1,2 @@
+import {loadLocalDatabase} from './local-env';import {localChatRead} from '../src/lib/brain/local';import {routingHistory,previousSelection} from '../src/lib/brain/conversation-context';
+loadLocalDatabase();for(const topic of ['languages','services'] as const){const r=await localChatRead({topic,areas:['KU837'],year:'latest',detail:topic==='languages'?'ur':'kirjasto',language:'en'});const h=routingHistory([{role:'assistant',content:r.markdown}]);console.log(h,previousSelection(h));}

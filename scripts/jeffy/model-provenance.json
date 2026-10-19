@@ -1,0 +1,11 @@
+{
+  "package": "jeffy-classify==0.1.0a15",
+  "encoder": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+  "hashes": {
+    "massive_intent_en": "ccf294abd6893119dcf0bf8cdaa9e72d2d2c20bc2da05dec137033d8607430c0",
+    "massive_intent_fi": "e5cf105528bdf5aee347dc3fb14144efd90d02fc9239b2c538f2de9ace0d0f4e",
+    "massive_intent_sv": "bdbc7974d571d3d2a40117caec6e4e38b47661dc6ea07e11366821e541464d32",
+    "massive_intent_ru": "252f6579a17bd11629efe044952b49152f2af7e216f79365be85d885ef4a7ca8"
+  }
+}

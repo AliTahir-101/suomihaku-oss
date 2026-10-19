@@ -17,7 +17,7 @@ const labels = Object.fromEntries(
         tr("Get to know Finland."),
         tr("Find your footing."),
         tr(
-          "Official numbers, facts and 30,000+ public services across Finland, in one calm place.",
+          "Explore Finland through official data and 30,000+ public services, explained in our own words with sources you can check.",
         ),
         tr("Explore Finland"),
       ],

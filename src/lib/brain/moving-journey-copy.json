@@ -1,0 +1,86 @@
+{
+  "en": {
+    "title": "Moving to Finland: your checklist",
+    "intro": "Start here before or after your move. This is a general checklist, not a decision about your residence rights or benefits. Some steps depend on your circumstances.",
+    "choose": "To choose the residence-registration route, reply with one option: **Nordic**, **EU**, **Other**, or **Not sure**. Nordic here means Sweden, Norway, Denmark or Iceland; EU here includes Liechtenstein and Switzerland. You do not need to share personal identifiers.",
+    "general": "**Check your residence route.** Citizenship, reason for moving and length of stay affect the procedure. Use the linked instructions before applying.",
+    "nordic": "**Nordic route.** No residence permit is needed. If you plan to stay for more than six months, register with DVV in person, as soon as possible and within one month of moving. This is separate from the EU registration procedure.",
+    "eu": "**EU route (excluding Nordic citizens).** If you intend to live in Finland for more than three months, apply to Migri to register your right of residence within three months of arrival. This is different from registering your address with DVV.",
+    "other": "**Other citizenship: check the applicable route.** Read the residence-permit guidance for your reason for moving. Family-member and protection situations can follow different procedures; this checklist cannot determine your right to stay.",
+    "steps": [
+      "**Check your population registration with DVV.** Confirm your address, personal identity code and whether you can receive a municipality of residence.",
+      "**If you will work, check taxation with Vero.** Follow the tax-card instructions for your situation.",
+      "**Check social security with Kela.** Eligibility is assessed separately; a move does not automatically grant every benefit.",
+      "**Prepare the practical arrangements.** Check required document translations/legalisation, housing and banking. Notify the authorities in the country you leave and check customs rules if bringing belongings.",
+      "**Find local support.** Your municipality can advise on settling in, language learning and employment services."
+    ],
+    "online": "**EU registration online:** you can start in Enter Finland, but must also book a Migri visit to prove your identity and present original attachments. Starting online does not replace the visit.",
+    "documents": "**Documents depend on the procedure.** Check the authority’s list before obtaining translations or legalisation. The checklist links to DVV and other authorities; do not assume the same attachments apply to everyone.",
+    "onlineOther": "Online options depend on the procedure. Open the residence-route source for the relevant instructions; this checklist does not confirm that your whole process can be completed online.",
+    "credit": "Adapted by Suomihaku from InfoFinland text. Reviewed 17 October 2026.",
+    "stale": "This checklist needs a new source review. Please use the linked official guidance."
+  },
+  "fi": {
+    "title": "Suomeen muuttajan muistilista",
+    "intro": "Aloita tästä ennen muuttoa tai sen jälkeen. Tämä on yleinen muistilista, ei päätös oleskeluoikeudesta tai etuuksista. Osa vaiheista riippuu tilanteestasi.",
+    "choose": "Valitse oleskeluun liittyvä ohje vastaamalla **Pohjoismaat**, **EU**, **Muu** tai **En tiedä**. Pohjoismaat tarkoittaa tässä Ruotsia, Norjaa, Tanskaa tai Islantia; EU-vaihtoehto kattaa myös Liechtensteinin ja Sveitsin. Älä lähetä henkilötunnusta.",
+    "general": "**Selvitä oleskeluun liittyvä menettely.** Kansalaisuus, muuton syy ja oleskelun kesto vaikuttavat ohjeisiin. Tarkista linkitetyt ohjeet ennen hakemista.",
+    "nordic": "**Pohjoismaan kansalainen.** Et tarvitse oleskelulupaa. Jos aiot oleskella yli kuusi kuukautta, rekisteröidy henkilökohtaisesti DVV:ssä mahdollisimman pian ja viimeistään kuukauden kuluessa muutosta. Tämä ei ole EU-kansalaisen rekisteröintimenettely.",
+    "eu": "**EU-kansalainen (ei Pohjoismaan kansalainen).** Jos aiot asua Suomessa yli kolme kuukautta, hae oleskeluoikeuden rekisteröintiä Migriltä kolmen kuukauden kuluessa saapumisesta. Tämä on eri asia kuin osoitteen rekisteröinti DVV:ssä.",
+    "other": "**Muu kansalaisuus: tarkista soveltuva menettely.** Lue muuton syyhyn liittyvät oleskelulupaohjeet. Perheenjäsenen ja suojelua hakevan menettely voi olla erilainen. Muistilista ei ratkaise oleskeluoikeuttasi.",
+    "steps": [
+      "**Tarkista väestötietosi DVV:stä.** Selvitä osoitteen, henkilötunnuksen ja mahdollisen kotikunnan rekisteröinti.",
+      "**Jos aloitat työn, selvitä verotus Verohallinnosta.** Noudata omaan tilanteeseesi sopivia verokorttiohjeita.",
+      "**Selvitä sosiaaliturva Kelasta.** Oikeus etuuksiin arvioidaan erikseen; muutto ei automaattisesti oikeuta kaikkiin etuuksiin.",
+      "**Hoida käytännön asiat.** Tarkista asiakirjojen käännös- ja laillistamistarpeet, asunto ja pankkiasiat. Ilmoita muutosta lähtömaan viranomaisille ja tarkista muuttotavaroiden tulliohjeet.",
+      "**Etsi paikallista tukea.** Kunnan neuvonta auttaa kotoutumiseen, kieliopintoihin ja työllisyyspalveluihin liittyvissä kysymyksissä."
+    ],
+    "online": "**EU-rekisteröinti verkossa:** voit aloittaa Enter Finlandissa, mutta sinun pitää myös varata käynti Migriin henkilöllisyyden todistamista ja alkuperäisten liitteiden esittämistä varten. Verkkohakemus ei korvaa käyntiä.",
+    "documents": "**Asiakirjat riippuvat menettelystä.** Tarkista viranomaisen liiteluettelo ennen käännösten tai laillistamisen tilaamista. Muistilistan linkit ohjaavat DVV:n ja muiden viranomaisten ohjeisiin. Samat liitteet eivät koske kaikkia.",
+    "onlineOther": "Verkkoasiointi riippuu menettelystä. Tarkista oleskeluun liittyvän lähteen ohjeet. Tämä muistilista ei vahvista, että kaikki vaiheet voi hoitaa verkossa.",
+    "credit": "Suomihakun muokkaama yhteenveto InfoFinlandin teksteistä. Tarkistettu 17.10.2026.",
+    "stale": "Muistilistan lähteet pitää tarkistaa uudelleen. Käytä linkitettyjä viranomaisohjeita."
+  },
+  "sv": {
+    "title": "Din checklista för flytten till Finland",
+    "intro": "Börja här före eller efter flytten. Detta är en allmän checklista, inte ett beslut om uppehållsrätt eller förmåner. Vissa steg beror på din situation.",
+    "choose": "Välj anvisning genom att svara **Norden**, **EU**, **Annat** eller **Vet inte**. Norden avser här Sverige, Norge, Danmark eller Island; EU-alternativet omfattar även Liechtenstein och Schweiz. Skicka inte personbeteckningar.",
+    "general": "**Kontrollera vilken uppehållsprocess som gäller.** Medborgarskap, flyttens orsak och vistelsens längd påverkar förfarandet. Läs de länkade anvisningarna före ansökan.",
+    "nordic": "**Nordisk medborgare.** Du behöver inget uppehållstillstånd. Om du tänker stanna längre än sex månader ska du registrera dig personligen hos DVV så snart som möjligt och senast inom en månad efter flytten. Detta är inte EU-registreringen.",
+    "eu": "**EU-medborgare (inte nordisk medborgare).** Om du tänker bo i Finland längre än tre månader ska du ansöka hos Migri om registrering av uppehållsrätten inom tre månader efter ankomsten. Detta skiljer sig från adressregistrering hos DVV.",
+    "other": "**Annat medborgarskap: kontrollera rätt förfarande.** Läs tillståndsanvisningarna för orsaken till flytten. Familjemedlemmar och personer som söker skydd kan omfattas av andra förfaranden. Checklistan avgör inte din rätt att stanna.",
+    "steps": [
+      "**Kontrollera befolkningsregistreringen hos DVV.** Kontrollera adress, personbeteckning och om du kan få en hemkommun.",
+      "**Om du ska arbeta, kontrollera beskattningen.** Följ Skatteförvaltningens skattekortsanvisningar för din situation.",
+      "**Kontrollera social trygghet hos FPA.** Rätten till förmåner bedöms separat; flytten ger inte automatiskt rätt till alla förmåner.",
+      "**Ordna det praktiska.** Kontrollera översättning och legalisering av dokument, bostad och bankärenden. Meddela myndigheterna i landet du lämnar och kontrollera tullregler för flyttgods.",
+      "**Hitta lokalt stöd.** Kommunens rådgivning kan hjälpa med integration, språkstudier och sysselsättningstjänster."
+    ],
+    "online": "**EU-registrering på nätet:** du kan börja i Enter Finland men måste också boka ett besök hos Migri för att styrka din identitet och visa bilagorna i original. Webbansökan ersätter inte besöket.",
+    "documents": "**Dokumenten beror på förfarandet.** Kontrollera myndighetens förteckning innan du beställer översättning eller legalisering. Checklistan länkar till DVV och andra myndigheter. Samma bilagor gäller inte för alla.",
+    "onlineOther": "Möjligheterna att sköta ärendet på nätet beror på förfarandet. Läs anvisningarna i källan om din uppehållsprocess. Checklistan bekräftar inte att hela processen kan göras på nätet.",
+    "credit": "Bearbetat av Suomihaku utifrån InfoFinlands texter. Granskat 17 oktober 2026.",
+    "stale": "Checklistans källor behöver granskas på nytt. Använd de länkade myndighetsanvisningarna."
+  },
+  "ru": {
+    "title": "Переезд в Финляндию: ваш список шагов",
+    "intro": "Начните здесь до или после переезда. Это общий список, а не решение о праве проживания или пособиях. Некоторые шаги зависят от вашей ситуации.",
+    "choose": "Выберите вариант: **Северные страны**, **ЕС**, **Другое** или **Не знаю**. Здесь северные страны — Швеция, Норвегия, Дания и Исландия; вариант ЕС включает Лихтенштейн и Швейцарию. Не отправляйте личный идентификационный код.",
+    "general": "**Уточните порядок оформления проживания.** Он зависит от гражданства, цели переезда и срока пребывания. Прочитайте инструкции по ссылкам до подачи заявления.",
+    "nordic": "**Гражданин северной страны.** Вид на жительство не требуется. При планируемом пребывании более шести месяцев зарегистрируйтесь лично в DVV как можно скорее и не позднее месяца после переезда. Это отдельная процедура, не регистрация гражданина ЕС.",
+    "eu": "**Гражданин ЕС (кроме северных стран).** Если вы планируете жить в Финляндии более трёх месяцев, подайте заявление в Migri на регистрацию права проживания в течение трёх месяцев после прибытия. Это не то же самое, что регистрация адреса в DVV.",
+    "other": "**Другое гражданство: уточните применимую процедуру.** Прочитайте инструкции о разрешении на проживание для вашей цели переезда. Для членов семьи и лиц, нуждающихся в защите, возможны другие процедуры. Этот список не определяет ваше право остаться.",
+    "steps": [
+      "**Проверьте регистрацию в DVV.** Уточните регистрацию адреса, личного кода и возможность получения муниципалитета постоянного проживания.",
+      "**Если вы будете работать, уточните налоги в Vero.** Следуйте инструкциям о налоговой карточке для вашей ситуации.",
+      "**Уточните социальное обеспечение в Kela.** Право на пособия оценивается отдельно; переезд не даёт автоматического права на все выплаты.",
+      "**Организуйте бытовые вопросы.** Проверьте требования к переводу и легализации документов, жильё и банковские вопросы. Уведомите власти страны выезда и проверьте таможенные правила для вещей.",
+      "**Найдите местную поддержку.** Муниципальная консультация поможет с интеграцией, изучением языков и службами занятости."
+    ],
+    "online": "**Регистрация гражданина ЕС онлайн:** можно начать в Enter Finland, но также нужно записаться на приём в Migri для подтверждения личности и предъявления оригиналов приложений. Онлайн-заявление не заменяет визит.",
+    "documents": "**Документы зависят от процедуры.** Проверьте список ведомства до заказа переводов или легализации. Памятка содержит ссылки на DVV и другие ведомства; одинаковые приложения нужны не всем.",
+    "onlineOther": "Возможность онлайн-обращения зависит от процедуры. Откройте источник о соответствующем порядке проживания. Памятка не подтверждает, что весь процесс можно пройти онлайн.",
+    "credit": "Адаптация Suomihaku на основе текстов InfoFinland. Проверено 17 октября 2026 года.",
+    "stale": "Источники памятки требуют повторной проверки. Используйте официальные инструкции по ссылкам."
+  }
+}

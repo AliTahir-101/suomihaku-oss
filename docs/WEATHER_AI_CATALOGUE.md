@@ -1,10 +1,10 @@
 # Weather history catalogue for future read-only AI tools
 
-Status: local preview schema and bounded monthly API, not a deployed AI agent. Source FMI daily observations, CC BY 4.0. Imported observations are distinct from model forecasts. Do not answer future seasonal conditions as facts from these records.
+Status: weather data is deployed; the Brain tools remain local-only. The current history comparison supports 2024–2026 where the published build provides coverage. Earlier local verification below is historical evidence, not the current coverage inventory. Source FMI daily observations, CC BY 4.0. Imported observations are distinct from model forecasts. Do not answer future seasonal conditions as facts from these records.
 
 ## Tables and relationships
 
-- WeatherHistoryBuild: immutable local capture identity, requested start/end, source batch hashes/retrieval times and coverage metadata. AppMetadata key weather-history-local points to the complete published local build. Never query all builds together.
+- WeatherHistoryBuild: immutable capture identity, requested start/end, source batch hashes/retrieval times and coverage metadata. AppMetadata key weather-history-local points to the complete published build. Never query all builds together.
 - WeatherHistoryStation: station ID, source name/region, latest coordinates and per-chunk metadata periods. Join on BOTH buildId and stationId. Coordinates and name may change; inspect periods before suggesting continuous series or distance for older observations. Source region is a label, not a verified municipality boundary join.
 - WeatherHistoryDay: one row per build/station/source day, with nullable mean/minimum/maximum (Celsius), rain (mm), snow (cm). Day is source-reported YYYY-MM-DD, not a browser-local date. Primary key supports bounded station/date reads.
 
@@ -45,3 +45,7 @@ Do not label two years as normal climate, infer future-year weather, interpolate
 ## Local verification
 
 Monthly API output was independently reconciled against captured raw daily rows for Helsinki Kaisaniemi, Jyväskylä airport AWOS and Rovaniemi railway station across all 22 captured months (66 station-months). Mean temperature, rainfall lower bounds, trace counts and field-specific valid-day counts matched. This verifies those sample aggregates, not future station representativeness or meteorological accuracy.
+
+## Controlled Brain tools
+
+See [Brain foundation](BRAIN_FOUNDATION.md) for the local restricted-role rehearsal and versioned tool context. Definitions are returned with tool results. No deployed AI agent or paid AI calls.

@@ -335,3 +335,26 @@ model WeatherHistoryDay {
   snow Float?
   @@id([buildId, stationId, day])
 }
+
+// Public-source cache. Access only through permission/freshness-aware RAG readers.
+model BrainWebSource {
+ url String @id
+ title String
+ publisher String
+ language String
+ fingerprint String
+ sections Json
+ fetchedAt DateTime @db.Timestamptz(3)
+ checkedAt DateTime @db.Timestamptz(3)
+ retryAt DateTime @db.Timestamptz(3)
+ space String
+ chunks BrainWebChunk[]
+}
+model BrainWebChunk {
+ id String @id
+ url String
+ source BrainWebSource @relation(fields: [url], references: [url], onDelete: Cascade)
+ text String
+ embedding Unsupported("vector(768)")
+ @@index([url])
+}

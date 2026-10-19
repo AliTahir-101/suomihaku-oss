@@ -1,3 +1,5 @@
+import { brainPreviewEnabled } from "@/lib/brain/local-policy";
+import { adminChatCopy } from "@/lib/brain/chat-admin-copy";
 import { SignOutButton } from "@/components/signin-form";
 import { AdminNavigation } from "@/components/admin-navigation";
 import { AdminSection } from "@/components/admin-section";
@@ -86,6 +88,7 @@ export default async function AdminPage() {
       </p>
       <SignOutButton />
       <AdminNavigation />
+      {brainPreviewEnabled(process.env) && <p><a href={`/${routeLocale}/admin/brain`}>{adminChatCopy[routeLocale].title}</a></p>}
       <section className="admin-overview" aria-label={tr("Refresh health")}>
         <h2>{tr("Refresh health")}</h2>
         <p role="status">

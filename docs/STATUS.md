@@ -1,3 +1,46 @@
+## Brain specialist audit validation — 19 October 2026
+
+Research and checkpoint only; not a release. Compared the current working tree with the specialist report and primary sources. Confirmed orchestration fragmentation and shallow service matching, but corrected claims that SQL/web evidence can never combine or that vector storage is absent. Current catalogue has 28 tables / 226 fields. Recorded conflicts between the Notion report and owner-approved source/provider choices; no policy or model change applied. See [audit validation](reviews/BRAIN_AUDIT_VALIDATION.md).
+
+TypeScript, documentation checks and 356 offline unit tests pass. Existing actual-answer failures remain open; no production-readiness claim, merge, deployment or paid-model call. The branch checkpoint is for backup and review.
+## Search retrieval deadline — local correction, 18 October 2026
+
+Reproduced the public-healthcare question timing out at 25.3 seconds: two Cloudflare Browser Rendering 422 responses consumed most of the request, and model work resumed at 24.3 seconds. Added a separate maximum 10-second web retrieval deadline inside the unchanged request limit; completed evidence survives that deadline, while parent cancellation still propagates. Interrupted official page links remain available when only secondary evidence was read. No longer force service-access guidance through an unrelated directory lookup merely because it mentions a facility.
+
+Exact-question replay after the timing/routing change completed in 14.4 seconds, but returned insufficient sourced guidance: this is a timeout improvement, NOT an answer-quality acceptance. Four-language local routing now chooses web guidance and retains Jyväskylä; Finnish translation quality still varies (one Swedish query was not translated). 355 unit tests, TypeScript and targeted lint pass. No paid AI, production changes or Overpass enablement. Evidence: artifacts/brain-healthcare-timeout-review.json, artifacts/brain-healthcare-routing-review.json.
+
+## Facility discovery versus counts — local correction, 18 October 2026
+
+Separated model-planned facility discovery from exhaustive counts so existence/list requests no longer take the inventory-gap early exit. Directory-only evidence can now use the grounded writer; canonical municipality context is supplied to the planner. Finnish query fallback and candidate matching cover Finnish provider titles. Added verified hyvaks.fi provider identity in quote/link mode, without granting adaptation rights.
+
+Local four-language intent tests distinguish discover -> count -> discover (12 decisions), but this is NOT a complete-answer pass: manual review found mistranslated locality/category follow-ups. The exact hospital existence request no longer returns the census warning, but still fails to produce a satisfactory grounded answer; the small model selected unrelated home care, and the larger model used an outdated secondary list. Neither is accepted as resolved. Overpass remains disabled and production unchanged. Evidence: artifacts/brain-facility-intent-review.json and artifacts/brain-facility-existence-*.log.
+
+## Local Overpass map and narration review — 18 October 2026
+
+Validated map coordinates, lazy map, place cards, outbound Google Maps links and four-language labels are implemented. Local admin-only saved-result preview: `/en/admin/brain/places` (also fi/sv/ru). 349 unit tests and TypeScript pass. Actual local-model Finnish narration still fails manual quality review; Swedish has a validation fallback. Overpass chat enablement is therefore held, not reported as passed. See [map review](reviews/BRAIN_PLACE_MAPS.md). No paid AI, cloud hosting, merge or production change.
+
+## Brain broader service and conversation review — local Draft, 17 October 2026
+
+General public-service discovery, four-language follow-ups, explicit city changes, bounded intent planning, runtime-date context and publication-consistent contacts are implemented locally. 234 unit tests, integration, lint/typecheck, 60 mixed-topic turns and the final 48-turn population/weather rerun passed. Eight real local API requests passed. Additional varied/service/boundary/adversarial suites passed before the final narrowly scoped date/comparison correction; see [exact evidence and limitations](reviews/BRAIN_PUBLIC_CHAT.md#expanded-release-review).
+
+Not production-ready yet: separate restricted hosted Brain access, edge admission controls, actual live-model/hosted verification and owner review are still required. Draft/local-only protection remains in place; no merge, deployment or paid model calls. Linux/Cloudflare release build passed; this verifies packaging, not hosted Brain access.
+
+## Conversational search — local Draft review, 16 October 2026
+
+Homepage chat, admin Draft/Live, configurable shared request allowances and Helsinki-calendar coffee-break messages implemented locally. Controlled population/weather tools remain underneath; no RAG or free-form SQL. Real Cloudflare Gemma routing checked in four languages; draft public denial and limits verified. See [review and limitations](reviews/BRAIN_SEARCH.md). No merge or production activation.
+
+## Brain guided admin preview — local only, 16 October 2026
+
+Compact opt-in admin screen for population/weather questions in fi/sv/en/ru, backed by a dedicated local read-only login. No model calls or production changes. See [review evidence](reviews/BRAIN_ADMIN.md) and [setup](BRAIN_FOUNDATION.md#compact-local-admin-screen). Awaiting owner review; do not merge.
+
+## Brain guided answers — local review, 16 October 2026
+
+Population/weather answer cards now support fi/sv/en/ru with deterministic calculations, explicit guided inputs and source/version/coverage details. Eight real local runs passed; 132 unit tests passed. No free-text AI routing, website endpoint, paid calls, merge or production change. [Review](reviews/BRAIN_GUIDED_ANSWERS.md).
+
+## Brain foundation — local implementation, 16 October 2026
+
+Two controlled tools for population and station weather comparisons, versioned context, local restricted-role rehearsal and 52 multilingual question specifications. No model calls, public endpoint, merge or production changes. [Scope and review](BRAIN_FOUNDATION.md).
+
 ## Homepage and origins clarity — approved release, 16 October 2026
 
 Localized homepage identity, metadata/sharing previews and selected-year origins definitions are ready locally. 16 desktop/mobile browser checks, static checks and 121 unit tests passed. [Evidence](reviews/ORIGINS_COPY_CLARITY.md). Owner approved dev/main release; isolated Linux build passed. Production verification pending.
@@ -252,3 +295,204 @@ Both origin views and annual admin imports are implemented and locally exercised
 
 ## Local service experience consolidation — 11 October 2026
 Find services now contains the optional service connections graph; the old explorer route redirects and is absent from navigation and sitemap. Shared searchable selectors replace all dropdown call sites. Twenty focused desktop/mobile checks and the national live integrity/read-budget audit passed locally. Awaiting owner review; not merged or deployed. See reviews/SEARCHABLE_SERVICES.md.
+
+## 16 October 2026 — local Brain retrieval foundation
+
+Owner requested data descriptions, bounded context/SQL orchestration and later admin document sources. Implemented schema descriptions for all 26 models/210 fields with build/typecheck drift validation; explicit public tool-context allowlists; four-language reviewed population/weather definitions; maximum one router, one SQL read and one context retrieval with citation checks. Homepage attribution and visible AI accuracy notice updated in all languages. No document upload UI, semantic vector index or paid embeddings yet; see [scope and next stage](BRAIN_RETRIEVAL_FOUNDATION.md). Remains local Draft, unmerged.
+
+## 16 October 2026 — local model providers
+
+Ollama Qwen 3.5 4B and CPU EmbeddingGemma installed in ignored artifacts; local preview switched to Ollama. Cloudflare and opt-in OpenAI adapters preserve controlled tools and cloud call limits, with no automatic paid fallback. Native-language retrieval passed four smoke cases; Swedish-to-English retrieval failed and remains an explicit quality gate. See [setup and evidence](LOCAL_AI_MODELS.md). No merge or production changes.
+
+
+## 16 October 2026 — generic local agent and security hardening
+
+Local search now uses bounded planning, controlled tool execution and evidence review, including two-topic questions and explicit missing-data responses. Maximum three model decisions/four unique tools; each cloud call would require its existing shared reservation. Local Ollama evaluations passed 48 conversation turns and 16 capability checks across en/fi/sv/ru. The running API returned the correct Jyväskylä 2025 population for the reported question and follow-up.
+
+Added validated history metadata, local request load shedding, slow-body cancellation and stricter source URLs. 190 unit tests and 12 multilingual local-model attack cases passed; restricted-role database denial/timeout rehearsal passed. See [security review and remaining public-launch gates](reviews/BRAIN_SECURITY.md). No merge, paid calls or production changes. Existing cross-language embedding retrieval gap remains separate and unresolved.
+
+
+## 16 October 2026 — Jeffy local feasibility
+
+Installed an isolated CPU-only Jeffy experiment with four multilingual MASSIVE heads. Twenty examples ran at 19.04 ms median warm inference, but pretrained labels do not match Brain topics or follow-up semantics. Kept outside answer routing; no public listener, paid calls or production changes. See [classifier evidence and safe loading](reviews/BRAIN_CLASSIFIER.md). A reviewed custom training corpus and held-out evaluation are needed before any routing shortcut.
+
+
+## 16 October 2026 — local database catalogue admin controls
+
+Local-only authenticated refresh/rebuild now inventories 26 models and 210 fields without duplicate entries. Reviewed public tool mappings remain separate from private/admin metadata. Unit, type and local HTTP checks pass, including four-language page rendering. Vector publication and general SQL-plan compilation remain outstanding; see [review and limits](reviews/BRAIN_DATABASE_CATALOGUE.md). Jeffy is dropped per owner clarification; existing provider adapters remain. No paid calls, merge or production changes.
+
+
+## 16 October 2026 — local vector retrieval and validated population plans
+
+Local CPU vector index now contains 8 reviewed multilingual population/weather documents and 25 chunks. Hybrid retrieval informs evidence review without overriding user intent. Population tools compile allowlisted plans into bounded parameterized SQL; weather retains its controlled aggregation. Tests: 197 unit, 16 retrieval + 16 held-out retrieval, 48 conversation turns, local HTTP recovery/auth boundaries, and restricted PostgreSQL EXPLAIN/execution pass. Typecheck/lint pass. No paid calls or merge. General SQL joins, admin vector-job controls and deployed indexing remain unimplemented; see [review](reviews/BRAIN_VECTOR_QUERY.md).
+
+
+## 16 October 2026 — generic municipality overview fix
+
+Added an explicit overview intent normalized to the validated population contract. Fresh broad municipality questions receive dated latest population facts instead of unnecessary topic/year clarification; explicit topics and follow-up selections retain precedence. Final checks: 198 unit tests, 32 overview cases, 48 long-conversation turns across all four languages, and actual local HTTP original/recovery requests pass. Typecheck/lint pass. Local review only; see [evidence](reviews/BRAIN_MUNICIPALITY_OVERVIEW.md).
+
+## Local Brain answer formatting — 2026-10-16
+
+- Deterministic Markdown highlights formatter-supplied figures and years, shows localized source data dates, leads with answers and retains explanatory notes afterwards. Weather metrics use a compact list; population remains narrated prose.
+- Existing safe citation renderer and source details are reused. Raw source markup remains escaped. Heading contracts used by follow-up selection are unchanged.
+- Validation: 200 unit tests passed, including four-language Markdown rendering, data dates, citation references, missing/zero/negative values, unsafe markup and conversation context. Typecheck and scoped ESLint passed. Local /en returned HTTP 200.
+- No extra AI calls, paid services, merge or production deployment. Browser visual review remains with the owner. Previously saved answers retain their original formatting; ask a new question to review.
+
+## 16 October 2026 — local public-data audit and access batches
+
+Audited 26 models/210 fields and documented 28 published statistical datasets. Added restricted published statistics and PTV service/contact views, including owner-authorized public contact details. Bounded parameterized readers retain missingness, publication dates, language fallback and overflow. Local database verification matched all 28 dataset samples; 27 base tables denied and six views read-only. 204 unit tests, typecheck and scoped lint passed. No paid calls, merge or production changes. New chat routing/vector publication remains a separate next batch, not yet enabled: see [review evidence and remaining work](reviews/BRAIN_PUBLIC_DATA_ACCESS.md).
+
+## 16 October 2026 — local unsupported-topic/error clarification
+
+Owner's question was "how many people speak urdu in jyvaskyla". Local configuration is Ollama; current chat tool routing still supports population/weather only, so the unsupported response is expected until the new readers are wired. Direct restricted local language read verified 239 registered Urdu mother-tongue residents in Jyväskylä for 2025 (observed); this is not all Urdu speakers.
+
+Fixed a client failure mode where an error during stream cleanup or a late event could append a generic failure beneath an already accepted answer. Terminal events now complete consumption once, cancellation failure does not overwrite success, incomplete/oversized streams still fail. Removed speculative quota/provider explanation from generic errors in en/fi/sv/ru; explicit limit handling remains. Three regression tests, typecheck and scoped lint passed. Exact cause of the owner's transport error is unconfirmed; no provider failure or quota exhaustion inferred. No AI calls, merges or deployment.
+
+
+## Local public-data chat and compact context — owner review
+
+Connected the municipality public-data readers and published PTV contacts to the local chat. Added bounded, local-model conversation summaries plus validated topic/place/year/detail selections, one evolving record per thread, and opt-in device persistence. Exact years, additive comparisons and explicit relative-place references are constrained; reviewed measure definitions avoid unnecessary clarification. Source timestamps, missingness and four-language wording remain explicit.
+
+Validation: 218 unit tests, typecheck, full lint and documentation checks pass; 28 dataset/permission checks pass. Four-language public and population/weather conversation regressions had failures that were fixed and retested as recorded in [the local review report](reviews/BRAIN_PUBLIC_CHAT.md). Eight actual authenticated API turns and four localized page responses passed using local Ollama. No paid calls, merge or production changes. National/regional-only conversational routes, browser interaction review and release build remain separate from this local batch.
+
+## Local Vero pilot — 17 October 2026
+
+Admin-only local Vero source search added on the Brain branch. Original short quotations, explicit dates and four-language framing; Russian cites English originals. No persistent indexing, paid model calls or production changes. See [pilot review](reviews/BRAIN_VERO_PILOT.md) for scope and validation. Owner review required before merge.
+
+Local Vero follow-up correction: owner-reported tax-card action and Kela topic-switch failures reproduced and corrected. Four-language HTTP regression now checks relevance and honest Kela coverage limits, not only the presence of citations. See the Vero pilot review.
+
+
+## 17 October 2026 — local official web pilot
+
+Connected owner-supplied Brave Search and Cloudflare Browser Rendering REST credentials, server-side only. Admin/local gates, approved official hosts, bounded request budgets and original sourced quotations. Four-language live tax-to-Kela topic-switch checks passed after correcting Swedish FPA-to-Kela retrieval. Authenticated local API and non-admin denial passed; 257 unit tests and TypeScript passed. No merge or deployment. See [pilot scope, limitations and evidence](reviews/BRAIN_OFFICIAL_WEB.md).
+
+
+## 17 October 2026 - local Serper-first search
+
+Serper replaces the unfinished Firecrawl adapter as primary search; Brave is one transient-failure fallback. Both share existing durable request limits. Local admin-only gate unchanged. Four-language fixture checks passed; real Serper verification awaits its key. No merge/deployment or budget increase. See docs/reviews/BRAIN_OFFICIAL_WEB.md.
+
+
+## 17 October 2026 — service identity and attributed narration, local review
+
+Shared multilingual service identity and follow-up handling now preserve eight reviewed service types across search and source selection. Narration uses supporting passages, paragraph citations, runtime checks and a bounded local-model verification/repair. Owner approved Kela/Suomi.fi attributed adaptation; local narration enabled, unreviewed sources remain quote-only. Dates stay in source details.
+
+276 unit tests, TypeScript, scoped lint, 20 adversarial contract cases, 12 four-language follow-up cases and eight captured-real-page narration cases passed. Two final real provider questions returned relevant partial Kela/tax guidance. No paid AI, merge or production changes. Wider service coverage, multilingual phrasing and browser/release review remain open; see reviews/BRAIN_OFFICIAL_WEB.md for evidence and limits.
+
+
+## 17 October 2026 — default-off research loop; reviewed journeys next
+
+Bounded research loop implemented behind BRAIN_LOOP_ENABLED=false, not enabled or merged. 281 unit tests passed; local four-language routing/refinement evaluation passed 25/28 assertions with three remaining failures, not answer-accuracy certification. No paid model calls. Owner's journey-first proposal supersedes making the open loop the default: begin with a small licensed InfoFinland corpus and reviewed moving-to-Finland journey, preserve controlled database tools and bounded fallback. See BRAIN_OFFICIAL_WEB review for limits, evidence and verified source terms.
+
+
+## 17 October 2026 — moving-to-Finland local journey
+
+InfoFinland-attributed, four-language reviewed checklist added before AI routing for local admins only. Nordic, EU, other and unsure branches; online/documents follow-ups; source-review expiry. No AI calls for this journey. 287 unit tests, scoped lint and typecheck passed; all 16 source links reachable. Local HTTP 200; interactive browser review blocked by internal error-tab URL policy and remains pending. Not merged/deployed. See reviews/BRAIN_MOVING_JOURNEY.md.
+
+
+## 17 October 2026 — general guidance routing, local review
+
+Removed blanket personal-eligibility refusal; introduced grounded follow-up questions, multilingual language checks, mixed-source narration and evidence-preserving fallback. 290 unit tests, typecheck and scoped lint passed; final local routing 20/20. Narration fixtures tested in all four languages. Real YEL search reaches ETK but returns introductory quotation rather than a complete answer: retrieval remains incomplete. No merge, deployment or hosted-model spending. See reviews/BRAIN_GUIDANCE_ROUTING.md.
+
+## 17 October 2026 — evidence-to-answer correction, local review
+
+Official accordion/section extraction, fixed passage references, bounded narrated-answer correction, locale-aware numeric checks and explicit verification failure replace the misleading introductory-quote fallback. 294 unit tests and 20 adversarial checks pass. Real local-model multilingual quality does not: English/Finnish follow-ups and complex YEL answers remain blocked by incomplete generation and faulty model verification. No merge, deployment or hosted-model spending. See reviews/BRAIN_EVIDENCE_ANSWERS.md for honest evidence and remaining release gates.
+
+## 17 October 2026 — source policy and failure messages
+
+Quote-only sources now retain original excerpts and attribution without entering generation; mixed-source citations stay aligned. Missing evidence, passage extraction, policy, generation and validation outcomes have separate four-language messaging. 296 unit tests, 40 source-policy contract checks and 20 adversarial checks passed. Real local-model follow-ups: Swedish/Russian narrated; English/Finnish correctly show validation failure with sources, not a false no-source message. No merge/deploy or paid AI calls. See reviews/BRAIN_SOURCE_POLICY.md; broader model reliability remains unresolved.
+
+## 17 October 2026 — secondary-source local pilot and follow-up checks
+
+Added separately labelled secondary-source policy: Wikipedia background adaptation with CC BY-SA attribution; Yle/Red Cross link-only. Official requirements still use official evidence; existing bounded search/read budget remains. 298 unit tests and 76 contract/adversarial checks passed. Shorter model prompts improve the original four-language follow-up, but a varied Finnish paraphrase still fails validation and remains a release blocker. Not merged/deployed. See reviews/BRAIN_SECONDARY_SOURCES.md for exact limitations and source terms.
+
+
+### ID-card retrieval diagnosis — 2026-10-17 (local only)
+Exact question reproduced against local Ollama, Serper and Cloudflare. Police page reads fail WEB_ROBOTS; this does not establish whether robots explicitly disallows or its retrieval fails. Prior authority filter discarded Suomi.fi. Retrieval now allows that approved alternative on its second attempt, preserves one of three total reads for it, and keeps failed-page links with accurate localized access/passage messages. Real Suomi.fi page was fetched, but exposed shortened content and no qualifying application passage. A complete narrated ID-card checklist is therefore NOT verified/fixed yet. No bypass of access rules; no production change. All 300 unit tests pass; typecheck and scoped lint passed. Four-language fallback assertions cover access failures. Captured local trace: artifacts/brain-id-after.log. Further work: obtain complete permitted guidance and validate final answer, rather than turn incomplete evidence into instructions.
+
+
+### Cloud crawl-delay/rendering — 2026-10-18
+Implemented locally with shared request reservations and bounded same-origin script rendering. Hosted tests reach Police but receive a source 403 challenge; Kela and Suomi.fi load, latter still shortened. Eight real local-model turns in four languages produced two narrated responses and six validation fallbacks; not production ready. See [review](reviews/BRAIN_CLOUD_RENDERING.md). No merge or production changes.
+
+
+### Saved public-source RAG — 2026-10-18
+Local pgvector storage now holds extracted source text and embeddings, with one current copy per URL, on-demand refresh and last-good-copy preservation. Actual four-language planned queries retrieved the captured Kela page; direct Swedish alias remains a recall limitation. Local storage/failure checks and 306 unit tests passed. Existing narration and cloud-source access issues remain separate. See [review](reviews/BRAIN_SAVED_SOURCES.md). No merge or production changes.
+
+
+### Dual-query saved-source retrieval — 2026-10-18
+Original plus Finnish queries now retrieve and deduplicate actual vector-indexed passages, preserving source-version checks and bounded reads. Local checks: 312 unit tests, TypeScript, scoped lint, HTTP 200. Twelve local-model turns all retrieved saved evidence; nine narrated and three failed validation. Manual translation/meaning issues remain, so this is not merge-ready and not a factual-accuracy pass. No paid calls or merge. See [review](reviews/BRAIN_DUAL_QUERY_RETRIEVAL.md).
+
+
+### Larger local model comparison — 2026-10-18
+User-approved Qwen 9B Q4 download/test completed locally, without paid AI calls. Same saved-source set: 10/12 narrated versus latest 4B 11/12; manual translation errors still accepted by model validator. Keep 4B default, admin-only draft and unmerged. 317 units, types, scoped lint and safety contracts pass; answer-quality gate remains failed. See [comparison](reviews/BRAIN_LARGER_LOCAL_MODEL.md).
+
+
+### Pipeline guards and follow-ups — 2026-10-18
+Local-only improvements preserve recognized translation identifiers, prevent stale agency filters on topic changes and reject conflicting translated service queries. 323 unit tests; types/lint pass. Actual local-model routing/retrieval: 12/12 varied turns across four languages. Separate narration: 9/12 rendered, with three validation fallbacks and remaining wording/meaning limitations. Local review available; no merge or paid-model calls. See [review](reviews/BRAIN_PIPELINE_GUARDS.md).
+
+
+### Generic narration repair — 2026-10-18
+Language-neutral bounded draft repair and isolated translation recovery added without weakening source checks. Original failed scenarios have successful reruns; final alternate-wording set narrates 11/12, with one Swedish safe fallback. 323 unit tests, typecheck, lint and adversarial repair contracts pass. No paid calls or merge. Selected reply language remains separate from Finnish retrieval; automatic question-language switching is outstanding. See [review](reviews/BRAIN_NARRATION_REPAIR.md).
+
+
+### Intent routing correction — 2026-10-18
+Shared intent-based tool descriptions distinguish guidance/access to help from diagnosis and statistics. Unsupported web requests no longer fall through to the statistics agent. Eight urgent-care first-tool decisions and 24 varied multilingual routing checks passed locally; 323 unit tests, types and lint pass. No hardcoded answers, paid calls, merge or production change. Final answer accuracy remains separate. See [review](reviews/BRAIN_INTENT_ROUTING.md).
+
+
+### Mixed-source narration — 18 October 2026
+Local narrator now combines permitted official and non-official context with explicit labels, source-purpose checks and cited-only source counts. 327 units, types, scoped lint and adversarial contracts pass. Twelve local-model fixture turns expose remaining Finnish/Swedish wording and follow-up relevance issues; not a full accuracy pass or production-ready. No paid calls or merge. Database-plus-web single-answer synthesis remains outstanding. See [review](reviews/BRAIN_MIXED_SOURCES.md).
+
+
+### Unified evidence answers and natural presentation — 18 October 2026
+Shared database/web writer and structured prose/steps/tables implemented locally. Ordinary multilingual questions now exercise model-selected presentation without format hints. 331 units, TypeScript, scoped lint and source/budget contracts pass. Actual local-model review still exposes irrelevant follow-up content, literal wording and incorrect partial/fallback decisions; not merge-ready. See [review](reviews/BRAIN_UNIFIED_ANSWERS.md). No paid calls or production changes.
+
+### Unified answer repair review — 18 October 2026
+Candidate-only validation now checks support, relevance, wording and coverage separately. Twelve local 4B turns produced nine answers and three fallbacks; manual review still found unsupported availability claims and a Russian meaning reversal accepted by the model checker. Quality gate remains failed. Reasoning experiments exhausted bounded output and were removed; app/hosted models unchanged. No paid calls or merge. See [review](reviews/BRAIN_UNIFIED_ANSWERS.md).
+
+### Main navigation — 18 October 2026
+Local header now exposes Search, Find services and Statistics in that order, using existing translations in all four languages. Services removed from Explore Finland; statistics subpages retain the active Statistics tab. Mobile navigation can wrap with responsive gaps. 331 unit tests, TypeScript and scoped lint pass. Browser visual verification remains outstanding due to the previously reported local-URL tool restriction. No merge or deployment.
+
+
+### Standalone services layout — 18 October 2026
+National service filters now fill the shared content width with labelled field groups, three/two/one responsive columns and existing theme colours. Results retain bounded pagination and a responsive card grid. TypeScript and scoped lint pass; browser visual review remains outstanding. Local only; no merge.
+
+
+### Remove free-text journey interception — 18 October 2026
+Removed the keyword-triggered moving checklist from the search API before model routing. It incorrectly matched requests for migration rankings. Reviewed journey content remains in the repository but is not an automatic response to chat text. A regression guards the route against reintroducing this bypass. Nationwide top-country migration ranking is not yet supported by the current municipality/country read contract; this change does not claim that capability. Local only.
+
+
+
+### 2026-10-18 — Local migration rankings and SQL examples
+Nationwide rankings and four executable aliased query examples added for review. 334 unit tests, local SQL execution, and twelve four-language model turns passed. See docs/reviews/BRAIN_MIGRATION_SQL_EXAMPLES.md for scope and remaining limitations. Not merged/deployed; existing vector index refresh outstanding.
+
+
+### 2026-10-18 — Vector refresh and context-use verification
+Local catalogue index refreshed (12 documents / 45 unique chunks), admin metadata refreshed, context delivery and duplicate chunk issues fixed. Retrieval 32/32; unit tests 335 passed. Real local-model conversations 16/20 passed; English/Swedish migration follow-ups remain failing. Not ready to merge. See docs/reviews/BRAIN_VECTOR_REFRESH.md.
+
+### 2026-10-18 — Progressive chat activity feed
+Replaced the all-at-once horizontal progress checklist with a compact vertical feed driven by actual progress events. Future stages stay hidden; consecutive duplicate events are ignored; completed stages use muted checkmarks and the active stage has a spinner. Feed resets between requests and on completion/failure. Uses existing four-language labels and theme colors, with reduced-motion and screen-reader support. Local lint/type checks and stream tests passed. Visual browser verification remains outstanding; no merge/deployment.
+
+
+### 2026-10-18 — Facility coverage and immediate chat submission
+Facility counts now have explicit combined-research intent and non-exhaustive directory metadata. 12/12 routing cases used both sources, but category/place and narration failures remain: see docs/reviews/BRAIN_FACILITY_COUNTS.md. Not ready to merge.
+Chat now immediately clears the composer and displays the submitted question while processing, with timestamp/copy actions; success replaces the pending bubble with the completed exchange, and failed questions remain visible. Local lint/type checks passed; visual browser verification outstanding. No merge/deployment.
+
+### 2026-10-18 — Exact hospital request failure investigation
+Retried `how many hospitals in jyvaskyla` through the local search pipeline with the server's 25-second deadline. The reported generic error did not reproduce: first run returned the inventory-coverage response in 18.9 seconds. Removed a redundant database/model round after web evidence is absent; repeat returned the same honest coverage result in 5.1 seconds (cache conditions may also affect timing). Added distinct timeout messages in all four languages; manual cancellation remains distinct. No claim that the original failure is conclusively diagnosed. Actual hospital inventory coverage is still unresolved. Local lint/type and targeted stream/facility-plan tests passed; no merge/deployment.
+
+## Finland-only Overpass pilot — 18 October 2026
+
+Owner authorized local import and Brain facility integration. Dedicated localhost-only, resource-capped container is importing Finland. Controlled municipality/category queries, community-source attribution, mapped-object counts and unknown ownership handling implemented. Local four-language routing and safety fixtures tested; real-data and narration validation still pending import. See [pilot review](reviews/BRAIN_OVERPASS_LOCAL.md). No production changes or merge.
+
+
+### Overpass pilot validation outcome — 18 October 2026
+
+Finland import complete; localhost API and 12 actual municipality/category queries pass, including after restart. Index ~7.9 GiB; bounded Brain reader and OSM attribution implemented. 16/16 four-language routing cases and 342 unit tests pass. Actual 4B/9B narration review still fails (incorrect wording/counts or fallback), so BRAIN_OVERPASS_ENABLED stays off. No merge, paid AI or production changes. See the updated [review](reviews/BRAIN_OVERPASS_LOCAL.md).
+
+
+### Narration correction gate — 18 October 2026
+Generic writer/context/validation fixes implemented; no hardcoded answers or paid calls. 344 unit and 20 writer contract checks pass, typecheck passes, lint has two generated-file warnings. Actual four-language local narration review still fails on semantic/wording issues, including Finnish and Swedish. Overpass chat enablement remains off. See reviews/BRAIN_OVERPASS_LOCAL.md; no merge or production change.
+
+
+### Place-map research and narration follow-up — 18 October 2026
+Documented sourced map/card architecture and no-key Google Maps links in reviews/BRAIN_PLACE_MAPS.md. No map UI, paid tiles, hosting or deployment enabled. Shortened mapped-data narration policy and added terminology/style guidance for four languages. Verification schema now separates valid and rejected outcomes structurally, while runtime citation/number/semantic checks remain. Eight saved-source narration cases (hospital counts, then municipality/category changes to libraries) were reviewed using local 9B. Outputs are faster and more concise but Finnish grammar and mapped-object versus facility wording still fail human review. Overpass enablement remains off. 344 unit tests and 20 writer contract cases pass; typecheck passed; lint has two generated-file warnings, no errors.
+

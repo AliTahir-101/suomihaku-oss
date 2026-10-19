@@ -1,0 +1,11 @@
+{
+ "$schema":"node_modules/wrangler/config-schema.json",
+ "name":"suomihaku-brain-fetch-local",
+ "main":"src/workers/brain-fetch.ts",
+ "compatibility_date":"2026-10-17",
+ "compatibility_flags":["nodejs_compat"],
+ "workers_dev":false,"preview_urls":false,
+ "vars":{"LOCAL_PREVIEW":"false","FETCH_TOKEN":""},
+ "observability":{"enabled":false},
+ "triggers":{"crons":[]}
+}

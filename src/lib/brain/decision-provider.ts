@@ -170,7 +170,7 @@ export function createJevDecisionModel(
         method: "POST",
         headers: request.headers,
         body: request.body,
-        redirect: "error",
+        redirect: "manual",
         signal,
       });
       httpStatus = response.status;

@@ -1,3 +1,7 @@
+## Private Brain deployed; provider transport repair in validation — 24 October 2026
+
+Main 712866a is deployed privately. The owner-approved scoped database permission fix is applied; runtime corpus reads, settings save/pause/restore and four-language no-cost control simulations are verified. Public chat stays disabled and ingestion stays paused. Live safety probes exposed a Workers redirect-mode incompatibility before provider dispatch; a local runtime reproduction and strict redirect-rejection regression now pass. The transport repair and approved friendlier message await private production release and live testing. See [review](reviews/BRAIN_ADMIN_CONTROLS.md). No claim of complete chat or factual-answer validation.
+
 ## Private Brain controls prepared; production credentials authorized — 24 October 2026
 
 Jev early blocking and shared whole-question/dollar controls implemented, with private prepared-corpus app wiring. 629 unit checks, integration, four-language control browser checks, patched dependency audits, typecheck/lint/docs and Linux OpenNext build/runtime pass. Cached attack replay blocks 32/40 attacks with zero false blocks on 24 benign controls; this is not security or answer-quality certification. Existing production admin email sign-in verified. No public activation or production deployment. Owner explicitly authorized the exact credential installation; both server-only production provider secrets are now installed; see [review](reviews/BRAIN_ADMIN_CONTROLS.md). Ingestion stays paused, corpus/index/archives preserved.

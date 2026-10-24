@@ -20,7 +20,7 @@ export async function embedTexts(
   try {
     if (request.provider === "ollama") {
       const response = await fetch(ollamaBase(process.env) + "/api/tags", {
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.any([signal, AbortSignal.timeout(3000)]),
       });
       const tags = (await boundedModelJson(response)) as {
@@ -47,7 +47,7 @@ export async function embedTexts(
       method: "POST",
       headers: request.headers,
       body: request.body,
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
     });
     if (request.provider === "ollama" && response.status === 400 && response.body) {

@@ -120,7 +120,7 @@ export async function structuredChat(
       method: "POST",
       headers: request.headers,
       body: request.body,
-      redirect: "error",
+      redirect: "manual",
       signal,
     });
     return JSON.parse(

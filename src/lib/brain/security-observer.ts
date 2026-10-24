@@ -146,7 +146,7 @@ export function createJevSecurityObserver(
         method: "POST",
         headers: request.headers,
         body: request.body,
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.any([parent, AbortSignal.timeout(5000)]),
       });
       httpStatus = response.status;

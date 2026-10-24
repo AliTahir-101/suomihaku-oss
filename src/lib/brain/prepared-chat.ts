@@ -30,7 +30,7 @@ export async function preparedChat(messages:ChatMessage[],language:BrainLanguage
    if(request.provider!=="cloudflare") throw Error("PREPARATION_EMBEDDING_PROVIDER");
    await reserveSearchSpend(true,"embedding",new TextEncoder().encode(request.body).length);
    child.throwIfAborted();
-   const response=await fetch(request.url,{method:"POST",headers:request.headers,body:request.body,redirect:"error",signal:AbortSignal.any([child,AbortSignal.timeout(30000)])});
+   const response=await fetch(request.url,{method:"POST",headers:request.headers,body:request.body,redirect:"manual",signal:AbortSignal.any([child,AbortSignal.timeout(30000)])});
    return {space:request.space,vectors:embeddingVectors("cloudflare",await boundedModelJson(response,262144),queries.length,1024)};
   }};
   const plan=await planPrepared(db,{generation,id},messages,language,signal,providers,memory?.criteria);

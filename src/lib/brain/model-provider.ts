@@ -131,6 +131,8 @@ export async function boundedModelJson(
   response: Response,
   maxBytes = 32768,
 ): Promise<unknown> {
+  // Provider calls use manual redirects for Workers compatibility. Every 3xx
+  // remains an error; credentials are never forwarded to a redirected host.
   if (!response.ok || !response.body) throw Error("PROVIDER");
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];

@@ -1,3 +1,4 @@
+import type { SearchProfile } from "./search-profile";
 import { routingHistory } from "./conversation-context";
 import {
   checkedChatPlan,
@@ -87,6 +88,7 @@ export async function structuredChat(
   signal: AbortSignal,
   admin: boolean,
   localOutputTokens: 512 | 1024 = 512,
+  profile?: SearchProfile,
 ): Promise<unknown> {
   const request = chatRequest(
     process.env,
@@ -109,13 +111,13 @@ export async function structuredChat(
     localRunning = true;
   }
   try {
-    if (request.provider !== "ollama")
-      await reserveChatCall(
-        admin,
-        new TextEncoder().encode(request.body).length,
-        request.provider,
-      );
+    if (request.provider !== "ollama") {
+      const provider = request.provider;
+      const reserve = () => reserveChatCall(admin, new TextEncoder().encode(request.body).length, provider);
+      await (profile ? profile.measure("model-reservation", reserve) : reserve());
+    }
     signal.throwIfAborted();
+    const dispatch = async () => {
     const response = await fetch(request.url, {
       method: "POST",
       headers: request.headers,
@@ -126,6 +128,8 @@ export async function structuredChat(
     return JSON.parse(
       chatContent(request.provider, await boundedModelJson(response)),
     );
+    };
+    return await (profile ? profile.measure("model-provider", dispatch) : dispatch());
   } finally {
     if (request.provider === "ollama") localRunning = false;
   }

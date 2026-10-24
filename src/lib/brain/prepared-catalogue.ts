@@ -32,6 +32,11 @@ export async function checkPreparedPublication(db:Client,generation:string,id:st
  if(!g||g.space!==binding.space||g.archiveHash!==binding.archiveHash||!["imported","indexed","validated","active"].includes(g.state))throw Error("PREPARATION_CORPUS_CHANGED");
  return {prefix,binding,ready,corpus:{generation,space:g.space,state:g.state,indexReady:["indexed","validated","active"].includes(g.state)}};
 }
+export async function preparedRead<T>(db:Client,ref:{generation:string;id:string},read:(checked:Awaited<ReturnType<typeof checkPreparedPublication>>)=>Promise<T>){
+ await db.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+ try{await db.query("SET LOCAL statement_timeout='3000'");await db.query("SET LOCAL transaction_timeout='10s'");const result=await read(await checkPreparedPublication(db,ref.generation,ref.id));await db.query("COMMIT");return result;}catch(e){await db.query("ROLLBACK");throw e;}
+}
+
 type Coverage={measure_code:string;period:string;status:string;unit:string|null;areas:string[];rows:number;null_rows:number;source_updated_at:string|null;retrieved_at:string|null};
 export function coverageSummary(profile:{dataset:string;version:string|null;status:string;rows?:number;coverage?:Coverage[]}){
  const coverage=profile.coverage??[];
@@ -43,7 +48,8 @@ export function coverageSummary(profile:{dataset:string;version:string|null;stat
 }
 export async function preparedCatalogueContext(db:Client,generation:string,id:string,concepts:string[]){
  if(concepts.length>semanticCatalogue.length||new Set(concepts).size!==concepts.length||concepts.some(id=>!semanticCatalogue.some(c=>c.id===id)))throw Error("PREPARATION_CONCEPTS");
- const checked=await checkPreparedPublication(db,generation,id),context:Record<string,unknown>={};
+ return preparedRead(db,{generation,id},async checked=>{
+ const context:Record<string,unknown>={};
  for(const concept of concepts){
   const cap=semanticCatalogue.find(c=>c.id===concept)!;
   if(cap.scope==="text") {const corpus=await preparedRecord(db,checked.prefix+":corpus");context[concept]={...checked.corpus,counts:corpus.counts,publishers:corpus.publishers,ptv:corpus.ptv,notice:"Held records remain excluded. A verified snapshot is not evidence of current facts or relevance."};continue;}
@@ -53,4 +59,5 @@ export async function preparedCatalogueContext(db:Client,generation:string,id:st
  }
  if(Buffer.byteLength(JSON.stringify(context))>48000)throw Error("PREPARATION_CONTEXT_BOUND");
  return context;
+ });
 }

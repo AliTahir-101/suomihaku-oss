@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { BrainLanguage } from "./answer";
 import { adminChatCopy } from "./chat-admin-copy";
 import { securityCopy } from "./security-copy";
-type Availability={available:boolean;kind?:string;reset?:string};
+type Availability={available:boolean;kind?:string;reset?:string;requestTimeoutMs?:number};
 export function useSearchAvailability(language:BrainLanguage) {
  const [state,setState]=useState<Availability>({available:false});
  const refresh=useCallback(async()=>{
@@ -26,5 +26,5 @@ export function useSearchAvailability(language:BrainLanguage) {
      : c.month.replace("{date}",new Intl.DateTimeFormat(language,{timeZone:"Europe/Helsinki",dateStyle:"long",timeStyle:"short"}).format(date))
    : securityCopy[language].unavailable;
  }
- return {available:state.available,message,refresh,limit:(value:{kind:string;reset?:string})=>setState({available:false,...value})};
+ return {available:state.available,requestTimeoutMs:state.requestTimeoutMs,message,refresh,limit:(value:{kind:string;reset?:string})=>setState({available:false,...value})};
 }

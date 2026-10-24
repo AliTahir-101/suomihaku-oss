@@ -56,7 +56,7 @@ void test("Settings bound spending and retain explicit draft", () => {
   assert.deepEqual(searchSettings({ live: false, daily: 20, monthly: 200 }), {
     live: false,
     daily: 20,
-    monthly: 200, dailyBudgetCents:500, dailyStopCents:400,
+    monthly: 200, dailyBudgetCents:500, dailyStopCents:400, maxQuestionSeconds:120,
   });
   for (const daily of [-1, 1001, 1.5, "5"])
     assert.throws(() => searchSettings({ live: true, daily, monthly: 200 }));

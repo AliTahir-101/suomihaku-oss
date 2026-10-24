@@ -1,4 +1,5 @@
 "use client";
+import { deliveryFromHeader, remainingSearchTime } from "@/lib/brain/search-timeouts";
 import { rehypeAnswerWords } from "@/lib/brain/answer-words";
 import { answerPresentation } from "@/lib/brain/answer-presentation";
 import { BrainTooltipButton } from "./brain-tooltip-button";
@@ -30,7 +31,7 @@ import { brandGeometry } from "@/lib/brand";
 export function BrainChat({
   language,
   owner,
-  requestTimeoutMs = 60_000,
+  requestTimeoutMs = 120_000,
 }: {
   language: BrainLanguage;
   owner: string;
@@ -133,34 +134,20 @@ export function BrainChat({
       document.documentElement.style.removeProperty("--chat-header-height");
     };
   }, [focused, sidebarOpen]);
-  // On small screens history is a separate full-screen view. Keep keyboard
-  // focus inside it, and restore the opener when returning to the conversation.
+  // History replaces the conversation below the site header on small screens.
+  // It is not modal: navigation remains visible and keyboard-accessible.
   useEffect(() => {
     if (!focused || !sidebarOpen) return;
     const panel = document.getElementById("brain-sidebar");
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const header = document.querySelector<HTMLElement>(".site-header");
-    const wasInert = header?.inert ?? false;
     const mobile = window.matchMedia("(max-width: 700px)");
     const sync = () => {
-      if (header) header.inert = mobile.matches || wasInert;
       if (mobile.matches) panel?.querySelector<HTMLButtonElement>("[data-close-sidebar]")?.focus();
     };
     sync();
     mobile.addEventListener("change", sync);
-    const trap = (event: KeyboardEvent) => {
-      if (!mobile.matches || event.key !== "Tab" || !panel) return;
-      const targets = [...panel.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), summary, a[href]')]
-        .filter(element => element.getClientRects().length > 0);
-      const first = targets[0], last = targets.at(-1);
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-    };
-    panel?.addEventListener("keydown", trap);
     return () => {
       mobile.removeEventListener("change", sync);
-      panel?.removeEventListener("keydown", trap);
-      if (header) header.inert = wasInert;
       requestAnimationFrame(() => {
         const trigger = document.querySelector<HTMLButtonElement>('[data-open-sidebar]');
         if (trigger) trigger.focus();
@@ -266,7 +253,9 @@ export function BrainChat({
     setStage(c.understand);
     const abort = new AbortController();
     active.current = abort;
-    const timer = setTimeout(() => abort.abort(new DOMException("Request deadline", "TimeoutError")), requestTimeoutMs);
+    const initialDeadline = deliveryFromHeader(availability.requestTimeoutMs?.toString() ?? null, requestTimeoutMs);
+    const expire = () => abort.abort(new DOMException("Request deadline", "TimeoutError"));
+    let timer = setTimeout(expire, initialDeadline);
     try {
       let messages = [
         ...history.slice(-4).flatMap((t) => [
@@ -291,6 +280,8 @@ export function BrainChat({
         }),
         signal: abort.signal,
       });
+      clearTimeout(timer);
+      timer = setTimeout(expire, remainingSearchTime(deliveryFromHeader(response.headers.get("X-Search-Timeout-Ms"), initialDeadline), started));
       if (response.status === 429) {
         const event = await response.json().catch(()=>({kind:"busy"})) as {kind:string;reset?:string};
         if(["daily","monthly"].includes(event.kind)) availability.limit(event);
@@ -814,7 +805,7 @@ export function BrainChat({
               </BrainTooltipButton>
             ) : (
               <button className="primary-button" disabled={!ready || !question.trim() || !availability.available}>
-                {c.send} <span aria-hidden="true">↗</span>
+                {c.send}
               </button>
             )}
           </div>
@@ -825,6 +816,8 @@ export function BrainChat({
                   type="checkbox"
                   checked={saving}
                   disabled={!ready || busy}
+                  role="switch"
+                  className="brain-save-switch"
                   aria-describedby="brain-home-save-note"
                   onChange={(e) => toggleSave(e.target.checked)}
                 />

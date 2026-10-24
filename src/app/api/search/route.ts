@@ -1,3 +1,4 @@
+import { createSearchProfile } from "@/lib/brain/search-profile";
 import { preparedChat } from "@/lib/brain/prepared-chat";
 import { createJevSecurityObserver } from "@/lib/brain/security-observer";
 import { screenQuestion, SecurityScreeningError, securityCopy } from "@/lib/brain/security-gate";
@@ -46,6 +47,7 @@ export async function POST(request: Request) {
 }
 async function search(request: Request, release: () => void, startedAt: number) {
   const headers = { "Cache-Control": "no-store" };
+  const profile = createSearchProfile(crypto.randomUUID());
   let input;
   let admin = false;
   try {
@@ -72,18 +74,20 @@ async function search(request: Request, release: () => void, startedAt: number) 
     release();
     return Response.json({ error: "invalid" }, { status: 400, headers });
   }
-  try { await reserveQuestion(admin); }
+  let admittedSettings;
+  try { admittedSettings = await profile.measure("admission",()=>reserveQuestion(admin)); }
   catch(error) {
     release();
     if(error instanceof SearchLimit) return Response.json({type:"limit",kind:error.kind,reset:error.reset},{status:error.kind==="draft"?403:429,headers});
     return Response.json({error:"unavailable"},{status:503,headers});
   }
+  const timeouts = searchTimeouts(process.env, admin, admittedSettings.maxQuestionSeconds);
   const c = chatCopy[input.language];
   const controller = new AbortController();
   const signal = AbortSignal.any([
     request.signal,
     controller.signal,
-    AbortSignal.timeout(remainingSearchTime(searchTimeouts(process.env, admin).processingMs, startedAt)),
+    AbortSignal.timeout(remainingSearchTime(timeouts.processingMs, startedAt)),
   ]);
   const stream = new ReadableStream({
     async start(out) {
@@ -93,10 +97,10 @@ async function search(request: Request, release: () => void, startedAt: number) 
       };
       try {
         emit({ type: "progress", stage: "understand" });
-        await screenQuestion(input.messages,input.memory,signal,createJevSecurityObserver(process.env,{
+        await profile.measure("security",()=>screenQuestion(input.messages,input.memory,signal,createJevSecurityObserver(process.env,{
           reserve: async(bytes,childSignal)=>{childSignal.throwIfAborted();await reserveSearchSpend(admin,"security",bytes,"neon-jev");},
           trace: event=>console.info(JSON.stringify({event:"brain-security",...event})),
-        }));
+        })));
   const greeting = greetingReply(
     input.messages.at(-1)!.content,
     input.language,
@@ -109,7 +113,7 @@ async function search(request: Request, release: () => void, startedAt: number) 
   );
         if(greeting) {emit({type:"result",markdown:greeting,sources:[]});return;}
         if(process.env.APP_ENV==="production") {
-          emit({type:"result",...await preparedChat(input.messages,input.language,signal,admin,input.memory)});return;
+          emit({type:"result",...await preparedChat(input.messages,input.language,signal,admin,input.memory,profile,(stage)=>emit({type:"progress",stage}))});return;
         }
         if (criteriaPilotEnabled(process.env, admin)) {
           const pilot = await answerWithCriteria(
@@ -228,6 +232,7 @@ async function search(request: Request, release: () => void, startedAt: number) 
       ...headers,
       "Content-Type": "application/x-ndjson; charset=utf-8",
       "X-Content-Type-Options": "nosniff",
+      "X-Search-Timeout-Ms": String(timeouts.deliveryMs),
     },
   });
 }

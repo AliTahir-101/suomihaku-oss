@@ -1,11 +1,12 @@
 
+import type {SearchProfile} from "./search-profile";
 import type {PassageModel} from "./passage-decision";
 import {selectJevPassages} from "./passage-selection";
 /** Review-only combined reader. No HTTP route, activation, crawling or provider credentials. */
 import type {Client} from "pg";
 import type {DecisionModel} from "./decision-provider";
 import {selectSourceIds} from "./decision-selection";
-import {checkPreparedPublication,preparedCatalogueContext} from "./prepared-catalogue";
+import {preparedRead,preparedCatalogueContext} from "./prepared-catalogue";
 import {planCriteria} from "./criteria-planner";
 import {executeCriteria} from "./criteria-executor";
 import {runBrainPlan} from "./orchestrator";
@@ -24,10 +25,6 @@ import {publicQuery,sourcePolicy} from "./web-policy";
 import {publicSourceContext} from "./web-plan";
 import {sourceRankPrompt,sourceChoiceSchema,scopedSourceEvidence,rankPreview,distinctSourceContent} from "./source-ranking";
 export type PreparationRef={generation:string;id:string};
-export async function preparedRead<T>(db:Client,ref:PreparationRef,read:(checked:Awaited<ReturnType<typeof checkPreparedPublication>>)=>Promise<T>){
- await db.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
- try{await db.query("SET LOCAL statement_timeout='3000'");await db.query("SET LOCAL transaction_timeout='10s'");const result=await read(await checkPreparedPublication(db,ref.generation,ref.id));await db.query("COMMIT");return result;}catch(e){await db.query("ROLLBACK");throw e;}
-}
 export async function preparedStatistics(db:Client,ref:PreparationRef,call:unknown,language:BrainLanguage,signal:AbortSignal){
  return preparedRead(db,ref,async()=>{
   const result=await runBrainPlan(call,language,signal,async input=>{
@@ -39,6 +36,7 @@ export async function preparedStatistics(db:Client,ref:PreparationRef,call:unkno
  });
 }
 export type PreparedProviders={
+ profile?:SearchProfile;
  // Caller must reserve the shared durable budget before any hosted call.
  generate:typeof structuredChat;
  decide?:DecisionModel;
@@ -65,7 +63,8 @@ export async function preparedCorpus(db:Client,ref:PreparationRef,c:Criterion,me
  signal.throwIfAborted();const embeddings=await providers.embed(queries,signal);if(embeddings.space!==linked.space||embeddings.vectors.length!==queries.length)throw Error("PREPARED_QUERY_SPACE");
  const lists:GenerationCandidate[][]=[];
  for(let i=0;i<queries.length;i++)for(const kind of ["webChunks","ptvChunks"] as const){
-  signal.throwIfAborted();const found=await reviewCandidates(db,ref.generation,linked.space,queries[i],embeddings.vectors[i],kind);
+  signal.throwIfAborted();const read=()=>reviewCandidates(db,ref.generation,linked.space,queries[i],embeddings.vectors[i],kind);
+  const found=await (providers.profile ? providers.profile.measure("hybrid-read",read) : read());
   providers.trace?.({stage:"hybrid-retrieval",kind,query:queries[i],rejected:found.rejected,truncated:found.truncated,candidates:found.candidates.map(c=>({url:c.url,sourceId:c.sourceId,language:c.language,fingerprint:c.fingerprint}))});
   lists.push(found.candidates.filter(candidate=>sourcePolicy(candidate.url).mode==="adapt"));
  }
@@ -82,9 +81,9 @@ export async function preparedCorpus(db:Client,ref:PreparationRef,c:Criterion,me
  return evidence;
 }
 export async function executePrepared(db:Client,ref:PreparationRef,plan:CriteriaPlan,messages:ChatMessage[],language:BrainLanguage,signal:AbortSignal,providers:PreparedProviders){
- return executeCriteria(plan,language,signal,{read:call=>preparedStatistics(db,ref,call,language,signal),corpus:(c,s)=>preparedCorpus(db,ref,c,messages,s,providers)});
+ return executeCriteria(plan,language,signal,{read:call=>providers.profile ? providers.profile.measure("statistics",()=>preparedStatistics(db,ref,call,language,signal)) : preparedStatistics(db,ref,call,language,signal),corpus:(c,s)=>preparedCorpus(db,ref,c,messages,s,providers)});
 }
 export async function planPrepared(db:Client,ref:PreparationRef,messages:ChatMessage[],language:BrainLanguage,signal:AbortSignal,providers:PreparedProviders,previous?:CriteriaPlan){
 
- return planCriteria(messages,language,signal,true,previous,providers.generate,providers.trace,concepts=>preparedRead(db,ref,()=>preparedCatalogueContext(db,ref.generation,ref.id,concepts)),providers.decide);
+ return planCriteria(messages,language,signal,true,previous,providers.generate,providers.trace,concepts=>providers.profile ? providers.profile.measure("catalogue",()=>preparedCatalogueContext(db,ref.generation,ref.id,concepts)) : preparedCatalogueContext(db,ref.generation,ref.id,concepts),providers.decide);
 }

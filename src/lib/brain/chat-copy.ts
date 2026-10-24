@@ -1,6 +1,6 @@
 export const chatCopy = {
   en: {
-    timeout: "The search took too long and was stopped. Please try again. Your earlier answers are still available.",
+    timeout: "Sorry—our answer took the scenic route. 🧭 Please try again.",
     verify: "Reviewing the answer and sources",
     insufficient: "I do not have enough relevant published data to answer that reliably. Try a more specific question or check the source.",
     accuracy: "AI can make mistakes. Check the linked sources and dates before relying on an answer.",
@@ -22,8 +22,7 @@ export const chatCopy = {
     understand: "Considering your question",
     retrieve: "Finding relevant sources",
     format: "Writing your answer",
-    error:
-      "The request could not be completed. Please try again. Your earlier answers are still available.",
+    error: "Sorry, our brain tripped over its own shoelaces. 👟 Please try again.",
     clarify:
       "Which municipality and topic would you like? For language counts, name the language; for rents, choose the room type.",
     unsupported:
@@ -42,7 +41,7 @@ export const chatCopy = {
     cancelled: "Stopped. You can ask again.",
   },
   fi: {
-    timeout: "Haku kesti liian kauan ja keskeytettiin. Yritä uudelleen. Aiemmat vastauksesi ovat edelleen saatavilla.",
+    timeout: "Pahoittelut, vastauksemme lähti maisemareitille. 🧭 Yritä uudelleen.",
     verify: "Tarkistetaan vastaus ja lähteet",
     insufficient: "Minulla ei ole tarpeeksi asiaan liittyviä julkaistuja tietoja luotettavaan vastaukseen. Rajaa kysymystä tai tarkista lähde.",
     accuracy: "Tekoäly voi erehtyä. Tarkista linkitetyt lähteet ja päivämäärät ennen kuin luotat vastaukseen.",
@@ -64,8 +63,7 @@ export const chatCopy = {
     understand: "Tarkastellaan kysymystäsi",
     retrieve: "Etsitään sopivia lähteitä",
     format: "Laaditaan vastausta",
-    error:
-      "Pyyntö epäonnistui. Yritä uudelleen. Aiemmat vastauksesi ovat edelleen saatavilla.",
+    error: "Pahoittelut, kompastuimme omiin kengännauhoihimme. 👟 Yritä uudelleen.",
     clarify:
       "Mitä kuntaa ja aihetta tarkoitat? Äidinkielitiedoissa nimeä kieli; vuokrissa valitse huoneluku.",
     unsupported:
@@ -85,7 +83,7 @@ export const chatCopy = {
     cancelled: "Pysäytetty. Voit kysyä uudelleen.",
   },
   sv: {
-    timeout: "Sökningen tog för lång tid och avbröts. Försök igen. Dina tidigare svar finns kvar.",
+    timeout: "Förlåt, vårt svar tog en liten omväg. 🧭 Försök igen.",
     verify: "Granskar svaret och källorna",
     insufficient: "Jag saknar tillräckliga relevanta publicerade uppgifter för ett tillförlitligt svar. Avgränsa frågan eller kontrollera källan.",
     accuracy: "AI kan göra misstag. Kontrollera de länkade källorna och datumen innan du förlitar dig på svaret.",
@@ -107,8 +105,7 @@ export const chatCopy = {
     understand: "Analyserar din fråga",
     retrieve: "Söker relevanta källor",
     format: "Formulerar svaret",
-    error:
-      "Förfrågan kunde inte slutföras. Försök igen. Dina tidigare svar finns kvar.",
+    error: "Förlåt, vi snubblade på våra egna skosnören. 👟 Försök igen.",
     clarify:
       "Vilken kommun och vilket ämne menar du? Ange språket för modersmålsuppgifter och antalet rum för hyror.",
     unsupported:
@@ -127,7 +124,7 @@ export const chatCopy = {
     cancelled: "Stoppat. Du kan fråga igen.",
   },
   ru: {
-    timeout: "Поиск занял слишком много времени и был остановлен. Попробуйте ещё раз. Предыдущие ответы сохранены.",
+    timeout: "Извините, наш ответ решил пойти в обход. 🧭 Попробуйте ещё раз.",
     verify: "Проверяем ответ и источники",
     insufficient: "Недостаточно подходящих опубликованных данных для надёжного ответа. Уточните вопрос или проверьте источник.",
     accuracy: "ИИ может ошибаться. Проверьте источники по ссылкам и даты, прежде чем полагаться на ответ.",
@@ -149,8 +146,7 @@ export const chatCopy = {
     understand: "Анализируем ваш вопрос",
     retrieve: "Ищем подходящие источники",
     format: "Готовим ответ",
-    error:
-      "Не удалось выполнить запрос. Попробуйте ещё раз. Предыдущие ответы сохранены в беседе.",
+    error: "Извините, мы споткнулись о собственные шнурки. 👟 Попробуйте ещё раз.",
     clarify:
       "Какой муниципалитет и тема вас интересуют? Для данных о родном языке укажите язык, для аренды — число комнат.",
     unsupported:

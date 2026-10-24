@@ -1,4 +1,5 @@
 import "server-only";
+import { createSearchProfile, type SearchProfile } from "./search-profile";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { Client } from "pg";
 import { planPrepared, executePrepared } from "./prepared-session";
@@ -13,7 +14,7 @@ import type { ChatMessage } from "./chat-contract";
 import type { ChatMemory } from "./chat-memory";
 import type { BrainLanguage } from "./answer";
 /** Private admin reader. No activation, import, external search or Jev ranking. */
-export async function preparedChat(messages:ChatMessage[],language:BrainLanguage,signal:AbortSignal,admin:boolean,memory?:ChatMemory) {
+export async function preparedChat(messages:ChatMessage[],language:BrainLanguage,signal:AbortSignal,admin:boolean,memory?:ChatMemory, profile:SearchProfile=createSearchProfile(crypto.randomUUID()), progress?:(stage:"understand"|"retrieve"|"format"|"verify")=>void) {
  if(!admin || process.env.APP_ENV!=="production" || process.env.BRAIN_ADMIN_CHAT_ENABLED!=="true") throw Error("ADMIN_PREVIEW_ONLY");
  const generation=process.env.BRAIN_PREPARED_GENERATION ?? "",id=process.env.BRAIN_PREPARATION_ID ?? "";
  if(!/^qwen-[a-f0-9]{24}$/.test(generation)|| !/^[a-f0-9]{24}$/.test(id)) throw Error("PREPARATION_CONFIG");
@@ -23,24 +24,25 @@ export async function preparedChat(messages:ChatMessage[],language:BrainLanguage
  let calls=0;
  let stage="connect";
  const guard=()=>{signal.throwIfAborted();if(++calls>12) throw Error("TURN_CALL_LIMIT");};
- const generate:typeof structuredChat=async(system,history,schema,child,_admin,tokens)=>{guard();return structuredChat(system,history,schema,child,true,tokens);};
+ const generate:typeof structuredChat=async(system,history,schema,child,_admin,tokens)=>{guard();return profile.measure("model",()=>structuredChat(system,history,schema,child,true,tokens,profile));};
  try {
-  await db.connect();
-  const providers={generate,embed:async(queries:string[],child:AbortSignal)=>{
+  await profile.measure("database-connect",()=>db.connect());
+  const providers={generate,profile,embed:async(queries:string[],child:AbortSignal)=>profile.measure("embedding",async()=>{
    guard();const request=embeddingRequest(process.env,queries,"query");
    if(request.provider!=="cloudflare") throw Error("PREPARATION_EMBEDDING_PROVIDER");
    await reserveSearchSpend(true,"embedding",new TextEncoder().encode(request.body).length);
    child.throwIfAborted();
    const response=await fetch(request.url,{method:"POST",headers:request.headers,body:request.body,redirect:"manual",signal:AbortSignal.any([child,AbortSignal.timeout(30000)])});
    return {space:request.space,vectors:embeddingVectors("cloudflare",await boundedModelJson(response,262144),queries.length,1024)};
-  }};
+  })};
   stage="plan";
-  const plan=await planPrepared(db,{generation,id},messages,language,signal,providers,memory?.criteria);
+  const plan=await profile.measure("planning",()=>planPrepared(db,{generation,id},messages,language,signal,providers,memory?.criteria));
   stage="execute";
-  const execution=await executePrepared(db,{generation,id},plan,messages,language,signal,providers);
+  progress?.("retrieve");
+  const execution=await profile.measure("execution",()=>executePrepared(db,{generation,id},plan,messages,language,signal,providers));
   stage="narrate";
   const answer=execution.data.length||execution.web.length
-   ? await writeEvidenceAnswer(execution.data,execution.web,messages,language,signal,true,generate,undefined,execution.outcomes)
+   ? await profile.measure("narration",()=>writeEvidenceAnswer(execution.data,execution.web,messages,language,signal,true,generate,progress,execution.outcomes))
    : {markdown:"",sources:[]};
   return {...answer,markdown:[answer.markdown,renderCriteriaCoverage(execution.outcomes,language)].filter(Boolean).join("\n\n"),memory:{version:1 as const,summary:"",selections:[],criteria:plan}};
  }catch(error){

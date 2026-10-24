@@ -47,7 +47,7 @@ export default async function SearchPage() {
             key={`${identity?.id ?? "public"}:${language}`}
             language={language}
             owner={identity?.id ?? "public"}
-            requestTimeoutMs={searchTimeouts(process.env, !!identity?.admin).deliveryMs}
+            requestTimeoutMs={searchTimeouts(process.env, !!identity?.admin, settings?.maxQuestionSeconds).deliveryMs}
           />
         ) : (
           <section className="search-card" aria-labelledby="search-label">

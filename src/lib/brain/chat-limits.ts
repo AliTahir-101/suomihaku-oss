@@ -1,18 +1,19 @@
 export type SearchSettings = {
   live: boolean; daily: number; monthly: number;
-  dailyBudgetCents: number; dailyStopCents: number;
+  dailyBudgetCents: number; dailyStopCents: number; maxQuestionSeconds: number;
 };
 export const defaultSettings: SearchSettings = {
-  live: false, daily: 20, monthly: 200, dailyBudgetCents: 500, dailyStopCents: 400,
+  live: false, daily: 20, monthly: 200, dailyBudgetCents: 500, dailyStopCents: 400, maxQuestionSeconds: 120,
 };
 export function searchSettings(raw: unknown): SearchSettings {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw Error("SETTINGS");
   const v = raw as Record<string, unknown>;
   const keys = Object.keys(v).sort().join();
   // Upgrade legacy call-limit settings without erasing their counters.
-  if (!["daily,live,monthly", "daily,dailyBudgetCents,dailyStopCents,live,monthly"].includes(keys)) throw Error("SETTINGS");
+  if (!["daily,live,monthly", "daily,dailyBudgetCents,dailyStopCents,live,monthly", "daily,dailyBudgetCents,dailyStopCents,live,maxQuestionSeconds,monthly"].includes(keys)) throw Error("SETTINGS");
   const result = { ...defaultSettings, ...v } as SearchSettings;
-  if (typeof result.live !== "boolean" ||
+  if (!Number.isInteger(result.maxQuestionSeconds) || result.maxQuestionSeconds < 30 || result.maxQuestionSeconds > 300 ||
+      typeof result.live !== "boolean" ||
       !Number.isInteger(result.daily) || result.daily < 0 || result.daily > 1000 ||
       !Number.isInteger(result.monthly) || result.monthly < 0 || result.monthly > 10000 ||
       !Number.isInteger(result.dailyBudgetCents) || result.dailyBudgetCents < 0 || result.dailyBudgetCents > 100000 ||

@@ -5,7 +5,7 @@ import { copy, localeNames, type Locale } from "@/lib/i18n";
 import { useTranslation } from "./language-provider";
 export function Navigation({ locale }: { locale: Locale }) {
   const tr = useTranslation();
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/\/+$/, "") || "/";
   const suffix = pathname.split("/").slice(2).join("/");
   return (
     <>

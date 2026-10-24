@@ -34,3 +34,28 @@ void test("combined candidate ranking gives web and PTV equal access without mix
  const old=web[0],newer={...old,fingerprint:"new",retrievedAt:"2026-01-01T00:00:00Z",passages:["new text"]};const snapshots=rankPreparedCandidates([[old],[newer]]);assert.equal(snapshots.length,2);assert.ok(snapshots.every(c=>c.passages.length===1));
  assert.throws(()=>rankPreparedCandidates([Array(13).fill(old)]),/BOUND/);
 });
+
+void test("catalogue uses one checked read-only snapshot and rejects changed publication",async()=>{
+ const {preparedCatalogueContext}=await import('../../src/lib/brain/prepared-catalogue');
+ const {semanticCatalogueVersion}=await import('../../src/lib/brain/semantic-catalogue');
+ const generation='qwen-'+'a'.repeat(24);
+ const snapshot={datasets:[],weather:[],ptv:[]};
+ const binding={version:1,generation,space:'fixture',archiveHash:'fixture',snapshot};
+ const id=hash(canonical(binding)).slice(0,24);
+ const envelope=(payload:unknown)=>JSON.stringify({payload,hash:hash(canonical(payload))});
+ for(const changed of [false,true]) {
+  const queries:string[]=[];
+  const db={query:async(sql:string,values?:string[])=>{
+   queries.push(sql);
+   if(sql.includes('octet_length'))return {rows:[{value:envelope(values![0].endsWith(':binding')?binding:{id,generation,status:'prepared-for-review',semanticCatalogueVersion})}]};
+   if(sql.includes('BrainCorpusGeneration'))return {rows:[{space:'fixture',archiveHash:'fixture',state:'indexed'}]};
+   if(changed&&sql.includes('StatisticDataset'))return {rows:[{key:'changed'}]};
+   return {rows:[]};
+  }} as unknown as import('pg').Client;
+  if(changed)await assert.rejects(()=>preparedCatalogueContext(db,generation,id,[]),/PUBLICATION_CHANGED/);
+  else assert.deepEqual(await preparedCatalogueContext(db,generation,id,[]),{});
+  assert.match(queries[0],/REPEATABLE READ READ ONLY/);
+  assert.equal(queries.filter(q=>q.includes('StatisticDataset')).length,1);
+  assert.equal(queries.at(-1),changed?'ROLLBACK':'COMMIT');
+ }
+});

@@ -1,4 +1,5 @@
 import "server-only";
+import { questionDeliveryMs } from "./search-timeouts";
 import type { Prisma } from "@prisma/client";
 import { chatModels, modelProvider } from "./model-provider";
 import { withDatabase } from "../db";
@@ -37,7 +38,7 @@ export async function searchAvailability(admin:boolean) {
   if (!admin && (!settings.live || process.env.BRAIN_PUBLIC_CHAT_ENABLED!=="true")) return {available:false,kind:"draft" as const};
   const now=new Date();
   if(await moneyStopped(db,settings,now))return {available:false,kind:"daily" as const,reset:resetTimes(now).daily.toISOString()};
-  return allowance(settings,await usageFrom(db,now));
+  return {...allowance(settings,await usageFrom(db,now)), requestTimeoutMs:questionDeliveryMs(settings.maxQuestionSeconds)};
  });
 }
 export async function saveSearchSettings(value: unknown) {
@@ -71,6 +72,7 @@ export async function reserveQuestion(admin:boolean) {
   await increment(tx,"brain-search-request-burst-v2",1,new Date(now.getTime()+10000),now);
   await increment(tx,keys.daily,1,resets.daily,now);
   await increment(tx,keys.monthly,1,resets.monthly,now);
+  return settings;
  }));
 }
 /** Before each paid dispatch. Serializes across workers; the last admitted

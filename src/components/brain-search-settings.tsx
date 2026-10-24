@@ -114,6 +114,14 @@ export function BrainSearchSettings({
             <input type="number" min={0} max={k==="dailyStopCents"?settings.dailyBudgetCents/100:1000} step="0.01" required disabled={busy} value={settings[k]/100} onChange={e=>setSettings({...settings,[k]:Math.round(Number(e.target.value)*100)})}/>
           </label>)}
         </div>
+        <div className="brain-controls">
+          <label>{controls.timeout}
+            <input type="number" min={30} max={300} step={1} required disabled={busy}
+              value={settings.maxQuestionSeconds} aria-describedby="question-timeout-hint"
+              onChange={e=>setSettings({...settings,maxQuestionSeconds:Number(e.target.value)})}/>
+            <small id="question-timeout-hint">{controls.timeoutHint}</small>
+          </label>
+        </div>
         <p>{controls.reserved}: ${(data.usage.reservedMicroUsd/1000000).toFixed(4)}</p>
         <button className="primary-button" disabled={busy}>
           {c.save}

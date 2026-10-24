@@ -60,3 +60,44 @@ Production desktop 1280px and mobile 525px were inspected. Mobile history fully 
 Four production questions were submitted concurrently from the same authenticated admin session in separate language tabs; this is a bounded overlapping-request test, not independent-user load certification. Asking Helsinki population in 2024 returned 684,018 with citations in English (25.5s), Swedish (25.3s) and Russian (25.2s), matching stored data. Finnish (24.3s) found evidence but returned a safe narration fallback without the requested figure. Four Tampere follow-ups then hit the shared USD 0.10 money stop during planning; no follow-up success or planner quality inference is warranted. Daily reservations are USD 0.097654, 15 whole-question attempts, with stop through 21:00 UTC. Usage/caps were not reset. Owner asked whether to allow USD 0.25 private testing; no dependent calls until approved. Public chat is still disabled; fresh anonymous POSTs were 403 in all four languages. Overall task allocation remains USD 6.928999 / USD 10, including the existing USD 0.10 private allowance.
 
 Production source transfer and metadata were independently rechecked; see BRAIN_PRODUCTION_PREPARATION.md. Source ingestion remains paused. Actual UI snapshots/answers are saved under the sibling suomihaku workspace artifacts/private-brain-release; structured receipt is artifacts/private-production-verification.json. Remaining: investigate Finnish narration fallback, complete follow-up and corpus/hybrid live checks within an approved allowance, and owner review. This is not public release readiness.
+
+### Offline Finnish fallback diagnosis
+
+The checked population reader formats a cited prose result (chat-result.ts), without a structured tables field. After narration generation/validation fails, evidence-writer.ts retains checked tables but removes non-table result markdown while retaining source links. This explains how evidence can be found yet the requested population figure disappears from the fallback. The production writer currently does not pass its optional stage trace, so the exact Finnish draft rejection cause is not established by the available logs. Do not infer a source-transfer failure or weaken validation. No paid replay, spending-limit change or application-code change was made during this investigation. Next work should preserve explicitly typed, server-checked scalar results through a separately validated fallback and capture privacy-safe rejection reasons; arbitrary retrieved prose must not bypass narration checks.
+
+
+## Approved temporary allowance and five private attempts — 24 October 2026
+
+Owner approved USD 0.25 for today. Through the authenticated production admin UI, changed both dailyBudgetCents and dailyStopCents from 10 to 25 while preserving live=false, daily=20, monthly=200 and all counters. Read-back verified. The old money-stop marker was preserved; its threshold no longer blocked the larger approved allowance. Existing conversations became usable on the normal availability poll.
+
+Five additional whole-question attempts brought usage from 15 to 20 and reserved spending from USD 0.097654 to USD 0.165657. No question-cap reset or increase. Conservative total task allocation is USD 7.078999 of USD 10, including the full USD 0.25 temporary allowance; this is not an invoice.
+
+- EN follow-up, `And in Tampere in the same year?`: 51.7 s; retained 2024 and returned 260,180 residents, +5,130, +2.01%. Bounded production view check confirms KU837: 255,050 in 2023 and 260,180 in 2024.
+- RU equivalent follow-up: timeout; earlier answer retained. No successful answer claim.
+- FI, `Miten tilaan uuden verokortin OmaVerossa?`: 47.1 s; correctly linked saved Vero salary tax-card page and fetch date. However, the answer said the six steps were not described in the available instruction. Read-only inspection of that exact saved source proves all six step sections are present. This is an incomplete retrieval/absence-claim failure, not missing corpus data. The generation reader takes only the top three passages and passage checks further select evidence; the precise lost section is not observable in current private production traces. Do not widen data bounds indiscriminately or claim a successful complete answer.
+- SV equivalent tax-card question: generic planning failure; sanitized trace PREPARED_STAGE_FAILED at plan.
+- FI follow-up, `Mitä tietoja tarvitsen hakemusta varten?`: planning failure; sanitized CRITERIA_PLAN.
+
+All source, numeric, security, deadline and budget checks remain unchanged. No public activation, ingestion, application code change or new deployment in this session. Additional paid tests stopped at 20/20. Owner question about a temporary 32-question allowance is pending; do not infer approval from the monetary increase. Restored prior 10-cent budget/stop after the bounded session, preserving usage, because the 25-cent approval was for today only. It may be reapplied within this same approved day if the separate question allowance is approved; do not extend it to another day automatically.
+
+Actual browser states and allowance screenshot: `C:/Users/alita/workspace/dev/suomihaku/artifacts/private-brain-release/approved-25cent-test-results.json` and `approved-25cent-allowance.png`. These checks do not establish full four-language follow-up/corpus readiness. Remaining work: diagnose typed-plan rejection with privacy-safe validation categories, preserve trusted scalar results on narration fallback, and distinguish missing selected passages from absent source information.
+
+
+## Owner-approved 32-question continuation — 24 October 2026
+
+The owner approved 32 private whole-question attempts today. Saved daily=32 and dailyBudgetCents=dailyStopCents=25 through the authenticated production controls; live=false and monthly=200 remained unchanged. Original 20-question usage and USD 0.165657 spending remained. This resolves the previous pending approval.
+
+Four new attempts (three overlapping, then a Swedish follow-up):
+
+| Language / case | Actual outcome | Review |
+| --- | --- | --- |
+| EN: How do I order a new tax card in MyTax? | Cited Vero answer, 44.5 s | Gives the entry point and mentions six stages. Bounded read of the exact English saved page confirms its navigation labels. Useful partial procedure, not complete six-stage instructions. |
+| RU equivalent corpus question | Timeout | No answer; production diagnostic showed a narration-stage failure during this batch. No claim that every Russian failure has the same cause. |
+| SV: Helsinki population in 2024 | 684,018 residents, 45.1 s | Matches previously checked production statistic; retains period and population-stock caveat. |
+| SV follow-up: Och i Tammerfors samma år? | 260,180 residents in 2024, 35.6 s | Correctly changes the place and retains the year; exact KU837 production value was checked in the earlier session. |
+
+Final durable usage: 24 questions, USD 0.249533 reserved. Remaining USD 0.000467 is insufficient for another complete model answer; no further paid dispatch was started. The cap was not increased and no usage was erased. Normal settings restored to daily=20, monthly=200, dailyBudgetCents=dailyStopCents=10, live=false after this bounded session, because both increases were for today only. Overall conservative task allocation remains USD 7.078999 / USD 10.
+
+The combined private checks include all four languages but do not pass the release gate. EN/SV statistical follow-ups succeeded; FI guidance follow-up failed planning and RU statistical follow-up timed out. EN guidance is supported but partial; FI claimed missing steps actually present in the full saved page, SV guidance failed planning, RU guidance timed out. Native fluency, legal/factual completeness and broader concurrency certification remain unverified. Do not equate a safe fallback, successful request or source link with answer correctness.
+
+No application code, corpus records, embeddings, security/source checks, deadline, deployment or public activation changed. Ingestion remains paused. Captured actual browser states: `C:/Users/alita/workspace/dev/suomihaku/artifacts/private-brain-release/approved-32-test-results.json`; screenshots `approved-32-question-controls.png`, `32-question-session-usage.png`, and `swedish-followup-verified.png`. Next engineering work remains typed-plan rejection diagnostics, trusted scalar fallback, bounded section retrieval for procedural completeness and Russian latency. Paid validation is stopped under today's cap; do not request repeated increases merely to repeat unchanged failures.

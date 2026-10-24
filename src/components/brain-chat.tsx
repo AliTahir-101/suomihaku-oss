@@ -65,7 +65,6 @@ export function BrainChat({
   const active = useRef<AbortController | null>(null);
   const busy = !!stage;
   const [revealingAt, setRevealingAt] = useState<string | null>(null);
-  const hasCompletedAnswer = turns.some(turn => turn.result.markdown.trim() && turn.askedAt !== revealingAt);
   const finishReveal = useCallback(() => setRevealingAt(null), []);
   useEffect(() => {
     try {
@@ -243,28 +242,6 @@ export function BrainChat({
   function removeChat(id: string) {
     persist(chats.filter((v) => v.id !== id));
     if (id === chatId) fresh();
-  }
-  function download() {
-    const blob = new Blob(
-      [
-        JSON.stringify(
-          {
-            title:
-              chats.find((v) => v.id === chatId)?.title || turns[0]?.question,
-            messages: turns,
-          },
-          null,
-          2,
-        ),
-      ],
-      { type: "application/json" },
-    );
-    const url = URL.createObjectURL(blob),
-      link = document.createElement("a");
-    link.href = url;
-    link.download = "suomihaku-chat.json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function ask() {
     if (busy || !question.trim() || !availability.available) return;
@@ -868,27 +845,6 @@ export function BrainChat({
               </p>
             </div>
           )}
-          <div className="brain-chat-actions">
-            {focused && (
-              <BrainTooltipButton
-                type="button"
-                className="brain-icon-button"
-                label={c.clear}
-                disabled={busy || !ready}
-                onClick={() => {
-                  removeChat(chatId);
-                  setNotice("");
-                }}
-              >
-                <BrainChatControlIcon kind="clear" />
-              </BrainTooltipButton>
-            )}
-            {focused && hasCompletedAnswer && (
-              <BrainTooltipButton type="button" className="brain-icon-button" label={h.download} onClick={download}>
-                <BrainChatControlIcon kind="download" />
-              </BrainTooltipButton>
-            )}
-          </div>
         </form>
         <p className="brain-accuracy search-note">
           {c.accuracy} {evidenceCopy[language].note}

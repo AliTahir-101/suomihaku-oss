@@ -1,6 +1,6 @@
-import { test } from "node:test";
+import { before, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, writeFile, readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import {
@@ -17,6 +17,8 @@ import {
   selectSql,
   type Manifest,
 } from "../../scripts/corpus-portable";
+// A clean CI checkout has no ignored artifacts directory.
+before(async () => { await mkdir("artifacts", { recursive: true }); });
 const dataset = DATASETS.find((d) => d.name === "ptvChunks")!;
 const row = {
   id: "x:0",

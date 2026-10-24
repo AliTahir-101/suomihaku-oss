@@ -30,7 +30,7 @@ import { brandGeometry } from "@/lib/brand";
 export function BrainChat({
   language,
   owner,
-  requestTimeoutMs = 30_000,
+  requestTimeoutMs = 60_000,
 }: {
   language: BrainLanguage;
   owner: string;
@@ -122,7 +122,10 @@ export function BrainChat({
     const observer = new ResizeObserver(update);
     if (header) observer.observe(header);
     const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFocused(false);
+      if (event.key === "Escape") {
+        if (sidebarOpen) setSidebarOpen(false);
+        else setFocused(false);
+      }
     };
     window.addEventListener("keydown", close);
     return () => {
@@ -130,7 +133,41 @@ export function BrainChat({
       window.removeEventListener("keydown", close);
       document.documentElement.style.removeProperty("--chat-header-height");
     };
-  }, [focused]);
+  }, [focused, sidebarOpen]);
+  // On small screens history is a separate full-screen view. Keep keyboard
+  // focus inside it, and restore the opener when returning to the conversation.
+  useEffect(() => {
+    if (!focused || !sidebarOpen) return;
+    const panel = document.getElementById("brain-sidebar");
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const header = document.querySelector<HTMLElement>(".site-header");
+    const wasInert = header?.inert ?? false;
+    const mobile = window.matchMedia("(max-width: 700px)");
+    const sync = () => {
+      if (header) header.inert = mobile.matches || wasInert;
+      if (mobile.matches) panel?.querySelector<HTMLButtonElement>("[data-close-sidebar]")?.focus();
+    };
+    sync();
+    mobile.addEventListener("change", sync);
+    const trap = (event: KeyboardEvent) => {
+      if (!mobile.matches || event.key !== "Tab" || !panel) return;
+      const targets = [...panel.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), summary, a[href]')]
+        .filter(element => element.getClientRects().length > 0);
+      const first = targets[0], last = targets.at(-1);
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    };
+    panel?.addEventListener("keydown", trap);
+    return () => {
+      mobile.removeEventListener("change", sync);
+      panel?.removeEventListener("keydown", trap);
+      if (header) header.inert = wasInert;
+      requestAnimationFrame(() => {
+        if (opener?.isConnected) opener.focus();
+        else document.querySelector<HTMLButtonElement>('[data-open-sidebar]')?.focus();
+      });
+    };
+  }, [focused, sidebarOpen]);
   const previousReveal = useRef<string | null>(null);
   useEffect(() => {
     const justFinished = !!previousReveal.current && !revealingAt;
@@ -373,7 +410,7 @@ export function BrainChat({
           aria-label={h.history}
         >
           <div className="brain-sidebar-tools">
-            <button type="button" disabled={busy} onClick={fresh}>
+            <button type="button" disabled={busy} onClick={() => { fresh(); if (window.matchMedia("(max-width: 700px)").matches) setSidebarOpen(false); }}>
               {h.new}
             </button>
             <BrainTooltipButton
@@ -403,6 +440,7 @@ export function BrainChat({
             <BrainTooltipButton
               type="button"
               className="brain-icon-button"
+              data-close-sidebar
               label={h.hideSidebar}
               aria-expanded={true}
               aria-controls="brain-sidebar"
@@ -456,6 +494,7 @@ export function BrainChat({
                       fresh();
                       return;
                     }
+                    if (window.matchMedia("(max-width: 700px)").matches) setSidebarOpen(false);
                     setChatId(chat.id);
                     setTurns(chat.turns);
                     setPendingQuestion(null);
@@ -528,6 +567,7 @@ export function BrainChat({
               <BrainTooltipButton
                 type="button"
                 className="brain-icon-button"
+                data-open-sidebar
                 label={h.showSidebar}
                 aria-expanded={false}
                 aria-controls="brain-sidebar"

@@ -1039,5 +1039,7 @@
   "Local preview: use {email}. Links are saved in the local inbox, not sent to your email.": "Локальная версия: используйте {email}. Ссылки сохраняются в локальном почтовом ящике, а не отправляются на вашу почту.",
   "Open local inbox": "Открыть локальную почту",
   "This address is not approved for administrator sign-in. Use your approved admin email.": "Этот адрес не разрешён для входа администратора. Используйте разрешённый адрес электронной почты администратора.",
-  "Too many sign-in requests. Please wait before requesting another link.": "Слишком много запросов на вход. Подождите, прежде чем запрашивать новую ссылку."
+  "Too many sign-in requests. Please wait before requesting another link.": "Слишком много запросов на вход. Подождите, прежде чем запрашивать новую ссылку.",
+  "Beta": "Бета",
+  "Beta version": "Бета-версия"
 }

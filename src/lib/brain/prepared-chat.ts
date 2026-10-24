@@ -21,6 +21,7 @@ export async function preparedChat(messages:ChatMessage[],language:BrainLanguage
  if(!connectionString) throw Error("PREPARATION_DATABASE");
  const db=new Client({connectionString,connectionTimeoutMillis:3000,query_timeout:10000});
  let calls=0;
+ let stage="connect";
  const guard=()=>{signal.throwIfAborted();if(++calls>12) throw Error("TURN_CALL_LIMIT");};
  const generate:typeof structuredChat=async(system,history,schema,child,_admin,tokens)=>{guard();return structuredChat(system,history,schema,child,true,tokens);};
  try {
@@ -33,14 +34,20 @@ export async function preparedChat(messages:ChatMessage[],language:BrainLanguage
    const response=await fetch(request.url,{method:"POST",headers:request.headers,body:request.body,redirect:"manual",signal:AbortSignal.any([child,AbortSignal.timeout(30000)])});
    return {space:request.space,vectors:embeddingVectors("cloudflare",await boundedModelJson(response,262144),queries.length,1024)};
   }};
+  stage="plan";
   const plan=await planPrepared(db,{generation,id},messages,language,signal,providers,memory?.criteria);
+  stage="execute";
   const execution=await executePrepared(db,{generation,id},plan,messages,language,signal,providers);
+  stage="narrate";
   const answer=execution.data.length||execution.web.length
    ? await writeEvidenceAnswer(execution.data,execution.web,messages,language,signal,true,generate,undefined,execution.outcomes)
    : {markdown:"",sources:[]};
   return {...answer,markdown:[answer.markdown,renderCriteriaCoverage(execution.outcomes,language)].filter(Boolean).join("\n\n"),memory:{version:1 as const,summary:"",selections:[],criteria:plan}};
  }catch(error){
   if(error instanceof MeasureClarification) return {markdown:measureClarificationText(error.options,language),sources:[],...(memory?{memory}:{})};
+  // Fixed diagnostic fields only: never log messages, SQL, prompts or credentials.
+  const sqlState=typeof error==="object" && error && "code" in error && typeof error.code==="string" && /^[0-9A-Z]{5}$/.test(error.code) ? error.code : undefined;
+  console.info(JSON.stringify({event:"brain-search-failure",stage,code:"PREPARED_STAGE_FAILED",sqlState,errorType:error instanceof TypeError?"type":error instanceof SyntaxError?"syntax":"other"}));
   throw error;
  }finally{await db.end().catch(()=>{});}
 }

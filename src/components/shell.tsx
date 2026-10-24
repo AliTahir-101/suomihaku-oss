@@ -34,6 +34,7 @@ export async function Shell({
             <span className="brand-dot" aria-hidden="true">
               •
             </span>
+            <span className="brand-beta" aria-label={tr("Beta version")}>{tr("Beta")}</span>
           </Link>
           <Navigation locale={locale} />
           <ThemeControl />

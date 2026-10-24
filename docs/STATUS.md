@@ -1,3 +1,7 @@
+## Chat layout and hosted deadline — 24 October 2026
+
+Implemented full-screen mobile chat history, wider desktop rows/settings and localized Beta badge. Hosted delivery deadline is now one minute with 55-second processing allowance including admission time. Local unit/type/lint and disposable concurrency-budget checks pass. Production safety screening now connects and blocks the attack probe, but a later prepared-answer stage still fails; private diagnostics added for investigation. UI deployment and complete production answers remain unverified. Public chat remains off; ingestion paused. See [admin controls review](reviews/BRAIN_ADMIN_CONTROLS.md).
+
 ## Private Brain deployed; provider transport repair in validation — 24 October 2026
 
 Main 712866a is deployed privately. The owner-approved scoped database permission fix is applied; runtime corpus reads, settings save/pause/restore and four-language no-cost control simulations are verified. Public chat stays disabled and ingestion stays paused. Live safety probes exposed a Workers redirect-mode incompatibility before provider dispatch; a local runtime reproduction and strict redirect-rejection regression now pass. The transport repair and approved friendlier message await private production release and live testing. See [review](reviews/BRAIN_ADMIN_CONTROLS.md). No claim of complete chat or factual-answer validation.

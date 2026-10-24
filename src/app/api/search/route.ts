@@ -26,9 +26,10 @@ import { SearchLimit } from "@/lib/brain/chat-limits";
 import { localChatRead } from "@/lib/brain/local";
 import { greetingReply, hasQuestionHistory } from "@/lib/brain/chat-greetings";
 import { chatCopy } from "@/lib/brain/chat-copy";
-import { searchTimeouts } from "@/lib/brain/search-timeouts";
+import { searchTimeouts, remainingSearchTime } from "@/lib/brain/search-timeouts";
 const acquire = createRequestGate();
 export async function POST(request: Request) {
+  const startedAt = performance.now();
   if (!chatEnabled(process.env)) return new Response(null, { status: 404 });
   const release = acquire();
   if (!release)
@@ -37,13 +38,13 @@ export async function POST(request: Request) {
       headers: { "Retry-After": "3", "Cache-Control": "no-store" },
     });
   try {
-    return await search(request, release);
+    return await search(request, release, startedAt);
   } catch (error) {
     release();
     throw error;
   }
 }
-async function search(request: Request, release: () => void) {
+async function search(request: Request, release: () => void, startedAt: number) {
   const headers = { "Cache-Control": "no-store" };
   let input;
   let admin = false;
@@ -82,7 +83,7 @@ async function search(request: Request, release: () => void) {
   const signal = AbortSignal.any([
     request.signal,
     controller.signal,
-    AbortSignal.timeout(searchTimeouts(process.env, admin).processingMs),
+    AbortSignal.timeout(remainingSearchTime(searchTimeouts(process.env, admin).processingMs, startedAt)),
   ]);
   const stream = new ReadableStream({
     async start(out) {

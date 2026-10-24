@@ -142,3 +142,22 @@ void test("citations reject alternate ports, credential URLs and deceptive hosts
   ])
     assert.equal(safeSource(url), false);
 });
+
+void test("four asynchronous searches overlap; releasing one does not release other callers", async () => {
+ const acquire=createRequestGate();
+ const finish:Array<()=>void>=[];
+ const entered:number[]=[];
+ const calls=Array.from({length:4},(_,id)=>(async()=>{
+  const release=acquire(); assert.ok(release);
+  try {entered.push(id);await new Promise<void>(resolve=>finish.push(resolve));return id;}
+  finally {release();release();}
+ })());
+ assert.deepEqual(entered,[0,1,2,3],"all four enter before any finishes");
+ assert.equal(acquire(),null);
+ finish[0]();await calls[0];
+ const replacement=acquire();assert.ok(replacement);
+ assert.equal(acquire(),null,"remaining callers still occupy their slots");
+ finish.slice(1).forEach(done=>done());
+ assert.deepEqual(await Promise.all(calls),[0,1,2,3]);
+ replacement();
+});

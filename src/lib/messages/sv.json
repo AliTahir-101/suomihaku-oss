@@ -1039,5 +1039,7 @@
   "Local preview: use {email}. Links are saved in the local inbox, not sent to your email.": "Lokal förhandsvisning: använd {email}. Länkar sparas i den lokala inkorgen och skickas inte till din e-post.",
   "Open local inbox": "Öppna lokal inkorg",
   "This address is not approved for administrator sign-in. Use your approved admin email.": "Den här adressen är inte godkänd för administratörsinloggning. Använd din godkända administratörsadress.",
-  "Too many sign-in requests. Please wait before requesting another link.": "För många inloggningsförfrågningar. Vänta innan du begär en ny länk."
+  "Too many sign-in requests. Please wait before requesting another link.": "För många inloggningsförfrågningar. Vänta innan du begär en ny länk.",
+  "Beta": "Beta",
+  "Beta version": "Betaversion"
 }

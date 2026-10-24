@@ -1039,5 +1039,7 @@
   "Local preview: use {email}. Links are saved in the local inbox, not sent to your email.": "Paikallinen esikatselu: käytä osoitetta {email}. Linkit tallennetaan paikalliseen postilaatikkoon, eikä niitä lähetetä sähköpostiisi.",
   "Open local inbox": "Avaa paikallinen postilaatikko",
   "This address is not approved for administrator sign-in. Use your approved admin email.": "Tätä osoitetta ei ole hyväksytty ylläpitäjän kirjautumiseen. Käytä hyväksyttyä ylläpitäjän sähköpostiosoitettasi.",
-  "Too many sign-in requests. Please wait before requesting another link.": "Liian monta kirjautumispyyntöä. Odota ennen uuden linkin pyytämistä."
+  "Too many sign-in requests. Please wait before requesting another link.": "Liian monta kirjautumispyyntöä. Odota ennen uuden linkin pyytämistä.",
+  "Beta": "Beta",
+  "Beta version": "Beetaversio"
 }

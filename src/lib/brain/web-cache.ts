@@ -290,6 +290,7 @@ export async function savedSourceHits(
     result: unknown;
   }) => void,
   decide?: DecisionModel,
+  generate: typeof structuredChat = structuredChat,
 ) {
   const { shortlist, queries, queryVectors, space } =
     await sourceRead("CANDIDATES", () => savedSourceCandidates(plan, signal));
@@ -309,8 +310,8 @@ export async function savedSourceHits(
     const schema = sourceChoiceSchema(items.length, verify, maxItems);
     const raw = await sourceRead(verify ? "SCOPE_MODEL" : "SELECT_MODEL", () => {
       const generateSelection: typeof structuredChat = async (prompt,messages,schema,s,admin) => {
-        if (verify || !decide) return structuredChat(prompt,messages,schema,s,admin);
-        return {ids:await selectSourceIds(JSON.parse(messages[0].content),items.length,maxItems,s,structuredChat,decide)};
+        if (verify || !decide) return generate(prompt,messages,schema,s,admin);
+        return {ids:await selectSourceIds(JSON.parse(messages[0].content),items.length,maxItems,s,generate,decide)};
       };
       return generateSelection(
       verify ? sourceRankPrompt : sourceSelectPrompt,
@@ -360,10 +361,9 @@ export async function savedSourceHits(
     if (accepted.length > maxItems) throw Error("SOURCE_RANK_INVALID");
     return accepted;
   };
-  // Focused retrieval verifies the fused top candidate first; only a rejected
-  // candidate requires intent-aware selection of a different source.
-  // Similarity alone does not establish the requested action or audience.
-  const selected = plan.overview === true ? await select(shortlist, 2) : shortlist.slice(0, 1);
+  // Compare current-task fit before verifying a source; vector order alone
+  // must not let a related workflow pre-empt the applicable instructions.
+  const selected = await select(shortlist, plan.overview === true ? 2 : 1);
   // Once a page is selected, retrieve within that page for each query variant.
   // Short follow-ups can have low absolute similarity despite ranking the right
   // section first. Do not let the translated query's higher scores hide it.

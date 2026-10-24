@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   chatRequest,
+  explicitSchemaTypes,
+  checkedModelOutput,
   chatContent,
   boundedModelJson,
   ollamaBase,
@@ -64,6 +66,9 @@ void test("cloud providers have fixed endpoints and no implicit OpenAI opt-in", 
   );
   assert.equal(openai.url, "https://api.openai.com/v1/chat/completions");
   assert.equal(JSON.parse(openai.body).store, false);
+  assert.equal(JSON.parse(openai.body).model, "gpt-6-luna");
+  assert.equal(JSON.parse(openai.body).reasoning_effort, "none");
+  assert.equal(JSON.parse(openai.body).max_completion_tokens, 512);
   assert.equal(
     JSON.parse(openai.body).response_format.json_schema.strict,
     true,
@@ -237,4 +242,53 @@ void test("production model pair pins GLM low reasoning and Qwen query/document 
  assert.match(q.space,/qwen-query-document-v1$/);
  assert.throws(()=>requireEmbeddingSpace(q.space,embeddingRequest(local,["x"],"query").space),/REINDEX_REQUIRED/);
  assert.throws(()=>embeddingVectors("cloudflare",{success:true,result:{data:[Array(768).fill(1)]}},1,1024),/EMBEDDING_RESPONSE/);
+});
+
+void test("OpenAI schema dialect adds equivalent types and moves uniqueness to server validation",()=>{
+ const schema={type:"object",properties:{version:{const:7},mode:{enum:["a","b"]},ids:{type:"array",uniqueItems:true,maxItems:2,items:{enum:["x","y"]}}}};
+ const before=JSON.stringify(schema),converted=explicitSchemaTypes(schema);
+ assert.deepEqual(converted,{type:"object",properties:{version:{const:7,type:"integer"},mode:{enum:["a","b"],type:"string"},ids:{type:"array",maxItems:2,items:{enum:["x","y"],type:"string"}}}});
+ assert.equal(JSON.stringify(schema),before);
+});
+
+void test("server rejects nested duplicates including reordered object keys",()=>{
+ const schema={type:"object",properties:{rows:{type:"array",items:{type:"object",properties:{ids:{type:"array",uniqueItems:true}}}}}};
+ assert.throws(()=>checkedModelOutput(schema,{rows:[{ids:["x","x"]}]}),/MODEL_SCHEMA_INVALID/);
+ assert.throws(()=>checkedModelOutput(schema,{rows:[{ids:[{a:1,b:2},{b:2,a:1}]}]}),/MODEL_SCHEMA_INVALID/);
+ const valid={rows:[{ids:["x","y"]}]};assert.equal(checkedModelOutput(schema,valid),valid);
+ assert.throws(()=>explicitSchemaTypes({oneOf:[{type:"array",uniqueItems:true}]}),/OPENAI_SCHEMA_KEYWORD/);
+ const propertyNames={type:"object",properties:{uniqueItems:{type:"boolean"},enum:{type:"string"}}};assert.deepEqual(explicitSchemaTypes(propertyNames),propertyNames);
+});
+import {openaiResponseSchema} from "../../src/lib/brain/openai-schema";
+import {answerDocumentSchema} from "../../src/lib/brain/evidence-answer";
+void test("OpenAI keeps original union, citation, length and object constraints after wire conversion",()=>{
+ const schema={anyOf:[{type:"object",additionalProperties:false,required:["valid","issues"],properties:{valid:{const:true},issues:{type:"array",maxItems:0}}},{type:"object",additionalProperties:false,required:["valid","issues"],properties:{valid:{const:false},issues:{type:"array",minItems:1,maxItems:2,uniqueItems:true,items:{type:"string",minLength:1,maxLength:10}}}}]};
+ const wire=openaiResponseSchema(schema) as {type:string;required:string[]};assert.equal(wire.type,"object");assert.deepEqual(wire.required,["result"]);
+ assert.deepEqual(checkedModelOutput(schema,{result:{valid:true,issues:[]}}),{valid:true,issues:[]});
+ for(const result of [{valid:true,issues:["bad"]},{valid:false,issues:[]},{valid:false,issues:["same","same"]},{valid:false,issues:["x"],extra:true}])assert.throws(()=>checkedModelOutput(schema,{result}),/MODEL_SCHEMA_INVALID/);
+ assert.throws(()=>checkedModelOutput(schema,{result:{valid:true,issues:[]},extra:true}));
+ assert.doesNotThrow(()=>openaiResponseSchema(answerDocumentSchema));
+ const valid={coverage:"complete",blocks:[{kind:"paragraph",headers:[],rows:[{cells:["Text"],evidence:[1]}]}]};
+ assert.equal(checkedModelOutput(answerDocumentSchema,valid),valid);
+ for(const evidence of [[1,1],[0],[9]])assert.throws(()=>checkedModelOutput(answerDocumentSchema,{...valid,blocks:[{kind:"paragraph",headers:[],rows:[{cells:["Text"],evidence}]}]}));
+});
+
+void test("private Luna release keeps thinking off and production corpus/security boundaries", async () => {
+ const {readFile}=await import("node:fs/promises");
+
+ const text=await readFile("wrangler.production.jsonc","utf8"); const config=JSON.parse(text.replace(/,\s*([}\]])/g,"$1"));
+ const env={...config.vars,OPENAI_API_KEY:"fixture",CF_AI_TOKEN:"fixture"};
+ assert.equal(env.BRAIN_PUBLIC_CHAT_ENABLED,"false");
+ assert.equal(env.BRAIN_ADMIN_CHAT_ENABLED,"true");
+ assert.equal(env.BRAIN_CHAT_PROVIDER,"openai");
+ assert.equal(env.BRAIN_EMBEDDING_PROVIDER,"cloudflare");
+ assert.equal(env.BRAIN_PREPARED_GENERATION,"qwen-5bee369f69c90be38714fb08");
+ const request=chatRequest(env,[],{type:"object",additionalProperties:false,required:["ok"],properties:{ok:{type:"boolean"}}});
+ const body=JSON.parse(request.body);
+ assert.equal(request.url,"https://api.openai.com/v1/chat/completions");
+ assert.equal(body.model,"gpt-6-luna");
+ assert.equal(body.reasoning_effort,"none");
+ assert.equal(body.store,false);
+ assert.equal(body.max_completion_tokens,512);
+ assert.equal(Object.hasOwn(config.vars,"OPENAI_API_KEY"),false);
 });

@@ -14,8 +14,15 @@ void test("question and spending thresholds are independent and either exhausts 
 void test("budget settings cannot hide extra fields, fractions, negative values or exceed the hard ceiling",()=>{
  for(const change of [{dailyBudgetCents:2,dailyStopCents:3},{dailyStopCents:-1},{dailyBudgetCents:1.5},{daily:1001},{monthly:"200"},{admin:true}])assert.throws(()=>searchSettings({...defaultSettings,...change}));
  assert.equal(searchSettings({live:false,daily:20,monthly:200}).dailyStopCents,400);
- assert.throws(()=>searchCost("chat",24001));assert.throws(()=>searchCost("chat",100,"openai"));
+ assert.throws(()=>searchCost("chat",24001));assert.throws(()=>searchCost("chat",100,"unknown"));
  for(const kind of ["chat","embedding","security"] as const)assert.ok(searchCost(kind,500,kind==="security"?"neon-jev":"cloudflare")>0);
+});
+void test("Luna reservations include bounded output and keep unpriced combinations closed",()=>{
+ assert.equal(searchCost("chat",100,"openai"),565);
+ assert.equal(searchCost("chat",24000,"openai"),3433);
+ for(const kind of ["embedding","security"] as const)assert.throws(()=>searchCost(kind,100,"openai"),/UNPRICED_PROVIDER/);
+ assert.throws(()=>searchCost("chat",100,"neon-jev"),/UNPRICED_PROVIDER/);
+ assert.throws(()=>searchCost("security",100,"cloudflare"),/UNPRICED_PROVIDER/);
 });
 void test("private production mode never requires enabling public chat",()=>{
  assert.equal(chatEnabled({APP_ENV:"production",BRAIN_ADMIN_CHAT_ENABLED:"true"}),true);

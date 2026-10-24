@@ -158,7 +158,7 @@ void test("direct acceptance binds exact passage and still cannot bypass actor/s
       {
         id: 0,
         supportingPassage: 0,
-        evidenceKind: "substantive",
+        applicability: "direct", evidenceKind: "substantive",
         evidenceScope: "employer application",
         evidenceAudience: "employer",
         conflict: "audience",

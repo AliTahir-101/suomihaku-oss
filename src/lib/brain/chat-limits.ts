@@ -34,9 +34,12 @@ export type PaidSearchKind = "chat" | "embedding" | "security";
 // maximum generated output and margin. Never refund unknown/cancelled usage.
 export function searchCost(kind: PaidSearchKind, bytes: number, provider = "cloudflare") {
   if (!Number.isInteger(bytes) || bytes < 1 || bytes > 24000) throw Error("CONTEXT_LIMIT");
-  if (provider !== "cloudflare" && provider !== "neon-jev") throw Error("UNPRICED_PROVIDER");
+  if (provider !== "cloudflare" && provider !== "neon-jev" && provider !== "openai") throw Error("UNPRICED_PROVIDER");
   if ((kind === "security") !== (provider === "neon-jev")) throw Error("UNPRICED_PROVIDER");
-  return Math.ceil((kind === "chat" ? (bytes + 2048) * .15 + 512 * .50 : (bytes + 2048) * (kind === "security" ? .042 : .0118)) * 1.2);
+  if (provider === "openai" && kind !== "chat") throw Error("UNPRICED_PROVIDER");
+  // GPT-6 Luna standard pricing: USD 0.10/M input, 0.50/M output.
+  // Qwen embeddings and Jev security retain their existing providers/rates.
+  return Math.ceil((kind === "chat" ? (bytes + 2048) * (provider === "openai" ? .10 : .15) + 512 * .50 : (bytes + 2048) * (kind === "security" ? .042 : .0118)) * 1.2);
 }
 function helsinkiParts(date: Date) {
   return Object.fromEntries(

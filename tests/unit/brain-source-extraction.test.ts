@@ -91,7 +91,7 @@ void test("source checks validate every ID and reject unrelated sources independ
       {
         id: 0,
         evidenceAudience: "individual",
-        evidenceKind: "substantive",
+        applicability: "direct", evidenceKind: "substantive",
         evidenceScope: "moving to Finland",
         scopeMatches: true,
         conflict: "none",
@@ -100,7 +100,7 @@ void test("source checks validate every ID and reject unrelated sources independ
       {
         id: 1,
         evidenceAudience: "individual",
-        evidenceKind: "substantive",
+        applicability: "direct", evidenceKind: "substantive",
         evidenceScope: "moving away from Finland",
         scopeMatches: false,
         conflict: "direction",
@@ -122,9 +122,9 @@ void test("source checks validate every ID and reject unrelated sources independ
   );
   for (const change of [
     { conflict: "direction" },
-    { evidenceKind: "navigation" },
-    { evidenceKind: "background" },
-    { evidenceKind: "unknown" },
+    { applicability: "direct", evidenceKind: "navigation" },
+    { applicability: "direct", evidenceKind: "background" },
+    { applicability: "direct", evidenceKind: "unknown" },
     { supportingPassage: 5 },
     { supportingPassage: -1 },
   ]) {
@@ -300,7 +300,7 @@ void test("rejected source can use only one different ranked alternative with fu
 
 void test('actor mismatch is rejected even when model claims relevance and no conflict', () => {
  const candidates = [{passages:['Instructions for the selected actor.']}];
- const base = {requestedAudience:'individual',requestedScope:'view decision',sources:[{id:0,evidenceKind:'substantive',evidenceAudience:'employer',evidenceScope:'view decision',supportingPassage:0,conflict:'none',scopeMatches:true}]};
+ const base = {requestedAudience:'individual',requestedScope:'view decision',sources:[{id:0,applicability: "direct", evidenceKind:'substantive',evidenceAudience:'employer',evidenceScope:'view decision',supportingPassage:0,conflict:'none',scopeMatches:true}]};
  assert.deepEqual(checkedSourceRanks(base,candidates),[]);
  assert.deepEqual(checkedSourceRanks({...base,requestedAudience:'employer'},candidates),[0]);
  for(const audience of ['professional','organisation','authority','unknown'])
@@ -363,7 +363,7 @@ void test('ambiguous merged tables and unsafe text remain rejected',()=>{
 
 void test("scope approval exposes only the approved passage, preserving provenance and input", () => {
   const candidates = [{url:"https://www.kela.fi/example", title:"Fixture", fingerprint:"unchanged", passages:["Instructions for an unemployed applicant.", "Instructions for an employee."]}];
-  const raw = {requestedAudience:"individual",requestedScope:"employee application",sources:[{id:0,supportingPassage:1,evidenceKind:"substantive",evidenceScope:"employee application",evidenceAudience:"individual",conflict:"none",scopeMatches:true}]};
+  const raw = {requestedAudience:"individual",requestedScope:"employee application",sources:[{id:0,supportingPassage:1,applicability: "direct", evidenceKind:"substantive",evidenceScope:"employee application",evidenceAudience:"individual",conflict:"none",scopeMatches:true}]};
   const result=scopedSourceEvidence(raw,candidates);
   assert.deepEqual(result[0].passages,[candidates[0].passages[1]]);
   assert.equal(result[0].fingerprint,"unchanged");
@@ -378,4 +378,14 @@ void test("a verified snapshot cannot silently become unverified page-wide evide
  assert.throws(()=>verifiedSnapshotPassages(selected,"changed"),/SAVED_SOURCE_CHANGED/);
  assert.throws(()=>verifiedSnapshotPassages(selected,undefined),/SAVED_SOURCE_CHANGED/);
  assert.equal(verifiedSnapshotPassages(undefined,"original"),undefined);
+});
+
+void test("scope approval cannot override missing or unestablished applicability",()=>{
+ const candidates=[{passages:["A requirement within a specialized procedure."]}];
+ const source={id:0,supportingPassage:0,evidenceKind:"substantive",evidenceScope:"application",evidenceAudience:"individual",conflict:"none",scopeMatches:true};
+ const verdict=(applicability:unknown)=>({requestedAudience:"individual",requestedScope:"application",sources:[{...source,applicability}]});
+ for(const applicability of ["unestablished","conflicting","unknown"]) assert.deepEqual(checkedSourceRanks(verdict(applicability),candidates),[]);
+ for(const applicability of [undefined,"override"]) assert.throws(()=>checkedSourceRanks(verdict(applicability),candidates),/INVALID/);
+ for(const applicability of ["direct","conditional-answer"]) assert.deepEqual(checkedSourceRanks(verdict(applicability),candidates),[0]);
+ assert.deepEqual(checkedSourceRanks({...verdict("direct"),sources:[{...source,applicability:"direct",conflict:"action"}]},candidates),[]);
 });

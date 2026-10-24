@@ -196,7 +196,7 @@ void test("source set selection is single-call, bounded and still goes through s
         {
           id: 0,
           supportingPassage: 0,
-          evidenceKind: "substantive",
+          applicability: "direct", evidenceKind: "substantive",
           evidenceScope: "employer claim",
           evidenceAudience: "employer",
           conflict: "audience",

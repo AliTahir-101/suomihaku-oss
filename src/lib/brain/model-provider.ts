@@ -1,3 +1,5 @@
+import {openaiResponseSchema} from "./openai-schema";
+export {explicitSchemaTypes,checkedModelOutput} from "./openai-schema";
 import { modelTrustMessages } from "./model-trust";
 // Server configuration only. Never populate this from request parameters.
 export type ModelProvider = "ollama" | "cloudflare" | "openai";
@@ -63,7 +65,7 @@ export function providerCredentials(
 export const chatModels = {
   ollama: "qwen3.5:4b",
   cloudflare: "@cf/zai-org/glm-5.3-flash",
-  openai: "gpt-4.1-mini",
+  openai: "gpt-6-luna",
 } as const;
 export function localChatModel(env: ModelEnv) {
   const model = env.BRAIN_OLLAMA_MODEL ?? chatModels.ollama;
@@ -105,10 +107,10 @@ export function chatRequest(
           max_completion_tokens: 512,
           ...(provider === "cloudflare"
             ? { reasoning_effort: "low", store: false }
-            : { store: false }),
+            : { reasoning_effort: "none", store: false }),
           response_format: {
             type: "json_schema",
-            json_schema: { name: "plan", strict: true, schema },
+            json_schema: { name: "plan", strict: true, schema: provider === "openai" ? openaiResponseSchema(schema) : schema },
           },
         };
   const text = JSON.stringify(body);

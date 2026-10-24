@@ -1,6 +1,6 @@
 # Chat latency and interface review — 24 October 2026
 
-Status: implemented and locally validated; not committed, merged or deployed. Owner review remains required. Ingestion stays paused, public chat stays disabled, and saved corpus/index/archive data is unchanged.
+Status: owner-approved deployment verified; bounded production profiling complete with unresolved latency failures. Earlier sections preserve pre-release evidence. Ingestion stays paused, public chat stays disabled, and saved corpus/index/archive data is unchanged.
 
 ## Production evidence
 
@@ -48,3 +48,16 @@ TypeScript, focused navigation lint and diff whitespace checks passed. Actual-co
 ## Approved release gate — 24 October 2026
 
 Owner reviewed the interface and explicitly authorized deployment and private production profiling, keeping safeguards and public lock intact. The existing isolated Linux environment successfully built the exact candidate with Next/OpenNext using fixture mode and fake AI. Documentation link checks and whitespace checks passed. Prior unit/type/lint/database-control results remain recorded above. Production deployment and profiling verification are pending. No ingestion or public-chat enablement is part of this release.
+
+
+## Deployed release and bounded production profiling — 24 October 2026
+
+Owner-approved PRs 97/98 merged; main afd70651736cb5bc2522474c97a0084bf5937f4e deployed successfully as Workers version a7f8d28a-7e9d-46e0-906b-28e38fb59b7a at 12:15 UTC. Linux build and production release checks passed. Actual production header checked in light/dark at 390px, Statistics at 320px, and Services on desktop. Mobile history leaves the website header visible and interactive. The admin 120-second setting and no-spending control simulation were verified.
+
+Four private requests used the unchanged Cloudflare GLM-5.3-Flash path. EN MyTax guidance timed out; RU Helsinki population completed in 38.5 s; FI population completed in 29.8 s; SV population timed out. Successful population answers returned 684018; untranslated coverage labels remain. These are two successes and two timeouts, not a four-language quality pass.
+
+Each request made seven model calls. Summed provider awaits were EN 104.917 s, RU 32.808 s, FI 24.654 s, SV 109.812 s. Statistical execution was 0.431/0.376/0.386 s for RU/FI/SV; EN bounded hybrid reads totalled 3.347 s. Safety checks took 1.237–1.823 s. Nested planning/execution/narration timings overlap and must not be added. Provider awaits include transport and inference; these measurements cannot isolate provider queueing or prove that a different host would be faster. No safeguards were removed. No general latency-resolution claim.
+
+At start, current owner settings were daily budget USD 5, paid-call stop USD 3, daily questions 100 and monthly 500. The approved temporary USD 0.35 paid stop bounded this batch; usage rose from 26/~USD 0.2655 to 30/~USD 0.3442 reserved, about USD 0.0787 additional conservative reservations. The original USD 3 stop was restored and verified after reload; other settings and counters were preserved. Public chat remains Draft and deployment-locked off, ingestion paused. No further paid calls made. Anonymous command-line probes were rejected by Cloudflare with 403/1010, so they are not evidence of application-level API handling.
+
+Sanitized traces: artifacts/ui-timeout-profile-sanitized.json. Production screenshots: C:/Users/alita/workspace/dev/suomihaku/artifacts/ui-timeout-production/. Next investigation should compare equivalent model calls/providers and reduce avoidable sequential work while preserving all checks; no provider change is made by this review.

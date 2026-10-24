@@ -5,7 +5,7 @@ import {
   municipalityAliases,
   placeMentions,
 } from "./place-mentions";
-import { chatRequest, chatContent, boundedModelJson, chatModels } from "./model-provider";
+import { chatRequest, checkedModelOutput, chatContent, boundedModelJson, chatModels } from "./model-provider";
 import { SearchLimit } from "./chat-limits";
 let localRunning = false;
 import { toolDataContext } from "./data-context";
@@ -125,9 +125,9 @@ export async function structuredChat(
       redirect: "manual",
       signal,
     });
-    return JSON.parse(
+    return checkedModelOutput(schema, JSON.parse(
       chatContent(request.provider, await boundedModelJson(response)),
-    );
+    ), request.provider);
     };
     return await (profile ? profile.measure("model-provider", dispatch) : dispatch());
   } finally {

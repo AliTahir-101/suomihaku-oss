@@ -524,16 +524,6 @@ export function BrainChat({
               {h.save}
             </label>
             <p className="search-note">{h.note}</p>
-            <button
-              type="button"
-              disabled={busy || !chats.length}
-              onClick={() => {
-                persist([]);
-                fresh();
-              }}
-            >
-              {h.clear}
-            </button>
           </details>
           {!saving && <p className="search-note">{h.off}</p>}
         </aside>

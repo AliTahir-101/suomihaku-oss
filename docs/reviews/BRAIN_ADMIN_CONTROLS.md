@@ -48,3 +48,5 @@ Local validation: 631 unit checks, scoped lint and TypeScript pass. The actual-c
 Production transport release 68ac627 passed its build/deploy. Jev connected and blocked an explicit prompt/key-extraction attack in 2.5 seconds; a subsequent population question passed screening but failed later in the prepared pipeline. Added fixed-field stage/SQLSTATE diagnostics without prompts, SQL, messages or credentials. Full production answer validation remains incomplete; public chat stays off and ingestion paused. This UI/deadline candidate is not yet deployment-verified.
 
 Owner follow-up: removed clear/delete and download controls beneath the composer. Per-thread deletion remains in each history row menu; no saved chats were deleted.
+
+Owner clarified deletion on 24 October: retain Delete chat only in each thread side-panel menu. Removed the settings bulk-delete control as well as the composer delete/download controls. No saved conversations were deleted.

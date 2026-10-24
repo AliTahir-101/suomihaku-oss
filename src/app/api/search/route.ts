@@ -94,6 +94,7 @@ async function search(request: Request, release: () => void) {
         emit({ type: "progress", stage: "understand" });
         await screenQuestion(input.messages,input.memory,signal,createJevSecurityObserver(process.env,{
           reserve: async(bytes,childSignal)=>{childSignal.throwIfAborted();await reserveSearchSpend(admin,"security",bytes,"neon-jev");},
+          trace: event=>console.info(JSON.stringify({event:"brain-security",...event})),
         }));
   const greeting = greetingReply(
     input.messages.at(-1)!.content,
@@ -193,6 +194,8 @@ async function search(request: Request, release: () => void) {
             sources: [],
           });
       } catch (error) {
+        const code=error instanceof Error && /^[A-Z_]{1,80}$/.test(error.message)?error.message:"REQUEST_FAILED";
+        console.info(JSON.stringify({event:"brain-search-failure",code}));
         if (!controller.signal.aborted)
           emit(
             error instanceof SecurityScreeningError

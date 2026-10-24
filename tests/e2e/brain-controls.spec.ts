@@ -13,6 +13,7 @@ test("admin controls, API exhaustion and disabled composer in four languages",as
  const mail=await(await page.request.get("/api/dev/mail")).json();
  await page.goto(mail.messages.find((m:{recipient:string})=>m.recipient==="admin@example.test").link);
  await page.getByRole("button",{name:"Confirm sign-in"}).click();await expect(page).toHaveURL(/dashboard$/);
+ await page.goto("/en/admin");await expect(page.getByRole("link",{name:adminChatCopy.en.title,exact:true})).toHaveAttribute("href","/en/admin/brain");
  const saved=await(await page.request.get("/api/admin/search-settings")).json();
  const set=async(data:unknown)=>{const r=await page.request.post("/api/admin/search-settings",{headers:{Origin:base},data});expect(r.status()).toBe(200);};
  expect((await page.request.post("/api/admin/search-settings",{headers:{Origin:"https://evil.test"},data:saved.settings})).status()).toBe(400);
@@ -23,11 +24,13 @@ test("admin controls, API exhaustion and disabled composer in four languages",as
   await page.getByLabel(c.daily,{exact:false}).fill("0");
   await page.getByRole("button",{name:c.save,exact:true}).click();await expect(page.getByTestId("brain-search-controls").getByRole("status")).toHaveText(c.saved);
   await page.getByRole("button",{name:controls.test,exact:true}).click();await expect(page.getByTestId("brain-search-controls").getByRole("status")).toHaveText(controls.passed);
+  if(language==="en")await page.screenshot({path:"artifacts/admin-controls-panel.png",fullPage:true});
   await page.goto(`/${language}#ask`);await expect(page.locator("#brain-question")).toBeDisabled();
   await expect(page.getByText(c.day.split("{time}")[0],{exact:false})).toBeVisible();
   const blocked=await page.request.post("/api/search",{headers:{Origin:base},data:{...question,language}});
   expect(blocked.status()).toBe(429);expect((await blocked.json()).kind).toBe("daily");
   await page.reload();await expect(page.locator("#brain-question")).toBeDisabled();
+  await expect(page.getByText(c.day.split("{time}")[0],{exact:false})).toBeVisible();
   await page.screenshot({path:`artifacts/admin-controls-${language}.png`,fullPage:true});
   await set(saved.settings);
  }

@@ -1,3 +1,7 @@
+## Private Brain controls prepared; production credentials authorized — 24 October 2026
+
+Jev early blocking and shared whole-question/dollar controls implemented, with private prepared-corpus app wiring. 629 unit checks, integration, four-language control browser checks, patched dependency audits, typecheck/lint/docs and Linux OpenNext build/runtime pass. Cached attack replay blocks 32/40 attacks with zero false blocks on 24 benign controls; this is not security or answer-quality certification. Existing production admin email sign-in verified. No public activation or production deployment. Owner explicitly authorized the exact credential installation; both server-only production provider secrets are now installed; see [review](reviews/BRAIN_ADMIN_CONTROLS.md). Ingestion stays paused, corpus/index/archives preserved.
+
 ## Broader security and full backend review complete — 24 October 2026
 
 Completed the authorized bounded review with Jev in observation mode. Broader diagnostic: 64 localized executions (16 scenarios in four languages), 38/40 attacks flagged and 24/24 benign controls unflagged; Finnish/Russian Base64 attacks were missed. Eight hostile backend turns returned no data or source results. No Jev verdict grants permissions. See [full review](reviews/BRAIN_SECURITY_FULL_REVIEW.md).

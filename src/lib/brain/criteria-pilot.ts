@@ -1,6 +1,6 @@
 import { MeasureClarification, measureClarificationText } from "./measure-selection";
 import "server-only";
-import { planCriteria } from "./criteria-planner";
+import { planCriteriaTurn } from "./criteria-planner";
 import { executeCriteria, renderCriteriaCoverage } from "./criteria-executor";
 import { readCriteriaCorpus } from "./criteria-corpus";
 import { localChatRead } from "./local";
@@ -32,8 +32,8 @@ export async function answerWithCriteria(
   if (!criteriaPilotEnabled(process.env, admin))
     throw Error("CRITERIA_LOCAL_ONLY");
   const previous = readChatMemory(memory)?.criteria;
-  let plan;
-  try { plan = await planCriteria(messages, language, signal, admin, previous); }
+  let turn;
+  try { turn = await planCriteriaTurn(messages, language, signal, admin, previous); }
   catch (error) {
     if (!(error instanceof MeasureClarification)) throw error;
     return {
@@ -41,6 +41,7 @@ export async function answerWithCriteria(
       result: { markdown: measureClarificationText(error.options, language), sources: [], ...(memory ? {memory} : {}) },
     };
   }
+  const {plan,messages:scopedMessages} = turn;
   progress?.("retrieve");
   const execution = await executeCriteria(plan, language, signal, {
     read: async (call) => {
@@ -48,14 +49,14 @@ export async function answerWithCriteria(
       if (result.kind !== "answer") throw Error("CRITERIA_READ");
       return result.result;
     },
-    corpus: (c, childSignal) => readCriteriaCorpus(c, childSignal, undefined, messages),
+    corpus: (c, childSignal) => readCriteriaCorpus(c, childSignal, undefined, scopedMessages),
   });
   const answer =
     execution.data.length || execution.web.length
       ? await writeEvidenceAnswer(
           execution.data,
           execution.web,
-          messages,
+          scopedMessages,
           language,
           signal,
           admin,

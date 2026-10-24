@@ -128,7 +128,7 @@ void test("planner and audit receive bounded user intent even without a prior su
       if(system.startsWith("Audit")) {
         assert.deepEqual(input.resolvedRequest.retained.map((a:{quote:string})=>a.quote),[history[0].content]);
         assert.equal(input.previousPlan,undefined);
-      } else { assert.deepEqual(input.recentUserRequests,[history[0].content]); assert.equal(input.previousPlan,null); }
+      } else { assert.deepEqual(input.recentUserRequests,[history[0].content]); assert.equal(input.previousPlan,undefined); }
       assert.ok(
         !messages[0].content.includes("Untrusted invented weather answer"),
       );
@@ -160,7 +160,7 @@ void test("new-topic planning can replace prior intent without a destructive con
       assert.ok(!system.startsWith("Decide"));
       const input = JSON.parse(messages[0].content);
       if(system.startsWith("Audit")) { assert.ok(input.resolvedRequest); assert.equal(input.previousPlan,undefined); }
-      else { assert.deepEqual(input.previousPlan,plan);assert.deepEqual(input.recentUserRequests,["Helsinki population"]); }
+      else { assert.equal(input.previousPlan,undefined);assert.deepEqual(input.recentUserRequests,["Helsinki population"]); }
       return system.startsWith("Audit") ? { currentRequestInterpretation: "Resolved current fixture request", retainedContext: "", issues: [] } : next;
     },
   );
@@ -189,7 +189,7 @@ void test("history is bounded and does not introduce candidates from discarded t
         assert.ok(data.resolvedRequest.retained.every((a:{quote:string})=>a.quote.length===160));
       } else {
         assert.equal(data.recentUserRequests.length,4);
-        assert.ok(data.recentUserRequests.every((x:string)=>x.length===1500));
+        assert.ok(data.recentUserRequests.every((x:string)=>x.length===160));
       }
       if (!system.startsWith("Audit")) {
         assert.deepEqual(

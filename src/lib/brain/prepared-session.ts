@@ -7,7 +7,7 @@ import type {Client} from "pg";
 import type {DecisionModel} from "./decision-provider";
 import {selectSourceIds} from "./decision-selection";
 import {preparedRead,preparedCatalogueContext} from "./prepared-catalogue";
-import {planCriteria} from "./criteria-planner";
+import {planCriteriaTurn} from "./criteria-planner";
 import {executeCriteria} from "./criteria-executor";
 import {runBrainPlan} from "./orchestrator";
 import {publicChatAnswer} from "./public-chat";
@@ -83,7 +83,11 @@ export async function preparedCorpus(db:Client,ref:PreparationRef,c:Criterion,me
 export async function executePrepared(db:Client,ref:PreparationRef,plan:CriteriaPlan,messages:ChatMessage[],language:BrainLanguage,signal:AbortSignal,providers:PreparedProviders){
  return executeCriteria(plan,language,signal,{read:call=>providers.profile ? providers.profile.measure("statistics",()=>preparedStatistics(db,ref,call,language,signal)) : preparedStatistics(db,ref,call,language,signal),corpus:(c,s)=>preparedCorpus(db,ref,c,messages,s,providers)});
 }
-export async function planPrepared(db:Client,ref:PreparationRef,messages:ChatMessage[],language:BrainLanguage,signal:AbortSignal,providers:PreparedProviders,previous?:CriteriaPlan){
+export async function planPreparedTurn(db:Client,ref:PreparationRef,messages:ChatMessage[],language:BrainLanguage,signal:AbortSignal,providers:PreparedProviders,previous?:CriteriaPlan){
 
- return planCriteria(messages,language,signal,true,previous,providers.generate,providers.trace,concepts=>providers.profile ? providers.profile.measure("catalogue",()=>preparedCatalogueContext(db,ref.generation,ref.id,concepts)) : preparedCatalogueContext(db,ref.generation,ref.id,concepts),providers.decide);
+ return planCriteriaTurn(messages,language,signal,true,previous,providers.generate,providers.trace,concepts=>providers.profile ? providers.profile.measure("catalogue",()=>preparedCatalogueContext(db,ref.generation,ref.id,concepts)) : preparedCatalogueContext(db,ref.generation,ref.id,concepts),providers.decide);
+}
+
+export async function planPrepared(...args: Parameters<typeof planPreparedTurn>) {
+ return (await planPreparedTurn(...args)).plan;
 }

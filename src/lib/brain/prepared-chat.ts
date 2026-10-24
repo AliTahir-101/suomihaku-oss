@@ -2,7 +2,7 @@ import "server-only";
 import { createSearchProfile, type SearchProfile } from "./search-profile";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { Client } from "pg";
-import { planPrepared, executePrepared } from "./prepared-session";
+import { planPreparedTurn, executePrepared } from "./prepared-session";
 import { structuredChat } from "./chat-provider";
 import { embeddingRequest, embeddingVectors } from "./embedding-contract";
 import { boundedModelJson } from "./model-provider";
@@ -36,13 +36,13 @@ export async function preparedChat(messages:ChatMessage[],language:BrainLanguage
    return {space:request.space,vectors:embeddingVectors("cloudflare",await boundedModelJson(response,262144),queries.length,1024)};
   })};
   stage="plan";
-  const plan=await profile.measure("planning",()=>planPrepared(db,{generation,id},messages,language,signal,providers,memory?.criteria));
+  const {plan,messages:scopedMessages}=await profile.measure("planning",()=>planPreparedTurn(db,{generation,id},messages,language,signal,providers,memory?.criteria));
   stage="execute";
   progress?.("retrieve");
-  const execution=await profile.measure("execution",()=>executePrepared(db,{generation,id},plan,messages,language,signal,providers));
+  const execution=await profile.measure("execution",()=>executePrepared(db,{generation,id},plan,scopedMessages,language,signal,providers));
   stage="narrate";
   const answer=execution.data.length||execution.web.length
-   ? await profile.measure("narration",()=>writeEvidenceAnswer(execution.data,execution.web,messages,language,signal,true,generate,progress,execution.outcomes))
+   ? await profile.measure("narration",()=>writeEvidenceAnswer(execution.data,execution.web,scopedMessages,language,signal,true,generate,progress,execution.outcomes))
    : {markdown:"",sources:[]};
   return {...answer,markdown:[answer.markdown,renderCriteriaCoverage(execution.outcomes,language)].filter(Boolean).join("\n\n"),memory:{version:1 as const,summary:"",selections:[],criteria:plan}};
  }catch(error){

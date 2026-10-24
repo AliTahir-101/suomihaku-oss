@@ -110,7 +110,7 @@ export const historyCopy = {
     open: "Open chat",
     save: "Save chats on this device",
     deviceNote:
-      "Optional. Use only on your own device. You can delete saved chats in chat settings.",
+      "Optional. Use only on your own device. You can delete each saved chat from its menu in the side panel.",
     note: "Optional. Avoid shared devices. Up to 5 chats, 20 messages each. New chats automatically replace the least recently used chat. Saved chats expire after 30 days without use and are removed when you return. Questions and context are sent to the configured AI model.",
     new: "New chat",
     search: "Search chats",
@@ -139,7 +139,7 @@ export const historyCopy = {
     open: "Avaa keskustelu",
     save: "Tallenna keskustelut tälle laitteelle",
     deviceNote:
-      "Valinnainen. Käytä vain omalla laitteellasi. Voit poistaa tallennetut keskustelut keskusteluasetuksista.",
+      "Valinnainen. Käytä vain omalla laitteellasi. Voit poistaa tallennetun keskustelun sivupaneelissa olevasta keskustelun valikosta.",
     note: "Valinnainen. Vältä yhteiskäyttölaitteita. Enintään 5 keskustelua, 20 viestiä kussakin. Uusi keskustelu korvaa automaattisesti pisimpään käyttämättä olleen keskustelun. Tallennetut keskustelut vanhenevat 30 päivän käyttämättömyyden jälkeen ja poistetaan palatessasi. Kysymykset ja konteksti lähetetään käytössä olevalle tekoälymallille.",
     new: "Uusi keskustelu",
     search: "Hae keskusteluja",
@@ -168,7 +168,7 @@ export const historyCopy = {
     open: "Öppna chatten",
     save: "Spara chattar på den här enheten",
     deviceNote:
-      "Valfritt. Använd endast på din egen enhet. Du kan radera sparade chattar i chattinställningarna.",
+      "Valfritt. Använd endast på din egen enhet. Du kan radera varje sparad chatt via dess meny i sidopanelen.",
     note: "Valfritt. Undvik delade enheter. Högst 5 chattar med 20 meddelanden vardera. Nya chattar ersätter automatiskt den som inte har använts på längst tid. Sparade chattar löper ut efter 30 dagar utan användning och tas bort när du återvänder. Frågor och sammanhang skickas till den konfigurerade AI-modellen.",
     new: "Ny chatt",
     search: "Sök chattar",
@@ -197,7 +197,7 @@ export const historyCopy = {
     open: "Открыть чат",
     save: "Сохранять чаты на этом устройстве",
     deviceNote:
-      "По желанию. Используйте только на своём устройстве. Сохранённые чаты можно удалить в настройках чата.",
+      "По желанию. Используйте только на своём устройстве. Каждый сохранённый чат можно удалить через его меню на боковой панели.",
     note: "Необязательно. Избегайте общих устройств. До 5 чатов по 20 сообщений. Новый чат автоматически заменяет тот, которым дольше всего не пользовались. Сохранённые чаты истекают после 30 дней без использования и удаляются при возвращении. Вопросы и контекст передаются настроенной модели ИИ.",
     new: "Новый чат",
     search: "Поиск чатов",

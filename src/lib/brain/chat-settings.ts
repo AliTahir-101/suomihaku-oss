@@ -45,7 +45,10 @@ export async function saveSearchSettings(value: unknown) {
  if(settings.live && process.env.BRAIN_PUBLIC_CHAT_ENABLED!=="true") throw Error("PUBLIC_CHAT_DISABLED");
  await withDatabase(db=>db.$transaction(async tx=>{
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(747281)`;
-  await tx.appMetadata.upsert({where:{key:settingKey},create:{key:settingKey,value:JSON.stringify(settings)},update:{value:JSON.stringify(settings)}});
+  // The runtime can modify this checked, single-record view, not arbitrary metadata.
+  const value=JSON.stringify(settings);
+  const changed=await tx.$executeRaw`UPDATE brain.chat_settings SET value=${value}, "updatedAt"=CURRENT_TIMESTAMP WHERE key=${settingKey}`;
+  if(!changed) await tx.$executeRaw`INSERT INTO brain.chat_settings (key,value) VALUES (${settingKey},${value})`;
  }));
  return settings;
 }

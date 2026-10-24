@@ -1,3 +1,5 @@
+import { searchTimeouts } from "./search-timeouts";
+import { meterBrowser } from "./ingestion/budget";
 import { writeEvidenceAnswer } from "./evidence-writer";
 import { savedWebDependencies } from "./web-cache";
 import "server-only";
@@ -40,7 +42,7 @@ export async function maybeResearchLoop(
 ): Promise<ChatResult | null> {
   if (!loopEnabled(process.env, admin)) return null;
   if (modelProvider(process.env) !== "ollama") throw Error("LOOP_LOCAL_ONLY");
-  const signal = AbortSignal.any([parent, AbortSignal.timeout(45000)]);
+  const signal = AbortSignal.any([parent, AbortSignal.timeout(searchTimeouts(process.env, admin).processingMs)]);
   const evidence: WebEvidence[] = [];
   const data: ChatResult[] = [];
   let searches = 0,
@@ -144,7 +146,7 @@ export async function maybeResearchLoop(
                 process.env.CLOUDFLARE_BROWSER_ACCOUNT_ID!,
                 process.env.CLOUDFLARE_BROWSER_API_TOKEN!,
                 ss,
-                () => reserve("browser"),
+                async () => { await reserve("browser"); return meterBrowser(process.env.CLOUDFLARE_BROWSER_ACCOUNT_ID!, "interactive"); },
               );
               cache.set(url, page);
               return page;

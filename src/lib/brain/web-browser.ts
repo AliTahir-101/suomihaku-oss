@@ -1,3 +1,5 @@
+import { robotsPolicy } from "./web-robots";
+import { sourceRenderTranslation } from "./source-render-actions";
 import { readableUrl as officialUrl, limitedText } from "./web-policy";
 import { fetchOfficialPage } from "../../workers/brain-fetch";
 import type { WebPage } from "./web-search";
@@ -8,8 +10,9 @@ export async function cloudflareBrowserRead(
   account: string,
   token: string,
   parent: AbortSignal,
-  reserve: () => Promise<void>,
+  reserve: () => Promise<void | ((usedMs: number | null) => Promise<void>)>,
   fetcher: typeof fetch = fetch,
+  interactive?: (url: string, translation: string, signal: AbortSignal) => Promise<WebPage>,
 ): Promise<WebPage> {
   officialUrl(value);
   if (!/^[a-f0-9]{32}$/i.test(account) || !token) throw Error("WEB_CONFIG");
@@ -22,8 +25,21 @@ export async function cloudflareBrowserRead(
   const checked = await fetchOfficialPage(value, signal, fetcher, pace);
   const url = officialUrl(checked.url).href;
   if (checked.delayMs) await pace(new URL(url).origin, checked.delayMs, signal);
-  await reserve();
+  // This exact public UI dictionary is required for Suomi.fi hydration.
+  // No general API access, authentication or tracker requests are allowed.
+  const translation = sourceRenderTranslation(url, checked.html);
+  if (translation) {
+    const robots = await fetcher(new URL("/robots.txt", url), { redirect: "error", signal, headers: { "User-Agent": "SuomihakuBot" } });
+    if (robots.status !== 404) {
+      if (!robots.ok) { await robots.body?.cancel(); throw Error("WEB_ROBOTS_UNAVAILABLE"); }
+      const policy = robotsPolicy(await limitedText(robots, 64000, signal), new URL(translation).pathname);
+      if (!policy.allowed) throw Error("WEB_ROBOTS_DISALLOWED");
+      if (policy.delayMs) await pace(new URL(url).origin, policy.delayMs, signal);
+    } else await robots.body?.cancel();
+  }
+  const settle = await reserve();
   signal.throwIfAborted();
+  if (translation && interactive) return interactive(url, translation, signal);
   const response = await fetcher(
     `https://api.cloudflare.com/client/v4/accounts/${account}/browser-rendering/content?cacheTTL=0`,
     {
@@ -39,17 +55,27 @@ export async function cloudflareBrowserRead(
         url,
         setJavaScriptEnabled: true,
         allowRequestPattern: [
+          ...(translation ? ["^" + translation.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"] : []),
           "^" + url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$",
           "^" +
             new URL(url).origin.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +
             "/[^?#]*\\.(?:js|css)(?:\\?[^#]*)?$",
         ],
-        allowResourceTypes: ["document", "script", "stylesheet"],
-        gotoOptions: { waitUntil: "networkidle2", timeout: 8000 },
-        actionTimeout: 2000,
+        allowResourceTypes: ["document", "script", "stylesheet", ...(translation ? ["fetch"] : [])],
+        gotoOptions: { waitUntil: "networkidle2", timeout: 15000 },
+        actionTimeout: 15000,
       }),
     },
   );
+  const usage = response.headers.get("X-Browser-Ms-Used");
+  if (settle)
+    await settle(
+      usage !== null &&
+        /^\d+$/.test(usage) &&
+        Number.isSafeInteger(Number(usage))
+        ? Number(usage)
+        : null,
+    );
   if (!response.ok) {
     await response.body?.cancel();
     throw Error(`WEB_BROWSER_${response.status}`);

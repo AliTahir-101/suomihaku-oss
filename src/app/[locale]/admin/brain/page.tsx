@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ingestionCopy } from "@/lib/brain/ingestion/copy";
 import { notFound, redirect } from "next/navigation";
 import { currentIdentity } from "@/lib/auth";
 import { serverLocale } from "@/lib/i18n-server";
@@ -16,11 +18,20 @@ export default async function BrainPage() {
   return (
     <section className="container secondary-page">
       <h1>{adminChatCopy[language].title}</h1>
+      {process.env.APP_ENV === "local" && (
+        <p>
+          <Link href={`/${language}/admin/brain/ingestion`}>
+            {ingestionCopy[language].title}
+          </Link>
+        </p>
+      )}
       <BrainSearchSettings
         language={language}
         initial={await searchAdminState()}
       />
-      {process.env.APP_ENV === "local" && <BrainCatalogue language={language} />}
+      {process.env.APP_ENV === "local" && (
+        <BrainCatalogue language={language} />
+      )}
     </section>
   );
 }

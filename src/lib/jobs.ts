@@ -1,3 +1,4 @@
+import { ingestionJob } from "./brain/ingestion/policy";
 import { safetyScopes, safetyJob } from "./statistics/safety";
 import {
   weatherHistoryJob,
@@ -30,6 +31,7 @@ import { importPopulation } from "./statistics/import";
 import { decode } from "./statistics/jsonstat";
 export const populationJob = "statfin-population-validate";
 export const jobKeys = [
+  ingestionJob,
   weatherHistoryJob,
   ...economyScopes.map(economyJob),
   ...safetyScopes.map(safetyJob),
@@ -225,7 +227,7 @@ async function runClaimedTick(db: PrismaClient) {
     Array<{ id: string; jobKey: string; sourceMode: SourceMode }>
   >`
     UPDATE "JobRun" SET "status"='running',"startedAt"=NOW(),"leaseUntil"=NOW()+INTERVAL '3 minutes',"claimToken"=${claim}
-    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${safetyJob("crime")},${safetyJob("road-accidents")},${weatherHistoryJob},${economyJob("employment")},${economyJob("rents")},${economyJob("rent-distribution")},${populationJob},${importJob},${municipalityJob},${demographicJobs.age},${demographicJobs.language},${languageJob},${ptvJob},${nationalJob},${originJob("arrivals")},${originJob("birth-regions")},${originJob("birth-municipalities")})
+    WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${ingestionJob},${safetyJob("crime")},${safetyJob("road-accidents")},${weatherHistoryJob},${economyJob("employment")},${economyJob("rents")},${economyJob("rent-distribution")},${populationJob},${importJob},${municipalityJob},${demographicJobs.age},${demographicJobs.language},${languageJob},${ptvJob},${nationalJob},${originJob("arrivals")},${originJob("birth-regions")},${originJob("birth-municipalities")})
     ORDER BY COALESCE("startedAt","createdAt"),"id" FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING "id","jobKey","sourceMode"`;
   const run = rows[0];
   if (!run) return false;
@@ -237,43 +239,50 @@ async function runClaimedTick(db: PrismaClient) {
         run.sourceMode !== "live")
     )
       throw Error("WEATHER_LOCAL_LIVE_ONLY");
+    if (
+      run.jobKey === ingestionJob &&
+      (process.env.APP_ENV !== "local" || run.sourceMode !== "live")
+    )
+      throw Error("INGEST_LOCAL_ONLY");
     const result =
-      run.jobKey === weatherHistoryJob
-        ? await refreshWeatherHistory(db, { job: { id: run.id, claim } })
-        : run.jobKey.startsWith("statfin-origins-")
-          ? await runOriginJob(db, run, claim)
-          : run.jobKey === populationJob
-            ? validatePopulationFixture()
-            : run.jobKey === nationalJob
-              ? await importNationalPtv(db, {
-                  mode: run.sourceMode,
-                  job: { id: run.id, claim },
-                })
-              : run.jobKey === ptvJob
-                ? await importPtv(db, {
+      run.jobKey === ingestionJob
+        ? await (await import("./brain/ingestion/runner")).runIngestionTick(db)
+        : run.jobKey === weatherHistoryJob
+          ? await refreshWeatherHistory(db, { job: { id: run.id, claim } })
+          : run.jobKey.startsWith("statfin-origins-")
+            ? await runOriginJob(db, run, claim)
+            : run.jobKey === populationJob
+              ? validatePopulationFixture()
+              : run.jobKey === nationalJob
+                ? await importNationalPtv(db, {
                     mode: run.sourceMode,
                     job: { id: run.id, claim },
                   })
-                : await importPopulation(db, {
-                    mode: run.sourceMode,
-                    scope:
-                      safetyScopes.find(
-                        (scope) => safetyJob(scope) === run.jobKey,
-                      ) ??
-                      economyScopes.find(
-                        (scope) => economyJob(scope) === run.jobKey,
-                      ) ??
-                      (run.jobKey === languageJob
-                        ? "languages"
-                        : run.jobKey === demographicJobs.age
-                          ? "age"
-                          : run.jobKey === demographicJobs.language
-                            ? "language"
-                            : run.jobKey === municipalityJob
-                              ? "municipalities"
-                              : "national"),
-                    job: { id: run.id, claim },
-                  });
+                : run.jobKey === ptvJob
+                  ? await importPtv(db, {
+                      mode: run.sourceMode,
+                      job: { id: run.id, claim },
+                    })
+                  : await importPopulation(db, {
+                      mode: run.sourceMode,
+                      scope:
+                        safetyScopes.find(
+                          (scope) => safetyJob(scope) === run.jobKey,
+                        ) ??
+                        economyScopes.find(
+                          (scope) => economyJob(scope) === run.jobKey,
+                        ) ??
+                        (run.jobKey === languageJob
+                          ? "languages"
+                          : run.jobKey === demographicJobs.age
+                            ? "age"
+                            : run.jobKey === demographicJobs.language
+                              ? "language"
+                              : run.jobKey === municipalityJob
+                                ? "municipalities"
+                                : "national"),
+                      job: { id: run.id, claim },
+                    });
     await db.jobRun.updateMany({
       where: {
         id: run.id,

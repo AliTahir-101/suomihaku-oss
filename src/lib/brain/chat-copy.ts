@@ -1,7 +1,7 @@
 export const chatCopy = {
   en: {
     timeout: "The search took too long and was stopped. Please try again. Your earlier answers are still available.",
-    verify: "Checking that the results answer your question",
+    verify: "Reviewing the answer and sources",
     insufficient: "I do not have enough relevant published data to answer that reliably. Try a more specific question or check the source.",
     accuracy: "AI can make mistakes. Check the linked sources and dates before relying on an answer.",
     copyQuestion: "Copy question",
@@ -19,9 +19,9 @@ export const chatCopy = {
     send: "Ask",
     stop: "Stop",
     clear: "Clear conversation",
-    understand: "Reading your question",
-    retrieve: "Retrieving published data",
-    format: "Preparing the answer and sources",
+    understand: "Considering your question",
+    retrieve: "Finding relevant sources",
+    format: "Writing your answer",
     error:
       "The request could not be completed. Please try again. Your earlier answers are still available.",
     clarify:
@@ -30,7 +30,7 @@ export const chatCopy = {
       "I can help with published municipality statistics, recorded weather and public service contacts. I cannot answer this request reliably or provide personal advice.",
     privacy:
       "The last four exchanges provide context. This tab keeps the conversation for up to 24 hours. Questions and recent messages go to Cloudflare AI; avoid personal or sensitive information.",
-    source: "Sources and dates",
+    source: "Sources",
     you: "You",
     answer: "Suomihaku",
     notice:
@@ -43,7 +43,7 @@ export const chatCopy = {
   },
   fi: {
     timeout: "Haku kesti liian kauan ja keskeytettiin. Yritä uudelleen. Aiemmat vastauksesi ovat edelleen saatavilla.",
-    verify: "Tarkistetaan, vastaavatko tulokset kysymykseesi",
+    verify: "Tarkistetaan vastaus ja lähteet",
     insufficient: "Minulla ei ole tarpeeksi asiaan liittyviä julkaistuja tietoja luotettavaan vastaukseen. Rajaa kysymystä tai tarkista lähde.",
     accuracy: "Tekoäly voi erehtyä. Tarkista linkitetyt lähteet ja päivämäärät ennen kuin luotat vastaukseen.",
     copyQuestion: "Kopioi kysymys",
@@ -61,9 +61,9 @@ export const chatCopy = {
     send: "Kysy",
     stop: "Pysäytä",
     clear: "Tyhjennä keskustelu",
-    understand: "Luetaan kysymystä",
-    retrieve: "Haetaan julkaistuja tietoja",
-    format: "Valmistellaan vastausta ja lähteitä",
+    understand: "Tarkastellaan kysymystäsi",
+    retrieve: "Etsitään sopivia lähteitä",
+    format: "Laaditaan vastausta",
     error:
       "Pyyntö epäonnistui. Yritä uudelleen. Aiemmat vastauksesi ovat edelleen saatavilla.",
     clarify:
@@ -72,7 +72,7 @@ export const chatCopy = {
       "Voin auttaa julkaistuissa kuntatilastoissa, säähavainnoissa ja julkisten palvelujen yhteystiedoissa. En voi vastata tähän luotettavasti tai antaa henkilökohtaista neuvontaa.",
     privacy:
       "Neljä viimeisintä viestiparia antaa keskusteluyhteyden. Välilehti säilyttää keskustelun enintään 24 tuntia. Kysymykset ja viimeisimmät viestit lähetetään Cloudflare AI:lle; vältä henkilökohtaisia tai arkaluonteisia tietoja.",
-    source: "Lähteet ja päivämäärät",
+    source: "Lähteet",
     you: "Sinä",
     answer: "Suomihaku",
     notice:
@@ -86,7 +86,7 @@ export const chatCopy = {
   },
   sv: {
     timeout: "Sökningen tog för lång tid och avbröts. Försök igen. Dina tidigare svar finns kvar.",
-    verify: "Kontrollerar att resultaten besvarar din fråga",
+    verify: "Granskar svaret och källorna",
     insufficient: "Jag saknar tillräckliga relevanta publicerade uppgifter för ett tillförlitligt svar. Avgränsa frågan eller kontrollera källan.",
     accuracy: "AI kan göra misstag. Kontrollera de länkade källorna och datumen innan du förlitar dig på svaret.",
     copyQuestion: "Kopiera frågan",
@@ -104,9 +104,9 @@ export const chatCopy = {
     send: "Fråga",
     stop: "Stoppa",
     clear: "Rensa samtalet",
-    understand: "Läser din fråga",
-    retrieve: "Hämtar publicerade uppgifter",
-    format: "Förbereder svar och källor",
+    understand: "Analyserar din fråga",
+    retrieve: "Söker relevanta källor",
+    format: "Formulerar svaret",
     error:
       "Förfrågan kunde inte slutföras. Försök igen. Dina tidigare svar finns kvar.",
     clarify:
@@ -115,7 +115,7 @@ export const chatCopy = {
       "Jag kan hjälpa med publicerad kommunstatistik, väderobservationer och offentliga tjänsters kontakter. Jag kan inte besvara detta tillförlitligt eller ge personlig rådgivning.",
     privacy:
       "De senaste fyra utbytena ger sammanhang. Fliken sparar samtalet i upp till 24 timmar. Frågor och senaste meddelanden skickas till Cloudflare AI; undvik personliga eller känsliga uppgifter.",
-    source: "Källor och datum",
+    source: "Källor",
     you: "Du",
     answer: "Suomihaku",
     notice:
@@ -128,7 +128,7 @@ export const chatCopy = {
   },
   ru: {
     timeout: "Поиск занял слишком много времени и был остановлен. Попробуйте ещё раз. Предыдущие ответы сохранены.",
-    verify: "Проверяем, отвечают ли результаты на ваш вопрос",
+    verify: "Проверяем ответ и источники",
     insufficient: "Недостаточно подходящих опубликованных данных для надёжного ответа. Уточните вопрос или проверьте источник.",
     accuracy: "ИИ может ошибаться. Проверьте источники по ссылкам и даты, прежде чем полагаться на ответ.",
     copyQuestion: "Копировать вопрос",
@@ -146,9 +146,9 @@ export const chatCopy = {
     send: "Спросить",
     stop: "Остановить",
     clear: "Очистить разговор",
-    understand: "Читаем вопрос",
-    retrieve: "Получаем опубликованные данные",
-    format: "Готовим ответ и источники",
+    understand: "Анализируем ваш вопрос",
+    retrieve: "Ищем подходящие источники",
+    format: "Готовим ответ",
     error:
       "Не удалось выполнить запрос. Попробуйте ещё раз. Предыдущие ответы сохранены в беседе.",
     clarify:
@@ -157,7 +157,7 @@ export const chatCopy = {
       "Я могу помочь с опубликованной муниципальной статистикой, наблюдениями погоды и контактами общественных услуг. На этот запрос я не могу надёжно ответить или дать персональную рекомендацию.",
     privacy:
       "Последние четыре пары сообщений используются как контекст. Вкладка хранит разговор до 24 часов. Вопросы и последние сообщения отправляются Cloudflare AI; не указывайте личные или конфиденциальные сведения.",
-    source: "Источники и даты",
+    source: "Источники",
     you: "Вы",
     answer: "Suomihaku",
     notice:

@@ -1,6 +1,11 @@
+import {
+  extractSource,
+  sourceChunks,
+  SOURCE_TEXT_BYTES,
+} from "./source-extraction";
 import { createHash } from "node:crypto";
 import { sourcePolicy, readableUrl } from "./web-policy";
-import { guidanceSections, type GuidanceSection } from "./web-sections";
+import { type GuidanceSection } from "./web-sections";
 import type { WebPage } from "./web-search";
 export function cachePermitted(url: string) {
   try {
@@ -10,36 +15,55 @@ export function cachePermitted(url: string) {
     return false;
   }
 }
+export function sourceFingerprint(sections: GuidanceSection[]) {
+  return createHash("sha256")
+    .update(
+      JSON.stringify({
+        version: sections.some(s => s.kind !== undefined) ? "strict-sections-v5" : "strict-sections-v4",
+        sections: sections.map(({ heading, text, kind }) => ({ heading, text, ...(kind ? {kind} : {}) })),
+      }),
+    )
+    .digest("hex");
+}
+export function currentExtraction(
+  fingerprint: string,
+  sections: unknown,
+): boolean {
+  if (
+    !Array.isArray(sections) ||
+    !sections.length ||
+    sections.some(
+      (s) => !s || typeof s.heading !== "string" || typeof s.text !== "string" ||
+        (s.kind !== undefined && s.kind !== "content" && s.kind !== "navigation"),
+    )
+  )
+    return false;
+  return fingerprint === sourceFingerprint(sections);
+}
 export function prepareSavedPage(page: WebPage) {
   readableUrl(page.url);
   if (!cachePermitted(page.url)) throw Error("SOURCE_STORAGE_NOT_APPROVED");
-  const sections = guidanceSections(page.html).filter(
-    (s) => s.text.length > 50,
-  );
-  const text = sections.map((s) => s.heading + "\n" + s.text).join("\n\n");
+  const sections = extractSource(page.html, page.url);
+  const text = sections.filter(s => s.kind !== "navigation").map((s) => s.heading + "\n" + s.text).join("\n\n");
   if (
     !sections.length ||
     text.length < 150 ||
-    text.length > 40000 ||
+    Buffer.byteLength(text) > SOURCE_TEXT_BYTES ||
     /(?:\.\.\.|…)\s*(?:$|\n)|just a moment|verify you are human|access denied/iu.test(
       text,
     )
   )
     throw Error("SOURCE_INCOMPLETE");
-  const chunks = sections
-    .map((s) => s.heading + "\n" + s.text)
-    .filter((t) => Buffer.byteLength(t) <= 2900);
-  // Never silently index only a prefix of a large page.
-  if (chunks.length !== sections.length || chunks.length > 24)
-    throw Error("SOURCE_CHUNK_LIMIT");
-  const lang = page.html.match(/<html[^>]+lang=["']([a-z]{2})/i)?.[1] ?? "und";
+  const chunks = sourceChunks(sections);
+  const lang =
+    page.html
+      .match(/<html[^>]+lang=["']([a-z]{2,3}(?:-[a-z0-9]{2,8})*)["']/i)?.[1]
+      ?.toLowerCase() ?? "und";
   return {
     sections,
     chunks,
     language: lang,
-    fingerprint: createHash("sha256")
-      .update(JSON.stringify(sections))
-      .digest("hex"),
+    fingerprint: sourceFingerprint(sections),
   };
 }
 export function savedHtml(sections: GuidanceSection[]) {
@@ -48,6 +72,7 @@ export function savedHtml(sections: GuidanceSection[]) {
   return (
     "<main>" +
     sections
+      .filter(s => s.kind !== "navigation")
       .map(
         (s) =>
           "<h2>" +
@@ -62,9 +87,11 @@ export function savedHtml(sections: GuidanceSection[]) {
     "</main>"
   );
 }
+export const SOURCE_ACTION_FRESH_MS = 24 * 3600000;
 export function savedFresh(checkedAt: Date, action = false, now = Date.now()) {
-  return now - checkedAt.getTime() < (action ? 24 : 72) * 3600000;
+  return now - checkedAt.getTime() < (action ? SOURCE_ACTION_FRESH_MS : 72 * 3600000);
 }
 export function savedUsable(checkedAt: Date, now = Date.now()) {
-  return now - checkedAt.getTime() < 7 * 86400000;
+  // Age schedules refresh; it does not revoke a last-good saved snapshot.
+  return Number.isFinite(checkedAt.getTime()) && checkedAt.getTime() <= now;
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { embeddingRequest, embeddingVectors } from "./embedding-contract";
 import { ollamaBase, boundedModelJson } from "./model-provider";
-import { reserveChatCall } from "./chat-settings";
+import { reserveSearchSpend } from "./chat-settings";
 import { SearchLimit } from "./chat-limits";
 let running = false;
 // Local admin development entry point; uploads and public retrieval are separate milestones.
@@ -38,10 +38,10 @@ export async function embedTexts(
     }
     // Remote embeddings use ordinary shared call caps, never the Gemma-specific neuron override.
     if (request.provider !== "ollama")
-      await reserveChatCall(
-        admin,
+      await reserveSearchSpend(
+        admin, "embedding",
         new TextEncoder().encode(request.body).length,
-        "openai",
+        request.provider,
       );
     const response = await fetch(request.url, {
       method: "POST",
@@ -50,6 +50,12 @@ export async function embedTexts(
       redirect: "error",
       signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]),
     });
+    if (request.provider === "ollama" && response.status === 400 && response.body) {
+      // Decode only a small error body; it can never be returned as successful vectors.
+      const failure = await boundedModelJson(new Response(response.body), 1024) as {error?: unknown};
+      if (failure?.error === "the input length exceeds the context length") throw Error("EMBEDDING_CONTEXT_LIMIT");
+      throw Error("PROVIDER");
+    }
     const raw = await boundedModelJson(response, 262144);
     return {
       space: request.space,

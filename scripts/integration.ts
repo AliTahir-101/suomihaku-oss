@@ -1,3 +1,5 @@
+import {verifyBrainPtv} from "../tests/integration/brain-ptv";
+import { verifyBrainIngestion } from "../tests/integration/brain-ingestion";
 import { verifyWeatherComparison } from "../tests/integration/weather-comparison";
 import {verifyWeatherHistory} from "../tests/integration/weather-history";
 import { verifyEconomy } from "../tests/integration/economy";
@@ -89,6 +91,7 @@ try {
       Array<{ extname: string }>
     >`SELECT extname FROM pg_extension WHERE extname = 'vector'`;
     assert.equal(extension[0]?.extname, "vector");
+    await verifyBrainIngestion(db);
     await verifySnapshotAudit(db, url.href);
     await verifyIdentityJobs(db);
     await verifyJobHistory(db);
@@ -103,6 +106,7 @@ try {
     await verifyDirectoryLanguages(db);
     await verifyComparison(db);
     await verifyNationalPtv(db);
+    await verifyBrainPtv(db);
     await verifyConnectionRecovery(db);
     await verifyOrigins(db);
     captureReadQueries = true;

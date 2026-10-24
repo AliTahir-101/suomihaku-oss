@@ -1,6 +1,6 @@
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 type Node = DefaultTreeAdapterMap["node"];
-export type GuidanceSection = { heading: string; text: string };
+export type GuidanceSection = { heading: string; text: string; kind?: "content" | "navigation" };
 const children = (n: Node): Node[] => ("childNodes" in n ? n.childNodes : []);
 const tag = (n: Node) => ("tagName" in n ? n.tagName : "");
 const excluded = (n: Node) =>
@@ -30,8 +30,12 @@ function text(n: Node, depth = 0): string {
         .join(tag(n) === "ul" || tag(n) === "ol" ? "; " : " ");
 }
 // Preserve headings, definitions and condition lists together. No model-created facts.
-export function guidanceSections(html: string): GuidanceSection[] {
-  if (Buffer.byteLength(html) > 500000) throw Error("WEB_BYTES");
+export function guidanceSections(
+  html: string,
+  strict = false,
+): GuidanceSection[] {
+  if (Buffer.byteLength(html) > (strict ? 2_000_000 : 500000))
+    throw Error("WEB_BYTES");
   let main: Node | undefined;
   function find(n: Node, depth = 0) {
     if (depth > 80 || main) return;
@@ -73,6 +77,8 @@ export function guidanceSections(html: string): GuidanceSection[] {
   function walk(n: Node, depth = 0) {
     const controlled =
       ["div", "section"].includes(tag(n)) && controls.has(attr(n, "id") ?? "");
+    if (strict && (depth > 80 || sections.length >= 40))
+      throw Error("SOURCE_EXTRACTION_LIMIT");
     if (depth > 80 || (excluded(n) && !controlled) || sections.length >= 40)
       return;
     if (controlled) {
@@ -96,6 +102,7 @@ export function guidanceSections(html: string): GuidanceSection[] {
     }
     if (["p", "ul", "ol", "dl"].includes(t)) {
       const value = text(n).replace(/\s+/g, " ").trim();
+      if (strict && value.length > 2200) throw Error("SOURCE_EXTRACTION_LIMIT");
       // Never cut a condition list halfway through to fit the context window.
       if (
         value.length >= 20 &&

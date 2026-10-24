@@ -4,7 +4,7 @@ import {
   municipalityAliases,
   placeMentions,
 } from "./place-mentions";
-import { chatRequest, chatContent, boundedModelJson } from "./model-provider";
+import { chatRequest, chatContent, boundedModelJson, chatModels } from "./model-provider";
 import { SearchLimit } from "./chat-limits";
 let localRunning = false;
 import { toolDataContext } from "./data-context";
@@ -13,7 +13,7 @@ import { reserveChatCall } from "./chat-settings";
 import { type ChatMessage } from "./chat-contract";
 import { brainCatalogue } from "./catalogue";
 import places from "../weather/places-2026.json";
-export const CHAT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+export const CHAT_MODEL = chatModels.cloudflare;
 // Each reserved slot covers at most 24,000 UTF-8 input bytes and 512 output tokens.
 // Cloud providers retain shared call caps; Cloudflare neuron estimates are model-specific.
 export async function routeChat(
@@ -86,6 +86,7 @@ export async function structuredChat(
   schema: object,
   signal: AbortSignal,
   admin: boolean,
+  localOutputTokens: 512 | 1024 = 512,
 ): Promise<unknown> {
   const request = chatRequest(
     process.env,
@@ -93,6 +94,15 @@ export async function structuredChat(
     schema,
   );
   signal.throwIfAborted();
+  if (localOutputTokens !== 512) {
+    if (request.provider !== "ollama" || localOutputTokens !== 1024)
+      throw Error("LOCAL_OUTPUT_BUDGET");
+    const body = JSON.parse(request.body) as {
+      options: { num_predict: number };
+    };
+    body.options.num_predict = localOutputTokens;
+    request.body = JSON.stringify(body);
+  }
   if (request.provider === "ollama") {
     if (!admin) throw Error("LOCAL_ADMIN_REQUIRED");
     if (localRunning) throw new SearchLimit("busy");

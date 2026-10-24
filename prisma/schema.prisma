@@ -349,6 +349,7 @@ model BrainWebSource {
  retryAt DateTime @db.Timestamptz(3)
  space String
  chunks BrainWebChunk[]
+ @@index([fingerprint])
 }
 model BrainWebChunk {
  id String @id
@@ -357,4 +358,145 @@ model BrainWebChunk {
  text String
  embedding Unsupported("vector(768)")
  @@index([url])
+}
+
+// Local admin ingestion state. Never exposed to the SQL answer agent.
+model BrainIngestSource {
+ id String @id
+ enabled Boolean @default(false)
+ nodes BrainIngestNode[]
+}
+model BrainIngestNode {
+ id String @id
+ sourceId String
+ source BrainIngestSource @relation(fields: [sourceId], references: [id])
+ url String
+ kind String
+ depth Int @default(0)
+ state String @default("queued")
+ dueAt DateTime @default(now()) @db.Timestamptz(3)
+ leaseUntil DateTime? @db.Timestamptz(3)
+ claim String?
+ attempts Int @default(0)
+ etag String?
+ modified String?
+ lastmod DateTime? @db.Timestamptz(3)
+ checkedAt DateTime? @db.Timestamptz(3)
+ indexedAt DateTime? @db.Timestamptz(3)
+ error String?
+ discoveredAt DateTime @default(now()) @db.Timestamptz(3)
+ @@unique([sourceId, url])
+ @@index([state, dueAt])
+}
+model BrainBrowserBudget {
+ id String @id
+ startsAt DateTime @db.Timestamptz(3)
+ endsAt DateTime @db.Timestamptz(3)
+ limitMs Int
+ baselineMs Int
+ halted Boolean @default(false)
+ reservations BrainBrowserReservation[]
+}
+model BrainBrowserReservation {
+ id String @id
+ budgetId String
+ budget BrainBrowserBudget @relation(fields: [budgetId], references: [id])
+ purpose String
+ chargedMs Int
+ settled Boolean @default(false)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ @@index([budgetId])
+}
+
+// Auditable selection/freshness decisions, separate from answer evidence.
+model BrainIngestDecision {
+ id String @id
+ sourceId String
+ url String
+ category String
+ outcome String
+ reason String
+ version Int @default(1)
+ lastmod DateTime? @db.Timestamptz(3)
+ reportedUpdatedAt DateTime? @db.Timestamptz(3)
+ httpModified String?
+ fingerprint String?
+ equivalentUrl String?
+ equivalentFingerprint String?
+ checkedAt DateTime? @db.Timestamptz(3)
+ reviewAt DateTime @db.Timestamptz(3)
+ @@unique([sourceId, url])
+ @@index([outcome, reviewAt])
+}
+
+// Public, published PTV descriptions. Index generations are tied to immutable builds.
+model BrainPtvDocument {
+ id String @id
+ buildId String
+ serviceId String
+ language String
+ title String
+ publisherId String
+ sourceUrl String
+ sourcePublishedAt String?
+ snapshotPublishedAt DateTime @db.Timestamptz(3)
+ fingerprint String
+ sections Json
+ status String @default("pending")
+ error String?
+ space String
+ indexedAt DateTime? @db.Timestamptz(3)
+ chunks BrainPtvChunk[]
+ @@unique([buildId, serviceId, language, space])
+ @@index([buildId, status, id])
+}
+model BrainPtvChunk {
+ id String @id
+ documentId String
+ document BrainPtvDocument @relation(fields:[documentId],references:[id],onDelete:Cascade)
+ language String
+ fts Unsupported("tsvector")?
+ ordinal Int
+ text String
+ tokens Unsupported("tsvector")?
+ embedding Unsupported("vector(768)")?
+ @@unique([documentId, ordinal])
+}
+
+// Immutable portable source snapshots and independently versioned production embeddings.
+// Public serving requires a separately verified activation; import never changes live PTV pointers.
+model BrainCorpusGeneration {
+ id String @id
+ state String @default("staging")
+ archiveHash String
+ space String
+ manifest Json
+ metadata Json
+ verification Json?
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ records BrainCorpusRecord[]
+ vectors BrainQwenVector[]
+}
+model BrainCorpusRecord {
+ generationId String
+ generation BrainCorpusGeneration @relation(fields:[generationId],references:[id])
+ dataset String
+ key String
+ contentHash String
+ payload Json
+ @@id([generationId,dataset,key])
+}
+model BrainQwenVector {
+ generationId String
+ generation BrainCorpusGeneration @relation(fields:[generationId],references:[id])
+ kind String
+ id String
+ sourceId String
+ textHash String
+ text String
+ language String
+ tokens Unsupported("tsvector")?
+ embedding Unsupported("vector(1024)")
+ @@id([generationId,kind,id])
+ @@index([generationId,kind,sourceId])
 }

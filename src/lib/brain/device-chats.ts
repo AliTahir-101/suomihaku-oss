@@ -1,4 +1,3 @@
-import { readPlaceResults } from "./place-results";
 import { readChatMemory } from "./chat-memory";
 import type { ChatResult } from "./chat-result";
 import { safeSource } from "./chat-sources";
@@ -51,7 +50,6 @@ export function readDeviceChats(raw: string, now = Date.now()): DeviceChat[] {
           ...(t.result.memory
             ? { memory: readChatMemory(t.result.memory) }
             : {}),
-          ...(readPlaceResults(t.result.places) ? {places: readPlaceResults(t.result.places)} : {}),
           markdown: t.result.markdown,
           sources: t.result.sources
             .filter((s) => s && typeof s.url === "string" && safeSource(s.url))
@@ -222,7 +220,7 @@ export function compactChatTurns(turns: ChatTurn[]): ChatTurn[] {
     ?.result.memory;
   const bounded = turns.slice(-10);
   return bounded.map((t, i) => {
-    const result = { markdown: t.result.markdown, sources: t.result.sources, places: readPlaceResults(t.result.places) };
+    const result = { markdown: t.result.markdown, sources: t.result.sources };
     return {
       ...t,
       result:

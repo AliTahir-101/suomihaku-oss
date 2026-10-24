@@ -1072,6 +1072,470 @@
           "description": "Local model semantic retrieval vector; not answer evidence."
         }
       }
+    },
+    "BrainIngestSource": {
+      "description": "Local ingestion operations and spending control; never user-answer evidence.",
+      "access": "operational",
+      "columns": {
+        "id": {
+          "type": "String",
+          "description": "Stable internal identifier; not answer evidence."
+        },
+        "enabled": {
+          "type": "Boolean",
+          "description": "Whether the reviewed source is enabled for local ingestion."
+        },
+        "nodes": {
+          "type": "BrainIngestNode[]",
+          "description": "Bounded relation to the source frontier; not traversed by the SQL agent."
+        }
+      }
+    },
+    "BrainIngestNode": {
+      "description": "Local ingestion operations and spending control; never user-answer evidence.",
+      "access": "operational",
+      "columns": {
+        "id": {
+          "type": "String",
+          "description": "Stable internal identifier; not answer evidence."
+        },
+        "sourceId": {
+          "type": "String",
+          "description": "Reviewed publisher registry key."
+        },
+        "source": {
+          "type": "BrainIngestSource",
+          "description": "Parent source configuration."
+        },
+        "url": {
+          "type": "String",
+          "description": "Exact approved discovery or document URL."
+        },
+        "kind": {
+          "type": "String",
+          "description": "robots, sitemap or page work item."
+        },
+        "depth": {
+          "type": "Int",
+          "description": "Bounded sitemap discovery depth."
+        },
+        "state": {
+          "type": "String",
+          "description": "Queue, lease, success, retry or blocked state."
+        },
+        "dueAt": {
+          "type": "DateTime",
+          "description": "Earliest scheduled fetch/revalidation time."
+        },
+        "leaseUntil": {
+          "type": "DateTime?",
+          "description": "Exclusive work lease expiry."
+        },
+        "claim": {
+          "type": "String?",
+          "description": "Worker ownership token, excluded from AI context."
+        },
+        "attempts": {
+          "type": "Int",
+          "description": "Number of processing attempts."
+        },
+        "etag": {
+          "type": "String?",
+          "description": "Source HTTP entity validator."
+        },
+        "modified": {
+          "type": "String?",
+          "description": "Source HTTP Last-Modified validator, not a verified publication date."
+        },
+        "lastmod": {
+          "type": "DateTime?",
+          "description": "Sitemap update hint; null means unknown."
+        },
+        "checkedAt": {
+          "type": "DateTime?",
+          "description": "Last successful validation time; failures never refresh this."
+        },
+        "indexedAt": {
+          "type": "DateTime?",
+          "description": "Last successful page publication to the vector store."
+        },
+        "error": {
+          "type": "String?",
+          "description": "Bounded non-sensitive failure category."
+        },
+        "discoveredAt": {
+          "type": "DateTime",
+          "description": "First discovery time."
+        }
+      }
+    },
+    "BrainBrowserBudget": {
+      "description": "Local ingestion operations and spending control; never user-answer evidence.",
+      "access": "operational",
+      "columns": {
+        "id": {
+          "type": "String",
+          "description": "Stable internal identifier; not answer evidence."
+        },
+        "startsAt": {
+          "type": "DateTime",
+          "description": "Verified billing-cycle start."
+        },
+        "endsAt": {
+          "type": "DateTime",
+          "description": "Verified billing-cycle end; no automatic reset without reconciliation."
+        },
+        "limitMs": {
+          "type": "Int",
+          "description": "Shared browser-time ceiling in milliseconds, no more than eight hours."
+        },
+        "baselineMs": {
+          "type": "Int",
+          "description": "Conservative allowance for prior account usage before this ledger."
+        },
+        "halted": {
+          "type": "Boolean",
+          "description": "Whether anomalous reported usage has halted browser admission."
+        },
+        "reservations": {
+          "type": "BrainBrowserReservation[]",
+          "description": "Bounded relation to durable usage reservations."
+        }
+      }
+    },
+    "BrainBrowserReservation": {
+      "description": "Local ingestion operations and spending control; never user-answer evidence.",
+      "access": "operational",
+      "columns": {
+        "id": {
+          "type": "String",
+          "description": "Stable internal identifier; not answer evidence."
+        },
+        "budgetId": {
+          "type": "String",
+          "description": "Account and billing-cycle ledger identifier."
+        },
+        "budget": {
+          "type": "BrainBrowserBudget",
+          "description": "Parent usage ledger."
+        },
+        "purpose": {
+          "type": "String",
+          "description": "Ingestion or interactive use, sharing the same cap."
+        },
+        "chargedMs": {
+          "type": "Int",
+          "description": "Reserved or provider-reported milliseconds; unknown attempts retain their reservation."
+        },
+        "settled": {
+          "type": "Boolean",
+          "description": "Whether provider usage was reconciled once."
+        },
+        "createdAt": {
+          "type": "DateTime",
+          "description": "Reservation creation time."
+        }
+      }
+    },
+    "BrainIngestDecision": {
+      "description": "Reviewed source-page scope, freshness and equivalence decisions; operational records, never answer evidence.",
+      "access": "operational",
+      "columns": {
+        "id": {
+          "type": "String",
+          "description": "Stable decision identifier."
+        },
+        "sourceId": {
+          "type": "String",
+          "description": "Approved source registry identifier."
+        },
+        "url": {
+          "type": "String",
+          "description": "Exact reviewed public page URL."
+        },
+        "category": {
+          "type": "String",
+          "description": "Page classification used for ingestion scope review."
+        },
+        "outcome": {
+          "type": "String",
+          "description": "Recorded include, exclude or defer decision; not a retrieval confidence score."
+        },
+        "reason": {
+          "type": "String",
+          "description": "Explanation supporting the recorded review decision."
+        },
+        "version": {
+          "type": "Int",
+          "description": "Decision policy version used for future re-evaluation."
+        },
+        "lastmod": {
+          "type": "DateTime?",
+          "description": "Publisher sitemap modification hint; not proof of changed content."
+        },
+        "reportedUpdatedAt": {
+          "type": "DateTime?",
+          "description": "Publisher-reported page update timestamp, when available."
+        },
+        "httpModified": {
+          "type": "String?",
+          "description": "HTTP Last-Modified validator; not a verified publication date."
+        },
+        "fingerprint": {
+          "type": "String?",
+          "description": "Fingerprint of the reviewed extracted content."
+        },
+        "equivalentUrl": {
+          "type": "String?",
+          "description": "Candidate equivalent source URL; does not independently prove coverage."
+        },
+        "equivalentFingerprint": {
+          "type": "String?",
+          "description": "Fingerprint of the compared source content."
+        },
+        "checkedAt": {
+          "type": "DateTime?",
+          "description": "Time this review was last checked."
+        },
+        "reviewAt": {
+          "type": "DateTime",
+          "description": "Time the decision next needs re-evaluation."
+        }
+      }
+    },
+    "BrainPtvDocument": {
+      "description": "Derived public PTV service description for controlled hybrid retrieval through published-build views; excluded from generic SQL-agent access.",
+      "access": "operational",
+      "columns": {
+        "id": {
+          "type": "String",
+          "description": "Stable indexed document identifier."
+        },
+        "buildId": {
+          "type": "String",
+          "description": "PTV snapshot build identity; retrieval requires the current published build."
+        },
+        "serviceId": {
+          "type": "String",
+          "description": "Public PTV service identifier linking descriptions and structured contacts."
+        },
+        "language": {
+          "type": "String",
+          "description": "Actual source-description language; not the question language."
+        },
+        "title": {
+          "type": "String",
+          "description": "Published localized service title."
+        },
+        "publisherId": {
+          "type": "String",
+          "description": "Source organization identifier for attribution."
+        },
+        "sourceUrl": {
+          "type": "String",
+          "description": "Canonical public service citation URL."
+        },
+        "sourcePublishedAt": {
+          "type": "String?",
+          "description": "Source-reported publication/update value, preserved without inventing a date."
+        },
+        "snapshotPublishedAt": {
+          "type": "DateTime",
+          "description": "Publication timestamp of the imported PTV snapshot."
+        },
+        "fingerprint": {
+          "type": "String",
+          "description": "Content fingerprint for idempotent indexing and change detection."
+        },
+        "sections": {
+          "type": "Json",
+          "description": "Extracted public description sections with headings; untrusted source content."
+        },
+        "status": {
+          "type": "String",
+          "description": "Pending, ready or held indexing state; holds must not be bypassed."
+        },
+        "error": {
+          "type": "String?",
+          "description": "Bounded indexing failure category, not user-facing evidence."
+        },
+        "space": {
+          "type": "String",
+          "description": "Embedding model revision and dimension namespace."
+        },
+        "indexedAt": {
+          "type": "DateTime?",
+          "description": "Last successful embedding publication time."
+        },
+        "chunks": {
+          "type": "BrainPtvChunk[]",
+          "description": "Related description chunks; use bounded published-build retrieval."
+        }
+      }
+    },
+    "BrainPtvChunk": {
+      "description": "Derived PTV description chunks and search indexes; accessed only by the scoped hybrid reader, not arbitrary SQL.",
+      "access": "operational",
+      "columns": {
+        "id": {
+          "type": "String",
+          "description": "Stable chunk identifier."
+        },
+        "documentId": {
+          "type": "String",
+          "description": "Parent PTV description identifier."
+        },
+        "document": {
+          "type": "BrainPtvDocument",
+          "description": "Parent document relation carrying publication and provenance checks."
+        },
+        "language": {
+          "type": "String",
+          "description": "Language used for the chunk full-text search configuration."
+        },
+        "fts": {
+          "type": "Unsupported",
+          "description": "Language-aware generated full-text search vector; not source prose."
+        },
+        "ordinal": {
+          "type": "Int",
+          "description": "Chunk position within the source description."
+        },
+        "text": {
+          "type": "String",
+          "description": "Extracted public passage, preserving source wording."
+        },
+        "tokens": {
+          "type": "Unsupported",
+          "description": "Generated language-neutral token search vector for lexical retrieval."
+        },
+        "embedding": {
+          "type": "Unsupported",
+          "description": "768-dimensional local semantic vector; comparable only within its embedding space."
+        }
+      }
+    },
+    "BrainCorpusGeneration": {
+      "description": "Immutable public corpus generation with a separately verified activation state.",
+      "access": "operational",
+      "columns": {
+        "id": {
+          "type": "String",
+          "description": "Immutable generation-scoped id; not authority to bypass source checks."
+        },
+        "state": {
+          "type": "String",
+          "description": "Immutable generation-scoped state; not authority to bypass source checks."
+        },
+        "archiveHash": {
+          "type": "String",
+          "description": "Immutable generation-scoped archiveHash; not authority to bypass source checks."
+        },
+        "space": {
+          "type": "String",
+          "description": "Exact model, provider, revision, dimension and query/document protocol identity."
+        },
+        "manifest": {
+          "type": "Json",
+          "description": "Immutable generation-scoped manifest; not authority to bypass source checks."
+        },
+        "metadata": {
+          "type": "Json",
+          "description": "Reviewed source registry and semantic metadata preserved from the archive; does not certify destination coverage."
+        },
+        "verification": {
+          "type": "Json?",
+          "description": "Independent release verification receipt; absence prohibits public activation."
+        },
+        "createdAt": {
+          "type": "DateTime",
+          "description": "Immutable generation-scoped createdAt; not authority to bypass source checks."
+        },
+        "records": {
+          "type": "BrainCorpusRecord[]",
+          "description": "Immutable allowlisted corpus records belonging to this generation."
+        },
+        "vectors": {
+          "type": "BrainQwenVector[]",
+          "description": "Qwen passage embeddings belonging to this generation."
+        }
+      }
+    },
+    "BrainCorpusRecord": {
+      "description": "Allowlisted public archive records retaining source metadata and held states without enabling crawlers.",
+      "access": "operational",
+      "columns": {
+        "generationId": {
+          "type": "String",
+          "description": "Immutable generation-scoped generationId; not authority to bypass source checks."
+        },
+        "dataset": {
+          "type": "String",
+          "description": "Immutable generation-scoped dataset; not authority to bypass source checks."
+        },
+        "key": {
+          "type": "String",
+          "description": "Immutable generation-scoped key; not authority to bypass source checks."
+        },
+        "contentHash": {
+          "type": "String",
+          "description": "Immutable generation-scoped contentHash; not authority to bypass source checks."
+        },
+        "payload": {
+          "type": "Json",
+          "description": "Original public archive envelope, including source-use policy and original dates."
+        },
+        "generation": {
+          "type": "BrainCorpusGeneration",
+          "description": "Owning immutable corpus generation."
+        }
+      }
+    },
+    "BrainQwenVector": {
+      "description": "Independent Qwen 1024-dimensional embeddings; source text and generation identity must match.",
+      "access": "operational",
+      "columns": {
+        "generationId": {
+          "type": "String",
+          "description": "Immutable generation-scoped generationId; not authority to bypass source checks."
+        },
+        "kind": {
+          "type": "String",
+          "description": "Immutable generation-scoped kind; not authority to bypass source checks."
+        },
+        "id": {
+          "type": "String",
+          "description": "Immutable generation-scoped id; not authority to bypass source checks."
+        },
+        "sourceId": {
+          "type": "String",
+          "description": "Immutable generation-scoped sourceId; not authority to bypass source checks."
+        },
+        "textHash": {
+          "type": "String",
+          "description": "SHA-256 of the exact source passage before embedding."
+        },
+        "text": {
+          "type": "String",
+          "description": "Immutable generation-scoped text; not authority to bypass source checks."
+        },
+        "language": {
+          "type": "String",
+          "description": "Immutable generation-scoped language; not authority to bypass source checks."
+        },
+        "tokens": {
+          "type": "Unsupported",
+          "description": "Immutable generation-scoped tokens; not authority to bypass source checks."
+        },
+        "embedding": {
+          "type": "Unsupported",
+          "description": "Qwen vector in this generation only; incompatible with the original 768-dimensional space."
+        },
+        "generation": {
+          "type": "BrainCorpusGeneration",
+          "description": "Owning immutable corpus generation."
+        }
+      }
     }
   }
 }

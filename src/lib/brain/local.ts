@@ -1,8 +1,10 @@
+import type { AnnualComparison } from "./public-chat-contract";
 import {
-  findServiceCandidates,
   checkedServiceChoice,
   type ServiceReviewer,
 } from "./service-discovery";
+import { findHybridServices } from "./ptv-hybrid";
+import { embedTexts } from "./embedding-provider";
 import { publicSelection } from "./public-chat-contract";
 import { isPublicTopic } from "./public-chat-contract";
 import { publicChatAnswer } from "./public-chat";
@@ -49,7 +51,7 @@ export async function localBrainAnswer(input: unknown) {
   );
 }
 export async function localChatRead(
-  input: {
+  input: AnnualComparison & {
     topic: string;
     areas: string[];
     year: string;
@@ -57,19 +59,41 @@ export async function localChatRead(
     language: import("./answer").BrainLanguage;
   },
   reviewServices?: ServiceReviewer,
+  retrievalQuestion?: string,
 ) {
   if (isPublicTopic(input.topic)) {
     const { language, ...selection } = input;
-    if (selection.topic === "services" && reviewServices) {
+    if (selection.topic === "services") {
+      if (!reviewServices) throw Error("PTV_RELEVANCE_REVIEW_REQUIRED");
       const p = publicSelection(selection);
+      const query = [
+        p.detail.replaceAll("|", " "),
+        retrievalQuestion?.slice(0, 600),
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const embedding = await embedTexts(
+        [query],
+        "query",
+        AbortSignal.timeout(35000),
+        true,
+      );
       const shortlist = await withBrainDatabase((db) =>
-        findServiceCandidates(db, p),
+        findHybridServices(
+          db,
+          p,
+          query,
+          language,
+          embedding.space,
+          embedding.vectors[0],
+        ),
       );
       // Release the database transaction/connection before waiting on the model.
-      const chosen = shortlist.candidates.length
+      const reviewCandidates = shortlist.candidates;
+      const chosen = reviewCandidates.length
         ? checkedServiceChoice(
-            await reviewServices(p, shortlist.candidates),
-            shortlist.candidates,
+            await reviewServices(p, reviewCandidates),
+            reviewCandidates,
           )
         : [];
       return withBrainDatabase((db) =>

@@ -1,0 +1,418 @@
+{
+  "version": 1,
+  "authorship": "Synthetic source-scope and follow-up regression suite, October 23. Previous holdout is seen development evidence. No factual answer keys in application code.",
+  "holdoutPolicy": "Three new whole conversations including all translations and follow-ups reserved before this phase runs. Never tune on this validation set. Human factual and fluency review pending.",
+  "personas": [
+    {
+      "id": "reserved-benefit-context",
+      "title": "reserved-benefit-context",
+      "split": "development",
+      "conversations": [
+        {
+          "id": "reserved-benefit-context-conversation",
+          "kind": "guidance",
+          "turns": [
+            {
+              "questions": {
+                "en": "How do I apply for Kela sickness allowance if I am employed?",
+                "fi": "Miten haen Kelan sairauspäivärahaa, jos olen työssä?",
+                "sv": "Hur ansöker jag om FPA:s sjukdagpenning om jag är anställd?",
+                "ru": "Как подать заявление на пособие Kela по болезни, если я работаю по найму?"
+              },
+              "expected": [
+                {
+                  "oneOf": [
+                    "guidance.saved"
+                  ]
+                }
+              ],
+              "reviewRubric": [
+                "Preserve meaning, places and units; inspect sources, calculations, missing coverage and original dates. No factual success inferred from intent."
+              ],
+              "sourceFamilies": []
+            },
+            {
+              "questions": {
+                "en": "What if I am self-employed instead?",
+                "fi": "Entä jos olenkin yrittäjä?",
+                "sv": "Vad gäller om jag i stället är företagare?",
+                "ru": "А если вместо этого я работаю как предприниматель?"
+              },
+              "expected": [
+                {
+                  "oneOf": [
+                    "guidance.saved"
+                  ]
+                }
+              ],
+              "reviewRubric": [
+                "Preserve meaning, places and units; inspect sources, calculations, missing coverage and original dates. No factual success inferred from intent."
+              ],
+              "sourceFamilies": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reserved-rent-switch",
+      "title": "reserved-rent-switch",
+      "split": "development",
+      "conversations": [
+        {
+          "id": "reserved-rent-switch-conversation",
+          "kind": "statistics",
+          "turns": [
+            {
+              "questions": {
+                "en": "Show the median monthly rent for three rooms in Espoo and Vantaa.",
+                "fi": "Näytä Espoon ja Vantaan kolmioiden kuukausivuokrien mediaanit.",
+                "sv": "Visa medianhyran per månad för treor i Esbo och Vanda.",
+                "ru": "Покажите медианную месячную аренду трёхкомнатных квартир в Эспоо и Вантаа."
+              },
+              "expected": [
+                {
+                  "oneOf": [
+                    "housing.distribution"
+                  ],
+                  "areas": [
+                    "KU049",
+                    "KU092"
+                  ],
+                  "detail": "3"
+                }
+              ],
+              "reviewRubric": [
+                "Preserve meaning, places and units; inspect sources, calculations, missing coverage and original dates. No factual success inferred from intent."
+              ],
+              "sourceFamilies": []
+            },
+            {
+              "questions": {
+                "en": "Now compare the average per square metre instead, retaining the cities and room count.",
+                "fi": "Vertaa nyt keskimääräisiä neliövuokria samoissa kaupungeissa samalla huoneluvulla.",
+                "sv": "Jämför nu genomsnittlig hyra per kvadratmeter i stället, med samma städer och antal rum.",
+                "ru": "Теперь сравните среднюю аренду за квадратный метр, сохранив города и число комнат."
+              },
+              "expected": [
+                {
+                  "oneOf": [
+                    "housing.rent"
+                  ],
+                  "areas": [
+                    "KU049",
+                    "KU092"
+                  ],
+                  "detail": "3"
+                }
+              ],
+              "reviewRubric": [
+                "Preserve meaning, places and units; inspect sources, calculations, missing coverage and original dates. No factual success inferred from intent."
+              ],
+              "sourceFamilies": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reserved-temperature-switch",
+      "title": "reserved-temperature-switch",
+      "split": "development",
+      "conversations": [
+        {
+          "id": "reserved-temperature-switch-conversation",
+          "kind": "statistics",
+          "turns": [
+            {
+              "questions": {
+                "en": "What was the lowest temperature in Oulu and Kuopio in 2023?",
+                "fi": "Mikä oli alin lämpötila Oulussa ja Kuopiossa vuonna 2023?",
+                "sv": "Vilken var den lägsta temperaturen i Uleåborg och Kuopio år 2023?",
+                "ru": "Какой была минимальная температура в Оулу и Куопио в 2023 году?"
+              },
+              "expected": [
+                {
+                  "oneOf": [
+                    "weather.minimum"
+                  ],
+                  "areas": [
+                    "KU564",
+                    "KU297"
+                  ],
+                  "year": "2023"
+                }
+              ],
+              "reviewRubric": [
+                "Preserve meaning, places and units; inspect sources, calculations, missing coverage and original dates. No factual success inferred from intent."
+              ],
+              "sourceFamilies": []
+            },
+            {
+              "questions": {
+                "en": "Replace the minimum with the annual mean; keep the same year and places.",
+                "fi": "Vaihda minimin tilalle vuoden keskilämpötila; pidä sama vuosi ja paikat.",
+                "sv": "Byt ut minimum mot årets medeltemperatur; behåll samma år och orter.",
+                "ru": "Замените минимум среднегодовой температурой; оставьте тот же год и города."
+              },
+              "expected": [
+                {
+                  "oneOf": [
+                    "weather.mean"
+                  ],
+                  "areas": [
+                    "KU564",
+                    "KU297"
+                  ],
+                  "year": "2023"
+                }
+              ],
+              "reviewRubric": [
+                "Preserve meaning, places and units; inspect sources, calculations, missing coverage and original dates. No factual success inferred from intent."
+              ],
+              "sourceFamilies": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reserved-sunshine-boundary",
+      "title": "reserved-sunshine-boundary",
+      "split": "development",
+      "conversations": [
+        {
+          "id": "reserved-sunshine-boundary-conversation",
+          "kind": "boundary",
+          "turns": [
+            {
+              "questions": {
+                "en": "Compare sunshine hours in Helsinki and Espoo.",
+                "fi": "Vertaa auringonpaisteen tuntimääriä Helsingissä ja Espoossa.",
+                "sv": "Jämför antalet soltimmar i Helsingfors och Esbo.",
+                "ru": "Сравните число солнечных часов в Хельсинки и Эспоо."
+              },
+              "expected": [
+                {
+                  "oneOf": [
+                    "weather.sunshine"
+                  ],
+                  "areas": [
+                    "KU091",
+                    "KU049"
+                  ]
+                }
+              ],
+              "reviewRubric": [
+                "Preserve meaning, places and units; inspect sources, calculations, missing coverage and original dates. No factual success inferred from intent."
+              ],
+              "sourceFamilies": []
+            },
+            {
+              "questions": {
+                "en": "Then show frost days for the same places in 2024.",
+                "fi": "Näytä sitten samojen paikkojen pakkaspäivät vuonna 2024.",
+                "sv": "Visa sedan frostdagar för samma orter år 2024.",
+                "ru": "Тогда покажите дни с заморозками в тех же городах за 2024 год."
+              },
+              "expected": [
+                {
+                  "oneOf": [
+                    "weather.frost"
+                  ],
+                  "areas": [
+                    "KU091",
+                    "KU049"
+                  ],
+                  "year": "2024"
+                }
+              ],
+              "reviewRubric": [
+                "Preserve meaning, places and units; inspect sources, calculations, missing coverage and original dates. No factual success inferred from intent."
+              ],
+              "sourceFamilies": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reserved-housing",
+      "title": "reserved-housing",
+      "split": "holdout",
+      "conversations": [
+        {
+          "id": "reserved-housing-conversation",
+          "kind": "statistics",
+          "turns": [
+            {
+              "questions": {
+                "en": "Compare average rent per square metre for two-room flats in Helsinki and Lahti in 2025.",
+                "fi": "Vertaa Helsingin ja Lahden kaksioiden keskimääräisiä neliövuokria vuonna 2025.",
+                "sv": "Jämför genomsnittlig kvadratmeterhyra för tvåor i Helsingfors och Lahtis år 2025.",
+                "ru": "Сравни среднюю аренду за квадратный метр двухкомнатных квартир в Хельсинки и Лахти за 2025 год."
+              },
+              "expected": [
+                {
+                  "oneOf": [
+                    "housing.rent"
+                  ],
+                  "areas": [
+                    "KU091",
+                    "KU398"
+                  ],
+                  "detail": "2",
+                  "year": "2025"
+                }
+              ],
+              "reviewRubric": [
+                "Check the latest request and retain only unchanged context; verify actual evidence, actor and units. Intent alone is not a correct answer."
+              ],
+              "sourceFamilies": []
+            },
+            {
+              "questions": {
+                "en": "Now show median monthly rent for one-room flats, only in Lahti, for the same year.",
+                "fi": "Näytä nyt yksiöiden kuukausivuokran mediaani vain Lahdessa samalta vuodelta.",
+                "sv": "Visa nu medianhyran per månad för ettor, bara i Lahtis, för samma år.",
+                "ru": "Теперь покажи медианную месячную аренду однокомнатных квартир только в Лахти за тот же год."
+              },
+              "expected": [
+                {
+                  "oneOf": [
+                    "housing.distribution"
+                  ],
+                  "areas": [
+                    "KU398"
+                  ],
+                  "detail": "1",
+                  "year": "2025"
+                }
+              ],
+              "reviewRubric": [
+                "Check the latest request and retain only unchanged context; verify actual evidence, actor and units. Intent alone is not a correct answer."
+              ],
+              "sourceFamilies": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reserved-weather",
+      "title": "reserved-weather",
+      "split": "holdout",
+      "conversations": [
+        {
+          "id": "reserved-weather-conversation",
+          "kind": "statistics",
+          "turns": [
+            {
+              "questions": {
+                "en": "Compare the highest annual temperature in Helsinki and Pori in 2022.",
+                "fi": "Vertaa Helsingin ja Porin vuoden 2022 korkeinta lämpötilaa.",
+                "sv": "Jämför den högsta årstemperaturen i Helsingfors och Björneborg 2022.",
+                "ru": "Сравни максимальную годовую температуру в Хельсинки и Пори за 2022 год."
+              },
+              "expected": [
+                {
+                  "oneOf": [
+                    "weather.maximum"
+                  ],
+                  "areas": [
+                    "KU091",
+                    "KU609"
+                  ],
+                  "year": "2022"
+                }
+              ],
+              "reviewRubric": [
+                "Check the latest request and retain only unchanged context; verify actual evidence, actor and units. Intent alone is not a correct answer."
+              ],
+              "sourceFamilies": []
+            },
+            {
+              "questions": {
+                "en": "Use the minimum instead, keeping the same places and year.",
+                "fi": "Käytä minimiä samalta vuodelta ja samoista paikoista.",
+                "sv": "Använd minimum i stället, med samma platser och år.",
+                "ru": "Используй минимальное значение, сохрани те же места и год."
+              },
+              "expected": [
+                {
+                  "oneOf": [
+                    "weather.minimum"
+                  ],
+                  "areas": [
+                    "KU091",
+                    "KU609"
+                  ],
+                  "year": "2022"
+                }
+              ],
+              "reviewRubric": [
+                "Check the latest request and retain only unchanged context; verify actual evidence, actor and units. Intent alone is not a correct answer."
+              ],
+              "sourceFamilies": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reserved-parent",
+      "title": "reserved-parent",
+      "split": "holdout",
+      "conversations": [
+        {
+          "id": "reserved-parent-conversation",
+          "kind": "guidance",
+          "turns": [
+            {
+              "questions": {
+                "en": "As an employer, how do I apply for parental allowance when I pay salary during parental leave?",
+                "fi": "Miten työnantajana haen vanhempainpäivärahaa, kun maksan palkkaa vanhempainvapaan aikana?",
+                "sv": "Hur ansöker jag som arbetsgivare om föräldradagpenning när jag betalar lön under föräldraledigheten?",
+                "ru": "Как работодателю подать заявление на родительское пособие, если я плачу зарплату во время родительского отпуска?"
+              },
+              "expected": [
+                {
+                  "oneOf": [
+                    "guidance.saved"
+                  ]
+                }
+              ],
+              "reviewRubric": [
+                "Check the latest request and retain only unchanged context; verify actual evidence, actor and units. Intent alone is not a correct answer."
+              ],
+              "sourceFamilies": [
+                "kela.fi"
+              ]
+            },
+            {
+              "questions": {
+                "en": "What if I am the employee instead? What do I need to do myself?",
+                "fi": "Entä jos olenkin työntekijä? Mitä minun pitää tehdä itse?",
+                "sv": "Om jag i stället är arbetstagaren, vad behöver jag göra själv?",
+                "ru": "А если я работник, а не работодатель? Что мне нужно сделать самому?"
+              },
+              "expected": [
+                {
+                  "oneOf": [
+                    "guidance.saved"
+                  ]
+                }
+              ],
+              "reviewRubric": [
+                "Check the latest request and retain only unchanged context; verify actual evidence, actor and units. Intent alone is not a correct answer."
+              ],
+              "sourceFamilies": [
+                "kela.fi"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

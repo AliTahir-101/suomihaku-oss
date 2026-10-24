@@ -173,5 +173,8 @@ export function combineAnswers(
     markdown: first.markdown + "\n\n" + shifted,
     sources: [...first.sources, ...second.sources],
     memory: first.memory,
+    ...(first.tables?.length || second.tables?.length
+      ? { tables: [...(first.tables ?? []), ...(second.tables ?? [])] }
+      : {}),
   };
 }

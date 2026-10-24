@@ -4,7 +4,7 @@ import { useTranslation, useLocale } from "@/components/language-provider";
 import { useState, type FormEvent } from "react";
 import { useHydrated } from "./use-hydrated";
 import { signIn, signOut } from "next-auth/react";
-export function SignInForm() {
+export function SignInForm({ initialEmail }: { initialEmail?: string }) {
   const tr = useTranslation();
   const locale = useLocale();
   const hydrated = useHydrated();
@@ -22,6 +22,24 @@ export function SignInForm() {
         redirect: false,
         redirectTo: `/${locale}/dashboard`,
       });
+      if (result?.status === 403) {
+        setError(
+          tr(
+            "This address is not approved for administrator sign-in. Use your approved admin email.",
+          ),
+        );
+        setPending(false);
+        return;
+      }
+      if (result?.status === 429) {
+        setError(
+          tr(
+            "Too many sign-in requests. Please wait before requesting another link.",
+          ),
+        );
+        setPending(false);
+        return;
+      }
       if (!result?.ok || result.error) throw new Error(tr("Failed"));
       window.location.assign(`/${locale}/signin/check-email`);
     } catch {
@@ -44,6 +62,7 @@ export function SignInForm() {
         name="email"
         type="email"
         autoComplete="email"
+        defaultValue={initialEmail}
         required
         maxLength={254}
       />

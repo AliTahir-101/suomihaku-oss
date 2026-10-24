@@ -5,7 +5,7 @@ import {
 } from "./model-provider";
 export const embeddingModels = {
   ollama: { model: "embeddinggemma:300m", dimensions: 768 },
-  cloudflare: { model: "@cf/baai/bge-m3", dimensions: 1024 },
+  cloudflare: { model: "@cf/qwen/qwen3-embedding-0.6b", dimensions: 1024 },
   openai: { model: "text-embedding-3-small", dimensions: 1536 },
 } as const;
 export function embeddingRequest(
@@ -56,7 +56,9 @@ export function embeddingRequest(
         }
       : p === "openai"
         ? { model: model.model, input, encoding_format: "float" }
-        : { text: input };
+        : kind === "query"
+          ? { queries: input, instruction: "Given a web search query, retrieve relevant passages that answer the query" }
+          : { documents: input };
   return {
     provider: p,
     url:
@@ -69,7 +71,7 @@ export function embeddingRequest(
     headers: config.headers,
     body: JSON.stringify(body),
     dimensions: model.dimensions,
-    space: `${p}/${model.model}/${revision}/${model.dimensions}/retrieval-v1`,
+    space: `${p}/${model.model}/${revision}/${model.dimensions}/${p === "cloudflare" ? "qwen-query-document-v1" : "retrieval-v1"}`,
     count: texts.length,
   };
 }

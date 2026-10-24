@@ -2586,13 +2586,14 @@ html:has(.place-sections) { scroll-behavior:auto; }
 .brain-chat-actions .primary-button { margin:0; }
 .brain-chat-status { display:flex; align-items:center; gap:1rem; margin-block:1rem; }
 .brain-chat-status svg { flex-shrink:0; }
-.brain-turn { padding-block:1rem; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.brain-turn { padding-block:1rem; overflow-wrap:anywhere; }
 .brain-turn h2 { font-size:1.4rem; } .brain-turn h3 { font-size:1.1rem; margin-top:1rem; }
 .brain-turn ul { list-style:disc; padding-left:1.5rem; } .brain-turn li { margin-block:.5rem; }
 .brain-question { white-space:pre-wrap; } .brain-chat textarea {width:100%;}
 
 .brain-turn a { text-decoration: underline; text-underline-offset: 3px; }
-.brain-turn .brain-citation { display:inline-block; padding:0 .35rem; margin-left:.2rem; border:1px solid currentColor; border-radius:999px; font-size:.78em; text-decoration:none; }
+.brain-turn .brain-citation { color:var(--muted); margin-left:.15rem; border:0; padding:0; border-radius:0; font-size:.8em; vertical-align:super; text-decoration:none; }
+.brain-turn .brain-citation:hover, .brain-turn .brain-citation:focus-visible { text-decoration:underline; }
 
 .brain-chat { padding: clamp(1.25rem, 3vw, 2.5rem); }
 .brain-input-label { display: block; margin: 1rem 0 .6rem; font-weight: 600; }
@@ -2614,7 +2615,28 @@ html:has(.place-sections) { scroll-behavior:auto; }
 .brain-steps li:last-child { padding-bottom: 0; }
 .brain-steps li:not(:last-child)::after { content: ""; position: absolute; left: 7px; top: 1.35rem; bottom: .3rem; width: 1px; background: var(--line); }
 .brain-steps li[data-state="done"] { color: var(--muted); }
-.brain-steps li[data-state="active"] { color: var(--ink); font-weight: 500; }
+.brain-steps li[data-state="active"] { color: var(--muted); font-weight: 400; }
+.brain-step-text { color: var(--muted); background: none; animation: none; }
+@supports (background-clip: text) {
+  .brain-steps li[data-state="active"] .brain-step-text {
+    background: linear-gradient(100deg, var(--muted) 40%, var(--ink) 50%, var(--muted) 60%);
+    background-size: 300% 100%;
+    background-repeat: no-repeat;
+    background-clip: text;
+    color: transparent;
+    animation: brain-text-shimmer 3.6s linear infinite;
+  }
+}
+@keyframes brain-text-shimmer { 0% { background-position: 100% 0; } 85%, 100% { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .brain-steps li[data-state="active"] .brain-step-text { animation: none; background: none; color: var(--muted); }
+}
+.brain-answer-reveal { min-width: 0; }
+/* Reveal a word and its ancestors only when its turn arrives. This also hides
+   future list markers, table borders and headings rather than reserving blank rows. */
+.brain-answer-reveal[data-revealing="true"] :not([data-revealed]):not(:has([data-revealed])) { display:none; }
+.brain-answer-extras[hidden], .brain-explanation[hidden] { display: none; }
+.brain-answer-extras > details > summary { color: var(--muted); cursor: pointer; }
 .brain-step-icon { flex-shrink: 0; margin-top: .18rem; }
 .brain-steps li[data-state="active"] .brain-step-icon { animation: brain-step-spin 1s linear infinite; }
 .brain-progress-announcement { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -2634,7 +2656,7 @@ html:has(.place-sections) { scroll-behavior:auto; }
 
 .brain-user-group { margin-bottom: 1.4rem; }
 .brain-message-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; min-height: 2.75rem; margin-top: .35rem; color: var(--muted); font-size: .75rem; }
-.brain-user-group .brain-message-actions { justify-content: flex-end; }
+.brain-user-group .brain-message-actions, .brain-assistant-message .brain-message-actions { justify-content: flex-end; text-align: right; }
 .brain-copy { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; padding: .5rem; color: inherit; background: transparent; border: 0; border-radius: .5rem; cursor: pointer; }
 .brain-copy:hover { background: var(--soft); color: var(--ink); }
 .brain-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -2795,7 +2817,8 @@ body:has(.brain-workspace) .site-footer, body:has(.brain-workspace) .preview-bar
 .brain-answer-table table { border-collapse: collapse; width: 100%; font-size: .95em; }
 .brain-answer-table th, .brain-answer-table td { padding: .65rem .8rem; text-align: start; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); vertical-align: top; }
 .brain-answer-table th { font-weight: 600; background: color-mix(in srgb, currentColor 5%, transparent); }
-.brain-assistant-message ol { padding-inline-start: 1.5rem; }
+.brain-assistant-message ol { padding-inline-start: 1.5rem; list-style: decimal; }
+.brain-assistant-message ul { padding-inline-start: 1.5rem; list-style: disc; }
 .brain-assistant-message li + li { margin-top: .5rem; }
 
 /* Standalone service discovery: readable controls across the page width. */
@@ -2833,15 +2856,30 @@ body:has(.brain-workspace) .site-footer, body:has(.brain-workspace) .preview-bar
 
 .service-search-wide input { min-height: 46px; font: inherit; }
 
-.brain-places { margin-block: 1rem; padding: 1rem; border: 1px solid color-mix(in srgb,currentColor 18%,transparent); border-radius: 1rem; }
-.brain-places p,.brain-places small {font-size:.85rem;opacity:.8;}
-.brain-places-heading {display:flex;justify-content:space-between;gap:1rem;align-items:center;}
-.brain-places button {cursor:pointer;padding:.5rem;border-radius:.5rem;text-align:start;}
-.brain-places button:focus-visible,.brain-places a:focus-visible {outline:2px solid currentColor;outline-offset:2px;}
-.brain-place-map {height:320px;width:100%;border-radius:.75rem;z-index:0;margin-block:.75rem;}
-.brain-place-pin span {display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#176d77;color:white;border:2px solid white;box-shadow:0 1px 5px #0006;font-weight:700;}
-.brain-place-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.75rem;padding:0;list-style:none;max-height:360px;overflow:auto;}
-.brain-place-list li {padding:.5rem;border-radius:.75rem;border:1px solid color-mix(in srgb,currentColor 15%,transparent);}
-.brain-place-list li[data-selected=true] {outline:2px solid #238797;outline-offset:-2px;}
-.brain-place-list small {display:block;}
-.brain-place-list a {font-size:.8rem;text-decoration:underline;}
+
+/* Per-answer controls: one muted row, revealed together. */
+.brain-answer-footer-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 .75rem; min-height:2.75rem; }
+.brain-answer-footer-row .brain-message-actions { margin-top:0; margin-left:auto; }
+.brain-sources-toggle { display:inline-flex; align-items:center; gap:.25rem; padding:.35rem 0; min-height:2.75rem; background:transparent; border:0; color:var(--muted); font:inherit; font-size:.8rem; cursor:pointer; }
+.brain-sources-toggle:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:.2rem; }
+.brain-answer-source-details { overflow-wrap:anywhere; color:var(--muted); font-size:.78rem; line-height:1.5; }
+.brain-answer-source-details :is(p, small, a) { color:inherit; font-size:inherit; line-height:inherit; }
+.brain-answer-source-details p { margin:.25rem 0 .5rem; }
+.brain-answer-source-details > :last-child { margin-bottom:0; }
+.brain-answer-source-details[hidden] { display:none; }
+@media (hover:hover) and (pointer:fine) {
+  .brain-answer-footer { opacity:0; pointer-events:none; transition:opacity .15s ease; }
+  .brain-answer-footer-row .brain-message-actions { opacity:1; }
+  .brain-assistant-message:hover .brain-answer-footer,
+  .brain-assistant-message:has(:focus-visible) .brain-answer-footer { opacity:1; pointer-events:auto; }
+}
+@media (prefers-reduced-motion:reduce) { .brain-answer-footer { transition:none; } }
+
+/* Above-control labels use a portal so chat scrollers cannot clip them. */
+.brain-control-tooltip { position:fixed; z-index:1000; transform:translate(-50%, -100%); width:max-content; max-width:208px; padding:.4rem .6rem; border:1px solid var(--line); border-radius:.45rem; background:var(--paper); color:var(--muted); font-size:.75rem; line-height:1.4; text-align:center; pointer-events:none; box-shadow:0 2px 8px #0001; }
+.brain-chat-actions .brain-icon-button, .brain-search-box .brain-icon-button { color:var(--muted); }
+.brain-chat-actions .brain-icon-button:is(:hover, :focus-visible), .brain-search-box .brain-icon-button:is(:hover, :focus-visible) { color:var(--ink); }
+.brain-icon-button:focus-visible, .brain-copy:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+.brain-search-icon-divider { width:1px; height:1.25rem; flex-shrink:0; background:var(--line); }
+@media (max-width:480px) { .brain-search-icon-divider { display:none; } }

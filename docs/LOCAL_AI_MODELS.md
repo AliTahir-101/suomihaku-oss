@@ -73,3 +73,7 @@ Final browser verification: desktop and iPhone WebKit four-language flows both p
 
 ## Optional 9B review — 18 October 2026
 User-approved qwen3.5:9b-q4_K_M is installed locally. BRAIN_OLLAMA_MODEL accepts this exact name or qwen3.5:4b; default remains 4B. The review harness accepts BRAIN_REVIEW_MODEL without changing app configuration. The larger model did not improve the overall narration result and must not be treated as a quality fix. See [measured comparison](reviews/BRAIN_LARGER_LOCAL_MODEL.md).
+
+## Saved-source ranking review — 19 October 2026
+
+The local app explicitly selects the installed 9B profile for this review. This improves the tested source-selection cases, not necessarily every narration task. Flash attention is disabled in the portable launcher after a GPU allocation crash, and local chat uses `num_batch:128` with the existing bounded context. EmbeddingGemma stays on CPU. No hosted fallback is enabled. See [retrieval measurements and remaining limitations](reviews/BRAIN_INGESTION_RETRIEVAL.md).

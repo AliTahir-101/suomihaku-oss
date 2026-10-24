@@ -1,10 +1,12 @@
-import type { ChatResult } from "./chat-result";
+import type { DataTable, ChatResult } from "./chat-result";
 import type { BrainLanguage } from "./answer";
 import type { WebEvidence } from "./web-search";
 import { safeSource } from "./chat-sources";
 import { sourcePolicy } from "./web-policy";
 import { secondaryCopy, adaptationCopy } from "./web-narration";
 export type AnswerEvidence = {
+  snapshot?: { retrievedAt: string };
+  tables?: DataTable[];
   id: number;
   kind: "database" | "official" | "context";
   text: string;
@@ -31,8 +33,12 @@ export function evidencePackets(
       continue;
     packets.push({
       id: packets.length + 1,
-      kind: result.mappedCoverage ? "context" : "database",
-      text: (result.directoryCoverage ? "Directory coverage: non-exhaustive service records, not a physical-facility inventory or complete public/private count.\n" : "") + result.markdown.replace(/\[\d+\]\(#source-\d+\)/g, ""),
+      kind: "database",
+      ...(result.tables?.length ? { tables: result.tables } : {}),
+      text:
+        (result.directoryCoverage
+          ? "Directory coverage: non-exhaustive service records, not a physical-facility inventory or complete public/private count.\n"
+          : "") + result.markdown.replace(/\[\d+\]\(#source-\d+\)/g, ""),
       sources: result.sources,
     });
   }
@@ -45,6 +51,7 @@ export function evidencePackets(
       id: packets.length + 1,
       kind: sourcePolicy(row.url).kind === "official" ? "official" : "context",
       text,
+      ...(row.savedState ? { snapshot: { retrievedAt: row.retrievedAt } } : {}),
       sources: [
         {
           url: row.url,
@@ -59,6 +66,50 @@ export function evidencePackets(
     });
   }
   return packets;
+}
+/** The renderer owns numbers in computed tables. The narrator needs their
+ * meaning, ordering and labels, not a second copy of every numeric cell. Full
+ * evidence remains unchanged for validation and the independent verifier. */
+function hideTableValues(text: string, tables: DataTable[], periods: string[]) {
+  // Numeric cells can recur in legacy bullets with Markdown or unit formatting.
+  // Match their numeric tokens, not a particular display format. Source periods
+  // remain context; full original packets still drive grounding and rendering.
+  const values = new Set(tables.flatMap(t => t.rows.flat())
+    .filter(c => /^[+\-−]?\d/u.test(c)).flatMap(numbers));
+  const context = new Set(periods.flatMap(numbers));
+  return text.replace(/[-−+]?\d+(?:[., \u00a0]\d+)*/g, token => {
+    const value = numbers(token)[0];
+    return values.has(value) && !context.has(value) ? "[table value]" : token;
+  });
+}
+export function narrationEvidence(evidence: AnswerEvidence[]) {
+  return evidence.map(({ id, kind, text, tables, snapshot, sources }) => ({
+    ...(snapshot ? { snapshot } : {}),
+    id,
+    kind,
+    text: tables?.length
+      ? hideTableValues(tables
+          .reduce(
+            (body, table) =>
+              table.caption ? body.replace(table.caption, "") : body,
+            text,
+          )
+          .split("\n")
+          .filter((line) => !line.trimStart().startsWith("|"))
+          .join("\n"), tables, sources.map(s => s.period))
+      : text,
+    tables: tables?.map((table, index) => ({
+      tableIndex: index + 1,
+      headers: table.headers,
+      ...(table.leadingLabels
+        ? { leadingLabels: table.leadingLabels }
+        : {
+            orderedLabels: table.rows.map((row) =>
+              row.filter((cell) => !/\d/.test(cell)),
+            ),
+          }),
+    })),
+  }));
 }
 const cellSchema = {
   type: "object",
@@ -126,15 +177,76 @@ export const answerDocumentSchema = {
           blockSchema("paragraph"),
           blockSchema("steps"),
           blockSchema("table"),
+          {
+            type: "object",
+            additionalProperties: false,
+            required: ["kind", "headers", "rows"],
+            properties: {
+              kind: { const: "data-table" },
+              headers: { type: "array", maxItems: 0 },
+              rows: {
+                type: "array",
+                minItems: 1,
+                maxItems: 1,
+                items: {
+                  type: "object",
+                  additionalProperties: false,
+                  required: ["cells", "evidence"],
+                  properties: {
+                    cells: {
+                      type: "array",
+                      minItems: 1,
+                      maxItems: 1,
+                      items: { type: "string", pattern: "^[1-4]$" },
+                    },
+                    evidence: {
+                      type: "array",
+                      minItems: 1,
+                      maxItems: 1,
+                      items: { type: "integer", minimum: 1, maximum: 8 },
+                    },
+                  },
+                },
+              },
+            },
+          },
         ],
       },
     },
   },
 };
+/** Expose only references to tables that actually exist in this request. */
+export function answerSchemaForEvidence(evidence: AnswerEvidence[]) {
+  const schema = structuredClone(answerDocumentSchema);
+  const variants = schema.properties.blocks.items.anyOf;
+  const template = variants.find(
+    (v) =>
+      "const" in v.properties.kind && v.properties.kind.const === "data-table",
+  )!;
+  schema.properties.blocks.items.anyOf = [
+    ...variants.filter((v) => v !== template),
+    ...evidence.flatMap((e) =>
+      (e.tables ?? []).map((_, index) => {
+        const reference = structuredClone(template);
+        Object.assign(reference.properties.rows.items.properties.cells.items, {
+          const: String(index + 1),
+        });
+        Object.assign(
+          reference.properties.rows.items.properties.evidence.items,
+          { const: e.id },
+        );
+        return reference;
+      }),
+    ),
+  ];
+  return schema;
+}
 const numbers = (s: string) =>
   s.match(/[-−+]?\d+(?:[., \u00a0]\d+)*/g)?.map((n) =>
     n
       .replace(/[ \u00a0]/g, "")
+      .replace(/^−/, "-")
+      .replace(/^\+/, "")
       .replace(/,(?=\d{3}(?:\D|$))/g, "")
       .replace(",", "."),
   ) ?? [];
@@ -142,7 +254,43 @@ export function checkAnswerDocument(
   raw: unknown,
   evidence: AnswerEvidence[],
 ): AnswerDocument {
-  const d = raw as AnswerDocument;
+  const d = structuredClone(raw) as AnswerDocument;
+  // A model reference selects placement only. Values and headers come from the server.
+  const seenTables = new Set<string>();
+  if (d && Array.isArray(d.blocks) && d.blocks.length > 4)
+    throw Error("ANSWER_SHAPE");
+  if (d && Array.isArray(d.blocks))
+    d.blocks = d.blocks.flatMap((block) => {
+      if ((block.kind as string) !== "data-table") return [block];
+      const row = block.rows?.[0];
+      if (
+        block.headers?.length !== 0 ||
+        block.rows?.length !== 1 ||
+        row?.cells?.length !== 1 ||
+        row?.evidence?.length !== 1 ||
+        !/^[1-4]$/.test(row.cells[0])
+      )
+        throw Error("ANSWER_TABLE_REFERENCE");
+      const table = evidence.find((e) => e.id === row.evidence[0])?.tables?.[
+        Number(row.cells[0]) - 1
+      ];
+      if (!table) throw Error("ANSWER_TABLE_REFERENCE");
+      const key = `${row.evidence[0]}:${row.cells[0]}`;
+      // Repeated references identify exactly the same immutable server data.
+      // Render once; never deduplicate prose or different tables/sources.
+      if (seenTables.has(key)) return [];
+      seenTables.add(key);
+      return [
+        {
+          kind: "table" as const,
+          headers: [...table.headers],
+          rows: table.rows.map((cells) => ({
+            cells: [...cells],
+            evidence: [...row.evidence],
+          })),
+        },
+      ];
+    });
   if (
     !d ||
     !["complete", "partial"].includes(d.coverage) ||
@@ -158,12 +306,12 @@ export function checkAnswerDocument(
       !Array.isArray(b.headers) ||
       !Array.isArray(b.rows) ||
       !b.rows.length ||
-      b.rows.length > 6
+      b.rows.length > (b.kind === "table" ? 20 : 6)
     )
       throw Error("ANSWER_SHAPE");
     if (
       b.kind === "table"
-        ? b.headers.length < 2 || b.headers.length > 4
+        ? b.headers.length < 2 || b.headers.length > 6
         : b.headers.length !== 0
     )
       throw Error("ANSWER_SHAPE");
@@ -180,7 +328,7 @@ export function checkAnswerDocument(
       )
         r.cells = [r.cells.join(" ")];
       if (
-        ++total > 10 ||
+        ++total > 48 ||
         !Array.isArray(r.cells) ||
         r.cells.length !== (b.kind === "table" ? b.headers.length : 1) ||
         !Array.isArray(r.evidence) ||
@@ -194,7 +342,9 @@ export function checkAnswerDocument(
       );
       if (supporting.some((e) => !e)) throw Error("ANSWER_CITATION");
       const support = supporting
-        .map((e) => e!.text + " " + e!.sources.map((s) => s.period).join(" "))
+        .map(
+          (e) => e!.text + " | " + e!.sources.map((s) => s.period).join(" | "),
+        )
         .join(" ");
       for (const text of r.cells) {
         if (
@@ -204,18 +354,58 @@ export function checkAnswerDocument(
           /https?:|[<>\[\]\n]/i.test(text)
         )
           throw Error("ANSWER_TEXT");
-        if (
-          numbers([...b.headers, text].join(" ")).some(
-            (n) => !numbers(support).includes(n),
+        if (b.kind !== "table") {
+          const tablePackets = supporting.filter((e) => e!.tables?.length);
+          const values = new Set(
+            tablePackets.flatMap((e) =>
+              e!.tables!.flatMap((t) =>
+                t.rows.flatMap((cells) => cells.flatMap(numbers)),
+              ),
+            ),
+          );
+          const contextNumbers = new Set([
+            ...supporting.flatMap((e) =>
+              e!.sources.flatMap((s) => numbers(s.period)),
+            ),
+            ...tablePackets.flatMap((e) =>
+              e!.tables!.map((t) => String(t.rows.length)),
+            ),
+            ...supporting
+              .filter((e) => !e!.tables?.length)
+              .flatMap((e) => numbers(e!.text)),
+          ]);
+          if (
+            numbers(text).some((n) => values.has(n) && !contextNumbers.has(n))
           )
+            throw Error(
+              "ANSWER_TABLE_REPEAT: Keep the complete data-table. Prose should add context, not repeat its numeric cells or enumerate its rows.",
+            );
+        }
+        if (
+          [...b.headers, text]
+            .flatMap(numbers)
+            .some((n) => !numbers(support).includes(n))
         )
           throw Error("ANSWER_NUMBER");
       }
     }
   }
+  for (const e of evidence)
+    for (const table of e.tables ?? []) {
+      const matches = d.blocks.filter(
+        (b) =>
+          b.kind === "table" &&
+          JSON.stringify(b.headers) === JSON.stringify(table.headers) &&
+          JSON.stringify(b.rows.map((r) => r.cells)) ===
+            JSON.stringify(table.rows) &&
+          b.rows.every((r) => r.evidence.includes(e.id)),
+      );
+      if (matches.length !== 1) throw Error("ANSWER_TABLE_INCOMPLETE");
+    }
   return d;
 }
-const plain = (s: string) => s.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/[\\`*_{}|#~]/g, "\\$&");
+const plain = (s: string) =>
+  s.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/[\\`*_{}|#~]/g, "\\$&");
 export function renderAnswerDocument(
   d: AnswerDocument,
   evidence: AnswerEvidence[],
@@ -244,13 +434,33 @@ export function renderAnswerDocument(
     const text = r.cells.map((value) =>
       plain(value).replace(/\d+(?:[., \u00a0]\d+)*/g, "**$&**"),
     );
-    const authority = packets.some((p) => p.kind === "context") ? "context" : "official";
+    const authority = packets.some((p) => p.kind === "context")
+      ? "context"
+      : "official";
     if (authority === "context" && previousAuthority !== authority)
       text[0] = secondaryCopy[language] + " " + text[0];
     previousAuthority = authority;
     text[text.length - 1] +=
       " " + refs.map((id) => `[${id}](#source-${id})`).join(" ");
     return text;
+  };
+  const caption = (block: AnswerDocument["blocks"][number]) => {
+    if (block.kind !== "table") return "";
+    for (const packet of evidence.filter((e) =>
+      block.rows[0]?.evidence.includes(e.id),
+    )) {
+      const table = packet.tables?.find(
+        (t) =>
+          JSON.stringify(t.headers) === JSON.stringify(block.headers) &&
+          JSON.stringify(t.rows) ===
+            JSON.stringify(block.rows.map((r) => r.cells)),
+      );
+      if (table?.caption)
+        return (
+          "\n\n" + row({ cells: [table.caption], evidence: [packet.id] })[0]
+        );
+    }
+    return "";
   };
   const markdown = d.blocks
     .map((b) =>
@@ -260,18 +470,13 @@ export function renderAnswerDocument(
           " |\n| " +
           b.headers.map(() => "---").join(" | ") +
           " |\n" +
-          b.rows.map((r) => "| " + row(r).join(" | ") + " |").join("\n")
+          b.rows.map((r) => "| " + row(r).join(" | ") + " |").join("\n") +
+          caption(b)
         : b.rows
             .map((r, i) => (b.kind === "steps" ? `${i + 1}. ` : "") + row(r)[0])
             .join(b.kind === "steps" ? "\n" : "\n\n"),
     )
     .join("\n\n");
-  const note = {
-    en: "This answers only the part supported by the available sources.",
-    fi: "Tämä vastaa vain siihen osaan, jota saatavilla olevat lähteet tukevat.",
-    sv: "Detta besvarar endast den del som stöds av tillgängliga källor.",
-    ru: "Ответ охватывает только ту часть, которую подтверждают доступные источники.",
-  }[language];
   const attribution = sources.some((s) => s.url.includes("wikipedia.org"))
     ? `\n\n${adaptationCopy[language]} [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).`
     : "";
@@ -283,11 +488,7 @@ export function renderAnswerDocument(
     ? "\n\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
     : "";
   return {
-    markdown:
-      (d.coverage === "partial" ? note + "\n\n" : "") +
-      markdown +
-      attribution +
-      cc,
+    markdown: markdown + attribution + cc,
     sources,
   };
 }

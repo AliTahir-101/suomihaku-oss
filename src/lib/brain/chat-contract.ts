@@ -62,7 +62,6 @@ export function chatPlan(raw: unknown) {
   return { topic: p.topic, areas: call.input.areas, year: call.input.year };
 }
 export const chatEnabled = (env: Record<string, string | undefined>) =>
-  env.APP_ENV === "local" &&
-  env.BRAIN_PREVIEW_ENABLED === "true" &&
-  env.BRAIN_CHAT_ENABLED === "true";
+  (env.APP_ENV === "local" && env.BRAIN_PREVIEW_ENABLED === "true" && env.BRAIN_CHAT_ENABLED === "true") ||
+  (env.APP_ENV === "production" && env.BRAIN_ADMIN_CHAT_ENABLED === "true");
 export { safeSource } from "./chat-sources";

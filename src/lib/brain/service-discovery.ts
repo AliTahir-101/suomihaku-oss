@@ -8,6 +8,13 @@ export type ServiceCandidate = {
   published_at: string;
   summary: string;
   conditions: string;
+  evidence?: string;
+  source_language?: string;
+  source_url?: string;
+  source_published_at?: string;
+  fingerprint?: string;
+  index_status?: string;
+  municipality_match?: boolean;
 };
 export type ServiceShortlist = {
   candidates: ServiceCandidate[];
@@ -155,11 +162,18 @@ export function previousServiceChoice(
     )
   )
     return undefined;
-  const titles = [...previousAnswer.matchAll(/^#### (.+)$/gm)].map((m) =>
-    m[1].replace(/\\([\\`*_<>{}\[\]#|])/g, "$1"),
+  // Titles are not identities: many municipalities publish the same service name.
+  // A browser-supplied reference is only a hint; intersect it with this scoped,
+  // current-build shortlist. Without an exact citation, request a fresh review.
+  const cited = new Set(
+    [
+      ...previousAnswer.matchAll(
+        /https:\/\/www\.suomi\.fi\/services\/([a-f0-9-]{36})(?=[)#?\s]|$)/gi,
+      ),
+    ].map((m) => m[1].toLowerCase()),
   );
   const ids = candidates
-    .filter((c) => titles.includes(c.name))
+    .filter((c) => cited.has(c.service_id))
     .map((c) => c.service_id)
     .slice(0, 2);
   return ids.length ? { ids } : undefined;
@@ -204,4 +218,27 @@ export function contactFollowupSelection(question: string, current: unknown) {
   } catch {
     return undefined;
   }
+}
+
+/** Small retrieval cards are previews only; selected originals require a second review. */
+export function serviceReviewCards(candidates: ServiceCandidate[]) {
+  if (candidates.length > 12) throw Error("PTV_REVIEW_INPUT_BOUND");
+  function clip(text: string | undefined, limit: number) {
+    let value = "";
+    for (const c of text ?? "") {
+      if (Buffer.byteLength(value + c) > limit) break;
+      value += c;
+    }
+    return value;
+  }
+  return candidates.map((c) => ({
+    id: c.service_id,
+    name: clip(c.name, 100),
+    summary: clip(c.summary, 220),
+    conditions: clip(c.conditions, 100),
+    passage: clip(c.evidence, 130),
+    sourceLanguage: c.source_language,
+    municipalityListed: c.municipality_match,
+    previewOnly: true,
+  }));
 }

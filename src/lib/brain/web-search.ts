@@ -15,14 +15,14 @@ export type WebPage = {
   url: string;
   html: string;
   retrievedAt: string;
-  savedState?: "fresh" | "stale";
+  savedState?: "fresh" | "snapshot" | "stale";
 };
 export type WebEvidence = WebHit & {
   quote: string | null;
   retrievedAt: string;
   sourceUpdatedAt: string | null;
   passages?: string[];
-  savedState?: "fresh" | "stale";
+  savedState?: "fresh" | "snapshot" | "stale";
   readStatus?: "unavailable" | "no-passage";
 };
 export type WebDependencies = {
@@ -113,12 +113,18 @@ export function evidenceTerms(plan: WebPlan) {
 // Candidate retrieval only: inflection-tolerant Finnish matching does not
 // establish any claim. The narrator still needs source-grounded validation.
 export function retrievalTermScore(text: string, plan: WebPlan) {
-  const normalize = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const normalize = (value: string) =>
+    value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const content = normalize(text);
   const finnish = plan.finnishQuery?.match(/[\p{L}]{4,}/gu) ?? [];
-  const terms = [...new Set([...evidenceTerms(plan), ...finnish].map(normalize))];
-  return terms.filter(term => content.includes(term) ||
-    (term.length >= 7 && content.includes(term.slice(0, 6)))).length;
+  const terms = [
+    ...new Set([...evidenceTerms(plan), ...finnish].map(normalize)),
+  ];
+  return terms.filter(
+    (term) =>
+      content.includes(term) ||
+      (term.length >= 7 && content.includes(term.slice(0, 6))),
+  ).length;
 }
 const actions =
   /\b(apply|application|get|find|submit|request|order|log in|sign in|fill|send|contact|call|visit|complete|obtain)\b/i;
@@ -193,7 +199,9 @@ export async function runWebSearch(
 ): Promise<WebEvidence[]> {
   // Keep time for grounded narration within the request's existing deadline.
   // A retrieval deadline preserves completed evidence; user cancellation does not.
-  const deadline = AbortSignal.timeout(Math.min(10000, Math.max(1, retrievalMs)));
+  const deadline = AbortSignal.timeout(
+    Math.min(30000, Math.max(1, retrievalMs)),
+  );
   const signal = AbortSignal.any([parent, deadline]);
   const evidence: WebEvidence[] = [];
   const visited = new Set<string>();
@@ -207,121 +215,143 @@ export async function runWebSearch(
     new URL(url).hostname.replace(/^www\./, "") === `${plan.authority}.fi`;
   // Two search attempts maximum; three page reads TOTAL, including failed reads.
   try {
-  for (let attempt = 0; attempt < 2 && visited.size < 3; attempt++) {
-    signal.throwIfAborted();
-    const cached =
-      attempt === 0 && deps.cached ? await deps.cached(plan, signal) : [];
-    if (!cached.length) await deps.reserve();
-    const query =
-      attempt === 0
-        ? plan.query
-        : plan.finnishQuery && plan.finnishQuery !== plan.query
-          ? publicQuery(plan.finnishQuery)
-          : publicQuery(
-            `${plan.authority && plan.authority !== "any" ? plan.authority : "Suomi.fi"} ${plan.terms.join(" ")} official guidance`.slice(
-              0,
-              160,
-            ),
-          );
-    const hits = cached.length
-      ? cached
-      : officialHits(await deps.search(query, signal), true);
-    for (const hit of hits) {
-      if (
-        sourcePolicy(hit.url).mode === "link" &&
-        references.length < 2 &&
-        !references.some((r) => r.url === hit.url) &&
-        terms.some((t) => (hit.title + hit.url).toLowerCase().includes(t))
-      )
-        references.push({
-          ...hit,
-          quote: null,
-          sourceUpdatedAt: null,
-          retrievedAt: new Date().toISOString(),
-        });
-    }
-    const ranked = hits
-      .filter((h) => sourcePolicy(h.url).mode !== "link")
-      .filter(
-        (h) => matchesAuthority(h.url, attempt > 0) && !visited.has(h.url),
-      )
-      .filter(
-        (h) =>
-          !plan.service ||
-          (h.title + " " + new URL(h.url).pathname.replace(/-/g, " "))
-            .toLowerCase()
-            .includes(plan.service.toLowerCase()),
-      )
-      .map((h, index) => ({
-        h,
-        index,
-        score: retrievalTermScore(h.title + " " + new URL(h.url).pathname, plan),
-      }))
-      .filter((x) => x.score > 0)
-      .sort(
-        (a, b) =>
-          Number(sourcePolicy(b.h.url).kind === "official") -
-            Number(sourcePolicy(a.h.url).kind === "official") ||
-          b.score - a.score ||
-          a.index - b.index,
-      );
-    for (const { h } of ranked) {
-      if (visited.size >= (attempt === 0 ? 2 : 3)) break;
+    for (let attempt = 0; attempt < 2 && visited.size < 3; attempt++) {
       signal.throwIfAborted();
-      visited.add(h.url);
-      try {
-        const page = await deps.read(h.url, signal);
-        const url = officialUrl(page.url).href;
+      const cached =
+        attempt === 0 && deps.cached ? await deps.cached(plan, signal) : [];
+      if (!cached.length) await deps.reserve();
+      const query =
+        attempt === 0
+          ? plan.query
+          : plan.finnishQuery && plan.finnishQuery !== plan.query
+            ? publicQuery(plan.finnishQuery)
+            : publicQuery(
+                `${plan.authority && plan.authority !== "any" ? plan.authority : "Suomi.fi"} ${plan.terms.join(" ")} official guidance`.slice(
+                  0,
+                  160,
+                ),
+              );
+      const hits = cached.length
+        ? cached
+        : officialHits(await deps.search(query, signal), true);
+      for (const hit of hits) {
         if (
-          !matchesAuthority(url, attempt > 0) ||
-          evidence.some((e) => e.url === url)
+          sourcePolicy(hit.url).mode === "link" &&
+          references.length < 2 &&
+          !references.some((r) => r.url === hit.url) &&
+          terms.some((t) => (hit.title + hit.url).toLowerCase().includes(t))
         )
-          continue;
-        const quote = relevantExcerpt(page.html, plan);
-        const sections =
-          page.savedPassages ??
-          guidanceContext(page.html, evidenceTerms(plan), plan.query);
-        // A fetched official link without supporting evidence is not an answer.
-        if (quote)
-          evidence.push({
-            url,
-            title: url === h.url ? h.title : new URL(url).hostname,
-            quote,
-            savedState: page.savedState,
-            retrievedAt: page.retrievedAt,
-            sourceUpdatedAt: null,
-            // Keep nearby conditions with the selected paragraph, rather than asking
-            // the narrator to infer requirements from a single isolated sentence.
-            passages: sections.length
-              ? sections
-              : boundedPassageContext(page.html, quote),
-          });
-        if (!quote)
-          unavailable.push({
-            url,
-            title: h.title,
+          references.push({
+            ...hit,
             quote: null,
             sourceUpdatedAt: null,
-            retrievedAt: page.retrievedAt,
-            readStatus: "no-passage",
+            retrievedAt: new Date().toISOString(),
           });
-      } catch {
-        unavailable.push({
-          ...h,
-          quote: null,
-          sourceUpdatedAt: null,
-          retrievedAt: new Date().toISOString(),
-          readStatus: "unavailable",
-        });
-        signal.throwIfAborted();
       }
-      if (evidence.length >= 2) break;
-      // Preserve a read for a reusable official source instead of spending all
-      // reads on quote-only results, which cannot produce the requested narration.
+      const ranked = hits
+        .filter((h) => sourcePolicy(h.url).mode !== "link")
+        .filter(
+          (h) => matchesAuthority(h.url, attempt > 0) && !visited.has(h.url),
+        )
+        .filter(
+          (h) =>
+            cached.length > 0 ||
+            !plan.service ||
+            (h.title + " " + new URL(h.url).pathname.replace(/-/g, " "))
+              .toLowerCase()
+              .includes(plan.service.toLowerCase()),
+        )
+        .map((h, index) => ({
+          h,
+          index,
+          score: cached.length
+            ? hits.length - index
+            : retrievalTermScore(h.title + " " + new URL(h.url).pathname, plan),
+        }))
+        .filter((x) => x.score > 0)
+        .sort(
+          (a, b) =>
+            Number(sourcePolicy(b.h.url).kind === "official") -
+              Number(sourcePolicy(a.h.url).kind === "official") ||
+            b.score - a.score ||
+            a.index - b.index,
+        );
+      for (const { h } of ranked) {
+        if (visited.size >= (attempt === 0 ? 2 : 3)) break;
+        signal.throwIfAborted();
+        visited.add(h.url);
+        try {
+          const page = await deps.read(h.url, signal);
+          const url = officialUrl(page.url).href;
+          if (
+            !matchesAuthority(url, attempt > 0) ||
+            evidence.some((e) => e.url === url)
+          )
+            continue;
+          // Saved passages were selected semantically and verified against a stored fingerprint.
+          // Requiring English word overlap again would discard valid Finnish/Swedish evidence.
+          const savedQuote = page.savedPassages?.[0]
+            ?.split("\n")
+            .slice(1)
+            .join("\n")
+            .trim();
+          const quote = savedQuote
+            ? savedQuote.slice(0, 1200)
+            : relevantExcerpt(page.html, plan);
+          const sections =
+            page.savedPassages ??
+            guidanceContext(page.html, evidenceTerms(plan), plan.query);
+          // A fetched official link without supporting evidence is not an answer.
+          if (quote)
+            evidence.push({
+              url,
+              title: url === h.url ? h.title : new URL(url).hostname,
+              quote,
+              savedState: page.savedState,
+              retrievedAt: page.retrievedAt,
+              sourceUpdatedAt: null,
+              // Keep nearby conditions with the selected paragraph, rather than asking
+              // the narrator to infer requirements from a single isolated sentence.
+              passages: sections.length
+                ? sections
+                : boundedPassageContext(page.html, quote),
+            });
+          if (!quote)
+            unavailable.push({
+              url,
+              title: h.title,
+              quote: null,
+              sourceUpdatedAt: null,
+              retrievedAt: page.retrievedAt,
+              readStatus: "no-passage",
+            });
+        } catch {
+          unavailable.push({
+            ...h,
+            quote: null,
+            sourceUpdatedAt: null,
+            retrievedAt: new Date().toISOString(),
+            readStatus: "unavailable",
+          });
+          signal.throwIfAborted();
+        }
+        if (evidence.length >= 2) break;
+        // Preserve a read for a reusable official source instead of spending all
+        // reads on quote-only results, which cannot produce the requested narration.
+        if (
+          attempt === 0 &&
+          evidence.length &&
+          !evidence.some(
+            (e) =>
+              sourcePolicy(e.url).kind === "official" &&
+              sourcePolicy(e.url).mode === "adapt" &&
+              e.savedState !== "stale",
+          )
+        )
+          break;
+      }
       if (
-        attempt === 0 &&
-        evidence.length &&
-        !evidence.some(
+        evidence.some(
           (e) =>
             sourcePolicy(e.url).kind === "official" &&
             sourcePolicy(e.url).mode === "adapt" &&
@@ -330,24 +360,19 @@ export async function runWebSearch(
       )
         break;
     }
-    if (
-      evidence.some(
-        (e) =>
-          sourcePolicy(e.url).kind === "official" &&
-          sourcePolicy(e.url).mode === "adapt" &&
-          e.savedState !== "stale",
-      )
-    )
-      break;
-  }
   } catch (error) {
     parent.throwIfAborted();
     if (!deadline.aborted) throw error;
   }
   return [
     ...evidence,
-    ...(evidence.some(e => sourcePolicy(e.url).kind === "official") ? [] : unavailable
-      .filter(e => !evidence.length || sourcePolicy(e.url).kind === "official").slice(0, 2)),
+    ...(evidence.some((e) => sourcePolicy(e.url).kind === "official")
+      ? []
+      : unavailable
+          .filter(
+            (e) => !evidence.length || sourcePolicy(e.url).kind === "official",
+          )
+          .slice(0, 2)),
     ...references,
   ];
 }

@@ -1,7 +1,11 @@
 "use client";
-import { BrainPlaces } from "./brain-places";
-import { readPlaceResults } from "@/lib/brain/place-results";
-import { useEffect, useRef, useState } from "react";
+import { rehypeAnswerWords } from "@/lib/brain/answer-words";
+import { answerPresentation } from "@/lib/brain/answer-presentation";
+import { BrainTooltipButton } from "./brain-tooltip-button";
+import { BrainChatControlIcon } from "./brain-chat-control-icon";
+import { BrainAnswerFooter } from "./brain-answer-footer";
+import { BrainAnswerReveal } from "./brain-answer-reveal";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { readChatMemory } from "@/lib/brain/chat-memory";
@@ -17,22 +21,25 @@ import {
 } from "@/lib/brain/device-chats";
 import { chatCopy } from "@/lib/brain/chat-copy";
 import { adminChatCopy } from "@/lib/brain/chat-admin-copy";
-import { sourceLabel, evidenceCopy } from "@/lib/brain/source-label";
+import { sourceLabel, sourceDateLabel, evidenceCopy } from "@/lib/brain/source-label";
 import { safeSource } from "@/lib/brain/chat-sources";
-import { greetingReply, hasQuestionHistory } from "@/lib/brain/chat-greetings";
+import { useSearchAvailability } from "@/lib/brain/use-search-availability";
 import { BrainMessageActions } from "@/components/brain-message-actions";
 import { BrainChatRow } from "@/components/brain-chat-row";
 import { brandGeometry } from "@/lib/brand";
 export function BrainChat({
   language,
   owner,
+  requestTimeoutMs = 30_000,
 }: {
   language: BrainLanguage;
   owner: string;
+  requestTimeoutMs?: number;
 }) {
   const c = chatCopy[language],
     a = adminChatCopy[language];
   const h = historyCopy[language];
+  const availability = useSearchAvailability(language);
   const key = `suomihaku-chats-v2:${owner}:${language}`;
   const [chats, setChats] = useState<DeviceChat[]>([]),
     [chatId, setChatId] = useState(""),
@@ -57,6 +64,9 @@ export function BrainChat({
   const [pendingQuestion, setPendingQuestion] = useState<{ question: string; askedAt: string } | null>(null);
   const active = useRef<AbortController | null>(null);
   const busy = !!stage;
+  const [revealingAt, setRevealingAt] = useState<string | null>(null);
+  const hasCompletedAnswer = turns.some(turn => turn.result.markdown.trim() && turn.askedAt !== revealingAt);
+  const finishReveal = useCallback(() => setRevealingAt(null), []);
   useEffect(() => {
     try {
       // Remove the old automatic session copy without restoring it.
@@ -121,11 +131,18 @@ export function BrainChat({
       document.documentElement.style.removeProperty("--chat-header-height");
     };
   }, [focused]);
+  const previousReveal = useRef<string | null>(null);
   useEffect(() => {
-    if (icon === "coffee" && notice) {
+    const justFinished = !!previousReveal.current && !revealingAt;
+    previousReveal.current = revealingAt;
+    if (revealingAt) {
+      bottom.current?.parentElement?.querySelector("[data-revealing]")?.scrollIntoView({ block: "start" });
+    } else if (justFinished) {
+      return;
+    } else if (icon === "coffee" && notice) {
       bottom.current?.parentElement?.scrollTo({ top: 0 });
     } else bottom.current?.scrollIntoView({ block: "nearest" });
-  }, [turns, stage, icon, notice, pendingQuestion]);
+  }, [turns, stage, icon, notice, pendingQuestion, revealingAt]);
   function persist(next: DeviceChat[], enabled = saving) {
     setChats(next);
     if (!enabled) return;
@@ -212,7 +229,7 @@ export function BrainChat({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function ask() {
-    if (busy || !question.trim()) return;
+    if (busy || !question.trim() || !availability.available) return;
     // Homepage submissions are new threads; only the open chat supplies context.
     const history = focused ? turns : [];
     const targetId = focused && chatId ? chatId : crypto.randomUUID();
@@ -230,33 +247,11 @@ export function BrainChat({
     setIcon("");
     setQuestion("");
     setPendingQuestion({ question: q, askedAt });
-    const greeting = greetingReply(
-      q,
-      language,
-      hasQuestionHistory(history.map((turn) => turn.question)),
-    );
-    if (greeting) {
-      keep(
-        [
-          ...history,
-          {
-            question: q,
-            askedAt,
-            answeredAt: new Date().toISOString(),
-            elapsedMs: Math.round(performance.now() - started),
-            result: { markdown: greeting, sources: [] },
-          },
-        ].slice(-10),
-        targetId,
-      );
-      setPendingQuestion(null);
-      return;
-    }
     setActivity([c.understand]);
     setStage(c.understand);
     const abort = new AbortController();
     active.current = abort;
-    const timer = setTimeout(() => abort.abort(new DOMException("Request deadline", "TimeoutError")), 30000);
+    const timer = setTimeout(() => abort.abort(new DOMException("Request deadline", "TimeoutError")), requestTimeoutMs);
     try {
       let messages = [
         ...history.slice(-4).flatMap((t) => [
@@ -282,8 +277,9 @@ export function BrainChat({
         signal: abort.signal,
       });
       if (response.status === 429) {
-        setIcon("busy");
-        setNotice(a.busy);
+        const event = await response.json().catch(()=>({kind:"busy"})) as {kind:string;reset?:string};
+        if(["daily","monthly"].includes(event.kind)) availability.limit(event);
+        else {setIcon("busy");setNotice(a.busy);}
         return;
       }
       if (!response.ok || !response.body) throw Error();
@@ -304,6 +300,7 @@ export function BrainChat({
             !Array.isArray(event.sources)
           )
             throw Error();
+          setRevealingAt(askedAt);
           keep(
             [
               ...history,
@@ -313,7 +310,6 @@ export function BrainChat({
                 answeredAt: new Date().toISOString(),
                 elapsedMs: Math.round(performance.now() - started),
                 result: {
-                  places: readPlaceResults(event.places),
                   markdown: event.markdown,
                   sources: event.sources,
                   memory: readChatMemory(event.memory),
@@ -324,6 +320,7 @@ export function BrainChat({
           );
           setPendingQuestion(null);
         } else if (event.type === "limit") {
+          if(["daily","monthly"].includes(event.kind)) availability.limit(event);
           const reset = new Date(event.reset);
           setIcon(event.kind === "busy" ? "busy" : "coffee");
           setNotice(
@@ -358,6 +355,7 @@ export function BrainChat({
     } finally {
       clearTimeout(timer);
       active.current = null;
+      void availability.refresh();
       setStage("");
       setActivity([]);
     }
@@ -378,10 +376,10 @@ export function BrainChat({
             <button type="button" disabled={busy} onClick={fresh}>
               {h.new}
             </button>
-            <button
+            <BrainTooltipButton
               type="button"
               className="brain-icon-button"
-              aria-label={h.search}
+              label={h.search}
               aria-expanded={searchOpen}
               aria-controls="brain-history-search"
               onClick={() => {
@@ -401,12 +399,11 @@ export function BrainChat({
                 <circle cx="10" cy="10" r="6" />
                 <path d="m15 15 5 5" />
               </svg>
-            </button>
-            <button
+            </BrainTooltipButton>
+            <BrainTooltipButton
               type="button"
               className="brain-icon-button"
-              aria-label={h.hideSidebar}
-              title={h.hideSidebar}
+              label={h.hideSidebar}
               aria-expanded={true}
               aria-controls="brain-sidebar"
               onClick={() => setSidebarOpen(false)}
@@ -423,7 +420,7 @@ export function BrainChat({
                 <rect x="3" y="4" width="18" height="16" rx="2" />
                 <path d="M9 4v16m7-11-3 3 3 3" />
               </svg>
-            </button>
+            </BrainTooltipButton>
           </div>
           {searchOpen && (
             <input
@@ -528,11 +525,10 @@ export function BrainChat({
         <div className="brain-workspace-heading">
           <div className="brain-heading-labels">
             {focused && !sidebarOpen && (
-              <button
+              <BrainTooltipButton
                 type="button"
                 className="brain-icon-button"
-                aria-label={h.showSidebar}
-                title={h.showSidebar}
+                label={h.showSidebar}
                 aria-expanded={false}
                 aria-controls="brain-sidebar"
                 onClick={() => setSidebarOpen(true)}
@@ -549,32 +545,34 @@ export function BrainChat({
                   <rect x="3" y="4" width="18" height="16" rx="2" />
                   <path d="M9 4v16m4-11 3 3-3 3" />
                 </svg>
-              </button>
+              </BrainTooltipButton>
             )}
             <div>
-              <h2 id="brain-chat-heading">{c.title}</h2>
+              <h2 id="brain-chat-heading" className={focused ? "sr-only" : undefined}>{c.title}</h2>
               {focused && !saving && (
                 <p className="brain-temporary">{h.temporary}</p>
               )}
             </div>
           </div>
           {focused && (
-            <button
+            <BrainTooltipButton
               type="button"
-              className="brain-close"
+              className="brain-close brain-icon-button"
               onClick={() => setFocused(false)}
-              aria-label={h.close}
+              label={h.close}
             >
-              {h.close} <span aria-hidden="true">×</span>
-            </button>
+              <BrainChatControlIcon kind="close" />
+            </BrainTooltipButton>
           )}
         </div>
         {!focused && <p className="muted">{c.intro}</p>}
 
         <div className="brain-conversation" hidden={!focused}>
           {!(icon === "coffee" && notice) &&
-            turns.map((t, i) => (
-              <article className="brain-turn" key={i}>
+            turns.map((t, i) => {
+              const presentation = answerPresentation(t.result.markdown);
+              return (
+              <article className="brain-turn" key={t.askedAt ?? i}>
                 <div className="brain-user-group">
                   <div className="brain-user-message" aria-label={c.you}>
                     <p className="brain-question">{t.question}</p>
@@ -587,8 +585,10 @@ export function BrainChat({
                   />
                 </div>
                 <div className="brain-assistant-message" aria-label={c.answer}>
+                  <BrainAnswerReveal animate={!!t.askedAt && t.askedAt === revealingAt} onComplete={finishReveal}>
                   <Markdown
                     remarkPlugins={[remarkGfm]}
+                    rehypePlugins={[rehypeAnswerWords]}
                     skipHtml
                     components={{
                       a: ({ href, children }) =>
@@ -634,19 +634,30 @@ export function BrainChat({
                       img: () => null,
                     }}
                   >
-                    {t.result.markdown}
+                    {presentation.body}
                   </Markdown>
-                  {t.result.places && <BrainPlaces data={t.result.places} language={language} />}
-                  {t.result.sources.length > 0 && (
-                    <details>
-                      <summary>
-                        {c.source} (
-                        {
-                          t.result.sources.filter((s) => safeSource(s.url))
-                            .length
-                        }
-                        )
-                      </summary>
+                  </BrainAnswerReveal>
+                  <div className="brain-answer-extras" hidden={!!t.askedAt && t.askedAt === revealingAt}>
+                  <BrainAnswerFooter
+                    summary={t.result.sources.length > 0 || presentation.attribution
+                      ? `${c.source} (${t.result.sources.filter(s => safeSource(s.url)).length})`
+                      : undefined}
+                    actions={<BrainMessageActions
+                    language={language}
+                    kind="answer"
+                    at={t.answeredAt}
+                    elapsedMs={t.elapsedMs}
+                    text={t.result.markdown.replace(
+                      /\[([^\]]+)\]\(#source-(\d+)\)/g,
+                      (match, label: string, index: string) => {
+                        const url = t.result.sources[Number(index) - 1]?.url;
+                        return url && safeSource(url)
+                          ? `[${label}](${url})`
+                          : match;
+                      },
+                    )}
+                  />}
+                  >
                       {t.result.sources
                         .filter((s) => safeSource(s.url))
                         .map((s, j) => (
@@ -667,32 +678,16 @@ export function BrainChat({
                             · {sourceLabel(s.url, language)} · {s.period}
                             <br />
                             <small>
-                              {s.sourceUpdatedAt ??
-                                s.publishedAt ??
-                                s.retrievedAt}
+                              {sourceDateLabel(s, language)}
                             </small>
                           </p>
                         ))}
-                    </details>
-                  )}
-                  <BrainMessageActions
-                    language={language}
-                    kind="answer"
-                    at={t.answeredAt}
-                    elapsedMs={t.elapsedMs}
-                    text={t.result.markdown.replace(
-                      /\[([^\]]+)\]\(#source-(\d+)\)/g,
-                      (match, label: string, index: string) => {
-                        const url = t.result.sources[Number(index) - 1]?.url;
-                        return url && safeSource(url)
-                          ? `[${label}](${url})`
-                          : match;
-                      },
-                    )}
-                  />
+                      {presentation.attribution && <Markdown skipHtml>{presentation.attribution}</Markdown>}
+                  </BrainAnswerFooter>
+                  </div>
                 </div>
               </article>
-            ))}
+            ); })}
           {pendingQuestion && (
             <article className="brain-turn">
               <div className="brain-user-group">
@@ -752,7 +747,7 @@ export function BrainChat({
                           ? <><circle cx="10" cy="10" r="7" opacity=".2" /><path d="M10 3a7 7 0 0 1 7 7" /></>
                           : <path d="m5 10 3 3 7-7" />}
                       </svg>
-                      <span>{step}</span>
+                      <span className="brain-step-text">{step}</span>
                     </li>
                   ))}
                 </ol>
@@ -763,6 +758,7 @@ export function BrainChat({
           </div>
           <div ref={bottom} />
         </div>
+        {availability.message && <p className="search-note" role="status">{availability.message}</p>}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -774,9 +770,12 @@ export function BrainChat({
           </label>
           <div className="brain-search-box">
             {!focused && chats.length > 0 && (
-              <button type="button" onClick={() => setFocused(true)}>
-                {h.open}
-              </button>
+              <>
+                <BrainTooltipButton type="button" className="brain-icon-button" label={h.open} onClick={() => setFocused(true)}>
+                  <BrainChatControlIcon kind="open" />
+                </BrainTooltipButton>
+                <span className="brain-search-icon-divider" aria-hidden="true" />
+              </>
             )}
             <svg
               aria-hidden="true"
@@ -791,21 +790,25 @@ export function BrainChat({
               <path d="m15 15 5 5" />
             </svg>
             <input
-              type="search"
+              type="text"
+              enterKeyHint="send"
               autoComplete="off"
               id="brain-question"
               value={question}
               maxLength={1500}
               placeholder={focused && turns.length ? c.followup : c.placeholder}
-              disabled={!ready || busy}
+              disabled={!ready || busy || !availability.available}
               onChange={(e) => setQuestion(e.target.value)}
             />
-            <button
-              className="primary-button"
-              disabled={!ready || busy || !question.trim()}
-            >
-              {c.send} <span aria-hidden="true">↗</span>
-            </button>
+            {busy ? (
+              <BrainTooltipButton type="button" className="primary-button brain-stop-button" label={c.stop} onClick={() => active.current?.abort()}>
+                <BrainChatControlIcon kind="stop" />
+              </BrainTooltipButton>
+            ) : (
+              <button className="primary-button" disabled={!ready || !question.trim() || !availability.available}>
+                {c.send} <span aria-hidden="true">↗</span>
+              </button>
+            )}
           </div>
           {!focused && (
             <div className="brain-home-save">
@@ -825,48 +828,30 @@ export function BrainChat({
             </div>
           )}
           <div className="brain-chat-actions">
-            {busy && (
-              <button type="button" onClick={() => active.current?.abort()}>
-                {c.stop}
-              </button>
-            )}
             {focused && (
-              <button
+              <BrainTooltipButton
                 type="button"
+                className="brain-icon-button"
+                label={c.clear}
                 disabled={busy || !ready}
                 onClick={() => {
                   removeChat(chatId);
                   setNotice("");
                 }}
               >
-                {c.clear}
-              </button>
+                <BrainChatControlIcon kind="clear" />
+              </BrainTooltipButton>
             )}
-            {focused && turns.length > 0 && (
-              <button type="button" onClick={download}>
-                {h.download}
-              </button>
-            )}
-            {!turns.length && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => setQuestion(c.example)}
-              >
-                {c.example}
-              </button>
+            {focused && hasCompletedAnswer && (
+              <BrainTooltipButton type="button" className="brain-icon-button" label={h.download} onClick={download}>
+                <BrainChatControlIcon kind="download" />
+              </BrainTooltipButton>
             )}
           </div>
         </form>
         <p className="brain-accuracy search-note">
           {c.accuracy} {evidenceCopy[language].note}
         </p>
-        <details className="brain-explanation">
-          <summary>{c.source}</summary>
-          <p className="search-note">
-            {c.notice} {h.note}
-          </p>
-        </details>
         {!storage && <p>{c.storage}</p>}
         {turns.length === 10 && <p className="search-note">{h.recent}</p>}
       </div>

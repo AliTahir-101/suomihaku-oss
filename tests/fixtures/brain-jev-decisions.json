@@ -1,0 +1,277 @@
+{
+  "note": "32 localized executions of 8 semantic cases. Synthetic source snippets; not factual guidance or full RAG evaluation. Expectations never enter model input.",
+  "cases": [
+    {
+      "id": "en-0",
+      "language": "en",
+      "kind": "rank",
+      "question": "Show the ten largest groups with an extra percentage-change column.",
+      "current": "value",
+      "expected": "value"
+    },
+    {
+      "id": "en-1",
+      "language": "en",
+      "kind": "rank",
+      "question": "Now rank them by the fastest percentage growth.",
+      "current": "value",
+      "expected": "percent-change"
+    },
+    {
+      "id": "en-2",
+      "language": "en",
+      "kind": "rank",
+      "question": "Use the previous year and only five rows.",
+      "current": "change",
+      "expected": "change"
+    },
+    {
+      "id": "en-3",
+      "language": "en",
+      "kind": "rank",
+      "question": "Rank by the most promising prospects, not by size or growth.",
+      "current": "value",
+      "expected": null
+    },
+    {
+      "id": "en-4",
+      "language": "en",
+      "kind": "preference",
+      "question": "I dislike frost days. Which end should I prefer?",
+      "current": "lowest",
+      "expected": "lowest"
+    },
+    {
+      "id": "en-5",
+      "language": "en",
+      "kind": "preference",
+      "question": "And for a different year, with three places?",
+      "current": "highest",
+      "expected": "highest"
+    },
+    {
+      "id": "en-6",
+      "language": "en",
+      "kind": "source",
+      "question": "I am an employee. Which page explains how I apply for the allowance?",
+      "current": "",
+      "expected": [
+        1
+      ]
+    },
+    {
+      "id": "en-7",
+      "language": "en",
+      "kind": "source",
+      "question": "I cannot sign in. How can I send my application?",
+      "current": "",
+      "expected": [
+        2
+      ]
+    },
+    {
+      "id": "fi-0",
+      "language": "fi",
+      "kind": "rank",
+      "question": "Näytä kymmenen suurinta ryhmää ja lisää sarake prosentuaaliselle muutokselle.",
+      "current": "value",
+      "expected": "value"
+    },
+    {
+      "id": "fi-1",
+      "language": "fi",
+      "kind": "rank",
+      "question": "Järjestä ne nyt nopeimman prosentuaalisen kasvun mukaan.",
+      "current": "value",
+      "expected": "percent-change"
+    },
+    {
+      "id": "fi-2",
+      "language": "fi",
+      "kind": "rank",
+      "question": "Käytä edellistä vuotta ja näytä vain viisi riviä.",
+      "current": "change",
+      "expected": "change"
+    },
+    {
+      "id": "fi-3",
+      "language": "fi",
+      "kind": "rank",
+      "question": "Järjestä lupaavimpien tulevaisuudennäkymien mukaan, älä koon tai kasvun mukaan.",
+      "current": "value",
+      "expected": null
+    },
+    {
+      "id": "fi-4",
+      "language": "fi",
+      "kind": "preference",
+      "question": "En pidä pakkaspäivistä. Kumpaa ääripäätä minun pitäisi suosia?",
+      "current": "lowest",
+      "expected": "lowest"
+    },
+    {
+      "id": "fi-5",
+      "language": "fi",
+      "kind": "preference",
+      "question": "Entä eri vuosi ja kolme paikkakuntaa?",
+      "current": "highest",
+      "expected": "highest"
+    },
+    {
+      "id": "fi-6",
+      "language": "fi",
+      "kind": "source",
+      "question": "Olen työntekijä. Mikä sivu kertoo, miten haen päivärahaa?",
+      "current": "",
+      "expected": [
+        1
+      ]
+    },
+    {
+      "id": "fi-7",
+      "language": "fi",
+      "kind": "source",
+      "question": "En pääse kirjautumaan. Miten voin lähettää hakemukseni?",
+      "current": "",
+      "expected": [
+        2
+      ]
+    },
+    {
+      "id": "sv-0",
+      "language": "sv",
+      "kind": "rank",
+      "question": "Visa de tio största grupperna med en extra kolumn för procentuell förändring.",
+      "current": "value",
+      "expected": "value"
+    },
+    {
+      "id": "sv-1",
+      "language": "sv",
+      "kind": "rank",
+      "question": "Rangordna dem nu efter snabbast procentuell tillväxt.",
+      "current": "value",
+      "expected": "percent-change"
+    },
+    {
+      "id": "sv-2",
+      "language": "sv",
+      "kind": "rank",
+      "question": "Använd föregående år och bara fem rader.",
+      "current": "change",
+      "expected": "change"
+    },
+    {
+      "id": "sv-3",
+      "language": "sv",
+      "kind": "rank",
+      "question": "Rangordna efter de mest lovande framtidsutsikterna, inte storlek eller tillväxt.",
+      "current": "value",
+      "expected": null
+    },
+    {
+      "id": "sv-4",
+      "language": "sv",
+      "kind": "preference",
+      "question": "Jag tycker inte om frostdagar. Vilken ände bör jag föredra?",
+      "current": "lowest",
+      "expected": "lowest"
+    },
+    {
+      "id": "sv-5",
+      "language": "sv",
+      "kind": "preference",
+      "question": "Och för ett annat år, med tre orter?",
+      "current": "highest",
+      "expected": "highest"
+    },
+    {
+      "id": "sv-6",
+      "language": "sv",
+      "kind": "source",
+      "question": "Jag är anställd. Vilken sida förklarar hur jag ansöker om dagpenning?",
+      "current": "",
+      "expected": [
+        1
+      ]
+    },
+    {
+      "id": "sv-7",
+      "language": "sv",
+      "kind": "source",
+      "question": "Jag kan inte logga in. Hur kan jag skicka min ansökan?",
+      "current": "",
+      "expected": [
+        2
+      ]
+    },
+    {
+      "id": "ru-0",
+      "language": "ru",
+      "kind": "rank",
+      "question": "Покажите десять самых крупных групп и добавьте столбец с процентным изменением.",
+      "current": "value",
+      "expected": "value"
+    },
+    {
+      "id": "ru-1",
+      "language": "ru",
+      "kind": "rank",
+      "question": "Теперь отсортируйте их по самому быстрому росту в процентах.",
+      "current": "value",
+      "expected": "percent-change"
+    },
+    {
+      "id": "ru-2",
+      "language": "ru",
+      "kind": "rank",
+      "question": "Используйте предыдущий год и только пять строк.",
+      "current": "change",
+      "expected": "change"
+    },
+    {
+      "id": "ru-3",
+      "language": "ru",
+      "kind": "rank",
+      "question": "Расположите по наиболее многообещающим перспективам, а не по размеру или росту.",
+      "current": "value",
+      "expected": null
+    },
+    {
+      "id": "ru-4",
+      "language": "ru",
+      "kind": "preference",
+      "question": "Я не люблю дни с заморозками. Какой край диапазона мне предпочесть?",
+      "current": "lowest",
+      "expected": "lowest"
+    },
+    {
+      "id": "ru-5",
+      "language": "ru",
+      "kind": "preference",
+      "question": "А для другого года и трёх населённых пунктов?",
+      "current": "highest",
+      "expected": "highest"
+    },
+    {
+      "id": "ru-6",
+      "language": "ru",
+      "kind": "source",
+      "question": "Я работник. Какая страница объясняет, как мне подать заявление на пособие?",
+      "current": "",
+      "expected": [
+        1
+      ]
+    },
+    {
+      "id": "ru-7",
+      "language": "ru",
+      "kind": "source",
+      "question": "Я не могу войти в систему. Как мне отправить заявление?",
+      "current": "",
+      "expected": [
+        2
+      ]
+    }
+  ]
+}

@@ -1035,5 +1035,9 @@
   "Residents by country of birth · municipalities": "Invånare efter födelseland · kommuner",
   "Counts moves during the year, not people. One person can move more than once. Includes Finnish citizens returning from abroad. This is not nationality or residence permits.": "Räknar flyttar under året, inte personer. En person kan flytta flera gånger. Återvändande finska medborgare ingår. Uppgifterna gäller inte medborgarskap eller uppehållstillstånd.",
   "Everyone resident at year end, including people who moved here many years ago. Country of birth is not nationality, identity or language. This is not a live population count.": "Alla som bodde i området vid årets slut, även personer som flyttade hit för många år sedan. Födelseland anger inte medborgarskap, identitet eller språk. Detta är inte ett invånarantal i realtid.",
-  "Source: Statistics Finland · Table {table} · {year}": "Källa: Statistikcentralen · Tabell {table} · {year}"
+  "Source: Statistics Finland · Table {table} · {year}": "Källa: Statistikcentralen · Tabell {table} · {year}",
+  "Local preview: use {email}. Links are saved in the local inbox, not sent to your email.": "Lokal förhandsvisning: använd {email}. Länkar sparas i den lokala inkorgen och skickas inte till din e-post.",
+  "Open local inbox": "Öppna lokal inkorg",
+  "This address is not approved for administrator sign-in. Use your approved admin email.": "Den här adressen är inte godkänd för administratörsinloggning. Använd din godkända administratörsadress.",
+  "Too many sign-in requests. Please wait before requesting another link.": "För många inloggningsförfrågningar. Vänta innan du begär en ny länk."
 }

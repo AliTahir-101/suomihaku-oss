@@ -51,6 +51,11 @@ void test("public answers preserve dates, zero, withheld values and context in f
       validateEvidence(answer);
       assert.equal(answer.sources[0].sourceUpdatedAt, undefined);
       assert.equal(answer.sources[0].period, "2025");
+      assert.equal(answer.tables?.length, 1);
+      const cell = answer.tables![0].rows[0].at(-1)!;
+      if (value !== null) assert.ok(cell.startsWith(value));
+      else assert.ok(!cell.startsWith("0"));
+      assert.ok(answer.tables![0].caption?.includes("2025"));
       if (value !== null) assert.ok(answer.markdown.includes(`**${value} `));
       else assert.ok(!answer.markdown.includes("**0 "));
       assert.deepEqual(

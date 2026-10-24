@@ -1,0 +1,254 @@
+import {
+  checkedCriteriaPlan,
+  type CriteriaPlan,
+  type Criterion,
+} from "./criteria-plan";
+import { compileCriterion, type BlockReason } from "./criteria-compiler";
+import { capability } from "./semantic-catalogue";
+import { validateEvidence } from "./orchestrator";
+import type { ChatResult } from "./chat-result";
+import type { BrainLanguage } from "./answer";
+import type { WebEvidence } from "./web-search";
+export type CriterionStatus =
+  | BlockReason
+  | "evidence"
+  | "no-evidence"
+  | "failed"
+  | "budget"
+  | "needs-refresh";
+export type CriterionOutcome = {
+  need: string;
+  concept: string;
+  status: CriterionStatus;
+  periods: string[];
+  caveat: string;
+  failure?: "timeout" | "validation" | "read";
+};
+export async function executeCriteria(
+  plan: CriteriaPlan,
+  language: BrainLanguage,
+  signal: AbortSignal,
+  deps: {
+    read: (
+      call: NonNullable<ReturnType<typeof compileCriterion>["call"]>,
+      c: Criterion,
+    ) => Promise<ChatResult>;
+    corpus: (c: Criterion, signal: AbortSignal) => Promise<WebEvidence[]>;
+  },
+) {
+  const checked = checkedCriteriaPlan(plan);
+  const data: ChatResult[] = [],
+    web: WebEvidence[] = [],
+    outcomes: CriterionOutcome[] = [];
+  const cache = new Map<string, ChatResult | WebEvidence[]>();
+  let sourceCount = 0;
+  for (const c of checked.criteria) {
+    signal.throwIfAborted();
+    const card = capability(c.concept);
+    const outcome: CriterionOutcome = {
+      need: c.need,
+      concept: c.concept,
+      status: "no-evidence",
+      periods: [],
+      caveat:
+        card?.caveat ?? "No reviewed capability matches this requirement.",
+    };
+    outcomes.push(outcome);
+    if (card?.scope !== "text") {
+      const compiled = compileCriterion(c);
+      if (compiled.reason) {
+        outcome.status = compiled.reason;
+        continue;
+      }
+      const key = JSON.stringify(compiled.call);
+      try {
+        const prior = cache.get(key) as ChatResult | undefined;
+        if (!prior && sourceCount >= 4) {
+          outcome.status = "budget";
+          continue;
+        }
+        const answer = prior ?? (await deps.read(compiled.call, c));
+        if (answer.sources.length) validateEvidence(answer);
+        if (!prior && sourceCount + answer.sources.length > 4) {
+          outcome.status = "budget";
+          continue;
+        }
+        cache.set(key, answer);
+        if (!answer.sources.length) {
+          outcome.status = "no-evidence";
+          continue;
+        }
+        if (!prior) {
+          data.push(answer);
+          sourceCount += answer.sources.length;
+        }
+        outcome.status = "evidence";
+        outcome.periods = answer.sources.map((s) => s.period);
+      } catch (error) {
+        signal.throwIfAborted();
+        outcome.status = "failed";
+        outcome.failure =
+          error instanceof Error && /timeout/i.test(error.message)
+            ? "timeout"
+            : error instanceof Error &&
+                /INVALID|PLAN|EVIDENCE/.test(error.message)
+              ? "validation"
+              : "read";
+      }
+    } else {
+      if (c.operation !== "explain") {
+        outcome.status = "unsupported-operation";
+        continue;
+      }
+      const key = JSON.stringify({
+        query: c.query,
+        fi: c.finnishQuery,
+        need: c.need,
+      });
+      try {
+        const prior = cache.get(key) as WebEvidence[] | undefined;
+        if (!prior && sourceCount >= 4) {
+          outcome.status = "budget";
+          continue;
+        }
+        const found = prior ?? (await deps.corpus(c, signal));
+        if (!prior && sourceCount + found.length > 4) {
+          outcome.status = "budget";
+          continue;
+        }
+        cache.set(key, found);
+        if (!found.length) continue;
+        if (!prior) {
+          web.push(...found);
+          sourceCount += found.length;
+        }
+        outcome.status = "evidence";
+        outcome.periods = found.map((s) => s.retrievedAt.slice(0, 10));
+      } catch (error) {
+        signal.throwIfAborted();
+        if (
+          error instanceof Error &&
+          error.message === "CORPUS_REFRESH_REQUIRED"
+        ) {
+          outcome.status = "needs-refresh";
+          continue;
+        }
+        outcome.status = "failed";
+        outcome.failure =
+          error instanceof Error && /timeout/i.test(error.message)
+            ? "timeout"
+            : error instanceof Error &&
+                /INVALID|PLAN|EVIDENCE/.test(error.message)
+              ? "validation"
+              : "read";
+      }
+    }
+  }
+  return { data, web, outcomes };
+}
+const labels = {
+  en: {
+    title: "What this comparison covers",
+    refresh:
+      "Saved sources need refreshing before they can support current guidance",
+    columns: ["Requested information", "Evidence status", "Data period"],
+    evidence: "Evidence found; coverage limits apply",
+    missing: "No matching evidence found in the saved data",
+    failed: "Read failed; availability is unknown",
+    budget: "Not checked within this request's evidence budget",
+    unmapped: "No reviewed capability matches this requirement",
+    modelled: "Not modelled in this prototype",
+    place: "A named municipality is needed for this comparison",
+    detail: "A required comparison detail is missing",
+    operation: "Requested calculation or scope is not supported yet",
+  },
+  fi: {
+    title: "Vertailun kattavuus",
+    refresh:
+      "Tallennetut lähteet on päivitettävä ennen ajantasaisten ohjeiden antamista",
+    columns: ["Toiveesi", "Tietojen saatavuus", "Ajanjakso"],
+    evidence: "Tietoja löytyi; kattavuudessa on rajoituksia",
+    missing:
+      "Tallennetuista tiedoista ei löytynyt vastaavaa aineistoa",
+    failed: "Tietojen haku epäonnistui; saatavuutta ei voitu varmistaa",
+    budget: "Ei tarkistettu tämän pyynnön lähderajan vuoksi",
+    unmapped: "Vaatimukselle ei ole tarkistettua tietotoimintoa",
+    modelled: "Ei mallinnettu tässä kokeiluversiossa",
+    place: "Vertailuun tarvitaan nimetyt kunnat",
+    detail: "Vertailusta puuttuu tarvittava tarkennus",
+    operation: "Pyydettyä laskentaa tai rajausta ei vielä tueta",
+  },
+  sv: {
+    title: "Jämförelsens omfattning",
+    refresh:
+      "Sparade källor behöver uppdateras innan aktuella anvisningar kan ges",
+    columns: ["Ditt önskemål", "Tillgängligt underlag", "Period"],
+    evidence: "Underlag hittades; täckningen är begränsad",
+    missing: "Inget motsvarande underlag hittades i sparade data",
+    failed: "Hämtningen misslyckades; tillgängligheten är okänd",
+    budget: "Kontrollerades inte inom frågans källbudget",
+    unmapped: "Ingen granskad funktion motsvarar önskemålet",
+    modelled: "Inte modellerat i denna prototyp",
+    place: "Namngivna kommuner behövs för jämförelsen",
+    detail: "En nödvändig uppgift för jämförelsen saknas",
+    operation: "Den begärda beräkningen eller avgränsningen stöds ännu inte",
+  },
+  ru: {
+    title: "Что охватывает сравнение",
+    refresh:
+      "Сохранённые источники нужно обновить, прежде чем давать актуальные инструкции",
+    columns: ["Ваш критерий", "Доступность данных", "Период"],
+    evidence: "Данные найдены; охват ограничен",
+    missing: "В сохранённых данных не найдено подходящих сведений",
+    failed: "Ошибка чтения; доступность данных не установлена",
+    budget: "Не проверено в пределах лимита источников этого запроса",
+    unmapped: "Нет проверенного инструмента для этого критерия",
+    modelled: "Не предусмотрено в этой версии прототипа",
+    place: "Для сравнения нужны названия муниципалитетов",
+    detail: "Не хватает необходимого уточнения",
+    operation: "Запрошенный расчёт или охват пока не поддерживается",
+  },
+};
+export function renderCriteriaCoverage(
+  outcomes: CriterionOutcome[],
+  language: BrainLanguage,
+) {
+  const c = labels[language],
+    esc = (s: string) =>
+      s.replace(/[\\\u0060*_<>{}\[\]#|]/g, "\\$&").replace(/[\r\n]+/g, " ");
+  const status: Record<CriterionStatus, string> = {
+    evidence: c.evidence,
+    "no-evidence": c.missing,
+    "needs-refresh": c.refresh,
+    failed: c.failed,
+    budget: c.budget,
+    unmapped: c.unmapped,
+    "not-modelled": c.modelled,
+    "needs-place": c.place,
+    "needs-detail": c.detail,
+    "unsupported-operation": c.operation,
+  };
+  return (
+    "**" +
+    c.title +
+    "**\n\n| " +
+    c.columns.join(" | ") +
+    " |\n| --- | --- | --- |\n" +
+    outcomes
+      .map(
+        (o) =>
+          "| " +
+          [
+            capability(o.concept)?.labels[
+              ["en", "fi", "sv", "ru"].indexOf(language)
+            ] ?? o.need,
+            status[o.status],
+            o.periods.join(", ") || "—",
+          ]
+            .map(esc)
+            .join(" | ") +
+          " |",
+      )
+      .join("\n")
+  );
+}

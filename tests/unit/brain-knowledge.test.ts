@@ -13,8 +13,8 @@ const signal = new AbortController().signal;
 void test("every schema field has a description and drift fails closed", () => {
   const schema = readFileSync("prisma/schema.prisma", "utf8");
   assert.deepEqual(checkDictionary(schema, dictionary), {
-    tables: 28,
-    columns: 226,
+    tables: 38,
+    columns: 327,
   });
   assert.throws(
     () =>

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "scope": "Combined planner, typed production statistics, web/PTV hybrid retrieval and checked narration; no public deployment or automatic quality certification",
+  "conversations": [
+    {
+      "id": "rent-housing",
+      "expectedConcepts": [
+        "housing.rent",
+        "guidance.saved"
+      ],
+      "questions": {
+        "en": [
+          "Compare average rent per square metre for two-room flats in Helsinki and Espoo, and explain how to apply for municipal rental housing in Espoo.",
+          "Use three-room flats instead. Keep the same places and the housing application guidance."
+        ],
+        "fi": [
+          "Vertaa kaksioiden keskimääräistä neliövuokraa Helsingissä ja Espoossa ja kerro, miten haen kaupungin vuokra-asuntoa Espoossa.",
+          "Vaihda kolmen huoneen asuntoihin. Säilytä samat paikkakunnat ja vuokra-asunnon hakuohjeet."
+        ],
+        "sv": [
+          "Jämför den genomsnittliga hyran per kvadratmeter för tvårumslägenheter i Helsingfors och Esbo och förklara hur jag söker en kommunal hyresbostad i Esbo.",
+          "Byt till trerumslägenheter. Behåll samma orter och anvisningarna för bostadsansökan."
+        ],
+        "ru": [
+          "Сравните среднюю арендную плату за квадратный метр двухкомнатных квартир в Хельсинки и Эспоо и объясните, как подать заявление на муниципальное арендное жильё в Эспоо.",
+          "Теперь для трёхкомнатных квартир. Оставьте те же города и инструкции по подаче заявления на жильё."
+        ]
+      }
+    },
+    {
+      "id": "migration-change",
+      "expectedConcepts": [
+        "migration.origins"
+      ],
+      "questions": {
+        "en": [
+          "Show the top ten previous countries of residence for moves to Finland in the latest available year, with the previous year and percentage change.",
+          "Now rank by the largest percentage increase instead, keeping both years and the change columns."
+        ],
+        "fi": [
+          "Näytä kymmenen yleisintä aiempaa asuinmaata Suomeen muutoissa uusimpana saatavilla olevana vuonna sekä edellisen vuoden luvut ja prosenttimuutos.",
+          "Järjestä nyt suurimman prosentuaalisen kasvun mukaan. Säilytä molemmat vuodet ja muutossarakkeet."
+        ],
+        "sv": [
+          "Visa de tio vanligaste tidigare bosättningsländerna för flyttningar till Finland under det senaste tillgängliga året, med föregående års antal och procentuell förändring.",
+          "Rangordna nu efter den största procentuella ökningen i stället, och behåll båda åren och förändringskolumnerna."
+        ],
+        "ru": [
+          "Покажите десять основных стран предыдущего проживания для переездов в Финляндию за последний доступный год, с данными за предыдущий год и процентным изменением.",
+          "Теперь отсортируйте по наибольшему процентному росту, сохранив оба года и столбцы изменений."
+        ]
+      }
+    }
+  ]
+}

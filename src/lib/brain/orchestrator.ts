@@ -1,3 +1,4 @@
+import type { AnnualComparison } from "./public-chat-contract";
 import { isPublicTopic, type PublicTopic } from "./public-chat-contract";
 import type { BrainLanguage } from "./answer";
 import type { ChatResult } from "./chat-result";
@@ -28,13 +29,15 @@ export async function runBrainPlan(
   raw: unknown,
   language: BrainLanguage,
   signal: AbortSignal,
-  read: (input: {
-    topic: "population" | "weather" | PublicTopic;
-    detail?: string;
-    areas: string[];
-    year: string;
-    language: BrainLanguage;
-  }) => Promise<ChatResult>,
+  read: (
+    input: AnnualComparison & {
+      topic: "population" | "weather" | PublicTopic;
+      detail?: string;
+      areas: string[];
+      year: string;
+      language: BrainLanguage;
+    },
+  ) => Promise<ChatResult>,
 ) {
   signal.throwIfAborted();
   const candidate =
@@ -56,6 +59,8 @@ export async function runBrainPlan(
     const result = await read({
       topic: plan.topic,
       detail: "detail" in plan ? plan.detail : undefined,
+      ...("comparison" in plan ? { comparison: plan.comparison } : {}),
+      ...("rankBy" in plan ? { rankBy: plan.rankBy } : {}),
       areas: [...plan.areas!],
       year: plan.year!,
       language,

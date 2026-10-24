@@ -25,8 +25,8 @@ const fake = (rows: unknown[]) =>
   ({ query: async () => ({ rows }) }) as unknown as Pick<Client, "query">;
 void test("all schema fields are audited; public descriptions are available in all four language contexts", () => {
   assert.deepEqual(checkPublicAudit(), {
-    tables: 28,
-    fields: 226,
+    tables: 38,
+    fields: 327,
     datasets: 28,
   });
   for (const dataset of Object.keys(publicDatasets))

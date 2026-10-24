@@ -12,6 +12,8 @@ $env:OLLAMA_NUM_PARALLEL = "1"
 $env:OLLAMA_MAX_LOADED_MODELS = "2"
 $env:OLLAMA_MAX_QUEUE = "2"
 $env:OLLAMA_CONTEXT_LENGTH = "8192"
+# The portable CUDA backend fails during flash-attention warm-up on this laptop.
+$env:OLLAMA_FLASH_ATTENTION = "false"
 if ($Action -eq "start") {
   try { $null = Invoke-RestMethod http://127.0.0.1:11434/api/version -TimeoutSec 2; Write-Output "Ollama already listening on loopback"; exit 0 } catch {}
   Start-Process -FilePath $exe -ArgumentList "serve" -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput (Join-Path $runtime "serve.log") -RedirectStandardError (Join-Path $runtime "serve-error.log")

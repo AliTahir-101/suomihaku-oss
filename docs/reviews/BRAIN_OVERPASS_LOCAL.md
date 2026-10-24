@@ -1,3 +1,5 @@
+> Archived pilot: implementation and executable review files are preserved on local branch `codex/finland-spatial-pilot` (checkpoint `1d35609`). They are removed from the current chat release. This document retains historical findings; its setup commands apply only on the pilot branch. The Docker volume and downloaded data are unchanged.
+
 # Local Finland Overpass pilot
 
 Status: Finland import and real map queries verified locally. Brain reader integrated behind a disabled local/admin flag. Narration review failed; do not activate or deploy.

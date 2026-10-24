@@ -1,0 +1,24 @@
+{
+  "conversations": [
+    {
+      "id": "exact-room-category",
+      "expectedConcepts": [
+        "housing.rent"
+      ],
+      "questions": {
+        "en": [
+          "Show the average rent per square metre for exactly three-room flats in Helsinki. Do not use three-or-more-room flats."
+        ],
+        "fi": [
+          "Näytä täsmälleen kolmen huoneen asuntojen keskimääräinen neliövuokra Helsingissä. Älä käytä kolmen tai useamman huoneen ryhmää."
+        ],
+        "sv": [
+          "Visa genomsnittlig hyra per kvadratmeter för lägenheter med exakt tre rum i Helsingfors. Använd inte gruppen tre rum eller fler."
+        ],
+        "ru": [
+          "Покажи среднюю аренду за квадратный метр для квартир ровно с тремя комнатами в Хельсинки. Не используй группу из трёх и более комнат."
+        ]
+      }
+    }
+  ]
+}

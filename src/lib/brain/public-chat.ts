@@ -1,3 +1,4 @@
+import { weatherRankingAnswer } from "./weather-ranking";
 import { migrationRankingAnswer } from "./migration-ranking";
 import type { Client } from "pg";
 import type { BrainLanguage } from "./answer";
@@ -153,13 +154,18 @@ export async function publicChatAnswer(
   serviceShortlist?: ServiceShortlist,
 ): Promise<ChatResult> {
   const checked = publicSelection(raw);
+  if (checked.topic === "weather-ranking")
+    return weatherRankingAnswer(db, checked, language);
   if (checked.topic === "migration-ranking")
     return migrationRankingAnswer(db, checked, language);
   const p = { ...checked, topic: checked.topic },
     c = copy[language],
     li = ["en", "fi", "sv", "ru"].indexOf(language);
   if (p.topic === "services")
-    return { ...(await serviceAnswer(db, p, language, serviceShortlist)), directoryCoverage: "non-exhaustive-service-records" };
+    return {
+      ...(await serviceAnswer(db, p, language, serviceShortlist)),
+      directoryCoverage: "non-exhaustive-service-records",
+    };
   const origin = p.topic === "arrivals" || p.topic === "birth-municipalities";
   const profile = origin
     ? {
@@ -255,7 +261,50 @@ export async function publicChatAnswer(
     });
     return `### ${esc(language === "sv" ? place.nameSv : place.name)}\n\n${lines.join("\n")}`;
   });
+  const table = {
+    headers: [
+      ["Municipality", "Kunta", "Kommun", "Муниципалитет"][li],
+      ["Measure", "Mittari", "Mått", "Показатель"][li],
+      ["Value", "Arvo", "Värde", "Значение"][li],
+    ],
+    rows: p.areas.flatMap((area) =>
+      measures.map((measure) => {
+        const place = places.find((x) => x.code === area)!;
+        const r = data.rows.find(
+          (r) => r.area_code === area && r.measure_code === measure,
+        );
+        const value =
+          r?.value == null
+            ? r?.status === "suppressed"
+              ? c.withheld
+              : c.missing
+            : new Intl.NumberFormat(language, {
+                maximumFractionDigits: 2,
+              }).format(Number(r.value)) + (unit ? " " + unit : "");
+        return [
+          language === "sv" ? place.nameSv : place.name,
+          measureNames[measure.split(":")[0]]?.[li] ?? measure,
+          value +
+            (r?.status === "preliminary" ? " (" + c.preliminary + ")" : ""),
+        ];
+      }),
+    ),
+    caption:
+      c.titles[p.topic] +
+      " · " +
+      year +
+      (["rents", "rent-distribution"].includes(p.topic)
+        ? ". " +
+          ["Rooms", "Huoneita", "Rum", "Комнат"][li] +
+          ": " +
+          (p.detail === "3" ? "3+" : p.detail)
+        : "") +
+      ". " +
+      c.notes[p.topic] +
+      (data.truncated ? " " + c.more : ""),
+  };
   return {
+    ...(sources.length ? { tables: [table] } : {}),
     markdown: [
       heading,
       p.topic === "languages" && /^[a-z]{2,3}$/.test(p.detail)
@@ -307,8 +356,21 @@ async function serviceAnswer(
   const sources: ChatResult["sources"] = [];
   const sections: string[] = [];
   for (const service of selected) {
-    const contact = contacts.find((x) => x.serviceId === service.service_id)!;
+    const contact = contacts.find((x) => x.serviceId === service.service_id);
+    if (!contact) throw Error("PTV_BUILD_CHANGED");
     const chunks = [`#### ${esc(service.name)}`];
+    if (service.evidence && service.source_url) {
+      sources.push({
+        url: service.source_url,
+        version: service.build_id,
+        period:
+          "PTV snapshot " +
+          new Date(service.published_at).toISOString().slice(0, 10),
+      });
+      chunks.push(
+        `PTV original passage (${service.source_language}):\n\n> ${esc(service.evidence).replaceAll("\n", "\n> ")} [${sources.length}](#source-${sources.length})`,
+      );
+    }
     for (const ch of contact.channels.slice(0, 1)) {
       sources.push({
         url: ch.source,

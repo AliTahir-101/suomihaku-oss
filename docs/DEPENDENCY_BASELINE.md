@@ -98,3 +98,7 @@ Shared population/language charts were released in PR62/63; this release retains
 ## Local Brain table renderer — 18 October 2026
 
 Added exact `remark-gfm@4.0.1` for standard Markdown table parsing in the existing react-markdown renderer. Raw HTML remains disabled and links keep the existing source allowlist. npm installation audit: zero vulnerabilities. Unit SSR rendering, TypeScript and scoped lint are required; Linux Worker build remains a pre-merge gate for this unmerged Brain branch.
+
+## Private Brain release security refresh — 24 October 2026
+
+Updated exact pins to Next 16.4.3, OpenNext Cloudflare 1.20.13 and Wrangler 4.152.0. The new adapter explicitly supports Next >=16.4.1; the older 1.20.10 incompatibility above remains historical evidence. Added scoped same-major patch overrides: dotenvx Undici 6.29.1, Undici 7.29.1 to 7.30.1, ajv fast-uri 3.1.9 and React Hooks lint Zod 4.6.7. No audit suppression or forced major upgrade. Full audit now reports zero known advisories. Linux runtime validation is pending and remains a deployment gate.

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "scope": "Combined planner, typed production statistics, web/PTV hybrid retrieval and checked narration; no public deployment or automatic quality certification",
+  "conversations": [
+    {
+      "id": "migration-change",
+      "expectedConcepts": [
+        "migration.origins"
+      ],
+      "questions": {
+        "fi": [
+          "Näytä kymmenen yleisintä aiempaa asuinmaata Suomeen muutoissa uusimpana saatavilla olevana vuonna sekä edellisen vuoden luvut ja prosenttimuutos.",
+          "Järjestä nyt suurimman prosentuaalisen kasvun mukaan. Säilytä molemmat vuodet ja muutossarakkeet."
+        ]
+      }
+    }
+  ]
+}

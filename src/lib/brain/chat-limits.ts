@@ -1,25 +1,41 @@
-export type SearchSettings = { live: boolean; daily: number; monthly: number };
+export type SearchSettings = {
+  live: boolean; daily: number; monthly: number;
+  dailyBudgetCents: number; dailyStopCents: number;
+};
 export const defaultSettings: SearchSettings = {
-  live: false,
-  daily: 20,
-  monthly: 200,
+  live: false, daily: 20, monthly: 200, dailyBudgetCents: 500, dailyStopCents: 400,
 };
 export function searchSettings(raw: unknown): SearchSettings {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw))
-    throw Error("SETTINGS");
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw Error("SETTINGS");
   const v = raw as Record<string, unknown>;
-  if (
-    Object.keys(v).sort().join() !== "daily,live,monthly" ||
-    typeof v.live !== "boolean" ||
-    !Number.isInteger(v.daily) ||
-    !Number.isInteger(v.monthly) ||
-    Number(v.daily) < 1 ||
-    Number(v.daily) > 1000 ||
-    Number(v.monthly) < 1 ||
-    Number(v.monthly) > 10000
-  )
-    throw Error("SETTINGS");
-  return { live: v.live, daily: Number(v.daily), monthly: Number(v.monthly) };
+  const keys = Object.keys(v).sort().join();
+  // Upgrade legacy call-limit settings without erasing their counters.
+  if (!["daily,live,monthly", "daily,dailyBudgetCents,dailyStopCents,live,monthly"].includes(keys)) throw Error("SETTINGS");
+  const result = { ...defaultSettings, ...v } as SearchSettings;
+  if (typeof result.live !== "boolean" ||
+      !Number.isInteger(result.daily) || result.daily < 0 || result.daily > 1000 ||
+      !Number.isInteger(result.monthly) || result.monthly < 0 || result.monthly > 10000 ||
+      !Number.isInteger(result.dailyBudgetCents) || result.dailyBudgetCents < 0 || result.dailyBudgetCents > 100000 ||
+      !Number.isInteger(result.dailyStopCents) || result.dailyStopCents < 0 || result.dailyStopCents > result.dailyBudgetCents) throw Error("SETTINGS");
+  return result;
+}
+export type SearchUsage = { daily: number; monthly: number; reservedMicroUsd: number };
+export function allowance(settings: SearchSettings, usage: SearchUsage, now = new Date()) {
+  if (Object.values(usage).some(n => !Number.isSafeInteger(n) || n < 0)) throw Error("USAGE");
+  const resets = resetTimes(now);
+  if (usage.monthly >= settings.monthly) return { available: false, kind: "monthly" as const, reset: resets.monthly.toISOString() };
+  if (usage.daily >= settings.daily || usage.reservedMicroUsd >= Math.min(settings.dailyBudgetCents, settings.dailyStopCents) * 10000)
+    return { available: false, kind: "daily" as const, reset: resets.daily.toISOString() };
+  return { available: true };
+}
+export type PaidSearchKind = "chat" | "embedding" | "security";
+// Upper-bound reservation: UTF-8 bytes as input tokens, template overhead,
+// maximum generated output and margin. Never refund unknown/cancelled usage.
+export function searchCost(kind: PaidSearchKind, bytes: number, provider = "cloudflare") {
+  if (!Number.isInteger(bytes) || bytes < 1 || bytes > 24000) throw Error("CONTEXT_LIMIT");
+  if (provider !== "cloudflare" && provider !== "neon-jev") throw Error("UNPRICED_PROVIDER");
+  if ((kind === "security") !== (provider === "neon-jev")) throw Error("UNPRICED_PROVIDER");
+  return Math.ceil((kind === "chat" ? (bytes + 2048) * .15 + 512 * .50 : (bytes + 2048) * (kind === "security" ? .042 : .0118)) * 1.2);
 }
 function helsinkiParts(date: Date) {
   return Object.fromEntries(

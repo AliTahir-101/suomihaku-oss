@@ -39,3 +39,18 @@ export function sourceLabel(url: string, language: BrainLanguage) {
     return c.unknown;
   }
 }
+
+export function sourceDateLabel(source: { retrievedAt?: string; sourceUpdatedAt?: string; publishedAt?: string }, language: BrainLanguage) {
+  const labels = {
+    en: { fetched: "Fetched", updated: "Source updated", published: "Published" },
+    fi: { fetched: "Haettu", updated: "Lähde päivitetty", published: "Julkaistu" },
+    sv: { fetched: "Hämtad", updated: "Källan uppdaterad", published: "Publicerad" },
+    ru: { fetched: "Загружено", updated: "Источник обновлён", published: "Опубликовано" },
+  }[language];
+  const dated = (label: string, value?: string) => {
+    if (!value || !Number.isFinite(Date.parse(value))) return "";
+    return label + ": " + new Intl.DateTimeFormat(language, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value));
+  };
+  return [dated(labels.fetched, source.retrievedAt), dated(labels.updated, source.sourceUpdatedAt),
+    !source.sourceUpdatedAt ? dated(labels.published, source.publishedAt) : ""].filter(Boolean).join(" · ");
+}

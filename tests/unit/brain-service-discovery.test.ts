@@ -67,8 +67,11 @@ void test("contact follow-ups keep the chosen service but never cross places or 
     detail: "kirjasto",
   };
   const candidates = [
-    { service_id: "a", name: "Libraries" },
-    { service_id: "b", name: "Accessible Library Services" },
+    { service_id: "11111111-1111-4111-8111-111111111111", name: "Libraries" },
+    {
+      service_id: "22222222-2222-4222-8222-222222222222",
+      name: "Accessible Library Services",
+    },
   ] as ServiceCandidate[];
   for (const question of [
     "How do I contact them?",
@@ -79,17 +82,17 @@ void test("contact follow-ups keep the chosen service but never cross places or 
     assert.deepEqual(
       previousServiceChoice(
         question,
-        "#### Libraries",
+        "#### Libraries\n[Source](https://www.suomi.fi/services/11111111-1111-4111-8111-111111111111)",
         selection,
         selection,
         candidates,
       ),
-      { ids: ["a"] },
+      { ids: ["11111111-1111-4111-8111-111111111111"] },
     );
     assert.equal(
       previousServiceChoice(
         question,
-        "#### Libraries",
+        "#### Libraries\n[Source](https://www.suomi.fi/services/11111111-1111-4111-8111-111111111111)",
         selection,
         { ...selection, areas: ["KU179"] },
         candidates,
@@ -99,7 +102,7 @@ void test("contact follow-ups keep the chosen service but never cross places or 
     assert.equal(
       previousServiceChoice(
         question,
-        "#### Libraries",
+        "#### Libraries\n[Source](https://www.suomi.fi/services/11111111-1111-4111-8111-111111111111)",
         selection,
         { ...selection, detail: "hammas" },
         candidates,
@@ -110,7 +113,7 @@ void test("contact follow-ups keep the chosen service but never cross places or 
   assert.equal(
     previousServiceChoice(
       "I need childcare",
-      "#### Libraries",
+      "#### Libraries\n[Source](https://www.suomi.fi/services/11111111-1111-4111-8111-111111111111)",
       selection,
       selection,
       candidates,

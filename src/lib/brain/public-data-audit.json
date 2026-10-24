@@ -394,6 +394,167 @@
         "text": "excluded",
         "embedding": "excluded"
       }
+    },
+    "BrainIngestSource": {
+      "view": null,
+      "reason": "Ingestion operations; no SQL agent access.",
+      "columns": {
+        "id": "excluded",
+        "enabled": "excluded",
+        "nodes": "excluded"
+      }
+    },
+    "BrainIngestNode": {
+      "view": null,
+      "reason": "Ingestion operations; no SQL agent access.",
+      "columns": {
+        "id": "excluded",
+        "sourceId": "excluded",
+        "source": "excluded",
+        "url": "excluded",
+        "kind": "excluded",
+        "depth": "excluded",
+        "state": "excluded",
+        "dueAt": "excluded",
+        "leaseUntil": "excluded",
+        "claim": "excluded",
+        "attempts": "excluded",
+        "etag": "excluded",
+        "modified": "excluded",
+        "lastmod": "excluded",
+        "checkedAt": "excluded",
+        "indexedAt": "excluded",
+        "error": "excluded",
+        "discoveredAt": "excluded"
+      }
+    },
+    "BrainBrowserBudget": {
+      "view": null,
+      "reason": "Ingestion operations; no SQL agent access.",
+      "columns": {
+        "id": "excluded",
+        "startsAt": "excluded",
+        "endsAt": "excluded",
+        "limitMs": "excluded",
+        "baselineMs": "excluded",
+        "halted": "excluded",
+        "reservations": "excluded"
+      }
+    },
+    "BrainBrowserReservation": {
+      "view": null,
+      "reason": "Ingestion operations; no SQL agent access.",
+      "columns": {
+        "id": "excluded",
+        "budgetId": "excluded",
+        "budget": "excluded",
+        "purpose": "excluded",
+        "chargedMs": "excluded",
+        "settled": "excluded",
+        "createdAt": "excluded"
+      }
+    },
+    "BrainIngestDecision": {
+      "view": null,
+      "reason": "Operational ingestion review records; no SQL-agent access.",
+      "columns": {
+        "id": "excluded",
+        "sourceId": "excluded",
+        "url": "excluded",
+        "category": "excluded",
+        "outcome": "excluded",
+        "reason": "excluded",
+        "version": "excluded",
+        "lastmod": "excluded",
+        "reportedUpdatedAt": "excluded",
+        "httpModified": "excluded",
+        "fingerprint": "excluded",
+        "equivalentUrl": "excluded",
+        "equivalentFingerprint": "excluded",
+        "checkedAt": "excluded",
+        "reviewAt": "excluded"
+      }
+    },
+    "BrainPtvDocument": {
+      "view": null,
+      "reason": "Dedicated published-build PTV hybrid reader only; exclude underlying storage and search indexes from generic SQL-agent access.",
+      "columns": {
+        "id": "excluded",
+        "buildId": "excluded",
+        "serviceId": "excluded",
+        "language": "excluded",
+        "title": "excluded",
+        "publisherId": "excluded",
+        "sourceUrl": "excluded",
+        "sourcePublishedAt": "excluded",
+        "snapshotPublishedAt": "excluded",
+        "fingerprint": "excluded",
+        "sections": "excluded",
+        "status": "excluded",
+        "error": "excluded",
+        "space": "excluded",
+        "indexedAt": "excluded",
+        "chunks": "excluded"
+      }
+    },
+    "BrainPtvChunk": {
+      "view": null,
+      "reason": "Dedicated published-build PTV hybrid reader only; exclude underlying storage and search indexes from generic SQL-agent access.",
+      "columns": {
+        "id": "excluded",
+        "documentId": "excluded",
+        "document": "excluded",
+        "language": "excluded",
+        "fts": "excluded",
+        "ordinal": "excluded",
+        "text": "excluded",
+        "tokens": "excluded",
+        "embedding": "excluded"
+      }
+    },
+    "BrainCorpusGeneration": {
+      "view": null,
+      "reason": "Inactive migration/index storage; public use requires generation validation and dedicated source-checked readers. Not a model SQL surface.",
+      "columns": {
+        "id": "excluded",
+        "state": "excluded",
+        "archiveHash": "excluded",
+        "space": "excluded",
+        "manifest": "excluded",
+        "metadata": "excluded",
+        "verification": "excluded",
+        "createdAt": "excluded",
+        "records": "excluded",
+        "vectors": "excluded"
+      }
+    },
+    "BrainCorpusRecord": {
+      "view": null,
+      "reason": "Inactive migration/index storage; public use requires generation validation and dedicated source-checked readers. Not a model SQL surface.",
+      "columns": {
+        "generationId": "excluded",
+        "dataset": "excluded",
+        "key": "excluded",
+        "contentHash": "excluded",
+        "payload": "excluded",
+        "generation": "excluded"
+      }
+    },
+    "BrainQwenVector": {
+      "view": null,
+      "reason": "Inactive migration/index storage; public use requires generation validation and dedicated source-checked readers. Not a model SQL surface.",
+      "columns": {
+        "generationId": "excluded",
+        "kind": "excluded",
+        "id": "excluded",
+        "sourceId": "excluded",
+        "textHash": "excluded",
+        "text": "excluded",
+        "language": "excluded",
+        "tokens": "excluded",
+        "embedding": "excluded",
+        "generation": "excluded"
+      }
     }
   }
 }

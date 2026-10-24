@@ -19,13 +19,13 @@ const local = {
 };
 void test("local chat is loopback only, structured, bounded and does not send cloud secrets", () => {
   const r = chatRequest(
-    { ...local, OPENAI_API_KEY: "secret", CF_AI_TOKEN: "secret" },
+    { ...local, OPENAI_API_KEY: "fixture-cloud-credential-7f82", CF_AI_TOKEN: "fixture-cloud-credential-7f82" },
     [{ role: "user", content: "Hi" }],
     { type: "object" },
   );
   assert.equal(r.url, "http://127.0.0.1:11434/api/chat");
   assert.equal(r.headers.Authorization, undefined);
-  assert.ok(!r.body.includes("secret"));
+  assert.ok(!r.body.includes("fixture-cloud-credential-7f82"));
   const body = JSON.parse(r.body);
   assert.equal(body.think, false);
   assert.equal(body.stream, false);
@@ -217,4 +217,24 @@ void test("local model review is allowlisted and retains small default", () => {
     "qwen3.5:9b-q4_K_M",
   );
   assert.throws(() => request({ BRAIN_OLLAMA_MODEL: "remote-model:cloud" }));
+});
+
+void test("production model pair pins GLM low reasoning and Qwen query/document protocol", () => {
+ const env = { APP_ENV: "production", CF_ACCOUNT_ID: "a".repeat(32), CF_AI_TOKEN: "test", BRAIN_EMBEDDING_PROVIDER: "cloudflare", BRAIN_REMOTE_EMBEDDINGS_ENABLED: "true", BRAIN_EMBEDDING_REVISION: "provider-qualified-20261023" };
+ const chat = JSON.parse(chatRequest(env, [{role:"user",content:"Question"}], {type:"object"}).body);
+ assert.equal(chat.model, "@cf/zai-org/glm-5.3-flash");
+ assert.equal(chat.reasoning_effort,"low");
+ assert.equal(chat.chat_template_kwargs,undefined);
+ assert.equal(chat.store,false);
+ assert.equal(chat.response_format.json_schema.strict,true);
+ const q=embeddingRequest(env,["Question"],"query"), d=embeddingRequest(env,["Passage"],"document");
+ assert.equal(q.dimensions,1024);
+ assert.match(q.url,/qwen3-embedding-0\.6b$/);
+ assert.deepEqual(JSON.parse(q.body).queries,["Question"]);
+ assert.equal(typeof JSON.parse(q.body).instruction,"string");
+ assert.deepEqual(JSON.parse(d.body),{documents:["Passage"]});
+ assert.equal(q.space,d.space);
+ assert.match(q.space,/qwen-query-document-v1$/);
+ assert.throws(()=>requireEmbeddingSpace(q.space,embeddingRequest(local,["x"],"query").space),/REINDEX_REQUIRED/);
+ assert.throws(()=>embeddingVectors("cloudflare",{success:true,result:{data:[Array(768).fill(1)]}},1,1024),/EMBEDDING_RESPONSE/);
 });

@@ -1035,5 +1035,9 @@
   "Residents by country of birth · municipalities": "Asukkaat syntymämaan mukaan · kunnat",
   "Counts moves during the year, not people. One person can move more than once. Includes Finnish citizens returning from abroad. This is not nationality or residence permits.": "Luku kertoo vuoden aikana tehtyjen muuttojen määrän, ei henkilöiden. Sama henkilö voi muuttaa useammin kuin kerran. Mukana ovat myös ulkomailta palaavat Suomen kansalaiset. Luku ei kerro kansalaisuutta eikä oleskelulupia.",
   "Everyone resident at year end, including people who moved here many years ago. Country of birth is not nationality, identity or language. This is not a live population count.": "Kaikki vuoden lopussa alueella asuvat, myös vuosia sitten muuttaneet. Syntymämaa ei kerro kansalaisuutta, identiteettiä eikä kieltä. Tämä ei ole reaaliaikainen väkiluku.",
-  "Source: Statistics Finland · Table {table} · {year}": "Lähde: Tilastokeskus · Taulu {table} · {year}"
+  "Source: Statistics Finland · Table {table} · {year}": "Lähde: Tilastokeskus · Taulu {table} · {year}",
+  "Local preview: use {email}. Links are saved in the local inbox, not sent to your email.": "Paikallinen esikatselu: käytä osoitetta {email}. Linkit tallennetaan paikalliseen postilaatikkoon, eikä niitä lähetetä sähköpostiisi.",
+  "Open local inbox": "Avaa paikallinen postilaatikko",
+  "This address is not approved for administrator sign-in. Use your approved admin email.": "Tätä osoitetta ei ole hyväksytty ylläpitäjän kirjautumiseen. Käytä hyväksyttyä ylläpitäjän sähköpostiosoitettasi.",
+  "Too many sign-in requests. Please wait before requesting another link.": "Liian monta kirjautumispyyntöä. Odota ennen uuden linkin pyytämistä."
 }

@@ -1,3 +1,4 @@
+import { searchTimeouts } from "@/lib/brain/search-timeouts";
 import { BrainChat } from "@/components/brain-chat";
 import { chatEnabled } from "@/lib/brain/chat-contract";
 import { readSearchSettings } from "@/lib/brain/chat-settings";
@@ -18,7 +19,7 @@ export default async function SearchPage() {
   const settings = enabled
     ? await readSearchSettings().catch(() => null)
     : null;
-  const showChat = !!settings && (settings.live || !!identity?.admin);
+  const showChat = !!settings && ((settings.live && process.env.BRAIN_PUBLIC_CHAT_ENABLED === "true") || !!identity?.admin);
   return (
     <div className="home-search-page">
       <section className="hero container">
@@ -46,6 +47,7 @@ export default async function SearchPage() {
             key={`${identity?.id ?? "public"}:${language}`}
             language={language}
             owner={identity?.id ?? "public"}
+            requestTimeoutMs={searchTimeouts(process.env, !!identity?.admin).deliveryMs}
           />
         ) : (
           <section className="search-card" aria-labelledby="search-label">

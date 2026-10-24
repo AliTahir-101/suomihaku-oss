@@ -2,14 +2,14 @@ export const adminChatCopy = {
   en: {
     provider: "Model",
     localModel:
-      "Local inference on this computer. The cloud allowances below do not apply; one local question runs at a time.",
+      "Local inference uses no hosted generation credits. The shared question limits still apply.",
     localBudget:
       "Local admin testing uses an estimated neuron budget instead of the call limits below. Other Cloudflare account usage is not included.",
     title: "AI search",
     draft: "Draft — admin preview only",
     live: "Live — public search",
-    daily: "Daily calls",
-    monthly: "Monthly calls",
+    daily: "Daily questions",
+    monthly: "Monthly questions",
     save: "Save settings",
     saved: "Saved",
     error: "Could not save settings",
@@ -25,14 +25,14 @@ export const adminChatCopy = {
   fi: {
     provider: "Malli",
     localModel:
-      "Paikallinen malli toimii tällä tietokoneella. Alla olevat pilvipalvelun käyttörajat eivät koske sitä; yksi kysymys käsitellään kerrallaan.",
+      "Paikallinen malli ei käytä pilvimallin krediittejä. Yhteiset kysymysrajat ovat silti voimassa.",
     localBudget:
       "Paikallinen ylläpitäjän testaus käyttää arvioitua neuronibudjettia alla olevien pyyntörajojen sijaan. Cloudflare-tilin muu käyttö ei sisälly arvioon.",
     title: "Tekoälyhaku",
     draft: "Luonnos — vain ylläpitäjän esikatselu",
     live: "Julkaistu — julkinen haku",
-    daily: "Päivittäiset pyynnöt",
-    monthly: "Kuukausittaiset pyynnöt",
+    daily: "Kysymyksiä päivässä",
+    monthly: "Kysymyksiä kuukaudessa",
     save: "Tallenna asetukset",
     saved: "Tallennettu",
     error: "Asetusten tallennus epäonnistui",
@@ -48,14 +48,14 @@ export const adminChatCopy = {
   sv: {
     provider: "Modell",
     localModel:
-      "Modellen körs lokalt på den här datorn. Molngränserna nedan gäller inte; en lokal fråga behandlas åt gången.",
+      "Lokal generering använder inga molnkrediter. De gemensamma frågegränserna gäller fortfarande.",
     localBudget:
       "Lokal administratörstestning använder en uppskattad neuronbudget i stället för anropsgränserna nedan. Annan användning på Cloudflare-kontot ingår inte.",
     title: "AI-sökning",
     draft: "Utkast — endast administratörens förhandsvisning",
     live: "Publicerad — offentlig sökning",
-    daily: "Anrop per dag",
-    monthly: "Anrop per månad",
+    daily: "Frågor per dag",
+    monthly: "Frågor per månad",
     save: "Spara inställningar",
     saved: "Sparat",
     error: "Kunde inte spara inställningarna",
@@ -71,14 +71,14 @@ export const adminChatCopy = {
   ru: {
     provider: "Модель",
     localModel:
-      "Модель работает на этом компьютере. Облачные лимиты ниже не применяются; одновременно обрабатывается один локальный вопрос.",
+      "Локальная генерация не расходует облачные кредиты. Общие лимиты вопросов продолжают действовать.",
     localBudget:
       "Локальное тестирование администратора использует оценочный бюджет нейронов вместо лимитов запросов ниже. Другое использование аккаунта Cloudflare не учитывается.",
     title: "ИИ-поиск",
     draft: "Черновик — только просмотр администратора",
     live: "Опубликовано — общедоступный поиск",
-    daily: "Запросов в день",
-    monthly: "Запросов в месяц",
+    daily: "Вопросов в день",
+    monthly: "Вопросов в месяц",
     save: "Сохранить настройки",
     saved: "Сохранено",
     error: "Не удалось сохранить настройки",

@@ -1,0 +1,46 @@
+import "server-only";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { Client } from "pg";
+import { planPrepared, executePrepared } from "./prepared-session";
+import { structuredChat } from "./chat-provider";
+import { embeddingRequest, embeddingVectors } from "./embedding-contract";
+import { boundedModelJson } from "./model-provider";
+import { writeEvidenceAnswer } from "./evidence-writer";
+import { renderCriteriaCoverage } from "./criteria-executor";
+import { MeasureClarification, measureClarificationText } from "./measure-selection";
+import { reserveSearchSpend } from "./chat-settings";
+import type { ChatMessage } from "./chat-contract";
+import type { ChatMemory } from "./chat-memory";
+import type { BrainLanguage } from "./answer";
+/** Private admin reader. No activation, import, external search or Jev ranking. */
+export async function preparedChat(messages:ChatMessage[],language:BrainLanguage,signal:AbortSignal,admin:boolean,memory?:ChatMemory) {
+ if(!admin || process.env.APP_ENV!=="production" || process.env.BRAIN_ADMIN_CHAT_ENABLED!=="true") throw Error("ADMIN_PREVIEW_ONLY");
+ const generation=process.env.BRAIN_PREPARED_GENERATION ?? "",id=process.env.BRAIN_PREPARATION_ID ?? "";
+ if(!/^qwen-[a-f0-9]{24}$/.test(generation)|| !/^[a-f0-9]{24}$/.test(id)) throw Error("PREPARATION_CONFIG");
+ const connectionString=getCloudflareContext().env.HYPERDRIVE?.connectionString;
+ if(!connectionString) throw Error("PREPARATION_DATABASE");
+ const db=new Client({connectionString,connectionTimeoutMillis:3000,query_timeout:10000});
+ let calls=0;
+ const guard=()=>{signal.throwIfAborted();if(++calls>12) throw Error("TURN_CALL_LIMIT");};
+ const generate:typeof structuredChat=async(system,history,schema,child,_admin,tokens)=>{guard();return structuredChat(system,history,schema,child,true,tokens);};
+ try {
+  await db.connect();
+  const providers={generate,embed:async(queries:string[],child:AbortSignal)=>{
+   guard();const request=embeddingRequest(process.env,queries,"query");
+   if(request.provider!=="cloudflare") throw Error("PREPARATION_EMBEDDING_PROVIDER");
+   await reserveSearchSpend(true,"embedding",new TextEncoder().encode(request.body).length);
+   child.throwIfAborted();
+   const response=await fetch(request.url,{method:"POST",headers:request.headers,body:request.body,redirect:"error",signal:AbortSignal.any([child,AbortSignal.timeout(30000)])});
+   return {space:request.space,vectors:embeddingVectors("cloudflare",await boundedModelJson(response,262144),queries.length,1024)};
+  }};
+  const plan=await planPrepared(db,{generation,id},messages,language,signal,providers,memory?.criteria);
+  const execution=await executePrepared(db,{generation,id},plan,messages,language,signal,providers);
+  const answer=execution.data.length||execution.web.length
+   ? await writeEvidenceAnswer(execution.data,execution.web,messages,language,signal,true,generate,undefined,execution.outcomes)
+   : {markdown:"",sources:[]};
+  return {...answer,markdown:[answer.markdown,renderCriteriaCoverage(execution.outcomes,language)].filter(Boolean).join("\n\n"),memory:{version:1 as const,summary:"",selections:[],criteria:plan}};
+ }catch(error){
+  if(error instanceof MeasureClarification) return {markdown:measureClarificationText(error.options,language),sources:[],...(memory?{memory}:{})};
+  throw error;
+ }finally{await db.end().catch(()=>{});}
+}

@@ -1,10 +1,16 @@
+import type { AnnualComparison } from "./public-chat-contract";
 import { chatPlan } from "./chat-contract";
 import type { BrainLanguage } from "./answer";
 import type { ChatResult } from "./chat-result";
 import { runBrainPlan } from "./orchestrator";
 export type AgentDecision = {
   action: "tools" | "answer" | "clarify" | "unsupported";
-  calls: { topic: string; areas: string[]; year: string; detail?: string }[];
+  calls: (AnnualComparison & {
+    topic: string;
+    areas: string[];
+    year: string;
+    detail?: string;
+  })[];
 };
 export const agentSchema = {
   type: "object",
@@ -26,7 +32,35 @@ export const agentSchema = {
             additionalProperties: false,
             required: ["topic", "areas", "year", "detail"],
             properties: {
+              topic: { enum: ["weather-ranking"] },
+              areas: { type: "array", maxItems: 4, items: { type: "string" } },
+              year: { type: "string", pattern: "^(latest|20[0-9]{2})$" },
+              detail: {
+                type: "string",
+                pattern:
+                  "^(frost|mean|low|high|rain):(lowest|highest):([1-9]|1[0-9]|20)$",
+              },
+            },
+          },
+          {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "topic",
+              "areas",
+              "year",
+              "detail",
+              "comparison",
+              "rankBy",
+            ],
+            properties: {
               topic: { enum: ["migration-ranking"] },
+              comparison: { enum: ["none", "previous-year"] },
+              rankBy: {
+                enum: ["value", "change", "percent-change"],
+                description:
+                  "Sorting metric. Use value for top countries by moves, even with change columns. Use change or percent-change ONLY if explicitly asked to order by increase or growth rate. Preserve the prior sort in follow-ups.",
+              },
               areas: { type: "array", maxItems: 0, items: { type: "string" } },
               year: { type: "string", pattern: "^(latest|20[0-9]{2})$" },
               detail: {
@@ -297,6 +331,8 @@ export function validateDecision(raw: unknown): AgentDecision {
       areas: [...checked.areas!],
       year: checked.year!,
       ...("detail" in checked ? { detail: checked.detail } : {}),
+      ...("comparison" in checked ? { comparison: checked.comparison } : {}),
+      ...("rankBy" in checked ? { rankBy: checked.rankBy } : {}),
     };
   });
   // Avoid duplicate same-place service searches when one literal substring query
@@ -344,7 +380,12 @@ export function combineEvidence(evidence: AgentEvidence[]): ChatResult {
   return {
     markdown,
     sources,
-    ...(evidence.some((e) => e.result.directoryCoverage) ? { directoryCoverage: "non-exhaustive-service-records" as const } : {}),
+    ...(evidence.some((e) => e.result.tables?.length)
+      ? { tables: evidence.flatMap((e) => e.result.tables ?? []) }
+      : {}),
+    ...(evidence.some((e) => e.result.directoryCoverage)
+      ? { directoryCoverage: "non-exhaustive-service-records" as const }
+      : {}),
     memory: {
       version: 1,
       summary: "",

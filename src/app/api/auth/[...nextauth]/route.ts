@@ -28,7 +28,10 @@ async function handle(request: NextRequest) {
         );
         if (!canRequestAdminSignIn(email))
           return Response.json(
-            { error: "Sign-in is unavailable for this account." },
+            {
+              error: "Sign-in is unavailable for this account.",
+              url: origin + "/api/auth/error?error=AccessDenied",
+            },
             { status: 403, headers: { "Cache-Control": "no-store" } },
           );
         // Cloudflare supplies this header in deployed requests; never trust forwarded-for.
@@ -40,7 +43,10 @@ async function handle(request: NextRequest) {
           await reserveEmailSend(db, email, client);
         } catch {
           return Response.json(
-            { error: "Please wait before trying again." },
+            {
+              error: "Please wait before trying again.",
+              url: origin + "/api/auth/error?error=RateLimited",
+            },
             { status: 429 },
           );
         }

@@ -145,7 +145,7 @@ void test("consecutive community paragraphs share a label, but official text res
   for (const language of ["en", "fi", "sv", "ru"] as const) {
     const result = renderAnswerDocument(document, [community, official], language);
     const first = renderAnswerDocument({ ...document, blocks: [{...document.blocks[0], rows: [document.blocks[0].rows[0]]}] }, [community], language);
-    const label = first.markdown.split("\n\n")[1].split("Supported")[0];
+    const label = first.markdown.split("Supported")[0];
     assert.equal(result.markdown.split(label).length - 1, 2);
     assert.equal((result.markdown.match(/Supported explanation/g) ?? []).length, 4);
   }
@@ -157,4 +157,23 @@ void test("redundant model emphasis does not render as literal asterisks", () =>
   const result = renderAnswerDocument(checkAnswerDocument(d, packets), packets, "en");
   assert.ok(!result.markdown.includes("\\*"));
   assert.match(result.markdown, /\*\*12000\*\*/);
+});
+void test("partial answers omit the generic preface but retain specific gaps and source links in every language", () => {
+  const partial: AnswerDocument = {coverage:'partial',blocks:[{kind:'paragraph',headers:[],rows:[{cells:['Classification unknown.'],evidence:[1]}]}]};
+  for(const language of ['en','fi','sv','ru'] as const){
+    const result=renderAnswerDocument(partial,packets,language);
+    assert.ok(result.markdown.startsWith('Classification unknown.'));
+    assert.ok(result.markdown.includes('[1](#source-1)'));
+    assert.equal(result.sources[0].url,db.sources[0].url);
+    assert.equal(partial.coverage,'partial');
+  }
+});
+
+void test("older snapshots enter narration with provenance, without source dates becoming facts", () => {
+  const older = {...web, retrievedAt: "2025-01-03", savedState: "snapshot" as const};
+  const result = evidencePackets([], [older]);
+  assert.equal(result.length, 1);
+  assert.deepEqual(result[0].snapshot, {retrievedAt: "2025-01-03"});
+  assert.equal(result[0].sources[0].retrievedAt, "2025-01-03");
+  assert.equal(result[0].text, web.quote);
 });

@@ -1,4 +1,13 @@
-import { maybeResearchLoop, loopEnabled } from "@/lib/brain/loop-pilot";
+import { preparedChat } from "@/lib/brain/prepared-chat";
+import { createJevSecurityObserver } from "@/lib/brain/security-observer";
+import { screenQuestion, SecurityScreeningError, securityCopy } from "@/lib/brain/security-gate";
+import { reserveQuestion, reserveSearchSpend, searchAvailability } from "@/lib/brain/chat-settings";
+import {
+  answerWithCriteria,
+  criteriaPilotEnabled,
+} from "@/lib/brain/criteria-pilot";
+import { writeEvidenceAnswer } from "@/lib/brain/evidence-writer";
+import { maybeResearchLoop } from "@/lib/brain/loop-pilot";
 import { maybeOfficialWeb } from "@/lib/brain/web-pilot";
 import { webEnabled } from "@/lib/brain/web-policy";
 import {
@@ -17,6 +26,7 @@ import { SearchLimit } from "@/lib/brain/chat-limits";
 import { localChatRead } from "@/lib/brain/local";
 import { greetingReply, hasQuestionHistory } from "@/lib/brain/chat-greetings";
 import { chatCopy } from "@/lib/brain/chat-copy";
+import { searchTimeouts } from "@/lib/brain/search-timeouts";
 const acquire = createRequestGate();
 export async function POST(request: Request) {
   if (!chatEnabled(process.env)) return new Response(null, { status: 404 });
@@ -43,7 +53,7 @@ async function search(request: Request, release: () => void) {
     if (
       !admin &&
       (modelProvider(process.env) === "ollama" ||
-        !(await readSearchSettings()).live)
+        (!(await readSearchSettings()).live || process.env.BRAIN_PUBLIC_CHAT_ENABLED !== "true"))
     ) {
       release();
       return new Response(null, { status: 403, headers });
@@ -61,6 +71,30 @@ async function search(request: Request, release: () => void) {
     release();
     return Response.json({ error: "invalid" }, { status: 400, headers });
   }
+  try { await reserveQuestion(admin); }
+  catch(error) {
+    release();
+    if(error instanceof SearchLimit) return Response.json({type:"limit",kind:error.kind,reset:error.reset},{status:error.kind==="draft"?403:429,headers});
+    return Response.json({error:"unavailable"},{status:503,headers});
+  }
+  const c = chatCopy[input.language];
+  const controller = new AbortController();
+  const signal = AbortSignal.any([
+    request.signal,
+    controller.signal,
+    AbortSignal.timeout(searchTimeouts(process.env, admin).processingMs),
+  ]);
+  const stream = new ReadableStream({
+    async start(out) {
+      const emit = (data: unknown) => {
+        if (!controller.signal.aborted)
+          out.enqueue(new TextEncoder().encode(JSON.stringify(data) + "\n"));
+      };
+      try {
+        emit({ type: "progress", stage: "understand" });
+        await screenQuestion(input.messages,input.memory,signal,createJevSecurityObserver(process.env,{
+          reserve: async(bytes,childSignal)=>{childSignal.throwIfAborted();await reserveSearchSpend(admin,"security",bytes,"neon-jev");},
+        }));
   const greeting = greetingReply(
     input.messages.at(-1)!.content,
     input.language,
@@ -71,35 +105,22 @@ async function search(request: Request, release: () => void) {
         .map((message) => message.content),
     ),
   );
-  if (greeting) {
-    release();
-    return new Response(
-      JSON.stringify({ type: "result", markdown: greeting, sources: [] }) +
-        "\n",
-      {
-        headers: {
-          ...headers,
-          "Content-Type": "application/x-ndjson; charset=utf-8",
-          "X-Content-Type-Options": "nosniff",
-        },
-      },
-    );
-  }
-  const c = chatCopy[input.language];
-  const controller = new AbortController();
-  const signal = AbortSignal.any([
-    request.signal,
-    controller.signal,
-    AbortSignal.timeout(loopEnabled(process.env, admin) ? 45000 : 25000),
-  ]);
-  const stream = new ReadableStream({
-    async start(out) {
-      const emit = (data: unknown) => {
-        if (!controller.signal.aborted)
-          out.enqueue(new TextEncoder().encode(JSON.stringify(data) + "\n"));
-      };
-      try {
-        emit({ type: "progress", stage: "understand" });
+        if(greeting) {emit({type:"result",markdown:greeting,sources:[]});return;}
+        if(process.env.APP_ENV==="production") {
+          emit({type:"result",...await preparedChat(input.messages,input.language,signal,admin,input.memory)});return;
+        }
+        if (criteriaPilotEnabled(process.env, admin)) {
+          const pilot = await answerWithCriteria(
+            input.messages,
+            input.language,
+            signal,
+            admin,
+            input.memory,
+            (stage) => emit({ type: "progress", stage }),
+          );
+          emit({ type: "result", ...pilot.result });
+          return;
+        }
         const research = await maybeResearchLoop(
           input.messages,
           input.language,
@@ -116,6 +137,8 @@ async function search(request: Request, release: () => void) {
           input.language,
           signal,
           admin,
+          undefined,
+          (stage) => emit({ type: "progress", stage }),
         );
         if (web) {
           emit({ type: "result", ...web });
@@ -143,9 +166,25 @@ async function search(request: Request, release: () => void) {
         );
         signal.throwIfAborted();
         emit({ type: "progress", stage: "format" });
-        if (answer.kind === "answer")
-          emit({ type: "result", ...answer.result });
-        else
+        if (answer.kind === "answer") {
+          // Structured database comparisons need the same grounded narration as
+          // mixed web/database evidence. Preserve exact selections for follow-ups.
+          const result =
+            answer.result.tables?.length &&
+            process.env.BRAIN_WEB_NARRATION_ENABLED === "true"
+              ? await writeEvidenceAnswer(
+                  [answer.result],
+                  [],
+                  input.messages,
+                  input.language,
+                  signal,
+                  admin,
+                  undefined,
+                  (stage) => emit({ type: "progress", stage }),
+                )
+              : answer.result;
+          emit({ type: "result", ...result, memory: answer.result.memory });
+        } else
           emit({
             type: "result",
             markdown: changedAuthority
@@ -156,11 +195,19 @@ async function search(request: Request, release: () => void) {
       } catch (error) {
         if (!controller.signal.aborted)
           emit(
-            error instanceof SearchLimit
+            error instanceof SecurityScreeningError
+              ? {type:"result",markdown:securityCopy[input.language][error.kind],sources:[]}
+              : error instanceof SearchLimit
               ? { type: "limit", kind: error.kind, reset: error.reset }
               : error instanceof Error && error.message === "INVALID_INPUT"
                 ? { type: "result", markdown: c.clarify, sources: [] }
-                : { type: "error", code: signal.aborted && signal.reason?.name === "TimeoutError" ? "timeout" : "request" },
+                : {
+                    type: "error",
+                    code:
+                      signal.aborted && signal.reason?.name === "TimeoutError"
+                        ? "timeout"
+                        : "request",
+                  },
           );
       } finally {
         release();
@@ -179,4 +226,13 @@ async function search(request: Request, release: () => void) {
       "X-Content-Type-Options": "nosniff",
     },
   });
+}
+
+export async function GET() {
+ if(!chatEnabled(process.env)) return new Response(null,{status:404});
+ const admin=!!(await currentIdentity())?.admin;
+ try {
+  const state=await searchAvailability(admin);
+  return Response.json(state,{status:state.kind==="draft"?403:200,headers:{"Cache-Control":"no-store"}});
+ } catch {return Response.json({available:false,kind:"unavailable"},{status:503,headers:{"Cache-Control":"no-store"}});}
 }

@@ -1,12 +1,18 @@
 import type { ChatMemory } from "./chat-memory";
 import type { BrainAnswer } from "./answer";
 import { safeSource } from "./chat-sources";
+export type DataTable = {
+  headers: string[];
+  rows: string[][];
+  caption?: string;
+  leadingLabels?: string[];
+};
 export type ChatResult = {
+  /** Server-computed requested result tables; narration may position, never rewrite them. */
+  tables?: DataTable[];
   markdown: string;
   sources: BrainAnswer["sources"];
   memory?: ChatMemory;
-  mappedCoverage?: boolean;
-  places?: import("./place-results").PlaceResults;
   directoryCoverage?: "non-exhaustive-service-records";
 };
 const escape = (s: string) =>

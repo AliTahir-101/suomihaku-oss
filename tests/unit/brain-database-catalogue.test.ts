@@ -7,8 +7,8 @@ import {
 } from "../../src/lib/brain/database-catalogue";
 void test("catalogue covers schema without duplicating refreshes", () => {
   const entries = describeSchema(Prisma.dmmf.datamodel.models);
-  assert.equal(entries.filter((e) => !e.column).length, 28);
-  assert.equal(entries.filter((e) => e.column).length, 225);
+  assert.deepEqual(entries.filter((e) => !e.column).map((e) => e.table).sort(), Prisma.dmmf.datamodel.models.map((m) => m.name).sort());
+  assert.equal(entries.filter((e) => e.column).length, Prisma.dmmf.datamodel.models.reduce((n, m) => n + m.fields.length, 0));
   const first = refreshCatalogue(null, entries, "refresh");
   const repeat = refreshCatalogue(first.snapshot, entries, "refresh");
   assert.equal(repeat.changes.added, 0);
@@ -89,4 +89,14 @@ void test("new and changed columns are detected; disappeared entries are removed
     refreshCatalogue(result.snapshot, first, "refresh").changes.removed,
     1,
   );
+});
+
+void test("ingestion decisions and PTV search storage are documented but never generic SQL context", () => {
+  const entries = describeSchema(Prisma.dmmf.datamodel.models);
+  for (const table of ["BrainIngestDecision", "BrainPtvDocument", "BrainPtvChunk"]) {
+    const rows = entries.filter((e) => e.table === table);
+    assert.ok(rows.length > 1);
+    assert.ok(rows.every((e) => e.access === "operational" && !e.eligible && !e.readView && !e.tool));
+    assert.ok(rows.every((e) => !e.description.includes("requires review")));
+  }
 });

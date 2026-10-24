@@ -1,14 +1,17 @@
+import { checkedCriteriaPlan, type CriteriaPlan } from "./criteria-plan";
+import type { AnnualComparison } from "./public-chat-contract";
 import { publicSelection, isPublicTopic } from "./public-chat-contract";
 import { validateTool } from "./tool-contract";
 export type ChatMemory = {
   version: 1;
+  criteria?: CriteriaPlan;
   summary: string;
-  selections: {
+  selections: (AnnualComparison & {
     topic: string;
     areas: string[];
     year: string;
     detail?: string;
-  }[];
+  })[];
 };
 export function readChatMemory(raw: unknown): ChatMemory | undefined {
   if (raw === undefined) return undefined;
@@ -16,7 +19,10 @@ export function readChatMemory(raw: unknown): ChatMemory | undefined {
     throw Error("MEMORY");
   const m = raw as ChatMemory;
   if (
-    Object.keys(m).sort().join() !== "selections,summary,version" ||
+    ![
+      "selections,summary,version",
+      "criteria,selections,summary,version",
+    ].includes(Object.keys(m).sort().join()) ||
     m.version !== 1 ||
     typeof m.summary !== "string" ||
     m.summary.length > 1200 ||
@@ -42,5 +48,12 @@ export function readChatMemory(raw: unknown): ChatMemory | undefined {
       year: checked.input.year,
     };
   });
-  return { version: 1, summary: m.summary, selections };
+  return {
+    version: 1,
+    summary: m.summary,
+    selections,
+    ...(m.criteria === undefined
+      ? {}
+      : { criteria: checkedCriteriaPlan(m.criteria) }),
+  };
 }

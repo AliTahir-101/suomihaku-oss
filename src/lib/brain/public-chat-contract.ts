@@ -9,11 +9,16 @@ export const publicTopics = [
   "road-accidents",
   "arrivals",
   "migration-ranking",
+  "weather-ranking",
   "birth-municipalities",
   "services",
 ] as const;
 export type PublicTopic = (typeof publicTopics)[number];
-export type PublicSelection = {
+export type AnnualComparison = {
+  comparison?: "none" | "previous-year";
+  rankBy?: "value" | "change" | "percent-change";
+};
+export type PublicSelection = AnnualComparison & {
   topic: PublicTopic;
   areas: string[];
   year: string;
@@ -23,9 +28,50 @@ export function isPublicTopic(topic: unknown): topic is PublicTopic {
   return publicTopics.includes(topic as PublicTopic);
 }
 export function publicSelection(raw: Record<string, unknown>): PublicSelection {
-  if (raw.topic === "migration-ranking") {
+  if (raw.topic === "weather-ranking") {
     if (
       Object.keys(raw).sort().join() !== "areas,detail,topic,year" ||
+      !Array.isArray(raw.areas) ||
+      raw.areas.length > 4 ||
+      new Set(raw.areas).size !== raw.areas.length ||
+      raw.areas.some((a) => !places.some((p) => p.code === a)) ||
+      typeof raw.year !== "string" ||
+      !/^(latest|20\d{2})$/.test(raw.year) ||
+      typeof raw.detail !== "string" ||
+      !/^(frost|mean|low|high|rain):(lowest|highest):([1-9]|1[0-9]|20)$/.test(
+        raw.detail,
+      )
+    )
+      throw Error("PLAN");
+    return {
+      topic: "weather-ranking",
+      areas: raw.areas as string[],
+      year: raw.year,
+      detail: raw.detail,
+    };
+  }
+  if (raw.topic === "migration-ranking") {
+    if (
+      Object.keys(raw).some(
+        (k) =>
+          ![
+            "topic",
+            "areas",
+            "year",
+            "detail",
+            "comparison",
+            "rankBy",
+          ].includes(k),
+      ) ||
+      (raw.comparison !== undefined &&
+        (typeof raw.comparison !== "string" ||
+          !["none", "previous-year"].includes(raw.comparison))) ||
+      (raw.rankBy !== undefined &&
+        (typeof raw.rankBy !== "string" ||
+          !["value", "change", "percent-change"].includes(raw.rankBy))) ||
+      (raw.rankBy !== undefined &&
+        raw.rankBy !== "value" &&
+        raw.comparison !== "previous-year") ||
       !Array.isArray(raw.areas) ||
       raw.areas.length !== 0 ||
       typeof raw.year !== "string" ||
@@ -39,6 +85,12 @@ export function publicSelection(raw: Record<string, unknown>): PublicSelection {
       areas: [],
       year: raw.year,
       detail: raw.detail,
+      ...(raw.comparison !== undefined
+        ? { comparison: raw.comparison as AnnualComparison["comparison"] }
+        : {}),
+      ...(raw.rankBy !== undefined
+        ? { rankBy: raw.rankBy as AnnualComparison["rankBy"] }
+        : {}),
     };
   }
   if (

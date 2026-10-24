@@ -1,3 +1,4 @@
+import { translator } from "../../src/lib/translate";
 import { chooseTheme } from "./theme-helper";
 import { chooseOption } from "./select-helper";
 import { test, expect, type Page } from "@playwright/test";
@@ -196,7 +197,7 @@ test("non-admin cannot request a magic link", async ({ page }) => {
   await page.goto("/en/signin");
   await page.getByLabel("Email address").fill(email);
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  await expect(page.getByRole("status")).toContainText("could not send");
+  await expect(page.getByRole("status")).toContainText("not approved for administrator sign-in");
   expect(
     (
       await page.request.post("/api/admin/addresses", {
@@ -222,4 +223,19 @@ test("non-admin cannot request a magic link", async ({ page }) => {
       })
     ).status(),
   ).toBe(403);
+});
+
+
+test("local sign-in help and denied-address feedback in four languages", async ({page}) => {
+  test.skip(!process.env.E2E_BASE_URL?.startsWith("http://127.0.0.1:"), "Explicit local captured-mail review");
+  for (const locale of ["en", "fi", "sv", "ru"] as const) {
+    const tr = translator(locale);
+    await page.goto(`/${locale}/signin`);
+    await expect(page.getByTestId("local-signin-help")).toBeVisible();
+    await expect(page.getByRole("link", {name: tr("Open local inbox")})).toHaveAttribute("href", `/${locale}/dev/mail`);
+    await expect(page.getByLabel(tr("Email address"))).toHaveValue(/\.test$/);
+    await page.getByLabel(tr("Email address")).fill(`blocked-${randomUUID()}@example.test`);
+    await page.getByRole("button", {name: tr("Email me a sign-in link")}).click();
+    await expect(page.getByRole("status")).toHaveText(tr("This address is not approved for administrator sign-in. Use your approved admin email."));
+  }
 });

@@ -8,19 +8,6 @@ import { veroUrl } from "./vero-contract";
 export function safeSource(url: string) {
   try {
     const u = new URL(url);
-    if (u.protocol === "https:" && u.hostname === "www.openstreetmap.org" && !u.port && !u.username && !u.password && !u.search && !u.hash && /^\/(?:copyright|(?:node|way|relation)\/[1-9][0-9]*)$/.test(u.pathname)) return true;
-    if (u.hostname === "infofinland.fi")
-      return (
-        u.protocol === "https:" &&
-        !u.port &&
-        !u.username &&
-        !u.password &&
-        !u.search &&
-        !u.hash &&
-        /^\/(?:en|fi|sv|ru)\/moving-to-finland\/(?:moving-to-finland-checklist|nordic-citizens|non-eu-citizens|eu-citizens\/registration-of-an-eu-citizens-right-of-residence)$/.test(
-          u.pathname,
-        )
-      );
     if (Object.hasOwn(secondarySites, u.hostname)) {
       approvedUrl(url);
       return true;

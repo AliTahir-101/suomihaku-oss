@@ -27,7 +27,7 @@ void test("browser reserves before call and never forwards token to source; bloc
       "script",
       "stylesheet",
     ]);
-    assert.equal(body.gotoOptions.timeout, 8000);
+    assert.equal(body.gotoOptions.timeout, 15000);
     assert.equal(body.gotoOptions.waitUntil, "networkidle2");
     assert.equal(body.setJavaScriptEnabled, true);
     const permitted = (u: string) =>

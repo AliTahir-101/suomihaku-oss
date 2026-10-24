@@ -1,6 +1,8 @@
+import { municipalSources, municipalityForUrl } from "./ingestion/municipal-sources";
 // Owner approved Kela/Suomi.fi attributed explanations 2026-10-17; Vero permission supplied earlier.
 // Reviewed national seeds only. A .fi suffix is not evidence of authority.
-export const officialSites = {
+export const officialSites: Record<string, {publisher:string;mode:"adapt"|"quote";license?:string|null}> = {
+  ...Object.fromEntries(municipalSources.flatMap(s => s.hosts.map(h => [h, {publisher:s.name, mode:s.mode, license:s.license}]))),
   // Reviewed provider identity: https://www.hyvaks.fi/sairaala-nova (18 October 2026).
   // Source registration is not a blanket adaptation licence; retain quote/link mode.
   "www.hyvaks.fi": {publisher:"Wellbeing Services County of Central Finland", mode:"quote"},
@@ -68,7 +70,8 @@ export function sourcePolicy(value: string) {
     return {
       ...officialSites[host as keyof typeof officialSites],
       kind: "official" as const,
-      license: null,
+      ...(municipalityForUrl(value) ? {municipalityCode:municipalityForUrl(value)!.municipalityCode,ptvOrganizationId:municipalityForUrl(value)!.ptvOrganizationId,policyUrl:municipalityForUrl(value)!.policyUrl} : {}),
+      license: officialSites[host].license ?? null,
     };
   return secondarySites[host as keyof typeof secondarySites];
 }

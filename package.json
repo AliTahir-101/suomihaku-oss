@@ -13,7 +13,7 @@
     "types:worker": "wrangler types --strict-vars=false --env-interface CloudflareEnv cloudflare-env.d.ts && npm run types:refresh && npm run types:weather && npm run types:brain-fetch",
     "lint": "eslint src tests scripts next.config.ts prisma.config.ts playwright.config.ts",
     "typecheck": "npm run brain:catalogue && next typegen && tsc --noEmit",
-    "test": "tsx --test tests/unit/*.test.ts",
+    "test": "node scripts/unit-tests.mjs",
     "test:integration": "tsx scripts/integration.ts",
     "test:e2e": "playwright test",
     "db:generate": "prisma generate",
@@ -21,8 +21,8 @@
     "local:setup": "node scripts/setup-local.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "data:audit": "tsx scripts/snapshot-audit.ts",
-    "jobs:tick": "tsx scripts/jobs.ts",
-    "jobs:work": "tsx scripts/jobs.ts --watch",
+    "jobs:tick": "node --conditions=react-server --import tsx scripts/jobs.ts",
+    "jobs:work": "node --conditions=react-server --import tsx scripts/jobs.ts --watch",
     "stats:import": "tsx scripts/statistics.ts",
     "email:smoke": "tsx scripts/email-smoke.ts",
     "ptv:import": "tsx scripts/ptv.ts",
@@ -35,23 +35,29 @@
     "types:weather": "wrangler types --strict-vars=false --config wrangler.weather.jsonc --env-interface WeatherEnv src/workers/weather-env.d.ts",
     "brain:catalogue": "tsx scripts/brain-catalogue.ts",
     "brain:review": "tsx scripts/brain-review.ts",
+    "brain:golden": "tsx scripts/brain-golden.ts",
     "brain:ask": "tsx scripts/brain-ask.ts",
     "brain:setup": "tsx scripts/brain-setup.ts",
     "brain:rag:index": "node --conditions=react-server --import tsx scripts/brain-rag-index.ts",
     "brain:rag:review": "node --conditions=react-server --import tsx scripts/brain-rag-review.ts",
     "brain:sql:review": "node --conditions=react-server --import tsx scripts/brain-sql-plan-review.ts",
-    "types:brain-fetch": "wrangler types --config wrangler.brain-fetch.jsonc --env-interface BrainFetchEnv --strict-vars=false src/workers/brain-fetch-env.d.ts"
+    "types:brain-fetch": "wrangler types --config wrangler.brain-fetch.jsonc --env-interface BrainFetchEnv --strict-vars=false src/workers/brain-fetch-env.d.ts",
+    "brain:ingest": "node --conditions=react-server --import tsx scripts/brain-ingest.ts",
+    "brain:ingest:batch": "node --conditions=react-server --import tsx scripts/brain-ingest-batch.ts",
+    "brain:ingest:review": "node --conditions=react-server --import tsx scripts/brain-ingest-review.ts",
+    "brain:ingest:export": "node --conditions=react-server --import tsx scripts/brain-ingest-export.ts",
+    "brain:prepare": "node --conditions=react-server --import tsx scripts/brain-prepare.ts",
+    "brain:prepare:review": "node --conditions=react-server --import tsx scripts/brain-prepare-review.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "2.11.3",
-    "@opennextjs/cloudflare": "1.20.10",
+    "@opennextjs/cloudflare": "1.20.13",
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
     "cytoscape": "3.34.3",
     "echarts": "6.1.0",
     "fast-xml-parser": "5.11.2",
-    "leaflet": "1.9.4",
-    "next": "16.3.8",
+    "next": "16.4.3",
     "next-auth": "5.0.0-beta.32",
     "parse5": "8.0.0",
     "pg": "8.23.1",
@@ -65,7 +71,6 @@
     "@axe-core/playwright": "4.13.0",
     "@playwright/test": "1.64.0",
     "@tailwindcss/postcss": "4.3.3",
-    "@types/leaflet": "1.9.21",
     "@types/node": "26.6.5",
     "@types/pg": "8.23.1",
     "@types/react": "19.3.0",
@@ -78,7 +83,7 @@
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.71.1",
-    "wrangler": "4.149.0"
+    "wrangler": "4.152.0"
   },
   "overrides": {
     "@node-minify/core": {
@@ -89,7 +94,17 @@
     },
     "prisma": {
       "mysql2": "3.24.5"
-    }
+    },
+    "@dotenvx/dotenvx": {
+      "undici": "6.29.1"
+    },
+    "ajv": {
+      "fast-uri": "3.1.9"
+    },
+    "eslint-plugin-react-hooks": {
+      "zod": "4.6.7"
+    },
+    "undici@7.29.1": "7.30.1"
   },
   "type": "module"
 }

@@ -6,9 +6,15 @@ export async function reserveCrawl(
   origin: string,
   delayMs: number,
   signal: AbortSignal,
+  browserWindowMs: 0 | 12000 = 12000,
 ) {
   readableUrl(origin + "/");
-  if (!Number.isFinite(delayMs) || delayMs < 0 || delayMs > 10000)
+  if (
+    !Number.isFinite(delayMs) ||
+    delayMs < 0 ||
+    delayMs > 10000 ||
+    ![0, 12000].includes(browserWindowMs)
+  )
     throw Error("WEB_CRAWL_DELAY_TOO_LONG");
   signal.throwIfAborted();
   const wait = await withDatabase((db) =>
@@ -19,8 +25,9 @@ export async function reserveCrawl(
       const now = Date.now();
       const start = Math.max(now + delayMs, old?.expires.getTime() ?? 0);
       if (start - now > 20000) throw Error("WEB_CRAWL_BUSY");
-      // Include the bounded browser execution window, not just its launch instant.
-      const expires = new Date(start + 12000 + delayMs);
+      // Static ingestion is sequential and needs no browser execution reservation.
+      // Both paths still share origin spacing and honour the published delay.
+      const expires = new Date(start + browserWindowMs + delayMs);
       await tx.rateBucket.upsert({
         where: { key },
         create: { key, count: 1, expires },

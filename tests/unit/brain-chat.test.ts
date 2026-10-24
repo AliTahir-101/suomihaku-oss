@@ -56,7 +56,7 @@ void test("Settings bound spending and retain explicit draft", () => {
   assert.deepEqual(searchSettings({ live: false, daily: 20, monthly: 200 }), {
     live: false,
     daily: 20,
-    monthly: 200,
+    monthly: 200, dailyBudgetCents:500, dailyStopCents:400,
   });
   for (const daily of [-1, 1001, 1.5, "5"])
     assert.throws(() => searchSettings({ live: true, daily, monthly: 200 }));
@@ -66,4 +66,15 @@ void test("missing model year or municipality asks for clarification instead of 
   assert.deepEqual(chatPlan({ topic: "population", areas: ["KU179"], year: "" }), { topic: "clarify" });
   assert.deepEqual(chatPlan({ topic: "weather", areas: [], year: "2025" }), { topic: "clarify" });
   assert.throws(() => chatPlan({ topic: "population", areas: ["KU179"], year: "bogus" }));
+});
+void test('InfoFinland article citations use the same approved-source policy as retrieval',()=>{
+ assert.equal(safeSource('https://infofinland.fi/education/foreign-students-in-finland'),true);
+ assert.equal(safeSource('https://www.infofinland.fi/en/education/foreign-students-in-finland'),true);
+ for(const url of ['http://infofinland.fi/en','https://infofinland.fi.evil.test/en','https://infofinland.fi/login','https://infofinland.fi/en?redirect=evil','https://user:contributor@example.test/en'])assert.equal(safeSource(url),false);
+});
+
+void test("chat release excludes spatial-pilot sources while retaining statistics sources", () => {
+  assert.equal(safeSource("https://www.openstreetmap.org/node/123"), false);
+  assert.equal(safeSource("https://www.openstreetmap.org/copyright"), false);
+  assert.equal(safeSource("https://statfin.stat.fi/example"), true);
 });

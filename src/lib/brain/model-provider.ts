@@ -1,3 +1,4 @@
+import { modelTrustMessages } from "./model-trust";
 // Server configuration only. Never populate this from request parameters.
 export type ModelProvider = "ollama" | "cloudflare" | "openai";
 export type ModelEnv = Record<string, string | undefined>;
@@ -61,7 +62,7 @@ export function providerCredentials(
 }
 export const chatModels = {
   ollama: "qwen3.5:4b",
-  cloudflare: "@cf/google/gemma-4-26b-a4b-it",
+  cloudflare: "@cf/zai-org/glm-5.3-flash",
   openai: "gpt-4.1-mini",
 } as const;
 export function localChatModel(env: ModelEnv) {
@@ -78,6 +79,7 @@ export function chatRequest(
   messages: { role: string; content: string }[],
   schema: object,
 ) {
+  messages = modelTrustMessages(messages);
   const provider = modelProvider(env),
     config = providerCredentials(provider, env);
   const body =
@@ -92,6 +94,7 @@ export function chatRequest(
           options: {
             temperature: 0,
             num_ctx: 8192,
+              num_batch: 128,
             num_predict: 512,
           },
         }
@@ -101,7 +104,7 @@ export function chatRequest(
           temperature: 0,
           max_completion_tokens: 512,
           ...(provider === "cloudflare"
-            ? { chat_template_kwargs: { enable_thinking: false } }
+            ? { reasoning_effort: "low", store: false }
             : { store: false }),
           response_format: {
             type: "json_schema",

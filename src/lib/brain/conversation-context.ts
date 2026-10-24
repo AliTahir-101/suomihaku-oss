@@ -85,6 +85,10 @@ export function previousSelection(history: ChatMessage[]) {
           areas: selection.areas,
           year: selection.year,
           ...("detail" in selection ? { detail: selection.detail } : {}),
+          ...("comparison" in selection
+            ? { comparison: selection.comparison }
+            : {}),
+          ...("rankBy" in selection ? { rankBy: selection.rankBy } : {}),
         };
     } catch {
       /* Invalid or ordinary prose is not selection metadata. */

@@ -59,3 +59,16 @@ void test("catalogue uses one checked read-only snapshot and rejects changed pub
   assert.equal(queries.at(-1),changed?'ROLLBACK':'COMMIT');
  }
 });
+
+void test("query variants retain their best passages within the existing evidence bound", async()=>{
+ const {rankPreparedCandidates}=await import('../../src/lib/brain/prepared-session');
+ const base={url:'https://www.kela.fi/example',title:'Example',pageContext:'Context',fingerprint:'same',retrievedAt:'2026-01-01',language:'fi',kind:'webChunks',sourceId:'same'};
+ const result=rankPreparedCandidates([
+  [{...base,passages:['original one','original two','original three']}],
+  [{...base,passages:['English one','English two','English three']}],
+  [{...base,passages:['Finnish one','Finnish two','Finnish three']}],
+ ]);
+ assert.equal(result.length,1);
+ assert.deepEqual(result[0].passages.slice(0,3),['original one','English one','Finnish one']);
+ assert.equal(result[0].passages.length,6);
+});

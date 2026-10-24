@@ -21,8 +21,14 @@ export function reviewQuery(generation:string,space:string,query:string,vector:n
  best AS MATERIALIZED (SELECT "sourceId",sum(score) AS score FROM scores GROUP BY "sourceId" ORDER BY score DESC,"sourceId" LIMIT 13)
  SELECT b."sourceId",b.score,p.payload,p."contentHash",chunks.passages FROM best b
  JOIN "BrainCorpusRecord" p ON p."generationId"=$1 AND p.dataset=CASE $5 WHEN 'webChunks' THEN 'webSources' ELSE 'ptvDocuments' END AND p.key=jsonb_build_array(b."sourceId")::text
- JOIN LATERAL(SELECT jsonb_agg(jsonb_build_object('text',x.text,'textHash',x."textHash")) AS passages FROM
- (SELECT text,"textHash" FROM "BrainQwenVector" WHERE "generationId"=$1 AND kind=$5 AND "sourceId"=b."sourceId" ORDER BY embedding <=> $4::vector LIMIT 3) x) chunks ON true ORDER BY b.score DESC,b."sourceId"`};
+ JOIN LATERAL(SELECT jsonb_agg(jsonb_build_object('text',x.text,'textHash',x."textHash") ORDER BY x.score DESC,x.id) AS passages FROM
+ (SELECT v.id,v.text,v."textHash",coalesce(s.score,0) AS score FROM "BrainQwenVector" v
+ LEFT JOIN (SELECT id,sum(score) AS score FROM (
+   SELECT id,1.0/(60+rank) AS score FROM semantic
+   UNION ALL SELECT id,1.0/(60+rank) AS score FROM lexical
+ ) r GROUP BY id) s ON s.id=v.id
+ WHERE v."generationId"=$1 AND v.kind=$5 AND v."sourceId"=b."sourceId"
+ ORDER BY coalesce(s.score,0) DESC,v.embedding <=> $4::vector,v.id LIMIT 3) x) chunks ON true ORDER BY b.score DESC,b."sourceId"`};
 }
 export function checkedCandidate(raw:{sourceId:string;payload:{row:Record<string,unknown>};contentHash:string;passages:{text:string;textHash:string}[]},kind:string):GenerationCandidate {
  if(hash(canonical(raw.payload))!==raw.contentHash)throw Error("GENERATION_SOURCE_HASH");

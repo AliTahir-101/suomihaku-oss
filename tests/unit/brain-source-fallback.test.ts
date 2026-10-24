@@ -67,3 +67,24 @@ void test("missing extraction is never misreported as a reuse restriction", () =
   assert.equal(emptyEvidenceReason([row]), "policy");
   assert.equal(emptyEvidenceReason([{...row, savedState: "stale"}]), "fetch");
 });
+
+void test("verified saved passages remain useful after draft rejection without exposing the draft",()=>{
+ for(const language of ["en","fi","sv","ru"] as const){
+  const saved={...row,url:"https://infofinland.fi/example",scopeVerified:true as const,savedState:"snapshot" as const,passages:[row.quote]};
+  const result=sourceFallback([saved],language,"validation");
+  assert.ok(result.markdown.includes("> Bring a valid identity document."));
+  assert.ok(result.markdown.includes(sourceFallbackCopy[language].quote));
+  assert.ok(result.markdown.includes("CC BY 4.0"));
+  assert.equal(result.sources[0].retrievedAt,row.retrievedAt);
+  for(const patch of [{scopeVerified:undefined},{savedState:"stale" as const},{passages:["different unchecked text"]}]){
+   assert.ok(!sourceFallback([{...saved,...patch}],language,"validation").markdown.includes("> Bring"));
+  }
+ }
+});
+
+void test("partial excerpts end at a sentence and never expose a clipped obligation",async()=>{
+ const {completeExcerpt}=await import('../../src/lib/brain/web-source-fallback');
+ assert.equal(completeExcerpt('Keep the receipt. You must'),'Keep the receipt.');
+ assert.equal(completeExcerpt('You must'),null);
+ assert.equal(completeExcerpt('Сохраните документ. Затем'),'Сохраните документ.');
+});

@@ -56,6 +56,7 @@ export async function readCriteriaCorpus(
     )
       continue;
     result.push({
+      scopeVerified: true,
       url: hit.url,
       title: hit.title,
       quote: hit.passages[0],

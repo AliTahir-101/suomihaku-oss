@@ -1,6 +1,7 @@
 
 import type {SearchProfile} from "./search-profile";
 import type {PassageModel} from "./passage-decision";
+import {balancedPassages} from "./source-passages";
 import {selectJevPassages} from "./passage-selection";
 /** Review-only combined reader. No HTTP route, activation, crawling or provider credentials. */
 import type {Client} from "pg";
@@ -48,13 +49,13 @@ export type PreparedProviders={
 /** Fuse rankings across corpus kinds and query languages; neither kind gets first-12 priority. */
 export function rankPreparedCandidates(lists:GenerationCandidate[][]){
  if(lists.length>6||lists.some(list=>list.length>12))throw Error("PREPARED_CANDIDATE_BOUND");
- const merged=new Map<string,{candidate:GenerationCandidate;score:number}>();
+ const merged=new Map<string,{candidate:GenerationCandidate;score:number;groups:string[][]}>();
  for(const list of lists){const seen=new Set<string>();for(const [rank,item] of list.entries()){
   const key=item.url+"|"+item.fingerprint+"|"+item.retrievedAt;if(seen.has(key))continue;seen.add(key);
-  const old=merged.get(key);if(old){old.score+=1/(60+rank+1);old.candidate.passages=[...new Set([...old.candidate.passages,...item.passages])].slice(0,6);}
-  else merged.set(key,{candidate:{...item,passages:[...item.passages]},score:1/(60+rank+1)});
+  const old=merged.get(key);if(old){old.score+=1/(60+rank+1);old.groups.push(item.passages);}
+  else merged.set(key,{candidate:{...item,passages:[...item.passages]},groups:[item.passages],score:1/(60+rank+1)});
  }}
- return distinctSourceContent([...merged.values()].sort((a,b)=>b.score-a.score||a.candidate.url.localeCompare(b.candidate.url)).map(v=>v.candidate)).slice(0,12);
+ return distinctSourceContent([...merged.values()].sort((a,b)=>b.score-a.score||a.candidate.url.localeCompare(b.candidate.url)).map(v=>({...v.candidate,passages:balancedPassages(v.groups,6,9000)}))).slice(0,12);
 }
 export async function preparedCorpus(db:Client,ref:PreparationRef,c:Criterion,messages:ChatMessage[],signal:AbortSignal,providers:PreparedProviders):Promise<WebEvidence[]>{
  const linked=await preparedRead(db,ref,async checked=>checked.corpus);
@@ -72,11 +73,12 @@ export async function preparedCorpus(db:Client,ref:PreparationRef,c:Criterion,me
  providers.trace?.({stage:"hybrid-fused",candidates:candidates.map(c=>({url:c.url,kind:c.kind,language:c.language,fingerprint:c.fingerprint}))});
  const passageContext={question:context.originalQuery,previousAndCurrentQuestions:context.scopeQuestions,queryVariants:queries};
  const selectedCandidates=providers.classifyPassages ? await selectJevPassages(candidates,passageContext,signal,providers.generate,providers.classifyPassages,providers.trace) :
-  (await selectSourceIds({...passageContext,candidates:candidates.map((item,id)=>({id,url:item.url,title:rankPreview(item.title,160),preview:item.passages.slice(0,3).map(p=>rankPreview(p,200)).join("\n")}))},candidates.length,2,signal,providers.generate,providers.decide)).map(id=>candidates[id]);
+  (await selectSourceIds({...passageContext,candidates:candidates.map((item,id)=>({id,url:item.url,title:rankPreview(item.title,160),pageContext:rankPreview(item.pageContext,300),preview:item.passages.slice(0,3).map(p=>rankPreview(p,200)).join("\n")}))},candidates.length,2,signal,providers.generate,providers.decide)).map(id=>candidates[id]);
  for(const selected of selectedCandidates){
   const candidate={...selected,passages:selected.passages.map(p=>rankPreview(p,1500))};
   const result=await providers.generate(sourceRankPrompt,[{role:"user",content:JSON.stringify({question:c.query,originalQuestion:context.originalQuery,previousAndCurrentQuestions:context.scopeQuestions,queryVariants:queries,candidates:[{id:0,url:candidate.url,title:candidate.title,pageContext:rankPreview(candidate.pageContext,1000),passages:candidate.passages.map((text,id)=>({id,text}))}]})}],sourceChoiceSchema(1,true,1),signal,true);
-  for(const accepted of scopedSourceEvidence(result,[candidate]))evidence.push({url:accepted.url,title:accepted.title,quote:accepted.passages[0],passages:accepted.passages,retrievedAt:accepted.retrievedAt,sourceUpdatedAt:null,savedState:"snapshot"});
+  providers.trace?.({stage:"source-scope",url:candidate.url,result});
+  for(const accepted of scopedSourceEvidence(result,[candidate]))evidence.push({scopeVerified:true,url:accepted.url,title:accepted.title,quote:accepted.passages[0],passages:accepted.passages,retrievedAt:accepted.retrievedAt,sourceUpdatedAt:null,savedState:"snapshot"});
  }
  return evidence;
 }

@@ -267,3 +267,22 @@ void test("audit coverage groups equivalent reads without changing execution sco
  assert.deepEqual(coverage[0].criteria,[1,2]);
  assert.deepEqual(p.criteria.map(c=>c.areas),[["KU091"],["KU853"],["KU091"]]);
 });
+
+void test("simple guidance uses prose gaps rather than a comparison table in four languages",async()=>{
+ const {renderCriteriaCoverage}=await import('../../src/lib/brain/criteria-executor');
+ const outcome={need:'Public instructions',concept:'guidance.saved',status:'evidence' as const,periods:['2020-01-01'],caveat:'Limited'};
+ for(const language of ['en','fi','sv','ru'] as const){
+  assert.equal(renderCriteriaCoverage([outcome],language),'');
+  const missing=renderCriteriaCoverage([{...outcome,status:'no-evidence'}],language);
+  assert.ok(missing.length>0);assert.ok(!missing.includes('|'));
+  assert.ok(renderCriteriaCoverage([outcome,{...outcome,concept:'population.total'}],language).includes('|'));
+ }
+});
+
+void test("singleton ranking cannot claim a position among municipalities",async()=>{
+ const {compileCriterion}=await import('../../src/lib/brain/criteria-compiler');
+ const c={needIndex:1,need:'Observed measure',concept:'weather.frost',operation:'rank' as const,direction:'lowest' as const,areas:['KU564'],year:'latest',detail:'',limit:5,timeComparison:'same-period' as const,rankBy:'value' as const,query:'',finnishQuery:''};
+ assert.deepEqual(compileCriterion(c),{reason:'unsupported-operation'});
+ assert.ok(compileCriterion({...c,operation:'compare'}).call);
+ assert.ok(compileCriterion({...c,areas:[]}).call);
+});

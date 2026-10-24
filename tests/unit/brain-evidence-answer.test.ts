@@ -177,3 +177,17 @@ void test("older snapshots enter narration with provenance, without source dates
   assert.equal(result[0].sources[0].retrievedAt, "2025-01-03");
   assert.equal(result[0].text, web.quote);
 });
+
+void test("written time quantities normalize without authorizing changed numbers or compound fragments",async()=>{
+ const {writtenTimeQuantities}=await import('../../src/lib/brain/quantity-numbers');
+ const samples=['within three months','kolmen kuukauden kuluessa','inom tre månader','в течение трёх месяцев'];
+ for(const text of samples){
+  assert.deepEqual(writtenTimeQuantities(text),['3']);
+  const support=evidencePackets([],[{...web,quote:text}]);
+  const draft=(value:string)=>({coverage:'partial',blocks:[{kind:'paragraph',headers:[],rows:[{cells:[value],evidence:[1]}]}]});
+  assert.doesNotThrow(()=>checkAnswerDocument(draft('3'),support));
+  assert.throws(()=>checkAnswerDocument(draft('4'),support),/ANSWER_NUMBER/);
+  assert.throws(()=>checkAnswerDocument(draft('four months'),support),/ANSWER_NUMBER/);
+ }
+ for(const text of ['twenty-three months','-three months','twenty three months','one hundred and three months','point three months','minus three months','hundra tre månader','сто и три месяца'])assert.deepEqual(writtenTimeQuantities(text),[]);
+});

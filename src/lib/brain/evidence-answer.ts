@@ -1,3 +1,4 @@
+import {writtenTimeQuantities} from "./quantity-numbers";
 import type { DataTable, ChatResult } from "./chat-result";
 import type { BrainLanguage } from "./answer";
 import type { WebEvidence } from "./web-search";
@@ -241,15 +242,16 @@ export function answerSchemaForEvidence(evidence: AnswerEvidence[]) {
   ];
   return schema;
 }
-const numbers = (s: string) =>
-  s.match(/[-−+]?\d+(?:[., \u00a0]\d+)*/g)?.map((n) =>
+const numbers = (s: string) => [
+  ...(s.match(/[-−+]?\d+(?:[., \u00a0]\d+)*/g)?.map((n) =>
     n
       .replace(/[ \u00a0]/g, "")
       .replace(/^−/, "-")
       .replace(/^\+/, "")
       .replace(/,(?=\d{3}(?:\D|$))/g, "")
       .replace(",", "."),
-  ) ?? [];
+  ) ?? []), ...writtenTimeQuantities(s),
+];
 export function checkAnswerDocument(
   raw: unknown,
   evidence: AnswerEvidence[],

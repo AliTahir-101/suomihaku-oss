@@ -18,6 +18,8 @@ export type WebPage = {
   savedState?: "fresh" | "snapshot" | "stale";
 };
 export type WebEvidence = WebHit & {
+  /** Set only after saved-passage identity and source-scope checks. Never from the client. */
+  scopeVerified?: true;
   quote: string | null;
   retrievedAt: string;
   sourceUpdatedAt: string | null;

@@ -141,3 +141,15 @@ void test("ranking overflow and publication ambiguity fail closed", async () => 
     /READ_BUDGET/,
   );
 });
+
+void test("named weather observations never claim a nationwide winner in any language",async()=>{
+ for(const language of ['en','fi','sv','ru'] as const){
+  let calls=0;
+  const db={query:async()=>({rows:calls++===0?[publication]:[{region:'Helsinki',name:'Fixture station',station_id:'fixture',value:17,eligible_regions:1}]})} as unknown as Parameters<typeof weatherRankingAnswer>[0];
+  const answer=await weatherRankingAnswer(db,{...selection,areas:['KU091']},language);
+  assert.equal(answer.tables?.[0].leadingLabels,undefined);
+  assert.equal(answer.tables?.[0].rows.length,1);
+  assert.ok(!/Leading municipality|kärkikunta|Främsta kommun|Первый муниципалитет/.test(answer.markdown));
+  assert.equal(answer.sources[0].period,'2025');
+ }
+});

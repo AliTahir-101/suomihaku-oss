@@ -66,6 +66,11 @@ export type SourceFallbackReason =
   "policy" | "generation" | "validation" | "passage" | "fetch";
 const plain = (s: string) =>
   s.replace(/[\\`*_[\]<>#|~]/g, "\\$&").replace(/[\r\n]+/g, " ");
+// Do not leave a clipped obligation such as "You must" at the end of an excerpt.
+export function completeExcerpt(text: string): string | null {
+  const end = [...text.matchAll(/[.!?。！？](?=\s|$)/gu)].at(-1);
+  return end ? text.slice(0, end.index! + end[0].length).trim() : null;
+}
 // Policy controls whether text may enter generation. It must not erase provenance.
 export function sourceFallback(
   rows: WebEvidence[],
@@ -88,17 +93,25 @@ export function sourceFallback(
         reason,
       ),
     );
+  const excerpts = reason === "validation" && rows.some(r => r.scopeVerified && r.savedState !== "stale" && r.quote && r.passages?.includes(r.quote) && completeExcerpt(r.quote) && sourcePolicy(r.url).kind === "official" && sourcePolicy(r.url).mode === "adapt");
+  const excerptNotice = {
+    en: "Partial information from the source: I could not verify a complete answer. The original passages below matched your question, but may not cover every step or your circumstances. They remain in the source language; check the linked page and its date before relying on them.",
+    fi: "Osittaista tietoa lähteestä: en voinut varmistaa kattavaa vastausta. Alla olevat alkuperäiset katkelmat liittyvät kysymykseesi, mutta eivät välttämättä kata kaikkia vaiheita tai tilannettasi. Katkelmat ovat lähteen kielellä. Tarkista linkitetty sivu ja sen päiväys ennen tietojen käyttöä.",
+    sv: "Delvis information från källan: jag kunde inte verifiera ett fullständigt svar. Originalutdragen nedan är relevanta för frågan men kanske inte täcker alla steg eller din situation. De visas på källans språk. Kontrollera den länkade sidan och dess datum innan du förlitar dig på dem.",
+    ru: "Частичная информация из источника: полный ответ проверить не удалось. Оригинальные выдержки ниже соответствуют вопросу, но могут охватывать не все шаги или обстоятельства вашей ситуации. Они приведены на языке источника. Проверьте страницу по ссылке и её дату, прежде чем полагаться на эти сведения.",
+  }[language];
   return {
     markdown:
-      `## ${secondary ? secondaryReferenceCopy[language].title : c.title}\n\n${secondary ? secondaryReferenceCopy[language].note + (reason === "policy" ? "" : " " + secondaryFailureCopy[language][reason === "fetch" ? "passage" : reason]) : c[reason]}\n\n` +
+      `## ${secondary ? secondaryReferenceCopy[language].title : c.title}\n\n${secondary ? secondaryReferenceCopy[language].note + (reason === "policy" ? "" : " " + secondaryFailureCopy[language][reason === "fetch" ? "passage" : reason]) : excerpts ? excerptNotice : c[reason]}\n\n` +
       rows
         .map((r, i) => {
           const link = `**${plain(publisher(r.url))}${sourcePolicy(r.url).kind === "official" ? "" : " — " + secondaryReferenceCopy[language].label} — ${plain(r.title)}** [${i + 1}](#source-${i + 1})`;
-          // Failed drafts are not replaced with a quotation pretending to answer the question.
-          return reason === "policy" &&
+          // A failed model draft stays hidden. Only the exact scope-checked saved passage
+          // can be shown as an explicitly partial original excerpt.
+          return (reason === "policy" || (excerpts && r.scopeVerified && r.savedState !== "stale" && r.quote && r.passages?.includes(r.quote) && completeExcerpt(r.quote) && sourcePolicy(r.url).mode === "adapt")) &&
             sourcePolicy(r.url).kind === "official" &&
             r.quote
-            ? `${link}\n\n${c.quote}:\n\n> ${plain(r.quote)}`
+            ? `${link}\n\n${c.quote}:\n\n> ${plain(reason === "validation" ? completeExcerpt(r.quote)! : r.quote)}${["infofinland.fi","www.infofinland.fi","www.suomi.fi"].includes(new URL(r.url).hostname) ? "\n\n[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)" : ""}`
             : link;
         })
         .join("\n\n"),

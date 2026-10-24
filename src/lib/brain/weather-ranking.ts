@@ -218,19 +218,26 @@ export async function weatherRankingAnswer(
     }).format(r.value),
   ]);
   const caption = `${c.title} · ${p.selection.year}. ${c.eligible}: ${result.rows[0].eligible_regions}/${p.scope.length}. ${c.caveat}`;
+  const namedScope = checked.areas.length > 0;
   const leadingLabels = rows
     .filter((_, i) => result.rows[i].value === result.rows[0].value)
     .map((row) => row[0]);
-  const table = { headers, rows, caption, leadingLabels };
+  const table = { headers, rows, caption, ...(namedScope ? {} : {leadingLabels}) };
+  const scopeNote = {
+    en: "Observations for the explicitly selected municipalities only. Row order does not establish a nationwide rank or a recommended place to live.",
+    fi: "Havainnot koskevat vain erikseen valittuja kuntia. Rivien järjestys ei osoita valtakunnallista sijoitusta eikä suositusta asuinpaikasta.",
+    sv: "Observationerna gäller endast de uttryckligen valda kommunerna. Radordningen visar ingen nationell placering eller rekommendation om bostadsort.",
+    ru: "Наблюдения относятся только к явно выбранным муниципалитетам. Порядок строк не означает место в общенациональном рейтинге или рекомендацию места жительства.",
+  }[language];
   const markdown = [
     `## ${c.title} · ${p.selection.year}`,
-    {
+    namedScope ? scopeNote + " [1](#source-1)" : {
       en: `Ordered by ${label}, ${p.direction === "ASC" ? "lowest" : "highest"} first. These are the leading results among eligible municipalities, not all available observations.`,
       fi: `Järjestysperuste: ${label}, ${p.direction === "ASC" ? "pienin" : "suurin"} ensin. Taulukossa ovat vertailuun kelpaavien kuntien kärkikohteet, eivät kaikki saatavilla olevat havainnot.`,
       sv: `Sorterat efter ${label}, ${p.direction === "ASC" ? "lägst" : "högst"} först. Tabellen visar de främsta alternativen bland jämförbara kommuner, inte alla tillgängliga observationer.`,
       ru: `Порядок по показателю «${label}»: сначала ${p.direction === "ASC" ? "наименьшее" : "наибольшее"} значение. Это первые результаты среди муниципалитетов с сопоставимыми данными, а не все доступные наблюдения.`,
     }[language] + " [1](#source-1)",
-    {
+    namedScope ? "" : {
       en: "Leading municipality for the selected ordering",
       fi: "Järjestyksen mukainen kärkikunta",
       sv: "Främsta kommun enligt den valda sorteringen",
@@ -241,8 +248,8 @@ export async function weatherRankingAnswer(
       ". [1](#source-1)",
     `| ${headers.map(escape).join(" | ")} |\n| ${headers.map(() => "---").join(" | ")} |\n${rows.map((r) => `| ${r.map(escape).join(" | ")} |`).join("\n")}\n\n[1](#source-1)`,
     `${caption} [1](#source-1)`,
-    `${c.note} [1](#source-1)`,
-  ].join("\n\n");
+    `${namedScope ? c.caveat : c.note} [1](#source-1)`,
+  ].filter(Boolean).join("\n\n");
   return {
     markdown,
     tables: [table],

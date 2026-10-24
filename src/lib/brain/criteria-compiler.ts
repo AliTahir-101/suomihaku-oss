@@ -20,6 +20,7 @@ export function compileCriterion(
     return { reason: "needs-place" };
   if (card.scope === "nationwide" && c.areas.length)
     return { reason: "unsupported-operation" };
+  if (c.operation === "rank" && c.areas.length === 1) return {reason: "unsupported-operation"};
   if (
     c.operation === "explain" ||
     (c.operation === "rank" && card.scope === "named")

@@ -228,6 +228,11 @@ export function renderCriteriaCoverage(
     "needs-detail": c.detail,
     "unsupported-operation": c.operation,
   };
+  // Guidance is prose, not a statistical comparison. Keep genuine gaps visible
+  // without appending an implementation-oriented evidence table to every answer.
+  if (outcomes.length && outcomes.every(o => o.concept === "guidance.saved")) {
+    return [...new Set(outcomes.filter(o => o.status !== "evidence").map(o => status[o.status]))].join("\n\n");
+  }
   return (
     "**" +
     c.title +

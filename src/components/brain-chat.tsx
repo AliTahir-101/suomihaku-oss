@@ -163,8 +163,9 @@ export function BrainChat({
       panel?.removeEventListener("keydown", trap);
       if (header) header.inert = wasInert;
       requestAnimationFrame(() => {
-        if (opener?.isConnected) opener.focus();
-        else document.querySelector<HTMLButtonElement>('[data-open-sidebar]')?.focus();
+        const trigger = document.querySelector<HTMLButtonElement>('[data-open-sidebar]');
+        if (trigger) trigger.focus();
+        else if (opener?.isConnected && opener !== document.body) opener.focus();
       });
     };
   }, [focused, sidebarOpen]);

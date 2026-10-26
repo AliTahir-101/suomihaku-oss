@@ -1271,39 +1271,3 @@ Implemented locally: 120-second default with admin configuration, elapsed-aware 
 ### Active header navigation — 24 October 2026
 
 Local header now uses a filled current-page tab in both themes, equal-width mobile navigation and responsive tablet/phone rows. Active-page semantics and keyboard focus retained; trailing slash normalized. Actual navigation component previews checked in four languages at mobile/tablet/desktop widths; TypeScript and focused lint pass. No AI pipeline change, merge or deployment. See the header follow-up in reviews/BRAIN_CHAT_LATENCY.md.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

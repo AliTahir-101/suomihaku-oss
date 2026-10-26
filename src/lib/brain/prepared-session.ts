@@ -24,7 +24,8 @@ import type {ChatMessage} from "./chat-contract";
 import type {WebEvidence} from "./web-search";
 import {publicQuery,sourcePolicy} from "./web-policy";
 import {publicSourceContext} from "./web-plan";
-import {sourceRankPrompt,sourceChoiceSchema,scopedSourceEvidence,rankPreview,distinctSourceContent} from "./source-ranking";
+import {rankPreview,distinctSourceContent} from "./source-ranking";
+import {passageScopePrompt,passageScopeSchema,passageScopeCandidates,checkedPassageBundle} from "./source-passage-scope";
 export type PreparationRef={generation:string;id:string};
 export async function preparedStatistics(db:Client,ref:PreparationRef,call:unknown,language:BrainLanguage,signal:AbortSignal){
  return preparedRead(db,ref,async()=>{
@@ -75,10 +76,11 @@ export async function preparedCorpus(db:Client,ref:PreparationRef,c:Criterion,me
  const selectedCandidates=providers.classifyPassages ? await selectJevPassages(candidates,passageContext,signal,providers.generate,providers.classifyPassages,providers.trace) :
   (await selectSourceIds({...passageContext,candidates:candidates.map((item,id)=>({id,url:item.url,title:rankPreview(item.title,160),pageContext:rankPreview(item.pageContext,300),preview:item.passages.slice(0,3).map(p=>rankPreview(p,200)).join("\n")}))},candidates.length,2,signal,providers.generate,providers.decide)).map(id=>candidates[id]);
  for(const selected of selectedCandidates){
-  const candidate={...selected,passages:selected.passages.map(p=>rankPreview(p,1500))};
-  const result=await providers.generate(sourceRankPrompt,[{role:"user",content:JSON.stringify({question:c.query,originalQuestion:context.originalQuery,previousAndCurrentQuestions:context.scopeQuestions,queryVariants:queries,candidates:[{id:0,url:candidate.url,title:candidate.title,pageContext:rankPreview(candidate.pageContext,1000),passages:candidate.passages.map((text,id)=>({id,text}))}]})}],sourceChoiceSchema(1,true,1),signal,true);
-  providers.trace?.({stage:"source-scope",url:candidate.url,result});
-  for(const accepted of scopedSourceEvidence(result,[candidate]))evidence.push({scopeVerified:true,url:accepted.url,title:accepted.title,quote:accepted.passages[0],passages:accepted.passages,retrievedAt:accepted.retrievedAt,sourceUpdatedAt:null,savedState:"snapshot"});
+  const candidate=selected;
+  const result=await providers.generate(passageScopePrompt,[{role:"user",content:JSON.stringify({question:c.query,originalQuestion:context.originalQuery,previousAndCurrentQuestions:context.scopeQuestions,queryVariants:queries,pageContext:rankPreview(candidate.pageContext,1000),candidates:passageScopeCandidates(candidate)})}],passageScopeSchema(candidate.passages.length),signal,true);
+  providers.trace?.({stage:"source-scope",url:candidate.url,passageCount:candidate.passages.length,result});
+  const accepted=checkedPassageBundle(result,candidate);
+  if(accepted)evidence.push({scopeVerified:true,url:accepted.url,title:accepted.title,quote:accepted.passages[0],passages:accepted.passages,retrievedAt:accepted.retrievedAt,sourceUpdatedAt:null,savedState:"snapshot"});
  }
  return evidence;
 }

@@ -1,3 +1,4 @@
+import {VectorReuse,type ReferenceBatch} from "./qwen-vector-reuse";
 /** Owner-authorized data-only transfer into inactive, immutable production generations. */
 import {Client} from "pg";
 import {spawnSync} from "node:child_process";
@@ -116,10 +117,14 @@ export async function transferCorpus(connection:string,directory:string,local=fa
   try {index=JSON.parse(await readFile(join(directory,"index-manifest.json"),"utf8"));}catch(e){if((e as NodeJS.ErrnoException).code!=="ENOENT")throw e;report.state="imported-waiting-for-full-qwen-index";return report;}
   if(index.bindingHash!==bindingHash)throw Error("PROMOTE_VECTOR_BINDING");
   let number=0,total=0;
+  let reuse:VectorReuse|undefined;
   for await(const items of batches(binding.archive,manifest)) {
    const part=index.files[number++];if(!part||part.name!==`vectors-${String(number-1).padStart(6,"0")}.json.gz`)throw Error("PROMOTE_VECTOR_ORDER");
    const data=await readFile(join(directory,part.name));if(data.length>4*1024**2||hash(data)!==part.sha256)throw Error("PROMOTE_VECTOR_HASH");
-   const batch=JSON.parse(gunzipSync(data,{maxOutputLength:4*1024**2}).toString()) as VectorBatch;validateBatch(batch,items,bindingHash,binding.space);
+   const raw=JSON.parse(gunzipSync(data,{maxOutputLength:4*1024**2}).toString()) as VectorBatch|ReferenceBatch;
+   if(raw.schema===2 && !reuse)reuse=await VectorReuse.open(raw.reuse.directory,binding.space);
+   const batch=raw.schema===2?await reuse!.expand(raw):raw;
+   validateBatch(batch,items,bindingHash,binding.space);
    const key=prefix+":vector:"+part.name;
    const oldReceipt=await receipt(db,key);
    if(oldReceipt){if(JSON.parse(oldReceipt).sha256!==part.sha256)throw Error("PROMOTE_VECTOR_RECEIPT");await verifyStoredVectors(db,id,batch);total+=items.length;continue;}

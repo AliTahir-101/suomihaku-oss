@@ -320,7 +320,7 @@ export function checkAnswerDocument(
     for (const h of b.headers)
       if (typeof h !== "string" || h.length > 60 || /[<>\[\]\n]/.test(h))
         throw Error("ANSWER_HEADER");
-    for (const r of b.rows) {
+    for (const [rowIndex, r] of b.rows.entries()) {
       // Multiple prose cells carry the same provenance; join without dropping text.
       if (
         b.kind !== "table" &&
@@ -348,6 +348,12 @@ export function checkAnswerDocument(
           (e) => e!.text + " | " + e!.sources.map((s) => s.period).join(" | "),
         )
         .join(" ");
+      // Step ordinals belong to the renderer, not factual source quantities.
+      // Strip only the exact expected ordinal, never amounts, dates or decimals.
+      if (b.kind === "steps")
+        r.cells = r.cells.map(c => typeof c === "string"
+          ? c.replace(new RegExp("^" + (rowIndex + 1) + "[.)]\\s+(?=[^\\d\\s])", "u"), "")
+          : c);
       for (const text of r.cells) {
         if (
           typeof text !== "string" ||

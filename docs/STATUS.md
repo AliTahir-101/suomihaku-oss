@@ -1,3 +1,148 @@
+## Procedural answer fix and Migri production staging — 26 October 2026
+
+Migri paused at 782 unique saved pages while the owner-requested Kela answer fix and data transfer are prepared. New text export verified; prior archives and checkpoints preserved. All 782 pages are present in a separate inactive production generation, with exact-record verification and Qwen indexing ongoing. The current chat generation remains unchanged and public chat is disabled. The bounded four-language local review and staged Linux release checks passed as described, with remaining spouse-answer fallbacks and one non-reproduced Swedish connection timeout explicitly recorded. Owner approved a USD 20 shared test cap and a 2 GiB working disk reserve (1 GiB absolute stop); jobs conservatively enforce 2 GiB. No release merge/deployment or ingestion resumption yet. See [release review](reviews/BRAIN_PROCEDURAL_ANSWER_MIGRI_RELEASE.md).
+
+## Migri continuing — 26 October 2026 18:09 Europe/Helsinki
+
+778 unique Migri pages saved; 4,036 page URLs queued and 74 holds preserved. Completed batch: 83 attempts / 17 indexed operations. Missing URLs and two new held URLs reviewed with checks intact. One guarded HTTP pass resumed with five-second spacing. Integrity, storage/budget and disabled-chat checks pass. Verified full/text export remains at 182 Migri pages; previously reported export-space issue unchanged. All checkpoints and archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuing — 26 October 2026 17:11 Europe/Helsinki
+
+767 unique Migri pages saved; 4,078 page URLs queued and 72 holds preserved. Previous pass: 351 attempts / 71 indexed operations. Missing URLs and four new held URLs reviewed with checks intact. One guarded HTTP pass resumed with five-second spacing. Integrity, storage/budget and disabled-chat checks pass. Verified full/text export remains at 182 Migri pages; previously reported export-space issue unchanged. All checkpoints and archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri running — 26 October 2026 16:09 Europe/Helsinki
+
+759 unique Migri pages saved; existing healthy HTTP importer continues with five-second spacing. Two completed batches: 200 attempts / 40 indexed operations. 4,108 page URLs queued; 72 holds preserved for review at next stop. Integrity, storage/budget and disabled-chat checks pass. Verified full/text export remains at 182 Migri pages; previously reported export-space issue unchanged. All checkpoints and archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuing — 26 October 2026 15:09 Europe/Helsinki
+
+722 unique Migri pages saved; 4,252 page URLs queued and 68 holds preserved. Previous pass: 117 attempts / 25 indexed operations. Missing URLs reviewed; held inventory unchanged. One guarded local HTTP pass resumed with five-second spacing. Integrity, storage/budget and disabled-chat checks pass. Verified full/text export remains at 182 Migri pages; previously reported export-space issue unchanged. All checkpoints and archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuing — 26 October 2026 14:04 Europe/Helsinki
+
+706 unique Migri pages saved; 4,311 page URLs queued and 68 holds preserved. Completed batch: 67 attempts / 13 indexed operations. Missing URLs and the new incomplete page reviewed with checks intact. One guarded HTTP pass resumed with five-second spacing. Integrity, storage/budget and disabled-chat checks pass. Verified full/text export remains at 182 Migri pages; previously reported export-space issue unchanged. All checkpoints and archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuing — 26 October 2026 13:01 Europe/Helsinki
+
+697 unique Migri pages saved; 4,345 page URLs queued and 67 holds preserved. Previous pass: 141 attempts / 25 indexed operations. Missing URLs reviewed; held inventory unchanged. One guarded local HTTP pass resumed with five-second spacing. Integrity, storage/budget and disabled-chat checks pass. Verified full/text export remains at 182 Migri pages; previously reported export-space issue unchanged. All checkpoints and archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuing — 26 October 2026 12:00 Europe/Helsinki
+
+680 unique Migri pages saved; 4,416 page URLs queued and 67 holds preserved. Previous pass: 323 attempts / 98 indexed operations. Missing URLs and all 14 newly held pages reviewed without weakening checks. One local HTTP pass resumed with five-second spacing. Integrity, storage/budget and disabled-chat checks pass. Verified full/text export remains at 182 Migri pages; previously reported export-space issue unchanged. All checkpoints and archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri running — 26 October 2026 10:53 Europe/Helsinki
+
+675 unique Migri pages saved; existing healthy HTTP importer continues with five-second spacing. Two completed batches: 200 attempts / 76 indexed operations. 4,436 page URLs queued plus one leased; 67 holds preserved for review at the next stop (inventory now requires pagination beyond the old 64-row diagnostic). Integrity, storage/budget and disabled-chat checks pass. Verified full/text export remains at 182 Migri pages; previously reported export-space issue unchanged. All checkpoints and archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuing — 26 October 2026 09:50 Europe/Helsinki
+
+618 unique Migri pages saved; 4,673 page URLs queued and 53 holds preserved. Completed batch: 85 attempts / 34 indexed operations. Missing URLs reviewed; held inventory unchanged. One guarded local HTTP pass resumed with five-second spacing. Integrity, storage/budget and disabled-chat checks pass. Verified full/text export contains 182 Migri pages; previously reported export-space issue unchanged. All checkpoints and archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuing — 26 October 2026 08:58 Europe/Helsinki
+
+597 unique Migri pages saved; 4,751 page URLs queued and 53 holds preserved. Previous pass: 993 attempts / 288 indexed operations. Latest missing URLs and all 15 newly held pages reviewed with checks intact. One guarded local HTTP pass resumed with five-second spacing. Integrity, storage/budget and disabled-chat checks pass. Verified full/text export still includes 182 Migri pages; previously reported export-space issue unchanged. All checkpoints and archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri running — 26 October 2026 07:50 Europe/Helsinki
+
+558 unique Migri pages saved; existing healthy HTTP importer continues with five-second spacing. Eight completed batches: 800 attempts / 225 indexed operations. 4,890 page URLs queued plus one leased; 49 holds preserved for review at the next stop. Integrity, budget, reserve and disabled-chat checks pass. Verified full/text export remains at 182 Migri pages; previously reported export-space issue unchanged. All checkpoints and archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri running — 26 October 2026 06:52 Europe/Helsinki
+
+491 unique Migri pages saved; existing healthy HTTP importer continues with five-second spacing. Five completed batches: 500 attempts / 118 indexed operations. 5,117 page URLs queued plus one leased, with 46 holds preserved for review at the next stop. Integrity, budget, reserve and disabled-chat checks pass. Latest verified full/text export includes 182 Migri pages; previously reported export-space issue unchanged. All checkpoints and archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri running — 26 October 2026 05:56 Europe/Helsinki
+
+453 unique Migri pages saved; existing healthy HTTP importer continues with five-second spacing. Two completed batches: 200 attempts / 48 indexed operations. 5,254 page URLs queued plus one leased; 40 holds preserved for review at the next stop. Integrity, budget, storage reserve and disabled-chat checks pass. Latest verified full/text export contains 182 Migri pages; previously notified export-space issue remains unchanged. All checkpoints and archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuing — 26 October 2026 04:51 Europe/Helsinki
+
+406 unique Migri pages saved; 5,312 page URLs and 25 sitemap entries queued, 38 holds preserved. Completed batch: 35 attempts / eight indexed operations. Missing URLs and the new short image-metadata hold reviewed; no checks weakened. One guarded local HTTP pass resumed with five-second spacing. Integrity, budget, storage reserve and disabled-chat checks pass. Previously reported export-space issue unchanged; all prior archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuing — 26 October 2026 03:52 Europe/Helsinki
+
+401 unique Migri pages saved; 5,268 page URLs and 42 sitemap entries queued, 37 holds preserved. Completed batch: 99 attempts / 23 indexed operations with reviewed missing URLs and no new extraction/embedding failures. Both repaired quota-refugee aliases saved successfully. One guarded HTTP pass resumed with five-second spacing; integrity, budget, storage reserve and disabled-chat checks pass. Previously notified export-space issue remains unchanged; prior verified archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuing; export needs more space — 26 October 2026 02:56 Europe/Helsinki
+
+385 unique Migri pages saved, with 5,134 queued page URLs and 91 queued sitemaps. Completed pass: 343 attempts / 76 indexed operations. New holds reviewed; two older quota-refugee pages now pass the tested accordion extractor and were scheduled for guarded retry. One local HTTP pass resumed with five-second spacing; integrity/budget/disabled-chat checks pass. Fresh full/text export cannot fit above the three-GiB reserve while preserving older archives: request about 2 GB more free space. Existing verified snapshot includes 182 Migri pages. Ingestion may continue under its unchanged disk guard. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri running — 26 October 2026 01:46 Europe/Helsinki
+
+357 unique Migri pages saved. Existing healthy HTTP importer continues with five-second spacing; completed batch: 100 attempts / 21 indexed operations. Queued work and 37 retry holds remain; review new holds at the next stop. Integrity, storage/budget and disabled-chat checks pass. Latest verified full/text portable snapshot contains 182 Migri pages plus municipal/PTV; later pages and all checkpoints remain safely stored locally. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuing after held-page review — 26 October 2026 01:17 Europe/Helsinki
+
+335 unique Migri pages saved; 4,678 page URLs and 262 sitemap entries queued, 35 holds preserved. Seven completed batches total 611 attempts / 132 indexed operations. Latest missing URLs and 13 newly held URLs reviewed; no checks weakened. One guarded local HTTP pass resumed with five-second pacing. Integrity, budget, storage reserve and disabled-chat checks pass. Latest verified full/text snapshot includes 182 Migri pages plus municipal/PTV. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri running — 26 October 2026 00:51 Europe/Helsinki
+
+333 unique Migri pages saved. One existing healthy HTTP importer continues with five-second pacing. Five completed batches total 500 attempts / 104 indexed operations; active batch excluded. Queued work and 35 retry holds remain for review at the next stop. Integrity, budget, storage reserve and disabled-chat checks pass. Latest verified full/text snapshot includes 182 Migri pages plus municipal/PTV; all prior archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri running; accordion repair confirmed — 25 October 2026 23:45 Europe/Helsinki
+
+287 unique Migri pages saved. The existing guarded importer is progressing normally; two completed batches total 200 attempts / 44 indexed operations. All four repaired accordion URL nodes successfully passed normal live fetch/embed/save with attempt history preserved. Integrity, storage/budget and disabled-chat checks pass. Queued work and 29 retry holds remain; review new holds when the active pass stops. Latest verified full/text export contains 182 Migri pages plus municipal/PTV; prior archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri accordion repair tested; collection resumed — 25 October 2026 22:50 Europe/Helsinki
+
+245 unique Migri pages at the fresh checkpoint; previous whole pass 473 attempts / 104 indexed operations. Found and repaired a narrow Migri Liferay accordion extraction defect without weakening checks. Captured family-reunification/removal pages now pass; 36 regressions, typecheck and focused lint pass. Only four validated holds were scheduled for normal guarded retry, preserving history. One local HTTP pass resumed with five-second spacing. Chat remains disabled, storage/budget/integrity checks pass. Existing verified full/text export contains 182 Migri pages; ingestion and held work remain incomplete. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri running; refreshed export verified — 25 October 2026 21:48 Europe/Helsinki
+
+224 unique Migri pages at the fresh checkpoint. One healthy local HTTP importer continues; three completed batches total 300 attempts / 68 indexed operations, with removed/held pages preserved. Queued work and 21 retry holds remain. Integrity, budget, storage reserve and disabled-chat checks pass. Full/text portable snapshot verified with 182 Migri pages plus municipal/PTV corpus; 42 later pages await a future snapshot. All prior archives preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuation; export refreshing — 25 October 2026 20:45 Europe/Helsinki
+
+182 unique Migri pages saved; 3,155 page nodes and 803 sitemaps queued, 18 retry holds retained. Completed batch: 63 attempts / 11 indexed operations; latest removed URLs and new short image-bank holds reviewed. Integrity, storage, budget and disabled-chat checks pass. One guarded HTTP importer resumed with five-second spacing. One consistent full/text exporter is running after storage headroom improved; do not duplicate or call it ready until verification completes. Prior verified archive preserved. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuation — 25 October 2026 19:42 Europe/Helsinki
+
+175 unique Migri pages saved; 3,061 page nodes and 834 sitemaps queued, 16 retry holds retained. Whole batch: 93 attempts / 19 indexed operations; removed URLs and the new incomplete-HTTP hold reviewed. Integrity, budget and disabled-chat checks pass. One guarded local HTTP pass resumed with five-second pacing. Verified portable full/text snapshot contains 141 Migri pages plus municipal/PTV; 34 later pages await refresh and storage must be reassessed before another full export. Ingestion remains incomplete. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuation — 25 October 2026 18:44 Europe/Helsinki
+
+164 unique Migri pages saved; 2,925 page nodes and 879 sitemaps queued, 15 retry holds retained. Completed pass: 129 attempts / 25 indexed operations across two batches, with reviewed missing URLs and no new extraction/embedding failures. Integrity, storage, budget and disabled-chat checks pass. One guarded HTTP pass resumed with five-second pacing. Latest verified full/text snapshot contains 141 Migri pages plus municipal/PTV; 23 later pages await refresh. Ingestion remains incomplete. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuation; refreshed export verified — 25 October 2026 17:44 Europe/Helsinki
+
+145 unique Migri pages saved. Latest full/text portable snapshot is verified with 141 Migri pages plus municipal/PTV corpus; four later pages await the next snapshot. Last whole batch: 39 attempts / seven indexed operations, with reviewed missing/incomplete pages preserved. Integrity/budget/chat checks pass. One guarded HTTP pass resumed with unchanged five-second pacing and safeguards. Queued/held work remains. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuing; portable export refreshing — 25 October 2026 16:41 Europe/Helsinki
+
+141 unique Migri pages saved. Last whole pass: 223 attempts / 45 indexed operations; missing URLs and two new content holds reviewed, all safeguards preserved. Integrity/budget/chat checks pass. One local HTTP pass resumed with five-second pacing, alongside one consistent full/text snapshot refresh covering newer pages. Export verification is pending; prior verified archives retained. Queued/held work remains. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri reviewed continuation — 25 October 2026 15:38 Europe/Helsinki
+
+115 unique Migri pages saved. Last whole batch: 37 attempts / five indexed operations / 14 removed responses; no new extraction or embedding failures. Missing URLs rechecked, control and integrity/budget/chat checks pass. One guarded local HTTP pass resumed with unchanged five-second pacing and safeguards. Existing holds, checkpoints and verified export preserved; queued work remains. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri reviewed continuation — 25 October 2026 14:38 Europe/Helsinki
+
+110 unique Migri pages saved. Last whole pass: 215 attempts / 39 indexed operations; missing URLs rechecked and two incomplete-page holds preserved. Integrity/budget/chat checks pass. One bounded local HTTP pass resumed with unchanged five-second pacing and safeguards. Verified portable snapshot still includes 64 Migri pages plus municipal/PTV data; later pages await the next snapshot. Queued/held work remains. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri resumed after reviewed holds — 25 October 2026 13:42 Europe/Helsinki
+
+84 unique Migri pages saved. Last whole pass: 167 attempts / 33 indexed operations; missing URLs reconfirmed, two new source-text holds preserved. Integrity/budget/disabled-chat checks pass. One bounded direct-HTTP pass resumed with unchanged safeguards and five-second delay. Verified portable snapshot still contains 64 Migri pages plus municipal/PTV data; later pages await the next snapshot. Queued/held work remains. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri running; refreshed portable export ready — 25 October 2026 12:49 Europe/Helsinki
+
+78 unique Migri pages saved; active collection and sitemap discovery continue with five-second spacing. Integrity checks pass; public/local chat remains disabled. Refreshed full/text snapshot is verified and contains 64 Migri pages plus all existing municipal/PTV/corpus data; later pages await the next snapshot. About 9.36 GB free; browser budget unchanged. One whole batch since resume: 100 attempts / 22 indexed operations / 29 removed responses, with no embedding failures. Queue and held work remain, so ingestion is not complete. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri resumed after owner freed storage — 25 October 2026 12:25 Europe/Helsinki
+
+Fresh checks pass with about 12.24 GB free and 64 unique Migri pages preserved. One guarded direct-HTTP pass resumed from the saved queue with five-second pacing and local embeddings. A fresh full/text portable export is running alongside it from a consistent read-only snapshot; verification is pending. Existing holds, checkpoints and archives remain intact. Local/public chat disabled, three-GiB reserve and eight-hour browser cap unchanged. Hourly monitoring is active; other sources remain paused. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri held for storage headroom — 25 October 2026 09:34 UTC
+
+64 unique Migri pages saved; last completed pass processed 271 attempts / 57 indexed operations across three batches. Integrity checks pass and embeddings had no failures. Missing URLs and new incomplete pages were reviewed and remain held. The importer had stopped on repeated missing URLs and is now left stopped: only about 149 MB remains above the protected three-GiB reserve, insufficient for a fresh portable archive and assured batch growth. All data, checkpoints and prior exports are preserved; chat stays disabled. Latest verified full/text archive contains 29 Migri pages; 35 later pages remain local and need the next export. Additional disk space is needed; heartbeat checks quietly and will not blindly restart. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continuation after failure review — 25 October 2026 08:34 UTC
+
+32 unique Migri pages saved at the checkpoint. Last whole batch: 15 attempts / one indexed operation / six removed responses / one extraction-limit hold. Latest missing URLs still return 404; the new static page exceeds the unchanged section limit and remains held. Integrity, budget and disabled-chat checks pass; one bounded HTTP pass resumed with five-second pacing. Five extraction holds and 84 removed nodes preserved. The verified portable snapshot includes 29 Migri pages plus municipal/PTV data; no duplicate export is created with limited disk headroom. Queued/deferred work remains. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri portable snapshot verified; local queue continues — 25 October 2026 07:39 UTC
+
+Both full and text-only portable profiles passed independent file/content verification, including 29 Migri pages, municipal data and PTV. The current local corpus has 31 unique Migri pages at the pre-resume checkpoint; later saves are outside that snapshot. Last whole batch: 15 attempts / three indexed operations / five confirmed missing URLs. All 78 removed nodes and four extraction holds remain preserved. One bounded HTTP pass resumed after review and integrity checks, with five-second pacing, local embeddings, disabled chat and unchanged budgets/reserve. No new large export/restore is attempted with current limited disk headroom. Queued/deferred work remains; no completion or production transfer claimed. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri holds reviewed; continuation and portable snapshot in progress — 25 October 2026 06:39 UTC
+
+Completed batch: 71 attempts / nine indexed operations; 29 unique Migri pages saved. Latest five removed URLs reconfirmed as 404. Four static-page extraction holds remain preserved (ellipsis in publisher text; multilingual listing section bound); no browser need established and no checks weakened. Integrity/budget checks pass, local/public chat remains disabled, and one bounded direct-HTTP pass resumed with five-second pacing. Full/text portable export is running separately from a consistent read-only snapshot, within existing disk guards; not yet claimed verified. Queued/deferred work remains. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri continues on HTTP; browser fallback only after review — 25 October 2026
+
+Owner permits Cloudflare only for pages that actually require rendering, within existing safeguards and remaining browser allowance. HTTP remains the active mode. Reviewed the latest five 404s and a working control; all 50 removed holds remain blocked. One bounded continuation resumed after passing integrity/budget checks. Current checkpoint: 23 unique Migri pages, 1,058 queued pages, 1,476 queued sitemaps; public chat disabled, no browser or paid AI spend added. The last completed batch was 15 attempts / three indexed operations / five removed responses, without embedding failures. Hourly monitoring retains completion/attention-only notifications. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri missing-page holds reviewed; continuation monitored — 25 October 2026
+
+The recovered runtime completed 119 attempts / 24 indexed operations across two whole batches with no embedding failures. There are 21 unique Migri pages. The repeated-missing-page guard stopped the pass; the latest five URLs independently still return 404, while a valid control passes. All 45 removed-page holds remain blocked. Corpus integrity, storage and budget checks pass; a single Migri-only bounded continuation has resumed. The existing heartbeat now checks Migri hourly and notifies only on completion or attention needed; other ingestion/persona work stays paused. Five-second pacing, local-only models, three-GiB reserve, eight-hour browser cap and public-chat lock remain unchanged. Queued work remains; no completion or production transfer claimed. See [review evidence](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Local embedding runtime repaired; Migri resumed — 25 October 2026
+
+Moved the unchanged local Ollama/EmbeddingGemma model to a verified CPU-only Linux runtime to avoid the reproduced Windows connection resets. Same model digest, dimensions and embedding-space contract; existing weights read-only and original runtime preserved. All 73 no-retry requests passed, including three complete 84-chunk replays and EN/FI/SV/RU vector compatibility. The previously failed page then saved successfully in a one-attempt/one-indexed guarded pilot. 45 focused tests and disposable database regressions pass. One Migri-only continuation is running with five-second pacing, original checks/caps and public chat disabled. Latest recorded checkpoint: seven unique Migri pages, 849 queued page nodes, ten removed URLs held, no embedding retry, zero missing/invalid chunks. Browser usage unchanged; no paid calls, production changes or data/checkpoint deletion. Coverage remains incomplete. See [runtime recovery evidence](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri extraction fixed; resumed run paused on local embedding transport — 24 October 2026
+
+The repaired extraction passed, but the subsequent full-page embedding replay still fails because Ollama's internal local connections reset. Restart, sequential requests and a smaller HTTP pool did not resolve it; experimental settings reverted. A single bounded local transport retry is tested, but is not a claimed root-cause fix. Importer remains paused with five unique Migri pages, 842 queued page nodes, nine removed URLs blocked and one embedding retry. All saved data/checkpoints remain intact. Final collection integrity passes (zero missing/invalid chunks), browser usage unchanged, local/public chat disabled, no paid calls or production change. 45 focused tests pass. Five-second robots pacing remains; redundant waits were removed. See [recovery blocker and evidence](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md). This supersedes the earlier resumed status below.
+## Migri extraction repaired; local crawling resumed — 24 October 2026
+
+Three diagnosed retry operations succeeded after correcting Migri's page-region extraction and validating local embeddings. Five unique pages are saved; aliases/rechecks are not counted as new corpus pages. Seven rechecked 404 URLs remain blocked. Published language links now supplement stale sitemap variants without invented slugs. Local embedding replay passed; the original transient provider cause remains unproven, with safer stage/status diagnostics added. Redundant waits removed, but the freshly verified five-second robots minimum remains (0.5 seconds not used). 44 focused tests, disposable database regressions, types and lint pass; storage checks zero missing/invalid chunks. A single interleaved bounded Migri pass resumed, public chat disabled, corpus preserved, no paid/browser usage added. See [recovery evidence](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+
+## Migri pages and sitemap discovery now interleaved — 24 October 2026
+
+One local worker alternates page and discovery attempts with fallback when a lane is empty. Shared five-second pacing, source/robots/extraction/lease/storage checks, three-GiB reserve and local-only models remain. Real disposable PostgreSQL scheduling/ingestion regressions, 49 related tests plus three failure-streak tests, types and scoped lint pass. Live logs verified page/sitemap alternation; two incomplete pages and one removed page were held, with all saved data preserved. Successful sitemap reads now cannot hide repeated page errors. After a brief safe maintenance pause, one bounded continuation resumed; public chat remains disabled and no paid/browser usage added. Review [Migri evidence](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md). Remaining queue/holds mean ingestion is not complete.
+
+## Migri local crawling started under owner authorization — 24 October 2026
+
+Owner explicitly directed public Migri storage/indexing without requesting further email permission; this is not recorded as a publisher licence or reply. Three public pages are now saved with local embeddings after fixing Migri's accessibility-layout extraction. Successful pilot: four attempts/two pages; held-page retry: one attempt/one page. All collection checks pass and 49 focused tests/types/lint pass. One Migri-only bounded continuation uses 100-attempt batches, honest identity, shared five-second spacing, HTTP-only fetching, local embeddings and the approved three-GiB reserve. Browser usage is unchanged; no paid calls. Public chat remains disabled; other ingestion automations remain paused; existing corpus and archives preserved. Queue remains; no production transfer or completed export claimed. See [Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md). This supersedes the pending-owner-decision hold described below.
+
+## Local corpus reserve reduced to three GiB — 24 October 2026
+
+Owner explicitly approved lowering the ingestion reserve and requested all permitted public Migri pages with full substantive detail. Local source/PTV passes and portable archive guards now share a three-GiB reserve; extra output estimates and other safety bounds remain. Nine portable-corpus tests, scoped lint, TypeScript and documentation checks pass. No files deleted, importer started, paid call, production change or public activation. Migri remains held for reuse clearance; quote-only policy was not overridden. Four independent crawlers were not launched because they would bypass the single-pass coordination and need shared host-delay/budget controls. See [updated Migri review](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Migri preflight complete; ingestion held for reuse permission and capacity — 24 October 2026
+
+Owner authorized Migri next. Honest direct robots check passes ordinary guidance with five-second delay and search/internal exclusions. Sitemap index contains 1,755 child sitemaps, not a measured page inventory. Published copyright terms do not establish bulk corpus/AI reuse permission; quote-only/storage-denied policy remains intact. No Migri content imported or production preparation run. All sources remain disabled, public availability 403/draft, existing corpus/checkpoints/archives unchanged. Browser allowance about 26m15s remains; paid task reservations USD 9.996631/10; disk only ~98 MiB above five-GiB reserve. Prepared scope and an unsent permission enquiry are recorded in [Migri preflight](reviews/BRAIN_MIGRI_INGESTION_PREFLIGHT.md).
+## Follow-up/source fixes deployed privately — 24 October 2026
+
+Owner-approved PRs 103/104 deployed main 56b078ad as Worker 43afe87b. Local release checks and Cloudflare's 664 tests/types/lint/build passed. EN/FI/SV/RU pages return 200 and anonymous chat returns 403/draft. Public chat remains disabled, ingestion/persona automations paused, corpus/Qwen/preparation bindings unchanged. No additional paid tests; conservative reservations remain USD 9.996631/10. Remaining narration/source limitations are documented; this is private owner testing, not public quality certification. See [release review](reviews/BRAIN_FOLLOWUP_SOURCE_REVIEW.md).
 ## Follow-up/source candidate tested locally; budget nearly exhausted — 24 October 2026
 
 Implemented singleton-scope safeguards, neutral named-weather evidence, balanced hybrid passages, written-time quantity equivalence and useful exact-source fallbacks. Guidance-only answers omit the comparison table. 664 offline tests, types, scoped lint and disposable prepared-SQL regression pass. Four final Luna follow-up plans selected only Tampere/latest. Eight local saved-corpus executions plus eight narration replays and four final planning checks preserved: spouse answers still fall back to original-language excerpts in EN/FI/SV; RU has a model-verified partial answer. Weather narration still falls back in SV/RU. No full production-Qwen or independent holdout pass claimed. Conservative task reservations USD 9.996631 / 10; paid testing stopped. Public chat remains 403/draft, ingestion/persona automations PAUSED, corpus/settings preserved. Local unmerged candidate for owner review. See [follow-up/source review](reviews/BRAIN_FOLLOWUP_SOURCE_REVIEW.md).
@@ -1126,3 +1271,39 @@ Implemented locally: 120-second default with admin configuration, elapsed-aware 
 ### Active header navigation — 24 October 2026
 
 Local header now uses a filled current-page tab in both themes, equal-width mobile navigation and responsive tablet/phone rows. Active-page semantics and keyboard focus retained; trailing slash normalized. Actual navigation component previews checked in four languages at mobile/tablet/desktop widths; TypeScript and focused lint pass. No AI pipeline change, merge or deployment. See the header follow-up in reviews/BRAIN_CHAT_LATENCY.md.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

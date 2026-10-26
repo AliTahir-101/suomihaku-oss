@@ -1,15 +1,14 @@
+import { passageScopePrompt, passageScopeSchema, passageScopeCandidates, checkedPassageBundle } from "./source-passage-scope";
 import { embedSourceSections } from "./source-embedding";
 import { balancedPassages } from "./source-passages";
 import { sourcePageLimit } from "./source-storage-policy";
 import {
   rankPreview,
   distinctSourceContent,
-  sourceRankPrompt,
   sourceSelectPrompt,
   sourceChoiceSchema,
   withSourceAlternative,
   checkedSourceIds,
-  scopedSourceEvidence,
   verifiedSnapshotPassages,
 } from "./source-ranking";
 import { structuredChat } from "./chat-provider";
@@ -304,61 +303,40 @@ export async function savedSourceHits(
     maxItems: number,
     verify = false,
   ) => {
-    // The exact bounded text checked here is the only text eligible for narration.
-    // Never approve a preview and then expose the unseen remainder of its chunk.
-    const reviewed = verify ? items.map(h => ({...h, passages: h.passages.map(p => rankPreview(p, 1500))})) : items;
-    const schema = sourceChoiceSchema(items.length, verify, maxItems);
-    const raw = await sourceRead(verify ? "SCOPE_MODEL" : "SELECT_MODEL", () => {
-      const generateSelection: typeof structuredChat = async (prompt,messages,schema,s,admin) => {
-        if (verify || !decide) return generate(prompt,messages,schema,s,admin);
-        return {ids:await selectSourceIds(JSON.parse(messages[0].content),items.length,maxItems,s,generate,decide)};
-      };
-      return generateSelection(
-      verify ? sourceRankPrompt : sourceSelectPrompt,
-      [
-        {
-          role: "user",
-          content: JSON.stringify({
-            question: plan.query,
-            originalQuestion: plan.originalQuery ?? plan.query,
-            previousAndCurrentQuestions: plan.scopeQuestions ?? [],
-            queryVariants: queries,
-            candidates: reviewed.map((h, id) => ({
-              id,
-              url: h.url,
-              title: rankPreview(h.title, 160),
-              ...(verify ? { pageContext: rankPreview(h.pageContext ?? "", 1000) } : {}),
-              ...(verify
-                ? {
-                    passages: h.passages.map((p, id) => ({
-                      id,
-                      text: rankPreview(p, 1500),
-                    })),
-                  }
-                : {
-                    preview: h.passages
-                      .slice(0, 3)
-                      .map((p) => rankPreview(p, 200))
-                      .join("\n"),
-                  }),
-            })),
-          }),
-        },
-      ],
-      schema,
-      signal,
-      true,
-    );
+    if (verify) {
+      if (items.length !== 1) throw Error("SOURCE_RANK_INVALID");
+      const candidate = items[0];
+      const raw = await sourceRead("SCOPE_MODEL", () => generate(
+        passageScopePrompt,
+        [{role:"user", content:JSON.stringify({
+          question:plan.query, originalQuestion:plan.originalQuery ?? plan.query,
+          previousAndCurrentQuestions:plan.scopeQuestions ?? [], queryVariants:queries,
+          pageContext:rankPreview(candidate.pageContext ?? "",1000),
+          candidates:passageScopeCandidates(candidate),
+        })}],
+        passageScopeSchema(candidate.passages.length), signal, true,
+      ));
+      trace?.({stage:"scope",candidates:items,result:raw});
+      const accepted=checkedPassageBundle(raw,candidate);
+      return accepted ? [accepted] : [];
+    }
+    const raw = await sourceRead("SELECT_MODEL", async () => {
+      if (decide) return {ids:await selectSourceIds({
+        question:plan.query, originalQuestion:plan.originalQuery ?? plan.query,
+        previousAndCurrentQuestions:plan.scopeQuestions ?? [], queryVariants:queries,
+        candidates:items.map((h,id)=>({id,url:h.url,title:rankPreview(h.title,160),
+          preview:h.passages.slice(0,3).map(p=>rankPreview(p,200)).join("\n")})),
+      },items.length,maxItems,signal,generate,decide)};
+      return generate(sourceSelectPrompt,[{role:"user",content:JSON.stringify({
+        question:plan.query, originalQuestion:plan.originalQuery ?? plan.query,
+        previousAndCurrentQuestions:plan.scopeQuestions ?? [], queryVariants:queries,
+        candidates:items.map((h,id)=>({id,url:h.url,title:rankPreview(h.title,160),
+          preview:h.passages.slice(0,3).map(p=>rankPreview(p,200)).join("\n")})),
+      })}],sourceChoiceSchema(items.length,false,maxItems),signal,true);
     });
-    trace?.({
-      stage: verify ? "scope" : "selection",
-      candidates: reviewed,
-      result: raw,
-    });
-    const accepted = verify
-      ? scopedSourceEvidence(raw, reviewed)
-      : checkedSourceIds(raw, items.length).map(id => items[id]);
-    if (accepted.length > maxItems) throw Error("SOURCE_RANK_INVALID");
+    trace?.({stage:"selection",candidates:items,result:raw});
+    const accepted=checkedSourceIds(raw,items.length).map(id=>items[id]);
+    if(accepted.length>maxItems)throw Error("SOURCE_RANK_INVALID");
     return accepted;
   };
   // Compare current-task fit before verifying a source; vector order alone

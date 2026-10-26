@@ -117,7 +117,8 @@ void test("claims need exact support, valid citation, reviewed policy and no inv
         "Kela card",
       ),
     );
-  assert.equal(canNarrate("https://migri.fi/en/residence-permit"), false);
+  assert.equal(canNarrate("https://migri.fi/en/residence-permit"), true);
+  assert.equal(canNarrate("https://dvv.fi/en/individuals"), false);
 });
 void test("four language rendering retains dates in sources and paragraph citations", () => {
   for (const language of ["en", "fi", "sv", "ru"] as const) {

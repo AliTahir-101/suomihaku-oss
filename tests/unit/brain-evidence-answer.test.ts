@@ -191,3 +191,13 @@ void test("written time quantities normalize without authorizing changed numbers
  }
  for(const text of ['twenty-three months','-three months','twenty three months','one hundred and three months','point three months','minus three months','hundra tre månader','сто и три месяца'])assert.deepEqual(writtenTimeQuantities(text),[]);
 });
+
+void test("renderer-owned step ordinals do not become factual numbers, while actual quantities stay checked",()=>{
+ const e=evidencePackets([],[web]);
+ const d=(text:string):AnswerDocument=>({coverage:"complete",blocks:[{kind:"steps",headers:[],rows:[{cells:[text],evidence:[1]}]}]});
+ const checked=checkAnswerDocument(d("1. Follow the provider's instructions."),e);
+ assert.equal(checked.blocks[0].rows[0].cells[0],"Follow the provider's instructions.");
+ for(const text of ["2. Follow the instructions.","1.5 euros are required.","1. Pay 500 euros.","1 year is required."])
+   assert.throws(()=>checkAnswerDocument(d(text),e),/ANSWER_NUMBER/);
+ assert.throws(()=>checkAnswerDocument({coverage:"complete",blocks:[{kind:"paragraph",headers:[],rows:[{cells:["1. Follow instructions."],evidence:[1]}]}]},e),/ANSWER_NUMBER/);
+});

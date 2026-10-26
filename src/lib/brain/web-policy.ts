@@ -16,8 +16,9 @@ export const officialSites: Record<string, {publisher:string;mode:"adapt"|"quote
   "official-search.example.test": { publisher: "Finnish Tax Administration", mode: "adapt" },
   "www.kela.fi": { publisher: "Kela", mode: "adapt" },
   "kela.fi": { publisher: "Kela", mode: "adapt" },
-  "migri.fi": { publisher: "Finnish Immigration Service", mode: "quote" },
-  "www.migri.fi": { publisher: "Finnish Immigration Service", mode: "quote" },
+  // Owner authorized public collection/indexing 2026-10-24; not a publisher licence or reply.
+  "migri.fi": { publisher: "Finnish Immigration Service", mode: "adapt" },
+  "www.migri.fi": { publisher: "Finnish Immigration Service", mode: "adapt" },
   "dvv.fi": {
     publisher: "Digital and Population Data Services Agency",
     mode: "quote",

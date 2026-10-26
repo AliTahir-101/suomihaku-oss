@@ -1,3 +1,4 @@
+import { LOCAL_CORPUS_DISK_RESERVE } from "./local-corpus-limits";
 import { checkedWebChunks } from "../src/lib/brain/source-embedding";
 import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir, statfs, lstat } from "node:fs/promises";
@@ -12,7 +13,7 @@ export const PART_BYTES = 8 * 1024 ** 2;
 export const RECORD_BYTES = 2 * 1024 ** 2;
 export const VOLUME_BYTES = 1024 ** 3;
 export const MAX_VOLUMES = 16;
-export const DISK_RESERVE = 5 * 1024 ** 3;
+export const DISK_RESERVE = LOCAL_CORPUS_DISK_RESERVE;
 const zip = promisify(gzip);
 export const hash = (data: string | Buffer) =>
   createHash("sha256").update(data).digest("hex");

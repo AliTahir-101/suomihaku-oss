@@ -32,10 +32,12 @@ await diskGuard("artifacts");
 await makeDirectories(root);
 await db.connect();
 const deadline = Date.now() + 30 * 60000;
-const writers = [
-  new PartWriter(join(root, "full"), "full"),
-  new PartWriter(join(root, "text"), "text"),
-];
+const args = process.argv.slice(2);
+if (args.some(arg => arg !== "--text-only") || args.length > 1)
+  throw Error("CORPUS_EXPORT_ARGUMENTS");
+const writers = args.includes("--text-only")
+  ? [new PartWriter(join(root, "text"), "text")]
+  : [new PartWriter(join(root, "full"), "full"), new PartWriter(join(root, "text"), "text")];
 let locked = false;
 try {
   locked = (await db.query("SELECT pg_try_advisory_lock(747299) AS locked"))
@@ -90,7 +92,7 @@ try {
         "Original freshness dates and held/pending status are retained. Source policy at export is not a perpetual reuse grant; recheck policy and freshness before production.",
         "Full vectors require the exact stored embedding space. Text profile has no vectors and is for re-embedding; it must never be activated as a complete vector index.",
         "Generated tsvector columns are rebuilt by Prisma-owned schema. PTV catalogue is published only after complete restore validation.",
-        "Each part <=8 MiB raw; each volume <=1 GiB raw; <=16 volumes per profile; 2 MiB per record; 5 GiB disk reserve. Incomplete exports have no READY.json.",
+        "Each part <=8 MiB raw; each volume <=1 GiB raw; <=16 volumes per profile; 2 MiB per record; owner-approved local disk reserve. Incomplete exports have no READY.json.",
         "Production transfer requires owner review; this tool does not connect to production.",
       ],
     };
@@ -104,7 +106,7 @@ try {
   await writeFile(
     join(root, "READY.json"),
     JSON.stringify(
-      { snapshotAt, profiles: ["full", "text"], counts, verified: true },
+      { snapshotAt, profiles: writers.map(w => w.profile), counts, verified: true },
       null,
       2,
     ),
@@ -131,7 +133,7 @@ try {
   console.log(
     JSON.stringify({
       root,
-      status: "verified full and text snapshots",
+      status: "verified " + writers.map(w => w.profile).join(" and ") + " snapshots",
       counts,
     }),
   );

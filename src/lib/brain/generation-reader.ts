@@ -28,7 +28,7 @@ export function reviewQuery(generation:string,space:string,query:string,vector:n
    UNION ALL SELECT id,1.0/(60+rank) AS score FROM lexical
  ) r GROUP BY id) s ON s.id=v.id
  WHERE v."generationId"=$1 AND v.kind=$5 AND v."sourceId"=b."sourceId"
- ORDER BY coalesce(s.score,0) DESC,v.embedding <=> $4::vector,v.id LIMIT 3) x) chunks ON true ORDER BY b.score DESC,b."sourceId"`};
+ ORDER BY coalesce(s.score,0) DESC,v.embedding <=> $4::vector,v.id LIMIT 6) x) chunks ON true ORDER BY b.score DESC,b."sourceId"`};
 }
 export function checkedCandidate(raw:{sourceId:string;payload:{row:Record<string,unknown>};contentHash:string;passages:{text:string;textHash:string}[]},kind:string):GenerationCandidate {
  if(hash(canonical(raw.payload))!==raw.contentHash)throw Error("GENERATION_SOURCE_HASH");
@@ -38,7 +38,7 @@ export function checkedCandidate(raw:{sourceId:string;payload:{row:Record<string
  if(!cachePermitted(url))throw Error("GENERATION_SOURCE_POLICY");
  if(typeof r.fingerprint!=="string"||!currentExtraction(r.fingerprint,r.sections))throw Error("GENERATION_SOURCE_FINGERPRINT");
  const sections=r.sections as SourceSection[],allowed=new Set(sourceChunks(sections));
- if(raw.passages.length<1||raw.passages.length>3||raw.passages.some(p=>hash(p.text)!==p.textHash||!allowed.has(p.text)))throw Error("GENERATION_PASSAGE_IDENTITY");
+ if(raw.passages.length<1||raw.passages.length>6||raw.passages.some(p=>hash(p.text)!==p.textHash||!allowed.has(p.text)))throw Error("GENERATION_PASSAGE_IDENTITY");
  const retrievedAt=String(ptv?r.indexedAt:r.fetchedAt);
  if(!Number.isFinite(Date.parse(retrievedAt))||Date.parse(retrievedAt)>Date.now())throw Error("GENERATION_SOURCE_DATE");
  return {url,title:String(r.title),passages:raw.passages.map(p=>p.text),pageContext:sections.filter(s=>s.kind!=="navigation").slice(0,2).map(s=>s.heading+"\n"+s.text).join("\n"),fingerprint:r.fingerprint,retrievedAt,language:String(r.language),kind,sourceId:raw.sourceId};

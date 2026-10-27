@@ -72,3 +72,27 @@ void test("query variants retain their best passages within the existing evidenc
  assert.deepEqual(result[0].passages.slice(0,3),['original one','English one','Finnish one']);
  assert.equal(result[0].passages.length,6);
 });
+
+void test("page retrieval retains a lower-ranked alternative within six passages", async()=>{
+ const {balancedPassages}=await import('../../src/lib/brain/source-passages');
+ const items=['online starting point','replacement only','overview','documents','postal alternative','telephone alternative','overflow'];
+ assert.deepEqual(balancedPassages([items],6,9000),items.slice(0,6));
+ assert.ok(!balancedPassages([items],6,30).includes('postal alternative'));
+});
+
+void test("resolved localized subject survives a follow-up without expanding query bounds",async()=>{
+ const {preparedQueries}=await import('../../src/lib/brain/prepared-session');
+ const c={need:'Ansöka om ett tillstånd utan e-tjänsten',query:'Apply for a permit offline',finnishQuery:'Luvan hakeminen ilman verkkopalvelua'};
+ assert.deepEqual(preparedQueries(c,'Om jag inte kan använda tjänsten?',true),[c.need,c.query,c.finnishQuery]);
+ assert.equal(preparedQueries({...c,need:'Email me at private@example.com'},'How do I apply?',true)[0],'How do I apply?');
+ assert.equal(preparedQueries(c,'How do I apply?')[0],'How do I apply?');
+ assert.throws(()=>preparedQueries({...c,query:'token secret'},'How do I apply?'),/WEB_QUERY/);
+});
+
+void test("source selection can see the sixth alternative without a larger preview",async()=>{
+ const {sourceSelectionPreview}=await import('../../src/lib/brain/source-ranking');
+ const passages=Array.from({length:6},(_,i)=>'Section '+i+' '+('text '.repeat(100)));
+ const preview=sourceSelectionPreview([...passages,'overflow']);
+ for(let i=0;i<6;i++)assert.ok(preview.includes('Section '+i));
+ assert.ok(preview.length<=605);assert.ok(!preview.includes('overflow'));
+});

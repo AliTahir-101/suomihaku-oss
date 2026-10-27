@@ -24,7 +24,7 @@ import type {ChatMessage} from "./chat-contract";
 import type {WebEvidence} from "./web-search";
 import {publicQuery,sourcePolicy} from "./web-policy";
 import {publicSourceContext} from "./web-plan";
-import {rankPreview,distinctSourceContent} from "./source-ranking";
+import {rankPreview,distinctSourceContent,sourceSelectionPreview} from "./source-ranking";
 import {passageScopePrompt,passageScopeSchema,passageScopeCandidates,checkedPassageBundle} from "./source-passage-scope";
 export type PreparationRef={generation:string;id:string};
 export async function preparedStatistics(db:Client,ref:PreparationRef,call:unknown,language:BrainLanguage,signal:AbortSignal){
@@ -58,10 +58,16 @@ export function rankPreparedCandidates(lists:GenerationCandidate[][]){
  }}
  return distinctSourceContent([...merged.values()].sort((a,b)=>b.score-a.score||a.candidate.url.localeCompare(b.candidate.url)).map(v=>({...v.candidate,passages:balancedPassages(v.groups,6,9000)}))).slice(0,12);
 }
+// Keep the resolved subject in the user's language without sending private wording.
+export function preparedQueries(c: Pick<Criterion,"need"|"query"|"finnishQuery">, originalQuery: string, hasRetainedContext = false) {
+ let localized=originalQuery;
+ try { if(hasRetainedContext) localized=publicQuery(c.need); } catch { /* Keep the privacy-filtered original fallback. */ }
+ return [...new Set([localized,c.query,c.finnishQuery].filter((v):v is string=>!!v))].slice(0,3).map(publicQuery);
+}
 export async function preparedCorpus(db:Client,ref:PreparationRef,c:Criterion,messages:ChatMessage[],signal:AbortSignal,providers:PreparedProviders):Promise<WebEvidence[]>{
  const linked=await preparedRead(db,ref,async checked=>checked.corpus);
  if(!linked.indexReady)throw Error("PREPARED_CORPUS_INDEX_PENDING");
- const context=publicSourceContext(messages,c.need),queries=[...new Set([context.originalQuery,c.query,c.finnishQuery].filter((v):v is string=>!!v))].slice(0,3).map(publicQuery);
+ const context=publicSourceContext(messages,c.need),queries=preparedQueries(c,context.originalQuery,context.scopeQuestions.length>1);
  signal.throwIfAborted();const embeddings=await providers.embed(queries,signal);if(embeddings.space!==linked.space||embeddings.vectors.length!==queries.length)throw Error("PREPARED_QUERY_SPACE");
  const lists:GenerationCandidate[][]=[];
  for(let i=0;i<queries.length;i++)for(const kind of ["webChunks","ptvChunks"] as const){
@@ -74,7 +80,7 @@ export async function preparedCorpus(db:Client,ref:PreparationRef,c:Criterion,me
  providers.trace?.({stage:"hybrid-fused",candidates:candidates.map(c=>({url:c.url,kind:c.kind,language:c.language,fingerprint:c.fingerprint}))});
  const passageContext={question:context.originalQuery,previousAndCurrentQuestions:context.scopeQuestions,queryVariants:queries};
  const selectedCandidates=providers.classifyPassages ? await selectJevPassages(candidates,passageContext,signal,providers.generate,providers.classifyPassages,providers.trace) :
-  (await selectSourceIds({...passageContext,candidates:candidates.map((item,id)=>({id,url:item.url,title:rankPreview(item.title,160),pageContext:rankPreview(item.pageContext,300),preview:item.passages.slice(0,3).map(p=>rankPreview(p,200)).join("\n")}))},candidates.length,2,signal,providers.generate,providers.decide)).map(id=>candidates[id]);
+  (await selectSourceIds({...passageContext,candidates:candidates.map((item,id)=>({id,url:item.url,language:item.language,title:rankPreview(item.title,160),pageContext:rankPreview(item.pageContext,300),preview:sourceSelectionPreview(item.passages)}))},candidates.length,2,signal,providers.generate,providers.decide)).map(id=>candidates[id]);
  for(const selected of selectedCandidates){
   const candidate=selected;
   const result=await providers.generate(passageScopePrompt,[{role:"user",content:JSON.stringify({question:c.query,originalQuestion:context.originalQuery,previousAndCurrentQuestions:context.scopeQuestions,queryVariants:queries,pageContext:rankPreview(candidate.pageContext,1000),candidates:passageScopeCandidates(candidate)})}],passageScopeSchema(candidate.passages.length),signal,true);

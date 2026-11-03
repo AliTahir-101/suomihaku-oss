@@ -1,30 +1,15 @@
-import { Prisma } from "@prisma/client";
+import {
+  schemaTables,
+  schemaColumns,
+  schemaConstraints,
+} from "./generated/schema-allowlist";
 
 // Never emit arbitrary messages, stacks, SQL, parameters or provider bodies.
 // Even syntactically valid identifiers may contain user data: accept only names
 // from the application's generated schema, not an identifier-shaped string.
-const tables = new Set<string>();
-const columns = new Set<string>();
-const constraints = new Set<string>();
-for (const model of Prisma.dmmf.datamodel.models) {
-  const table = model.dbName ?? model.name;
-  tables.add(table);
-  tables.add(model.name);
-  constraints.add(`${table}_pkey`.slice(0, 63));
-  for (const field of model.fields) {
-    const column = field.dbName ?? field.name;
-    columns.add(column);
-    if (field.isUnique) constraints.add(`${table}_${column}_key`.slice(0, 63));
-    if (field.relationFromFields?.length)
-      constraints.add(
-        `${table}_${field.relationFromFields.join("_")}_fkey`.slice(0, 63),
-      );
-  }
-  for (const index of model.uniqueIndexes ?? [])
-    constraints.add(
-      (index.name ?? `${table}_${index.fields.join("_")}_key`).slice(0, 63),
-    );
-}
+const tables = schemaTables;
+const columns = schemaColumns;
+const constraints = schemaConstraints;
 const errorNames = new Set([
   "Error",
   "TypeError",

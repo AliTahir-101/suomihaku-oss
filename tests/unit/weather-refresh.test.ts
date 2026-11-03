@@ -42,3 +42,35 @@ void test("history runs overnight in Helsinki across DST, excludes current UTC d
   ]);
   assert.throws(() => historyRefreshPlan(NaN));
 });
+
+import { weatherTransactionError } from "../../src/lib/weather/history-refresh";
+import { retryable } from "../../src/lib/refresh-retry";
+void test("weather transaction timeouts have a stable retryable code without leaking messages", () => {
+  for (const error of [
+    Object.assign(Error("private"), { code: "P2028" }),
+    Error("Transaction already closed: private"),
+    Error("Transaction timed out: private"),
+    Error("canceling statement due to statement timeout: private"),
+    Object.assign(Error("private"), { code: "P2010", meta: { code: "57014" } }),
+    Object.assign(Error("private"), {
+      meta: { driverAdapterError: { cause: { originalCode: "57014" } } },
+    }),
+    Error("outer", {
+      cause: Object.assign(Error("private"), { code: "57014" }),
+    }),
+  ]) {
+    const mapped = weatherTransactionError(error) as Error;
+    assert.equal(mapped.message, "WEATHER_TX_TIMEOUT");
+    assert.equal(mapped.cause, error);
+  }
+  for (const message of [
+    "WEATHER_COVERAGE_REGRESSION",
+    "WEATHER_LEASE",
+    "permission denied",
+    "WEATHER_STATION_HISTORY_LIMIT",
+  ]) {
+    const error = Error(message);
+    assert.equal(weatherTransactionError(error), error);
+  }
+  assert.equal(retryable("WEATHER_TX_TIMEOUT"), true);
+});

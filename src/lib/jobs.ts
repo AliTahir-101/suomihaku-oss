@@ -1,3 +1,4 @@
+import { parseRetry, retryKey, scheduleFailedRetry } from "./refresh-retry";
 import { ingestionJob } from "./brain/ingestion/policy";
 import { safetyScopes, safetyJob } from "./statistics/safety";
 import {
@@ -14,6 +15,7 @@ import {
   type OriginScope,
 } from "./statistics/origins";
 import { nationalJob } from "./ptv/national-contract";
+import { ptvCaptureMaxAgeMs } from "./ptv/national-reconcile";
 import { importNationalPtv } from "./ptv/national-import";
 import { ptvJob } from "./ptv/contract";
 import { importPtv } from "./ptv/import";
@@ -21,6 +23,7 @@ import { languageJob } from "./statistics/languages";
 import type { PrismaClient } from "@prisma/client";
 import { demographicJobs } from "./statistics/indicators";
 import { randomUUID } from "node:crypto";
+import { refreshDiagnostics } from "./refresh-diagnostics";
 import population from "../../tests/fixtures/statfin/population-2020-2025.json";
 import {
   importJob,
@@ -66,6 +69,7 @@ export async function queueJob(
         nextRunAt: Date;
         intervalHours: number;
         sourceMode: string;
+        revision: number;
       }>
     >`SELECT * FROM "JobSchedule" WHERE "key"=${jobKey} FOR UPDATE`;
     const schedule = rows[0];
@@ -92,16 +96,43 @@ export async function queueJob(
     const run = await tx.jobRun.create({
       data: { jobKey, requestedBy: actorId, sourceMode },
     });
-    if (scheduled)
+    if (scheduled) {
+      const previous = parseRetry(
+        (await tx.appMetadata.findUnique({ where: { key: retryKey(jobKey) } }))
+          ?.value,
+      );
+      const retryDue =
+        previous &&
+        previous.revision === schedule.revision &&
+        previous.retryAt === schedule.nextRunAt.getTime();
+      const retry = retryDue && previous.periodEnd > Date.now();
+      const periodEnd = retry
+        ? previous.periodEnd
+        : jobKey === weatherHistoryJob
+          ? Date.parse(historyRefreshPlan(Date.now()).nextRun)
+          : nextScheduledRun(
+              retryDue ? new Date(previous.periodEnd) : schedule.nextRunAt,
+              schedule.intervalHours,
+            ).getTime();
+      const value = JSON.stringify({
+        runId: run.id,
+        revision: schedule.revision,
+        periodEnd,
+        retries: retry ? previous.retries : 0,
+        retryAt: null,
+      });
+      await tx.appMetadata.upsert({
+        where: { key: retryKey(jobKey) },
+        create: { key: retryKey(jobKey), value },
+        update: { value },
+      });
       await tx.jobSchedule.update({
         where: { key: jobKey },
         data: {
-          nextRunAt:
-            jobKey === weatherHistoryJob
-              ? new Date(historyRefreshPlan(Date.now()).nextRun)
-              : nextScheduledRun(schedule.nextRunAt, schedule.intervalHours),
+          nextRunAt: new Date(periodEnd),
         },
       });
+    }
     await tx.auditEvent.create({
       data: {
         actorId,
@@ -211,24 +242,74 @@ export async function runJobTick(db: PrismaClient) {
     });
   }
 }
-async function runClaimedTick(db: PrismaClient) {
-  await db.jobRun.updateMany({
-    where: { status: "running", leaseUntil: { lt: new Date() } },
-    data: {
-      status: "failed",
-      errorCode: "LEASE_EXPIRED",
-      finishedAt: new Date(),
-      claimToken: null,
-    },
+export async function sweepExpiredJobRuns(db: PrismaClient) {
+  const expired = await db.$transaction(async (tx) => {
+    const runs = await tx.$queryRaw<
+      Array<{ id: string; jobKey: string; sourceMode: string; result: unknown }>
+    >`
+      UPDATE "JobRun" SET status='failed',"errorCode"='LEASE_EXPIRED',
+        "finishedAt"=NOW(),"leaseUntil"=NULL,"claimToken"=NULL
+      WHERE id IN (SELECT id FROM "JobRun" WHERE status='running' AND "leaseUntil"<NOW()
+        ORDER BY "leaseUntil",id LIMIT 100 FOR UPDATE SKIP LOCKED) RETURNING id,"jobKey","sourceMode",result`;
+    for (const run of runs) {
+      const previous =
+        run.result &&
+        typeof run.result === "object" &&
+        !Array.isArray(run.result)
+          ? (run.result as Record<string, unknown>)
+          : {};
+      const count = previous.ptvLeaseRecoveries ?? 0;
+      const resumable =
+        run.jobKey === nationalJob &&
+        Number.isInteger(count) &&
+        Number(count) >= 0 &&
+        Number(count) < 3
+          ? await tx.ptvBuild.findFirst({
+              where: {
+                catalogueKey: "finland-v1-" + run.sourceMode,
+                status: "staging",
+                captureVersion: 3,
+                startedAt: { gte: new Date(Date.now() - ptvCaptureMaxAgeMs) },
+              },
+              select: { id: true },
+            })
+          : null;
+      if (resumable) {
+        // Keep the same run/checkpoint, but revoke the dead claim. The provider
+        // fence still prevents an old invocation from writing after expiry.
+        await tx.$executeRaw`UPDATE "JobRun" SET status='queued',"finishedAt"=NULL,
+          result=COALESCE(result,'{}'::jsonb) || jsonb_build_object('ptvLeaseRecoveries',${Number(count) + 1}::int)
+          WHERE id=${run.id} AND status='failed' AND "errorCode"='LEASE_EXPIRED'`;
+      } else await scheduleFailedRetry(tx, run, "LEASE_EXPIRED");
+    }
+    return runs;
   });
+  for (const run of expired)
+    console.error(
+      JSON.stringify({
+        event: "refresh-job-failed",
+        jobKey: run.jobKey,
+        runId: run.id,
+        errorCode: "LEASE_EXPIRED",
+      }),
+    );
+  return expired;
+}
+async function runClaimedTick(db: PrismaClient) {
+  await sweepExpiredJobRuns(db);
   for (const key of jobKeys) await queueJob(db, "scheduler", true, key);
   const claim = randomUUID();
   const rows = await db.$queryRaw<
-    Array<{ id: string; jobKey: string; sourceMode: SourceMode }>
+    Array<{
+      id: string;
+      jobKey: string;
+      sourceMode: SourceMode;
+      result: { ptvLeaseRecoveries?: number } | null;
+    }>
   >`
     UPDATE "JobRun" SET "status"='running',"startedAt"=NOW(),"leaseUntil"=NOW()+INTERVAL '3 minutes',"claimToken"=${claim}
     WHERE "id"=(SELECT "id" FROM "JobRun" WHERE "status"='queued' AND "jobKey" IN (${ingestionJob},${safetyJob("crime")},${safetyJob("road-accidents")},${weatherHistoryJob},${economyJob("employment")},${economyJob("rents")},${economyJob("rent-distribution")},${populationJob},${importJob},${municipalityJob},${demographicJobs.age},${demographicJobs.language},${languageJob},${ptvJob},${nationalJob},${originJob("arrivals")},${originJob("birth-regions")},${originJob("birth-municipalities")})
-    ORDER BY COALESCE("startedAt","createdAt"),"id" FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING "id","jobKey","sourceMode"`;
+    ORDER BY COALESCE("startedAt","createdAt"),"id" FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING "id","jobKey","sourceMode",result`;
   const run = rows[0];
   if (!run) return false;
   try {
@@ -292,27 +373,43 @@ async function runClaimedTick(db: PrismaClient) {
       },
       data: {
         status: "pending" in result && result.pending ? "queued" : "succeeded",
-        result,
+        result: {
+          ...result,
+          ...(run.result?.ptvLeaseRecoveries
+            ? { ptvLeaseRecoveries: run.result.ptvLeaseRecoveries }
+            : {}),
+        },
+        errorCode: null,
         finishedAt: "pending" in result && result.pending ? null : new Date(),
         leaseUntil: null,
         claimToken: null,
       },
     });
   } catch (error) {
-    await db.jobRun.updateMany({
-      where: { id: run.id, status: "running", claimToken: claim },
-      data: {
-        status: "failed",
-        errorCode:
-          run.jobKey === populationJob
-            ? "VALIDATION_FAILED"
-            : error instanceof Error && /^[A-Z_]{3,40}$/.test(error.message)
-              ? error.message
-              : "IMPORT_FAILED",
-        finishedAt: new Date(),
-        leaseUntil: null,
-        claimToken: null,
-      },
+    const errorCode =
+      run.jobKey === populationJob
+        ? "VALIDATION_FAILED"
+        : error instanceof Error && /^[A-Z_]{3,40}$/.test(error.message)
+          ? error.message
+          : "IMPORT_FAILED";
+    const failure = refreshDiagnostics(error);
+    console.error(
+      JSON.stringify({
+        event: "refresh-job-failed",
+        jobKey: run.jobKey,
+        runId: run.id,
+        errorCode,
+        ...failure,
+      }),
+    );
+    // Preserve resumable progress (e.g. nextYear) and the original error-code contract.
+    await db.$transaction(async (tx) => {
+      const changed =
+        await tx.$executeRaw`UPDATE "JobRun" SET status='failed',"errorCode"=${errorCode},
+      result=COALESCE(result,'{}'::jsonb) || ${JSON.stringify({ failure })}::jsonb,
+      "finishedAt"=NOW(),"leaseUntil"=NULL,"claimToken"=NULL
+      WHERE id=${run.id} AND status='running' AND "claimToken"=${claim}`;
+      if (changed) await scheduleFailedRetry(tx, run, errorCode);
     });
   }
   return true;

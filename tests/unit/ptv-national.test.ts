@@ -9,8 +9,110 @@ import {
   nationalQuery,
   safeWebUrl,
   normalizeEntity,
+  decodeArchivedPage,
+  nationalContent,
 } from "../../src/lib/ptv/national-contract";
 import { channelView } from "../../src/lib/ptv/contacts";
+
+void test("v12 archive pairs use the normalized connection identity and reject ambiguous IDs", () => {
+  const connection = fixture.connection.items[0];
+  const envelope = (item: unknown) => ({
+    page: 1,
+    pageSize: 100,
+    totalItems: 1,
+    totalPages: 1,
+    items: [item],
+  });
+  const pair = normalizeEntity("connection", connection).contentId;
+  assert.deepEqual(
+    decodeArchivedPage(
+      "connection",
+      envelope({
+        serviceContentId: connection.serviceContentId.toUpperCase(),
+        serviceChannelContentId:
+          connection.serviceChannelContentId.toUpperCase(),
+      }),
+      1,
+    ).ids,
+    [pair],
+  );
+  assert.deepEqual(
+    decodeArchivedPage("connection", envelope({ contentId: pair }), 1).ids,
+    [pair],
+  );
+  assert.deepEqual(
+    decodeArchivedPage(
+      "service",
+      envelope({ contentId: fixture.service.items[0].contentId }),
+      1,
+    ).ids,
+    [fixture.service.items[0].contentId],
+  );
+  for (const item of [
+    {},
+    { serviceContentId: connection.serviceContentId },
+    {
+      serviceContentId: "invalid",
+      serviceChannelContentId: connection.serviceChannelContentId,
+    },
+    { contentId: connection.serviceContentId },
+    { contentId: pair + "/extra" },
+    { contentId: pair, serviceChannelContentId: "invalid" },
+  ])
+    assert.throws(
+      () => decodeArchivedPage("connection", envelope(item), 1),
+      /PTV_SCHEMA/,
+    );
+});
+
+void test("new v12 fields survive normalization and contact reading; stable content hashes converge", () => {
+  for (const entity of [
+    "organization",
+    "service-channel",
+    "connection",
+  ] as const) {
+    const original = fixture[entity].items[0];
+    const payload = {
+      ...original,
+      contactMethodPriority: ["PhoneNumber", "Email"],
+      supportContactMethodPriority: ["Email", "PhoneNumber"],
+      orderNumber: null,
+      contactAddresses: {
+        streetAddresses: [
+          {
+            municipalityCode: "091",
+            streetName: { fi: "Testikatu" },
+            postalCode: "00100",
+          },
+        ],
+      },
+    };
+    const record = normalizeEntity(entity, payload);
+    assert.deepEqual(record.payload, payload);
+    assert.doesNotThrow(() => channelView(record.payload, {}, "fi"));
+    assert.deepEqual(channelView({}, record.payload, "fi").addresses, [
+      "Testikatu 00100",
+    ]);
+    assert.notEqual(nationalContent(original), nationalContent(payload));
+    assert.equal(
+      nationalContent(payload),
+      nationalContent({ ...payload, migratedAt: "new transport time" }),
+    );
+    const envelope = {
+      page: 1,
+      pageSize: 100,
+      totalItems: 1,
+      totalPages: 1,
+      items: [payload],
+    };
+    assert.equal(
+      nationalPageHash(decodeNationalPage(entity, envelope, 1)),
+      nationalPageHash(
+        decodeNationalPage(entity, structuredClone(envelope), 1),
+      ),
+    );
+  }
+});
 void test("national PTV validates linked fixture, unfiltered fixed URLs and all language versions", () => {
   for (const e of entities)
     assert.equal(
@@ -139,4 +241,109 @@ void test("PTV stability ignores only top-level migration time and preserves pub
   }
   moved.total++;
   assert.notEqual(nationalPageHash(base), nationalPageHash(moved));
+});
+
+import {
+  isLegacyConnectionReceipt,
+  ptvCensusPagesPerStep,
+  ptvReconciliationSteps,
+  ptvCaptureMaxAgeMs,
+} from "../../src/lib/ptv/national-reconcile";
+void test("only persisted UUID receipts qualify for legacy recovery; worker budgets stay bounded", () => {
+  assert.equal(
+    isLegacyConnectionReceipt("00000000-0000-4000-8000-000000000001"),
+    true,
+  );
+  for (const value of [
+    "broken",
+    "",
+    "00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002",
+  ])
+    assert.equal(isLegacyConnectionReceipt(value), false);
+  assert.equal(ptvCensusPagesPerStep, 1);
+  assert.equal(ptvReconciliationSteps, 1);
+  assert.equal(ptvCaptureMaxAgeMs, 14 * 86400000);
+});
+import {
+  recoverLegacyConnections,
+  type SyncState,
+} from "../../src/lib/ptv/national-reconcile";
+import type { PrismaClient, PtvBuild } from "@prisma/client";
+void test("legacy persisted receipts recover atomically once, preserve other resources, and honor fences/caps", async () => {
+  for (const marker of ["receipt", "syncState"] as const) {
+    let build = {
+      id: "candidate",
+      entityIndex: 5,
+      nextPage: 1,
+      syncState: {
+        phase: "verify",
+        index: 4,
+        epochs: { service: 7 },
+        repairs: { service: 2 },
+        delta: { step: "remove", page: 1, changed: false, retries: 0 },
+        ...(marker === "syncState"
+          ? { connectionArchives: ["00000000-0000-4000-8000-000000000001"] }
+          : {}),
+      },
+    } as unknown as PtvBuild;
+    let receipt = marker === "receipt",
+      deletes = 0,
+      fences = 0;
+    const db = {
+      $transaction: async (run: (tx: unknown) => Promise<PtvBuild>) =>
+        run({
+          $queryRaw: async () => [{ found: receipt }],
+          ptvChange: {
+            deleteMany: async ({
+              where,
+            }: {
+              where: { buildId: string; entity: string };
+            }) => {
+              assert.deepEqual(where, {
+                buildId: "candidate",
+                entity: "connection",
+              });
+              deletes++;
+              receipt = false;
+            },
+          },
+          ptvBuild: {
+            update: async ({ data }: { data: Partial<PtvBuild> }) =>
+              (build = { ...build, ...data }),
+          },
+        }),
+    } as unknown as PrismaClient;
+    const fence = async () => {
+      fences++;
+    };
+    await recoverLegacyConnections(db, build, fence);
+    assert.equal(build.entityIndex, 4);
+    assert.equal(build.nextPage, 1);
+    const state = build.syncState as SyncState;
+    assert.equal(state.connectionArchives, undefined);
+    assert.equal(state.delta, null);
+    assert.deepEqual(state.epochs, { service: 7, connection: 2 });
+    assert.deepEqual(state.repairs, { service: 2, connection: 1 });
+    assert.equal(state.scanOnly, true);
+    await recoverLegacyConnections(db, build, fence);
+    assert.equal(deletes, 1);
+    assert.equal(fences, 2);
+    receipt = true;
+    const capped = {
+      ...build,
+      syncState: { ...state, repairs: { connection: 3 } },
+    } as PtvBuild;
+    await assert.rejects(
+      recoverLegacyConnections(db, capped, fence),
+      /PTV_RECONCILIATION_EXHAUSTED/,
+    );
+    assert.equal(deletes, 1);
+    await assert.rejects(
+      recoverLegacyConnections(db, build, async () => {
+        throw Error("PTV_LEASE_LOST");
+      }),
+      /PTV_LEASE_LOST/,
+    );
+    assert.equal(deletes, 1);
+  }
 });

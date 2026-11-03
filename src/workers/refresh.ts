@@ -1,3 +1,5 @@
+import { checkRefreshPermissions } from "../lib/refresh-permissions";
+import { refreshDiagnostics } from "../lib/refresh-diagnostics";
 import { maintainJobHistory } from "../lib/job-history";
 import { maintainPrivacyRetention } from "../lib/privacy-retention";
 import { PrismaClient } from "@prisma/client";
@@ -25,13 +27,31 @@ export default {
       }),
     });
     try {
+      const permissions = await checkRefreshPermissions(db);
       await maintainPrivacyRetention(db);
-      const processed = await runJobTick(db);
-      if (env.REFRESH_HISTORY_ENABLED === "true") await maintainJobHistory(db);
+      let processed = false;
+      let tickFailed = false;
+      let tickError: unknown;
+      try {
+        processed = await runJobTick(db);
+        if (env.REFRESH_HISTORY_ENABLED === "true")
+          await maintainJobHistory(db);
+      } catch (error) {
+        console.error(
+          JSON.stringify({
+            event: "refresh-tick-work-failed",
+            ...refreshDiagnostics(error),
+          }),
+        );
+        tickFailed = true;
+        tickError = error;
+      }
       await reportRefreshFailures(db, {
+        permissions,
         recipient: env.REFRESH_ALERT_EMAIL,
         key: process.env.ENGINEMAILER_API_KEY,
       });
+      if (tickFailed) throw tickError;
       const hint = await idleUntil(db);
       // Never manufacture a successful heartbeat if another runner owns the lease.
       if (hint.nextCheckAt > hint.checkedAt) {
@@ -51,8 +71,28 @@ export default {
           nextCheckAt: hint.nextCheckAt,
         }),
       );
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          event: "refresh-tick-failed",
+          ...refreshDiagnostics(error),
+        }),
+      );
+      // The platform may log rejected scheduled handlers. Never hand it the
+      // original provider/adapter exception after emitting safe diagnostics.
+      throw Error("REFRESH_TICK_FAILED");
     } finally {
-      await db.$disconnect();
+      try {
+        await db.$disconnect();
+      } catch (error) {
+        console.error(
+          JSON.stringify({
+            event: "refresh-disconnect-failed",
+            ...refreshDiagnostics(error),
+          }),
+        );
+        throw Error("REFRESH_DISCONNECT_FAILED");
+      }
     }
   },
 } satisfies ExportedHandler<RefreshEnv>;

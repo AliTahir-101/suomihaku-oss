@@ -1,3 +1,4 @@
+import { refreshDiagnostics } from "../../refresh-diagnostics";
 import { municipalityForUrl, municipalPageSelection } from "./municipal-sources";
 import { municipalLinks } from "./municipal-links";
 import { recordPageDecision } from "./decisions";
@@ -67,6 +68,7 @@ export async function runIngestionTick(
       error instanceof Error && /^[A-Z_0-9]{3,70}$/.test(error.message)
         ? error.message
         : "INGEST_FAILED";
+    console.error(JSON.stringify({ event: "refresh-ingestion-node-failed", jobKey: "brain-source-ingestion", errorCode: code, ...refreshDiagnostics(error) }));
     try {
       if (
         node.kind === "page" &&
@@ -83,7 +85,8 @@ export async function runIngestionTick(
         });
       }
       await finishNode(db, node, false, code);
-    } catch {
+    } catch (recordError) {
+      console.error(JSON.stringify({ event: "refresh-ingestion-record-failed", ...refreshDiagnostics(recordError) }));
       /* Lost/paused leases cannot publish or change another worker's state. */
     }
     return { processed: 1, error: code, pending: await dueWork(db) };

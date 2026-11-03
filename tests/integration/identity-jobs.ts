@@ -3,6 +3,7 @@ import {
   reportRefreshFailures,
   refreshHealth,
 } from "../../src/lib/refresh-health";
+import { helsinkiDay } from "../../src/lib/refresh-permissions";
 import assert from "node:assert/strict";
 import type { PrismaClient } from "@prisma/client";
 import { PrismaAdapter } from "@auth/prisma-adapter";
@@ -118,7 +119,7 @@ export async function verifyIdentityJobs(db: PrismaClient) {
     (await refreshHealth(db)).failures.some((f) => f.id === crashed.id),
   );
   await db.appMetadata.delete({
-    where: { key: "refresh-alert:" + new Date().toISOString().slice(0, 10) },
+    where: { key: "refresh-alert:" + helsinkiDay() },
   });
   let failedAttempts = 0;
   const failSend = async () => {
@@ -144,7 +145,7 @@ export async function verifyIdentityJobs(db: PrismaClient) {
     (
       await db.appMetadata.findUniqueOrThrow({
         where: {
-          key: "refresh-alert:" + new Date().toISOString().slice(0, 10),
+          key: "refresh-alert:" + helsinkiDay(),
         },
       })
     ).value,

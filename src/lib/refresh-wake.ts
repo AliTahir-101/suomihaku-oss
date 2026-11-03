@@ -1,3 +1,4 @@
+import { refreshDiagnostics } from "./refresh-diagnostics";
 import type { PrismaClient } from "@prisma/client";
 
 export const idleLimitMs = 15 * 60_000;
@@ -72,8 +73,13 @@ export async function shouldSkipIdle(
   try {
     const hint = parseIdleHint(await store.get(wakeKey), now);
     return !!hint && hint.nextCheckAt > now;
-  } catch {
-    console.warn(JSON.stringify({ event: "refresh-wake-read-failed" }));
+  } catch (error) {
+    console.warn(
+      JSON.stringify({
+        event: "refresh-wake-read-failed",
+        ...refreshDiagnostics(error),
+      }),
+    );
     return false; // Read failures cannot stop progress indefinitely.
   }
 }
@@ -90,8 +96,13 @@ export async function saveIdleHint(
 ) {
   try {
     await store.put(wakeKey, JSON.stringify(hint), { expirationTtl: 900 });
-  } catch {
-    console.warn(JSON.stringify({ event: "refresh-wake-write-failed" }));
+  } catch (error) {
+    console.warn(
+      JSON.stringify({
+        event: "refresh-wake-write-failed",
+        ...refreshDiagnostics(error),
+      }),
+    );
   }
 }
 

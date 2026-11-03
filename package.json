@@ -47,7 +47,8 @@
     "brain:ingest:review": "node --conditions=react-server --import tsx scripts/brain-ingest-review.ts",
     "brain:ingest:export": "node --conditions=react-server --import tsx scripts/brain-ingest-export.ts",
     "brain:prepare": "node --conditions=react-server --import tsx scripts/brain-prepare.ts",
-    "brain:prepare:review": "node --conditions=react-server --import tsx scripts/brain-prepare-review.ts"
+    "brain:prepare:review": "node --conditions=react-server --import tsx scripts/brain-prepare-review.ts",
+    "contracts:live": "node --conditions=react-server --import tsx scripts/contracts-live.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "2.11.3",

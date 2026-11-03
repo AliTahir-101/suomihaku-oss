@@ -1,3 +1,4 @@
+import { refreshDiagnostics } from "../refresh-diagnostics";
 import { boundedBody } from "../auth-policy";
 import { ptvQuery } from "./contract";
 export function ptvTransport(
@@ -25,8 +26,14 @@ export function ptvTransport(
           cache: "no-store",
           signal: AbortSignal.timeout(Math.min(15000, remaining)),
         });
-      } catch {
-        if (attempt === 2) throw Error("PTV_NETWORK");
+      } catch (error) {
+        console.error(
+          JSON.stringify({
+            event: "ptv-network-error",
+            ...refreshDiagnostics(error),
+          }),
+        );
+        if (attempt === 2) throw Error("PTV_NETWORK", { cause: error });
         continue;
       }
       if (response.ok) {

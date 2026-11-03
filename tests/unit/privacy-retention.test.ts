@@ -7,7 +7,7 @@ import {
   retentionBatchSize,
 } from "../../src/lib/privacy-retention";
 
-function fixture(failure?: "claim" | "cleanup" | "report") {
+function fixture(failure?: "claim" | "cleanup" | "report", cause?: Error) {
   const statements: Prisma.Sql[] = [];
   let now = 0;
   let lastAttempt = -Infinity;
@@ -16,14 +16,14 @@ function fixture(failure?: "claim" | "cleanup" | "report") {
     async $executeRaw(strings: TemplateStringsArray) {
       const sql = strings.join("?");
       if (sql.includes("INSERT")) {
-        if (failure === "claim") throw Error("private database error");
+        if (failure === "claim") throw cause ?? Error("private database error");
         assert.match(sql, /ON CONFLICT \(key\) DO UPDATE/);
         assert.match(sql, /"updatedAt" <= NOW\(\) - INTERVAL '24 hours'/);
         if (now - lastAttempt < 86400000) return 0;
         lastAttempt = now;
         return 1;
       }
-      if (failure === "report") throw Error("private reporting error");
+      if (failure === "report") throw cause ?? Error("private reporting error");
       assert.doesNotMatch(sql, /SET[^]*updatedAt/);
       return 1;
     },
@@ -35,7 +35,7 @@ function fixture(failure?: "claim" | "cleanup" | "report") {
           assert.match(strings.join(""), /statement_timeout = '5s'/);
         },
         async $queryRaw(sql: Prisma.Sql) {
-          if (failure === "cleanup") throw Error("private row data");
+          if (failure === "cleanup") throw cause ?? Error("private row data");
           statements.push(sql);
           return [{ deleted: 100, pending: true }];
         },
@@ -50,7 +50,30 @@ function fixture(failure?: "claim" | "cleanup" | "report") {
   };
 }
 
-void test("retention deletes bounded expired rows with a locked overflow sentinel and rechecked eligibility", async () => {
+for (const failure of ["claim", "cleanup", "report"] as const) {
+  void test(`retention ${failure} logs permission code and stage without row data`, async (t) => {
+    const lines: string[] = [];
+    t.mock.method(console, "error", (line: string) => lines.push(line));
+    const cause = Object.assign(
+      new Error("Key (email)=(person@example.test) token=secret"),
+      {
+        name: "PrismaClientKnownRequestError",
+        code: "P2010",
+        meta: { code: "42501" },
+      },
+    );
+    await maintainPrivacyRetention(fixture(failure, cause).db);
+    assert.equal(lines.length, 1);
+    const entry = JSON.parse(lines[0]);
+    assert.equal(entry.stage, failure === "report" ? "record" : failure);
+    assert.equal(entry.sqlState, "42501");
+    assert.equal(entry.prismaCode, "P2010");
+    assert.equal(entry.table, failure === "cleanup" ? "sessions" : undefined);
+    assert.doesNotMatch(lines[0], /person@|Key \(|token=|secret/);
+  });
+}
+
+void test("retention uses only non-secret columns, no locks, and bounded id batches with rechecked eligibility", async () => {
   const f = fixture();
   const reports = await cleanupPrivacyRecords(f.db);
   assert.equal(reports.length, 4);
@@ -69,14 +92,32 @@ void test("retention deletes bounded expired rows with a locked overflow sentine
   ];
   f.statements.forEach((query, i) => {
     assert.ok(query.sql.includes(`DELETE FROM ${tables[i]}`));
-    assert.equal(query.sql.split(predicates[i]).length - 1, 2);
-    assert.match(query.sql, /FOR UPDATE SKIP LOCKED/);
-    assert.deepEqual(query.values, [
-      retentionBatchSize + 1,
-      retentionBatchSize,
-      retentionBatchSize,
-    ]);
-    assert.match(query.sql, /EXISTS\(SELECT 1 FROM candidates OFFSET/);
+    assert.doesNotMatch(
+      query.sql,
+      /FOR UPDATE|SKIP LOCKED|\b(token|identifier|key|sessionToken|userId|actorId|detail)\b/,
+    );
+    assert.equal(
+      query.sql.split(predicates[i]).length - 1,
+      i === 0 || i === 3 ? 2 : 1,
+    );
+    if (i === 0 || i === 3) {
+      assert.match(query.sql, /SELECT id FROM/);
+      assert.ok(
+        query.sql.includes(
+          i === 0 ? "ORDER BY expires,id" : 'ORDER BY "createdAt",id',
+        ),
+      );
+      assert.deepEqual(query.values, [
+        retentionBatchSize + 1,
+        retentionBatchSize,
+        retentionBatchSize,
+      ]);
+      assert.match(query.sql, /EXISTS\(SELECT 1 FROM candidates OFFSET/);
+    } else {
+      assert.match(query.sql, /WITH removed AS/);
+      assert.match(query.sql, /false AS pending/);
+      assert.equal(query.values.length, 0);
+    }
     assert.doesNotMatch(query.sql, /RETURNING \*/);
   });
 });

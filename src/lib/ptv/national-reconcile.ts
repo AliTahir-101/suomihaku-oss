@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { PtvBuild, Prisma, PrismaClient } from "@prisma/client";
 import {
   decodeArchivedPage,
+  archivedIdentity,
   decodeNationalPage,
   entities,
   nationalContent,
@@ -27,6 +28,84 @@ export type ChangeReader = (
   page: number,
 ) => Promise<unknown>;
 type RecordRow = ReturnType<typeof decodeNationalPage>["records"][number];
+export const ptvCaptureMaxAgeMs = 14 * 24 * 3600000;
+export const ptvCensusPagesPerStep = 1;
+export const ptvReconciliationSteps = 1;
+
+/** Persisted pre-pair receipts only. Live archive decoding remains strict. */
+export function isLegacyConnectionReceipt(value: string) {
+  return /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(
+    value,
+  );
+}
+
+export async function recoverLegacyConnections(
+  db: PrismaClient,
+  build: PtvBuild,
+  fence: (tx: Prisma.TransactionClient) => Promise<void>,
+) {
+  const state = build.syncState as SyncState;
+  // Let unfinished earlier resources keep their checkpoint before repairing
+  // connections. Also check before publication for already-covered receipts.
+  if (
+    build.entityIndex < 4 ||
+    (build.entityIndex === 5 && (state.index ?? 0) < 4)
+  )
+    return build;
+  return db.$transaction(
+    async (tx) => {
+      await fence(tx);
+      if (
+        state.connectionArchives !== undefined &&
+        (!Array.isArray(state.connectionArchives) ||
+          state.connectionArchives.some(
+            (id) => typeof id !== "string" || !isLegacyConnectionReceipt(id),
+          ))
+      )
+        throw Error("PTV_SCHEMA");
+      const [legacy] = await tx.$queryRaw<Array<{ found: boolean }>>`
+      SELECT EXISTS(SELECT 1 FROM "PtvChange" WHERE "buildId"=${build.id}
+        AND entity='connection' AND kind IN ('archived','covered')
+        AND "contentId" ~* '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$') AS found`;
+      if (!legacy.found && !state.connectionArchives?.length) return build;
+      const repairs = (state.repairs?.connection ?? 0) + 1;
+      if (repairs > 3) throw Error("PTV_RECONCILIATION_EXHAUSTED");
+      // A fresh census supersedes this connection inbox, including mixed pairs.
+      // Other resources and the last published catalogue remain untouched.
+      await tx.ptvChange.deleteMany({
+        where: { buildId: build.id, entity: "connection" },
+      });
+      const clean = { ...state };
+      delete clean.connectionArchives;
+      return tx.ptvBuild.update({
+        where: { id: build.id },
+        data: {
+          entityIndex: 4,
+          nextPage: 1,
+          expectedTotal: null,
+          firstPageHash: null,
+          reconciliationPass: repairs,
+          errorCode: null,
+          syncState: {
+            ...clean,
+            delta: null,
+            phase: "catchup",
+            index: 0,
+            scanOnly: true,
+            unionRepair: false,
+            repairs: { ...state.repairs, connection: repairs },
+            epochs: {
+              ...state.epochs,
+              connection: (state.epochs?.connection ?? 1) + 1,
+            },
+            mismatches: { ...state.mismatches, connection: 0 },
+          },
+        },
+      });
+    },
+    { timeout: 15000 },
+  );
+}
 export async function saveRecords(
   tx: Prisma.TransactionClient,
   buildId: string,
@@ -87,7 +166,7 @@ const initialDelta = (): DeltaState => ({
   changed: false,
   retries: 0,
 });
-// At most eight bounded operations per lease. Both network and database work
+// One bounded operation per invocation. Both network and database work
 // resume from a checkpoint committed atomically with each inbox/data batch.
 export async function reconcileResource(
   db: PrismaClient,
@@ -97,7 +176,7 @@ export async function reconcileResource(
   fence: (tx: Prisma.TransactionClient) => Promise<void>,
 ) {
   const index = (build.syncState as SyncState).index ?? 0;
-  for (let work = 0; work < 8; work++) {
+  for (let work = 0; work < ptvReconciliationSteps; work++) {
     build = await reconcileStep(db, build, read, changes, fence);
     if (
       build.entityIndex !== entities.length ||
@@ -129,7 +208,7 @@ async function reconcileStep(
     part === null
       ? null
       : delta.step === "archived"
-        ? decodeArchivedPage(part, delta.page)
+        ? decodeArchivedPage(entity, part, delta.page)
         : decodeNationalPage(entity, part, delta.page);
   const current =
     delta.step === "current"
@@ -164,14 +243,6 @@ async function reconcileStep(
       const restart = async (fresh = true) => {
         const repairs = (state.repairs?.[entity] ?? 0) + 1;
         if (repairs > 3) throw Error("PTV_RECONCILIATION_EXHAUSTED");
-        if (entity === "connection") {
-          // Archive UUIDs do not identify active service/channel pairs. A complete
-          // census covers these receipts; never guess which relationship to delete.
-          await tx.$executeRaw`INSERT INTO "PtvChange" ("buildId",entity,kind,"contentId",fingerprint,record)
-          SELECT "buildId",entity,'covered',"contentId",fingerprint,record FROM "PtvChange"
-          WHERE "buildId"=${build.id} AND entity=${entity} AND kind='archived'
-          ON CONFLICT DO NOTHING`;
-        }
         return tx.ptvBuild.update({
           where: { id: build.id },
           data: {
@@ -266,30 +337,6 @@ async function reconcileStep(
         });
       }
       if (delta.step === "remove") {
-        if (entity === "connection") {
-          // Migrate older protocol-3 receipts without loading the whole inbox.
-          if (state.connectionArchives?.length)
-            await tx.ptvChange.createMany({
-              data: state.connectionArchives.map((contentId) => ({
-                ...scope,
-                kind: "covered",
-                contentId,
-                fingerprint: "",
-                record: {},
-              })),
-              skipDuplicates: true,
-            });
-          const unknown = await tx.$queryRaw<
-            Array<{ contentId: string }>
-          >`SELECT a."contentId" FROM "PtvChange" a
-          WHERE a."buildId"=${build.id} AND a.entity=${entity} AND a.kind='archived'
-          AND NOT EXISTS (SELECT 1 FROM "PtvChange" c WHERE c."buildId"=a."buildId" AND c.entity=a.entity AND c.kind='covered' AND c."contentId"=a."contentId") LIMIT 1`;
-          if (unknown.length) return restart();
-          return checkpoint(
-            { ...delta, step: "upsert", after: undefined },
-            { connectionArchives: [] },
-          );
-        }
         const rows = await tx.ptvChange.findMany({
           where: {
             ...scope,
@@ -302,6 +349,10 @@ async function reconcileStep(
         });
         if (!rows.length)
           return checkpoint({ ...delta, step: "upsert", after: undefined });
+        // Old persisted inbox UUIDs cannot safely identify a connection pair.
+        if (entity === "connection")
+          for (const row of rows)
+            archivedIdentity(entity, { contentId: row.contentId });
         const republished = await tx.ptvChange.findMany({
           where: {
             ...scope,

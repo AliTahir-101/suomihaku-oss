@@ -1,3 +1,4 @@
+import { refreshDiagnostics } from "../refresh-diagnostics";
 import { managedProviderFetch } from "../provider-addresses";
 import { createHash, randomUUID } from "node:crypto";
 import type { PrismaClient, Prisma } from "@prisma/client";
@@ -167,6 +168,12 @@ export async function importPtv(db: PrismaClient, options: PtvImportOptions) {
       { timeout: 15000 },
     );
   } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: "ptv-import-failed",
+        ...refreshDiagnostics(error),
+      }),
+    );
     const allowed = [
       "PTV_SCHEMA",
       "PTV_SCOPE",
@@ -195,7 +202,7 @@ export async function importPtv(db: PrismaClient, options: PtvImportOptions) {
         where: { id: syncId },
         data: { status: "failed", errorCode: code, finishedAt: new Date() },
       });
-    throw Error(code);
+    throw Error(code, { cause: error });
   } finally {
     await db.providerLease.updateMany({
       where: { key: "ptv", token },

@@ -1,3 +1,4 @@
+import { refreshDiagnostics } from "../refresh-diagnostics";
 import { boundedBody } from "../auth-policy";
 import { parseStatFin } from "./parse";
 import { endpoint } from "./catalogue";
@@ -50,10 +51,10 @@ export function transport(
         console.error(
           JSON.stringify({
             event: "statfin-network-error",
-            name: error instanceof Error ? error.name : "unknown",
+            ...refreshDiagnostics(error),
           }),
         );
-        if (attempt === 2) throw new Error("SOURCE_NETWORK");
+        if (attempt === 2) throw new Error("SOURCE_NETWORK", { cause: error });
         continue;
       }
       if (response.ok)

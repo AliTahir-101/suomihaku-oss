@@ -1,5 +1,21 @@
 # Schedule register
 
+## Complete local audit — 3 November 2026
+
+The [refresh job audit](REFRESH_JOB_AUDIT.md) inventories all **18** current job
+keys, including weather, safety, economy and local-only Brain ingestion, with
+migration defaults distinct from production settings. All migration registrations
+default disabled. Current production last-run state needs an owner DB read.
+
+Round two adds bounded retries to failed scheduled runs: 1 h, 4 h, then 8 h,
+maximum three before the original next regular slot. Review/quarantine/schema,
+initial-import and catch-up errors receive no extra retry. Regular slots survive
+retries and delayed ticks. Weather retains 04:00 Helsinki regular starts but
+permits bounded daytime retries; no hard overnight execution window existed.
+Enabled jobs stale beyond 2× interval (weather 48 h), plus daily permission
+findings, now enter the shared Helsinki-day alert. These changes are local,
+not deployed; see [validation](reviews/REFRESH_GUARDS_ROUND2.md).
+
 The admin dashboard is the operational control panel. `JobSchedule` is the source of truth for enabled state, fixture/live mode, interval, next due time and revision. `JobRun` records execution; `AuditEvent` records configuration changes. This register describes purpose and proposed policy, not a second scheduler.
 
 ## Current deployment state — 15 October 2026

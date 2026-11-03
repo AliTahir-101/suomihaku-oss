@@ -1,6 +1,10 @@
+import { refreshDiagnostics } from "../refresh-diagnostics";
 import { managedProviderFetch } from "../provider-addresses";
 import {
   reconcileResource,
+  recoverLegacyConnections,
+  ptvCaptureMaxAgeMs,
+  ptvCensusPagesPerStep,
   saveRecords,
   type SyncState,
 } from "./national-reconcile";
@@ -49,38 +53,46 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
     }
   };
   try {
-    await db.ptvCatalogue.upsert({
-      where: { key },
-      create: { key },
-      update: {},
-    });
-    let existing = await db.ptvBuild.findFirst({
-      where: { catalogueKey: key, status: "staging" },
-      orderBy: { startedAt: "desc" },
-    });
-    if (
-      existing &&
-      (existing.captureVersion !== 3 ||
-        Date.now() - existing.startedAt.getTime() > 24 * 3600000)
-    ) {
-      await db.ptvBuild.update({
-        where: { id: existing.id },
-        data: {
-          status: "failed",
-          errorCode:
-            existing.captureVersion !== 3
-              ? "PTV_CAPTURE_VERSION"
-              : "PTV_CAPTURE_EXPIRED",
-        },
-      });
-      existing = null;
-    }
-    let build: PtvBuild =
-      existing ??
-      (await db.ptvBuild.create({
-        data: { catalogueKey: key, captureVersion: 3 },
-      }));
+    let build: PtvBuild = await db.$transaction(
+      async (tx) => {
+        await fence(tx);
+        await tx.ptvCatalogue.upsert({
+          where: { key },
+          create: { key },
+          update: {},
+        });
+        let existing = await tx.ptvBuild.findFirst({
+          where: { catalogueKey: key, status: "staging" },
+          orderBy: { startedAt: "desc" },
+        });
+        if (
+          existing &&
+          (existing.captureVersion !== 3 ||
+            Date.now() - existing.startedAt.getTime() > ptvCaptureMaxAgeMs)
+        ) {
+          await tx.ptvBuild.update({
+            where: { id: existing.id },
+            data: {
+              status: "failed",
+              errorCode:
+                existing.captureVersion !== 3
+                  ? "PTV_CAPTURE_VERSION"
+                  : "PTV_CAPTURE_EXPIRED",
+            },
+          });
+          existing = null;
+        }
+        return (
+          existing ??
+          (await tx.ptvBuild.create({
+            data: { catalogueKey: key, captureVersion: 3 },
+          }))
+        );
+      },
+      { timeout: 15000 },
+    );
     buildId = build.id;
+    build = await recoverLegacyConnections(db, build, fence);
     let entity: Entity = entities[build.entityIndex] ?? "connection";
     const reserve = async () => {
       const rows = await db.$queryRaw<
@@ -110,12 +122,14 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
             return transport!(p);
           });
 
+    let censusWorked = false;
     for (
       let work = 0;
-      work < 10 && build.entityIndex < entities.length;
+      work < ptvCensusPagesPerStep && build.entityIndex < entities.length;
       work++
     ) {
       entity = entities[build.entityIndex];
+      censusWorked = true;
       const page: number = build.nextPage;
       const part = decodeNationalPage(entity, await read(entity, page), page);
 
@@ -146,6 +160,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
                     : build!.entityIndex + 1,
                   syncState: {
                     ...sync,
+                    epochs: { ...sync.epochs, [entity]: epoch },
                     unionRepair: false,
                     scanOnly: false,
                     phase: "catchup",
@@ -163,6 +178,10 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
                   errorCode: null,
                 }
               : {
+                  syncState: {
+                    ...sync,
+                    epochs: { ...sync.epochs, [entity]: epoch },
+                  },
                   nextPage: last ? 1 : page + 1,
                   reconciliationPass: last
                     ? build!.reconciliationPass + 1
@@ -176,6 +195,15 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
         { timeout: 15000 },
       );
     }
+    if (build.entityIndex === entities.length && censusWorked)
+      return {
+        kind: "ptv-national",
+        pending: true,
+        published: false,
+        buildId: build.id,
+        entity: "catchup",
+        nextPage: 1,
+      };
     if (build.entityIndex === entities.length) {
       let verificationUrl = nationalQuery("organization", 1);
       const verifyRead =
@@ -359,8 +387,15 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
             },
           });
         })
-        .catch(() => undefined);
-    throw Error(code);
+        .catch((recordError: unknown) => {
+          console.error(
+            JSON.stringify({
+              event: "ptv-failure-record-failed",
+              ...refreshDiagnostics(recordError),
+            }),
+          );
+        });
+    throw Error(code, { cause: error });
   } finally {
     await db.providerLease.updateMany({
       where: { key: "ptv", token },

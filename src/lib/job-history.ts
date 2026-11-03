@@ -1,3 +1,4 @@
+import { refreshDiagnostics } from "./refresh-diagnostics";
 import type { PrismaClient } from "@prisma/client";
 /** Bounded maintenance; production execution requires its explicit feature flag.
  * Re-check eligibility while deleting; never infer completion from an old lease. */
@@ -58,12 +59,17 @@ export async function maintainJobHistory(db: PrismaClient) {
       },
     });
     return { skipped: false, deleted: report.deleted };
-  } catch {
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: "job-history-maintenance-failed",
+        ...refreshDiagnostics(error),
+      }),
+    );
     await db.appMetadata.update({
       where: { key: "job-history-maintenance" },
       data: { value: JSON.stringify({ status: "failed" }) },
     });
-    console.error(JSON.stringify({ event: "job-history-maintenance-failed" }));
     return { skipped: false, failed: true };
   }
 }

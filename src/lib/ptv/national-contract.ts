@@ -236,7 +236,28 @@ export function assertNoNationalChanges(input: unknown) {
   if (page.totalItems !== 0) throw Error("PTV_CHANGED_DURING_RUN");
 }
 
-export function decodeArchivedPage(input: unknown, page: number) {
+export function archivedIdentity(entity: Entity, input: unknown) {
+  const item = object(input);
+  if (entity !== "connection") return uuid(item.contentId);
+  try {
+    if ("serviceContentId" in item || "serviceChannelContentId" in item)
+      return (
+        uuid(item.serviceContentId) + "/" + uuid(item.serviceChannelContentId)
+      );
+    const pair =
+      typeof item.contentId === "string" ? item.contentId.split("/") : [];
+    if (pair.length === 2) return uuid(pair[0]) + "/" + uuid(pair[1]);
+  } catch {
+    throw Error("PTV_SCHEMA");
+  }
+  throw Error("PTV_SCHEMA");
+}
+
+export function decodeArchivedPage(
+  entity: Entity,
+  input: unknown,
+  page: number,
+) {
   const raw = object(input);
   if (
     !Number.isInteger(raw.totalItems) ||
@@ -253,6 +274,6 @@ export function decodeArchivedPage(input: unknown, page: number) {
   return {
     total: raw.totalItems as number,
     pages: raw.totalPages as number,
-    ids: raw.items.map((item) => uuid(object(item).contentId)),
+    ids: raw.items.map((item) => archivedIdentity(entity, item)),
   };
 }

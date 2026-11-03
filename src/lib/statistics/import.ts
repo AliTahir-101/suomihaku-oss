@@ -1,3 +1,4 @@
+import { refreshDiagnostics } from "../refresh-diagnostics";
 import { prepareSafety } from "./safety-import";
 import { isSafety, safetyKey, safetyTables } from "./safety";
 import {
@@ -336,6 +337,12 @@ export async function importPopulation(
       { timeout: options.scope && isOrigin(options.scope) ? 60000 : 20000 },
     );
   } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: "statfin-import-failed",
+        ...refreshDiagnostics(error),
+      }),
+    );
     const known = [
       "SCHEMA_CHANGED",
       "GROUP_TOTAL_INVALID",
@@ -367,7 +374,7 @@ export async function importPopulation(
         where: { id: syncId },
         data: { status: "failed", errorCode: code, finishedAt: new Date() },
       });
-    throw new Error(code);
+    throw new Error(code, { cause: error });
   } finally {
     // Only this invocation's private temporary capture is disposable. Published
     // versions have a real content hash and are never removed here.

@@ -1,0 +1,249 @@
+{
+  "organization": {
+    "search": {
+      "page": 1,
+      "pageSize": 100,
+      "totalItems": 1,
+      "totalPages": 1,
+      "items": [
+        {
+          "contentId": "00000001-0000-4000-8000-000000000000",
+          "languageVersions": {
+            "en": {
+              "name": "Contract fixture"
+            }
+          },
+          "publishedAt": "2026-11-03T00:00:00Z",
+          "migratedAt": "2026-11-03T01:00:00Z",
+          "area": {
+            "areaType": "LimitedArea",
+            "municipalities": [
+              "091"
+            ],
+            "regions": [
+              "01"
+            ],
+            "wellbeingServicesCounties": []
+          },
+          "contactMethodPriority": [
+            "WebSite",
+            "Email"
+          ],
+          "orderNumber": null,
+          "organizationType": "Municipality"
+        }
+      ]
+    },
+    "archived": {
+      "page": 1,
+      "pageSize": 100,
+      "totalItems": 1,
+      "totalPages": 1,
+      "items": [
+        {
+          "contentId": "00000001-0000-4000-8000-000000000000",
+          "archivedAt": "2026-11-03T01:00:00Z"
+        }
+      ]
+    }
+  },
+  "general-description": {
+    "search": {
+      "page": 1,
+      "pageSize": 100,
+      "totalItems": 1,
+      "totalPages": 1,
+      "items": [
+        {
+          "contentId": "00000002-0000-4000-8000-000000000000",
+          "languageVersions": {
+            "en": {
+              "name": "Contract fixture"
+            }
+          },
+          "publishedAt": "2026-11-03T00:00:00Z",
+          "migratedAt": "2026-11-03T01:00:00Z",
+          "area": {
+            "areaType": "LimitedArea",
+            "municipalities": [
+              "091"
+            ],
+            "regions": [
+              "01"
+            ],
+            "wellbeingServicesCounties": []
+          },
+          "contactMethodPriority": [
+            "WebSite",
+            "Email"
+          ],
+          "orderNumber": null
+        }
+      ]
+    },
+    "archived": {
+      "page": 1,
+      "pageSize": 100,
+      "totalItems": 1,
+      "totalPages": 1,
+      "items": [
+        {
+          "contentId": "00000002-0000-4000-8000-000000000000",
+          "archivedAt": "2026-11-03T01:00:00Z"
+        }
+      ]
+    }
+  },
+  "service": {
+    "search": {
+      "page": 1,
+      "pageSize": 100,
+      "totalItems": 1,
+      "totalPages": 1,
+      "items": [
+        {
+          "contentId": "00000003-0000-4000-8000-000000000000",
+          "organizationContentId": "00000001-0000-4000-8000-000000000000",
+          "languageVersions": {
+            "en": {
+              "name": "Contract fixture"
+            }
+          },
+          "publishedAt": "2026-11-03T00:00:00Z",
+          "migratedAt": "2026-11-03T01:00:00Z",
+          "area": {
+            "areaType": "LimitedArea",
+            "municipalities": [
+              "091"
+            ],
+            "regions": [
+              "01"
+            ],
+            "wellbeingServicesCounties": []
+          },
+          "contactMethodPriority": [
+            "WebSite",
+            "Email"
+          ],
+          "orderNumber": null
+        }
+      ]
+    },
+    "archived": {
+      "page": 1,
+      "pageSize": 100,
+      "totalItems": 1,
+      "totalPages": 1,
+      "items": [
+        {
+          "contentId": "00000003-0000-4000-8000-000000000000",
+          "archivedAt": "2026-11-03T01:00:00Z"
+        }
+      ]
+    }
+  },
+  "service-channel": {
+    "search": {
+      "page": 1,
+      "pageSize": 100,
+      "totalItems": 1,
+      "totalPages": 1,
+      "items": [
+        {
+          "contentId": "00000004-0000-4000-8000-000000000000",
+          "organizationContentId": "00000001-0000-4000-8000-000000000000",
+          "languageVersions": {
+            "en": {
+              "name": "Contract fixture"
+            }
+          },
+          "publishedAt": "2026-11-03T00:00:00Z",
+          "migratedAt": "2026-11-03T01:00:00Z",
+          "area": {
+            "areaType": "LimitedArea",
+            "municipalities": [
+              "091"
+            ],
+            "regions": [
+              "01"
+            ],
+            "wellbeingServicesCounties": []
+          },
+          "contactMethodPriority": [
+            "WebSite",
+            "Email"
+          ],
+          "orderNumber": null,
+          "addresses": {
+            "streetAddresses": [
+              {
+                "municipality": "091"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "archived": {
+      "page": 1,
+      "pageSize": 100,
+      "totalItems": 1,
+      "totalPages": 1,
+      "items": [
+        {
+          "contentId": "00000004-0000-4000-8000-000000000000",
+          "archivedAt": "2026-11-03T01:00:00Z"
+        }
+      ]
+    }
+  },
+  "connection": {
+    "search": {
+      "page": 1,
+      "pageSize": 100,
+      "totalItems": 1,
+      "totalPages": 1,
+      "items": [
+        {
+          "serviceContentId": "00000003-0000-4000-8000-000000000000",
+          "serviceChannelContentId": "00000004-0000-4000-8000-000000000000",
+          "languageVersions": {
+            "en": {
+              "name": "Contract fixture"
+            }
+          },
+          "publishedAt": "2026-11-03T00:00:00Z",
+          "migratedAt": "2026-11-03T01:00:00Z",
+          "area": {
+            "areaType": "LimitedArea",
+            "municipalities": [
+              "091"
+            ],
+            "regions": [
+              "01"
+            ],
+            "wellbeingServicesCounties": []
+          },
+          "contactMethodPriority": [
+            "WebSite",
+            "Email"
+          ],
+          "orderNumber": null
+        }
+      ]
+    },
+    "archived": {
+      "page": 1,
+      "pageSize": 100,
+      "totalItems": 1,
+      "totalPages": 1,
+      "items": [
+        {
+          "serviceContentId": "00000003-0000-4000-8000-000000000000",
+          "serviceChannelContentId": "00000004-0000-4000-8000-000000000000",
+          "archivedAt": "2026-11-03T01:00:00Z"
+        }
+      ]
+    }
+  }
+}

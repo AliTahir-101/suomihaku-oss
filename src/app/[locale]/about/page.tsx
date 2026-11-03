@@ -1,3 +1,4 @@
+import { InlineTextLink } from "@/components/inline-text-link";
 import { serverLocale } from "@/lib/i18n-server";
 import { getTranslator } from "@/lib/i18n-server";
 import { pageMetadata } from "@/lib/site-metadata";
@@ -8,6 +9,7 @@ export async function generateMetadata() {
 }
 export default async function About() {
   const tr = await getTranslator();
+  const locale = await serverLocale();
   return (
     <>
       <section className="container secondary-page about-intro">
@@ -17,9 +19,13 @@ export default async function About() {
         <div className="principles">
           <h2>{tr("What you can expect")}</h2>
           <p>
-            {tr(
-              "Explore published statistics and service information today. AI answers and business listings are still being prepared.",
-            )}
+            <InlineTextLink
+              text={tr(
+                "Explore published statistics and service information today. AI answers and business listings are still being prepared.",
+              )}
+              anchor={tr("published statistics")}
+              href={`/${locale}/statistics`}
+            />
           </p>
           <p>
             {tr(

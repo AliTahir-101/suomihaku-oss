@@ -1,3 +1,4 @@
+import { InlineTextLink } from "@/components/inline-text-link";
 import { safetyMetrics } from "@/lib/statistics/safety";
 import { readSafety, safetyExport } from "@/lib/statistics/read-safety";
 import { SafetyComparisonRows } from "@/components/statistics/safety-comparison-rows";
@@ -64,9 +65,13 @@ export default async function Page({
         <p className="eyebrow">{tr("SIDE BY SIDE")}</p>
         <h1>{tr("How do municipalities compare?")}</h1>
         <p>
-          {tr(
-            "Compare population, annual change, age groups and registered mother tongues using the same year and municipality boundaries.",
-          )}
+          <InlineTextLink
+            text={tr(
+              "Compare population, annual change, age groups and registered mother tongues using the same year and municipality boundaries.",
+            )}
+            anchor={tr("population, annual change")}
+            href={`/${locale}/statistics`}
+          />
         </p>
       </header>
       <Suspense fallback={<SectionLoading kind="statistics" />}>

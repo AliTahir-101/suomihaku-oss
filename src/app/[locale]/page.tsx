@@ -1,3 +1,4 @@
+import { InlineTextLink } from "@/components/inline-text-link";
 import { searchTimeouts } from "@/lib/brain/search-timeouts";
 import { BrainChat } from "@/components/brain-chat";
 import { chatEnabled } from "@/lib/brain/chat-contract";
@@ -73,7 +74,11 @@ export default async function SearchPage() {
               </button>
             </div>
             <p id="search-note" className="search-note">
-              {tr(copy.search.note)}
+              <InlineTextLink
+                text={tr(copy.search.note)}
+                anchor={tr("statistics")}
+                href={`/${language}/statistics`}
+              />
             </p>
           </section>
         )}

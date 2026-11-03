@@ -626,7 +626,7 @@
   "Explore published statistics and service information today. AI answers and business listings are still being prepared.": "Tutustu jo nyt julkaistuihin tilastoihin ja palvelutietoihin. Tekoälyvastauksia ja yritysilmoituksia valmistellaan vielä.",
   "Service descriptions use the languages published by the provider and may differ from your interface language. Confirm service languages, eligibility, fees and opening hours with the provider.": "Palvelukuvaukset ovat palveluntarjoajan julkaisemilla kielillä, jotka voivat erota käyttöliittymän kielestä. Tarkista palvelukielet, ehdot, maksut ja aukioloajat palveluntarjoajalta.",
   "Get to know Finland": "Tutustu Suomeen",
-  "Find help across Finland": "Löydä apua eri puolilta Suomea",
+  "Find help across Finland": "Palveluhaku: löydä julkiset palvelut",
   "5,000–19,999": "5 000–19 999",
   "20,000–99,999": "20 000–99 999",
   "Made with ♥ by": "Tehty ♥ –",
@@ -1071,5 +1071,10 @@
   "Database backups are kept only for the database provider's restore period, after which deleted data disappears from them.": "Tietokannan varmuuskopioita säilytetään vain tietokantapalvelun palautusajan verran. Tämän jälkeen poistetut tiedot poistuvat myös varmuuskopioista.",
   "Where processing relies on consent, you may withdraw it at any time without affecting the lawfulness of earlier processing. You can turn off chat saving in the chat controls.": "Kun käsittely perustuu suostumukseen, voit peruuttaa sen milloin tahansa. Peruuttaminen ei vaikuta sitä edeltäneen käsittelyn lainmukaisuuteen. Voit poistaa keskustelujen tallennuksen käytöstä keskustelun asetuksista.",
   "You are not required by law or contract to give us any personal data. Chat needs a question to provide an answer. Device saving and location access are optional. Without them, chats are not saved on your device and weather must be selected by place. Public statistics and service browsing do not require sign-in.": "Laki tai sopimus ei velvoita sinua antamaan meille henkilötietoja. Keskustelu tarvitsee kysymyksen voidakseen vastata. Tallennus laitteelle ja sijainnin käyttö ovat vapaaehtoisia. Ilman niitä keskusteluja ei tallenneta laitteellesi ja sää on valittava paikan mukaan. Julkisten tilastojen ja palvelujen selaaminen ei edellytä kirjautumista.",
-  "If you choose a theme, your browser remembers it so the site shows it next time. This is a feature you ask for, so we do not show a consent banner. You can remove it by clearing this site's data in your browser settings. Saved chats are stored on your device only if you switch saving on.": "Jos valitset teeman, selaimesi muistaa sen seuraavaa käyntiä varten. Tämä on pyytämäsi toiminto, joten emme näytä suostumusbanneria. Voit poistaa valinnan tyhjentämällä tämän sivuston tiedot selaimen asetuksista. Keskusteluja tallennetaan laitteellesi vain, jos otat tallennuksen käyttöön."
+  "If you choose a theme, your browser remembers it so the site shows it next time. This is a feature you ask for, so we do not show a consent banner. You can remove it by clearing this site's data in your browser settings. Saved chats are stored on your device only if you switch saving on.": "Jos valitset teeman, selaimesi muistaa sen seuraavaa käyntiä varten. Tämä on pyytämäsi toiminto, joten emme näytä suostumusbanneria. Voit poistaa valinnan tyhjentämällä tämän sivuston tiedot selaimen asetuksista. Keskusteluja tallennetaan laitteellesi vain, jos otat tallennuksen käyttöön.",
+  "Finnish cities and municipalities by population": "Kuntien asukasluvut ja väestötilastot",
+  "Compare population, age groups and registered mother tongues in Finnish municipalities, with Statistics Finland as the source and the year shown.": "Vertaa kuntien asukaslukuja, ikäryhmiä ja rekisteröityjä äidinkieliä. Lähteenä Tilastokeskus, ja tilastovuosi näkyy.",
+  "population, annual change": "väkilukua, vuosimuutosta",
+  "published statistics": "julkaistuihin tilastoihin",
+  "statistics": "tilastoihin"
 }

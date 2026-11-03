@@ -3,7 +3,10 @@ import { locales, type Locale } from "./i18n";
 import type { Metadata } from "next";
 export const siteUrl = "https://suomihaku.fi";
 export const publicPages = {
-  "/en/privacy": ["Privacy notice", "Personal data, cookies and AI interaction."],
+  "/en/privacy": [
+    "Privacy notice",
+    "Personal data, cookies and AI interaction.",
+  ],
   "/en/weather": ["Weather", "Forecasts, warnings and weather history"],
   "/en/statistics/compare": [
     "Compare municipalities",
@@ -14,8 +17,8 @@ export const publicPages = {
     "Explore Finland through official data and 30,000+ public services, explained in our own words with sources you can check.",
   ],
   "/en/statistics": [
-    "Get to know Finland",
-    "Explore your home town or somewhere new through population, age and language statistics, with clear sources and dates.",
+    "Finnish cities and municipalities by population",
+    "Compare population, age groups and registered mother tongues in Finnish municipalities, with Statistics Finland as the source and the year shown.",
   ],
   "/en/statistics/origins": [
     "Where people come from",
@@ -46,9 +49,12 @@ export function pageMetadata(
     },
     alternates: {
       canonical: siteUrl + localizedPath,
-      languages: Object.fromEntries(
-        locales.map((l) => [l, siteUrl + path.replace(/^\/en/, "/" + l)]),
-      ),
+      languages: {
+        ...Object.fromEntries(
+          locales.map((l) => [l, siteUrl + path.replace(/^\/en/, "/" + l)]),
+        ),
+        "x-default": siteUrl + path.replace(/^\/en/, "/fi"),
+      },
     },
     openGraph: {
       title: title + " · Suomihaku",

@@ -21,11 +21,12 @@ const pageHints = {
 export default function sitemap(): MetadataRoute.Sitemap {
   // Each page already publishes reciprocal hreflang links through pageMetadata.
   // Keep this URL list free of XHTML elements so browsers show their XML tree.
-  return (Object.keys(publicPages) as Array<keyof typeof publicPages>).flatMap(
-    (path) =>
+  return (Object.keys(publicPages) as Array<keyof typeof publicPages>)
+    .filter((path) => path !== "/en/privacy")
+    .flatMap((path) =>
       locales.map((locale) => ({
         url: siteUrl + path.replace(/^\/en/, "/" + locale),
         ...pageHints[path],
       })),
-  );
+    );
 }

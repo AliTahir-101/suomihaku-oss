@@ -115,8 +115,8 @@ void test("all literal interface messages, shared copy, metadata and chart optio
 });
 void test("public sitemap and canonicals cover four languages without private pages", () => {
   const entries = sitemap();
-  assert.equal(entries.length, Object.keys(publicPages).length * locales.length);
-  assert.equal(new Set(entries.map((entry) => entry.url)).size, Object.keys(publicPages).length * locales.length);
+  assert.equal(entries.length, 28);
+  assert.equal(new Set(entries.map((entry) => entry.url)).size, 28);
   assert.ok(entries.every((entry) => entry.alternates === undefined));
   for (const locale of locales)
     for (const route of Object.keys(publicPages) as Array<
@@ -127,7 +127,7 @@ void test("public sitemap and canonicals cover four languages without private pa
         meta.alternates?.canonical,
         "https://suomihaku.fi" + route.replace(/^\/en/, "/" + locale),
       );
-      assert.equal(Object.keys(meta.alternates?.languages ?? {}).length, 4);
+      assert.equal(Object.keys(meta.alternates?.languages ?? {}).length, 5);
     }
   assert.ok(
     entries.every(

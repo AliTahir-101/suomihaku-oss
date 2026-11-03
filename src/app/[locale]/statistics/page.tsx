@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { SectionLoading } from "@/components/section-loading";
 import { serverLocale } from "@/lib/i18n-server";
 import { getTranslator } from "@/lib/i18n-server";
-import { pageMetadata } from "@/lib/site-metadata";
+import { pageMetadata, publicPages } from "@/lib/site-metadata";
 import { readLanguages } from "@/lib/statistics/read-languages";
 import type { LanguageSnapshot } from "@/lib/statistics/languages";
 import { readDemographics } from "@/lib/statistics/read-demographics";
@@ -48,7 +48,8 @@ export default async function Page({
     <section className="container statistics-page">
       <header className="statistics-intro">
         <p className="eyebrow">{tr("FINLAND, IN PERSPECTIVE")}</p>
-        <h1>{tr("A place for your next chapter.")}</h1>
+        <h1>{tr(publicPages["/en/statistics"][0])}</h1>
+        <p>{tr("A place for your next chapter.")}</p>
         <p>
           {tr(
             "Start with somewhere you know, or discover somewhere new. Choose a municipality to explore population, age groups, registered mother tongues and change over time.",

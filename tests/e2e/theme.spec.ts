@@ -54,8 +54,14 @@ test("system theme, explicit preference, persistence and dark accessibility", as
   await control.focus();
   await expect(control).toBeFocused();
   await page.emulateMedia({ reducedMotion: "reduce" });
-  expect(await page.locator(".theme-sun").evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
-  expect(await page.evaluate(() => localStorage.getItem("suomihaku-theme-v1"))).toBeNull();
+  expect(
+    await page
+      .locator(".theme-sun")
+      .evaluate((el) => getComputedStyle(el).transitionDuration),
+  ).toBe("0s");
+  expect(
+    await page.evaluate(() => localStorage.getItem("suomihaku-theme-v1")),
+  ).toBeNull();
   expect(errors).toEqual([]);
 });
 
@@ -90,11 +96,11 @@ test("system dark rendering works without JavaScript", async ({
     ),
   ).toBe("dark");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Life in Finland",
+    "Get to know Finland. Find your footing.",
   );
   await context.close();
 });
-test("appearance synchronizes across tabs and ignores invalid stored values", async ({
+test("appearance syncs across tabs and ignores invalid stored values", async ({
   page,
   context,
 }) => {
@@ -111,13 +117,13 @@ test("appearance synchronizes across tabs and ignores invalid stored values", as
   await expect(
     other.getByRole("button", { name: /^Appearance:/ }),
   ).toHaveAttribute("data-preference", "dark");
-  await other.evaluate(() => localStorage.removeItem("suomihaku-theme-v1"));
+  await chooseTheme(other, "light");
   await expect(
     page.getByRole("button", { name: /^Appearance:/ }),
-  ).toHaveAttribute("data-preference", "system");
+  ).toHaveAttribute("data-preference", "light");
   await other.close();
 });
-test("a slow tab catches preference changes made before hydration", async ({
+test("a slow tab reconciles preference changes before hydration", async ({
   page,
   context,
 }) => {

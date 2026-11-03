@@ -45,7 +45,6 @@ export function Navigation({ locale }: { locale: Locale }) {
                 `/${value}${suffix ? "/" + suffix : ""}` +
                 window.location.search +
                 window.location.hash;
-              document.cookie = `suomihaku-language=${value}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
               event.currentTarget.href = href;
             }}
           >

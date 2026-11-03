@@ -93,9 +93,8 @@ test("explicit language survives reload; public root is Finnish; filters and fra
   );
   await expect(page.locator("html")).toHaveAttribute("lang", "fi");
   expect(
-    (await context.cookies()).find((c) => c.name === "suomihaku-language")
-      ?.value,
-  ).toBe("fi");
+    (await context.cookies()).find((c) => c.name === "suomihaku-language"),
+  ).toBeUndefined();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "fi");
   await page.goto("/");
@@ -114,7 +113,9 @@ test("first visit uses Finnish; sitemap has only public localized routes", async
   });
   expect(response.status()).toBe(308);
   expect(response.headers().location).toMatch(/\/fi$/);
-  expect(response.headers()["x-robots-tag"] ?? "").not.toMatch(/noindex|nofollow/);
+  expect(response.headers()["x-robots-tag"] ?? "").not.toMatch(
+    /noindex|nofollow/,
+  );
   const xml = await (await request.get("/sitemap.xml")).text();
   expect(xml.match(/<loc>/g)?.length).toBe(24);
   expect(xml).not.toMatch(/\/(admin|businesses|dashboard|signin|explore)</);

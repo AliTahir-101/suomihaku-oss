@@ -1,4 +1,5 @@
 import { maintainJobHistory } from "../lib/job-history";
+import { maintainPrivacyRetention } from "../lib/privacy-retention";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { runJobTick } from "../lib/jobs";
@@ -24,6 +25,7 @@ export default {
       }),
     });
     try {
+      await maintainPrivacyRetention(db);
       const processed = await runJobTick(db);
       if (env.REFRESH_HISTORY_ENABLED === "true") await maintainJobHistory(db);
       await reportRefreshFailures(db, {

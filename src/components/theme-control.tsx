@@ -18,7 +18,10 @@ function subscribe(notify: () => void) {
     /* Keep the page-local choice if storage is unavailable. */
   }
   const storage = (event: StorageEvent) => {
-    if (event.key === key || event.key === null) {
+    if (
+      event.storageArea === localStorage &&
+      (event.key === key || event.key === null)
+    ) {
       document.documentElement.dataset.theme = valid(event.newValue);
       notify();
     }

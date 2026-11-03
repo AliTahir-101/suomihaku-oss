@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useTranslation, useLocale } from "@/components/language-provider";
 
 import { useState, type FormEvent } from "react";
@@ -15,10 +16,10 @@ export function SignInForm({ initialEmail }: { initialEmail?: string }) {
     setPending(true);
     setError("");
     const data = new FormData(event.currentTarget);
-    document.cookie = `suomihaku-language=${locale}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
     try {
       const result = await signIn("email", {
         email: data.get("email"),
+        locale,
         redirect: false,
         redirectTo: `/${locale}/dashboard`,
       });
@@ -70,6 +71,9 @@ export function SignInForm({ initialEmail }: { initialEmail?: string }) {
         {pending ? tr("Sending your link…") : tr("Email me a sign-in link")}
       </button>
       <p role="status">{error}</p>
+      <p>
+        <Link href={`/${locale}/privacy`}>{tr("Privacy notice")}</Link>
+      </p>
     </form>
   );
 }

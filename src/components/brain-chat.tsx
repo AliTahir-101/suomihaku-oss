@@ -1,4 +1,7 @@
 "use client";
+import Link from "next/link";
+import { useTranslation } from "./language-provider";
+import { aiInteractionNotice } from "@/lib/privacy-notice";
 import { deliveryFromHeader, remainingSearchTime } from "@/lib/brain/search-timeouts";
 import { rehypeAnswerWords } from "@/lib/brain/answer-words";
 import { answerPresentation } from "@/lib/brain/answer-presentation";
@@ -40,6 +43,7 @@ export function BrainChat({
   const c = chatCopy[language],
     a = adminChatCopy[language];
   const h = historyCopy[language];
+  const tr = useTranslation();
   const availability = useSearchAvailability(language);
   const key = `suomihaku-chats-v2:${owner}:${language}`;
   const [chats, setChats] = useState<DeviceChat[]>([]),
@@ -830,6 +834,8 @@ export function BrainChat({
           )}
         </form>
         <p className="brain-accuracy search-note">
+          {tr(aiInteractionNotice)}{" "}
+          <Link href={`/${language}/privacy`}>{tr("Privacy notice")}</Link>{" "}
           {c.accuracy} {evidenceCopy[language].note}
         </p>
         {!storage && <p>{c.storage}</p>}

@@ -66,7 +66,7 @@ async function handle(request: NextRequest) {
         db,
         origin,
         preferredLocale(
-          request.cookies.get("suomihaku-language")?.value,
+          new URLSearchParams(body).get("locale") ?? undefined,
           request.headers.get("accept-language") ?? "",
         ),
       );

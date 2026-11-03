@@ -3,7 +3,7 @@ import {spawnSync} from "node:child_process";
 const files=readdirSync("tests/unit").filter(f=>f.endsWith(".test.ts")).sort();
 // React DOM rendering needs the client runtime; server services need the
 // react-server export condition. Preserve both boundaries without mocking them.
-const dom=new Set(["brain-answer-presentation.test.ts","brain-answer.test.ts","brain-evidence-answer.test.ts"]);
+const dom=new Set(["brain-answer-presentation.test.ts","brain-answer.test.ts","brain-evidence-answer.test.ts","privacy-auth.test.ts"]);
 let failed=false;
 for(const server of [true,false]) {
  const selected=files.filter(f=>server?!dom.has(f):dom.has(f)).map(f=>"tests/unit/"+f);

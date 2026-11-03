@@ -81,6 +81,7 @@ export async function Shell({
             <p>{tr(copy.footer)}</p>
           </div>
           <div className="footer-meta">
+            <Link href={`/${locale}/privacy`}>{tr("Privacy notice")}</Link>
             <Link href={`/${locale}/about`}>
               {tr("About & source principles")}
             </Link>

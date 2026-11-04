@@ -1,4 +1,5 @@
 import { checkedModelFailureDiagnostic, type ModelFailureDiagnostic } from "./model-diagnostics";
+import { checkedCriteriaPlanDiagnostic, criteriaPlanDiagnostic, type CriteriaPlanDiagnostic } from "./criteria-plan-diagnostics";
 
 // Syntax alone cannot establish that an exception message is safe to retain.
 export const safeSearchErrorCodes = [
@@ -21,6 +22,7 @@ export type SafeSearchErrorEvent = {
   requestId: string | null;
   code: typeof safeSearchErrorCodes[number];
   diagnostic?: ModelFailureDiagnostic;
+  plannerDiagnostic?: CriteriaPlanDiagnostic;
 };
 function knownCode(error: unknown): SafeSearchErrorEvent["code"] {
   try {
@@ -37,10 +39,12 @@ function knownCode(error: unknown): SafeSearchErrorEvent["code"] {
  * request header/body. Reject malformed correlation data rather than echo it. */
 export function safeSearchErrorEvent(error: unknown, requestId: unknown, diagnostic?: unknown): SafeSearchErrorEvent {
   const checked = checkedModelFailureDiagnostic(diagnostic);
+  const code = knownCode(error);
+  const plannerDiagnostic = code === "CRITERIA_PLAN" ? checkedCriteriaPlanDiagnostic(criteriaPlanDiagnostic(error)) : undefined;
   return Object.freeze({
     event: "brain-search-failure", schema: 1,
     requestId: typeof requestId === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestId) ? requestId : null,
-    code: knownCode(error), ...(checked ? { diagnostic: checked } : {}),
+    code, ...(checked ? { diagnostic: checked } : {}), ...(plannerDiagnostic ? { plannerDiagnostic } : {}),
   });
 }
 /** One structured record. Logging must never replace an error or prevent the

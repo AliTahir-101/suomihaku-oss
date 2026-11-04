@@ -283,7 +283,7 @@ void test("private Luna release keeps thinking off and production corpus/securit
  assert.equal(env.BRAIN_CHAT_PROVIDER,"openai");
  assert.equal(env.BRAIN_EMBEDDING_PROVIDER,"cloudflare");
  assert.equal(env.BRAIN_PREPARED_GENERATION,"qwen-29f01a7a7f2a4b5e2a68e95a");
- assert.equal(env.BRAIN_PREPARATION_ID,"e4d30861204008cb1e4c4a15");
+ assert.equal(env.BRAIN_PREPARATION_ID,"2d8c28fd3e4cdb5f5c34fff0");
  const request=chatRequest(env,[],{type:"object",additionalProperties:false,required:["ok"],properties:{ok:{type:"boolean"}}});
  const body=JSON.parse(request.body);
  assert.equal(request.url,"https://api.openai.com/v1/chat/completions");

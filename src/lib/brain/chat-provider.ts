@@ -5,7 +5,8 @@ import {
   municipalityAliases,
   placeMentions,
 } from "./place-mentions";
-import { chatRequest, checkedModelOutput, chatContent, boundedModelJson, chatModels } from "./model-provider";
+import { chatRequest, chatModels } from "./model-provider";
+import { runStructuredModelPipeline } from "./model-diagnostics";
 import { SearchLimit } from "./chat-limits";
 let localRunning = false;
 import { toolDataContext } from "./data-context";
@@ -111,25 +112,20 @@ export async function structuredChat(
     localRunning = true;
   }
   try {
-    if (request.provider !== "ollama") {
-      const provider = request.provider;
-      const reserve = () => reserveChatCall(admin, new TextEncoder().encode(request.body).length, provider);
-      await (profile ? profile.measure("model-reservation", reserve) : reserve());
-    }
-    signal.throwIfAborted();
-    const dispatch = async () => {
-    const response = await fetch(request.url, {
-      method: "POST",
-      headers: request.headers,
-      body: request.body,
-      redirect: "manual",
-      signal,
+    const provider = request.provider;
+    return await runStructuredModelPipeline({
+      provider, schema, signal,
+      reserve: provider === "ollama" ? undefined : () => {
+        const reserve = () => reserveChatCall(admin, new TextEncoder().encode(request.body).length, provider);
+        return profile ? profile.measure("model-reservation", reserve) : reserve();
+      },
+      dispatch: () => fetch(request.url, {
+        method: "POST", headers: request.headers, body: request.body,
+        redirect: "manual", signal,
+      }),
+      measureProvider: profile ? work => profile.measure("model-provider", work) : undefined,
+      onFailure: (error, diagnostic) => profile?.recordModelFailure?.(error, diagnostic),
     });
-    return checkedModelOutput(schema, JSON.parse(
-      chatContent(request.provider, await boundedModelJson(response)),
-    ), request.provider);
-    };
-    return await (profile ? profile.measure("model-provider", dispatch) : dispatch());
   } finally {
     if (request.provider === "ollama") localRunning = false;
   }

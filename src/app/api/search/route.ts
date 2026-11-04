@@ -1,4 +1,5 @@
 import { createSearchProfile } from "@/lib/brain/search-profile";
+import { requestErrorFrame } from "@/lib/brain/search-failure";
 import { preparedChat } from "@/lib/brain/prepared-chat";
 import { createJevSecurityObserver } from "@/lib/brain/security-observer";
 import { screenQuestion, SecurityScreeningError, securityCopy } from "@/lib/brain/security-gate";
@@ -209,13 +210,9 @@ async function search(request: Request, release: () => void, startedAt: number) 
               ? { type: "limit", kind: error.kind, reset: error.reset }
               : error instanceof Error && error.message === "INVALID_INPUT"
                 ? { type: "result", markdown: c.clarify, sources: [] }
-                : {
-                    type: "error",
-                    code:
-                      signal.aborted && signal.reason?.name === "TimeoutError"
-                        ? "timeout"
-                        : "request",
-                  },
+                : requestErrorFrame(admin,
+                    signal.aborted && signal.reason?.name === "TimeoutError",
+                    profile.modelFailure(error)),
           );
       } finally {
         release();

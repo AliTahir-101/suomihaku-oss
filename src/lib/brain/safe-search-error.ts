@@ -1,5 +1,6 @@
 import { checkedModelFailureDiagnostic, type ModelFailureDiagnostic } from "./model-diagnostics";
 import { checkedCriteriaPlanDiagnostic, criteriaPlanDiagnostic, type CriteriaPlanDiagnostic } from "./criteria-plan-diagnostics";
+import { checkedCriteriaAgreementDiagnostic, criteriaAgreementDiagnostic, type CriteriaAgreementDiagnostic } from "./criteria-agreement-diagnostics";
 
 // Syntax alone cannot establish that an exception message is safe to retain.
 export const safeSearchErrorCodes = [
@@ -23,6 +24,7 @@ export type SafeSearchErrorEvent = {
   code: typeof safeSearchErrorCodes[number];
   diagnostic?: ModelFailureDiagnostic;
   plannerDiagnostic?: CriteriaPlanDiagnostic;
+  agreementDiagnostic?: CriteriaAgreementDiagnostic;
 };
 function knownCode(error: unknown): SafeSearchErrorEvent["code"] {
   try {
@@ -41,10 +43,13 @@ export function safeSearchErrorEvent(error: unknown, requestId: unknown, diagnos
   const checked = checkedModelFailureDiagnostic(diagnostic);
   const code = knownCode(error);
   const plannerDiagnostic = code === "CRITERIA_PLAN" ? checkedCriteriaPlanDiagnostic(criteriaPlanDiagnostic(error)) : undefined;
+  const agreementDiagnostic = plannerDiagnostic?.phase === "semantic-agreement" && plannerDiagnostic.reason === "SEMANTIC_CONSTRAINT_MISMATCH"
+    ? checkedCriteriaAgreementDiagnostic(criteriaAgreementDiagnostic(error)) : undefined;
   return Object.freeze({
     event: "brain-search-failure", schema: 1,
     requestId: typeof requestId === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestId) ? requestId : null,
     code, ...(checked ? { diagnostic: checked } : {}), ...(plannerDiagnostic ? { plannerDiagnostic } : {}),
+    ...(agreementDiagnostic ? { agreementDiagnostic } : {}),
   });
 }
 /** One structured record. Logging must never replace an error or prevent the

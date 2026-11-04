@@ -1,5 +1,6 @@
 import { createSearchProfile } from "@/lib/brain/search-profile";
 import { requestErrorFrame } from "@/lib/brain/search-failure";
+import { logSafeSearchError } from "@/lib/brain/safe-search-error";
 import { preparedChat } from "@/lib/brain/prepared-chat";
 import { createJevSecurityObserver } from "@/lib/brain/security-observer";
 import { screenQuestion, SecurityScreeningError, securityCopy } from "@/lib/brain/security-gate";
@@ -48,7 +49,8 @@ export async function POST(request: Request) {
 }
 async function search(request: Request, release: () => void, startedAt: number) {
   const headers = { "Cache-Control": "no-store" };
-  const profile = createSearchProfile(crypto.randomUUID());
+  const requestId = crypto.randomUUID();
+  const profile = createSearchProfile(requestId);
   let input;
   let admin = false;
   try {
@@ -200,8 +202,7 @@ async function search(request: Request, release: () => void, startedAt: number) 
             sources: [],
           });
       } catch (error) {
-        const code=error instanceof Error && /^[A-Z_]{1,80}$/.test(error.message)?error.message:"REQUEST_FAILED";
-        console.info(JSON.stringify({event:"brain-search-failure",code}));
+        logSafeSearchError(error, requestId, profile.modelFailure(error));
         if (!controller.signal.aborted)
           emit(
             error instanceof SecurityScreeningError

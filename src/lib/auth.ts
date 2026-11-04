@@ -78,8 +78,8 @@ export function authFor(
       error() {
         console.error(JSON.stringify({ event: "auth_failed" }));
       },
-      warn(code) {
-        console.warn(JSON.stringify({ event: "auth_warning", code }));
+      warn() {
+        console.warn(JSON.stringify({ event: "auth_warning" }));
       },
       debug() {},
     },

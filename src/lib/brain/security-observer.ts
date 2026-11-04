@@ -134,6 +134,9 @@ export function createJevSecurityObserver(
     trace?: (event: Record<string, unknown>) => void;
   },
 ): SecurityModel {
+  const trace = (event: Record<string, unknown>) => {
+    try { deps.trace?.(event); } catch { /* Logging cannot change screening. */ }
+  };
   return async (input, parent) => {
     parent.throwIfAborted();
     const request = securityRequest(env, input);
@@ -152,16 +155,17 @@ export function createJevSecurityObserver(
       httpStatus = response.status;
       const raw = await boundedModelJson(response),
         scores = checkedSecurityScores(raw);
-      deps.trace?.({
+      const usage = (raw as { usage: { input_tokens: number; output_tokens: number } }).usage;
+      trace({
         stage: "security-observer",
         status: "observed",
         elapsedMs: Date.now() - started,
-        usage: (raw as { usage: unknown }).usage,
+        usage: { input_tokens: usage.input_tokens, output_tokens: usage.output_tokens },
       });
       return scores;
     } catch {
       parent.throwIfAborted();
-      deps.trace?.({
+      trace({
         stage: "security-observer",
         status: "unavailable",
         elapsedMs: Date.now() - started,

@@ -6,6 +6,7 @@ import {balancedPassages} from "./source-passages";
 import type {Client} from "pg";
 import type {DecisionModel} from "./decision-provider";
 import {preparedRead,preparedCatalogueContext} from "./prepared-catalogue";
+import {preparedCorpusDependencies,preparedPlanDependencies} from "./prepared-dependencies";
 import {planCriteriaTurn} from "./criteria-planner";
 import {executeCriteria} from "./criteria-executor";
 import {runBrainPlan} from "./orchestrator";
@@ -27,14 +28,15 @@ import {preparedCriterionTask} from "./prepared-criterion-task";
 import {distinctSourceContent} from "./source-ranking";
 export type PreparationRef={generation:string;id:string};
 export async function preparedStatistics(db:Client,ref:PreparationRef,call:unknown,language:BrainLanguage,signal:AbortSignal){
+ const {plan,dependencies}=preparedPlanDependencies(call);
  return preparedRead(db,ref,async()=>{
-  const result=await runBrainPlan(call,language,signal,async input=>{
+  const result=await runBrainPlan(plan,language,signal,async input=>{
    if(input.topic==="services")throw Error("PTV_RELEVANCE_REVIEW_REQUIRED");
    if(isPublicTopic(input.topic)){const {language,...selection}=input;return publicChatAnswer(db,selection,language);}
    const guided=planGuidedQuestion(input);return citedAnswer(formatBrainAnswer(await executeBrainTool(db,guided.name,guided.input),language));
   });
   if(result.kind!=="answer")throw Error("PREPARED_TYPED_READ_UNAVAILABLE");return result.result;
- });
+ },dependencies);
 }
 export type PreparedProviders={
  profile?:SearchProfile;
@@ -67,7 +69,7 @@ export async function preparedCorpus(db:Client,ref:PreparationRef,c:Criterion,me
  const task=preparedCriterionTask(c);
  const query=publicQuery(c.query);
  const context=preparedSourceContext(messages,query),queries=preparedQueries(c,context.retrieval.originalQuery,context.retrieval.scopeQuestions.length>1);
- const linked=await preparedRead(db,ref,async checked=>checked.corpus);
+ const linked=await preparedRead(db,ref,async checked=>checked.corpus,preparedCorpusDependencies());
  if(!linked.indexReady)throw Error("PREPARED_CORPUS_INDEX_PENDING");
  signal.throwIfAborted();const embeddings=await providers.embed(queries,signal);if(embeddings.space!==linked.space||embeddings.vectors.length!==queries.length)throw Error("PREPARED_QUERY_SPACE");
  const lists:GenerationCandidate[][]=[];

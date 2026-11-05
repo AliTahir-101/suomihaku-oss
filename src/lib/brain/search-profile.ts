@@ -1,12 +1,20 @@
 import { checkedModelFailureDiagnostic, type ModelFailureDiagnostic } from "./model-diagnostics";
+import { createEvidenceDiagnosticRecorder } from "./answer-evidence-diagnostics";
 export const profileStages = ["admission", "security", "database-connect", "planning", "execution", "narration", "model", "model-reservation", "model-provider", "embedding", "hybrid-read", "catalogue", "statistics"] as const;
 export type ProfileStage = typeof profileStages[number];
 export type ProfileEvent = {event:"brain-search-timing"; requestId:string; stage:ProfileStage; elapsedMs:number; outcome:"ok"|"error"; sequence:number};
-export function createSearchProfile(requestId:string, emit:(event:ProfileEvent)=>void = event=>console.info(JSON.stringify(event)), clock=()=>performance.now()) {
+export function createSearchProfile(requestId:string, emit:(event:ProfileEvent)=>void = event=>console.info(JSON.stringify(event)), clock=()=>performance.now(), evidenceEmit:(line:string)=>void = line=>console.info(line)) {
   if (!/^[a-zA-Z0-9-]{1,64}$/.test(requestId)) throw Error("PROFILE_ID");
   let sequence=0;
   let failure: {error: Error; diagnostic: ModelFailureDiagnostic} | undefined;
+  let evidenceRecorder: ReturnType<typeof createEvidenceDiagnosticRecorder> | undefined;
   return {
+    // Only preparedChat's existing server-established private-admin gate calls
+    // this. Ordinary profiles and every public path remain disabled by default.
+    enableEvidenceDiagnostics(binding?:{generation:string;preparation:string}) { if(!evidenceRecorder){evidenceRecorder=createEvidenceDiagnosticRecorder(requestId,evidenceEmit);if(binding)evidenceRecorder({stage:"start",...binding});} },
+    evidenceActive: () => !!evidenceRecorder,
+    evidence: (event: unknown) => { try { evidenceRecorder?.(event); } catch { /* No answer dependency. */ } },
+    finishEvidenceDiagnostics(outcome:"completed"|"failed"|"cancelled"){try{evidenceRecorder?.finish(outcome);}catch{/* Release is independent. */}},
     recordModelFailure(error:unknown, value:unknown) {
       // A later, unrelated terminal error must never inherit an earlier failure.
       // This state belongs to this profile/request, never a module/global cache.

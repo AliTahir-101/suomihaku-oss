@@ -1,4 +1,5 @@
 import { selectSourceIds } from "./decision-selection";
+import { recordEvidence, recordScope, sourceManifest } from "./answer-evidence-diagnostics";
 import type { GenerationCandidate } from "./generation-reader";
 import { selectJevPassages } from "./passage-selection";
 import type { PreparedProviders } from "./prepared-session";
@@ -44,6 +45,7 @@ async function selectEvidence(
       id, url: item.url, language: item.language, title: rankPreview(item.title, 160),
       pageContext: rankPreview(item.pageContext, 300), preview: sourceSelectionPreview(item.passages),
     })) }, candidates.length, 2, signal, generateSelection, decideSelection)).map(id => candidates[id]);
+  if(providers.profile?.evidenceActive())recordEvidence(providers.profile.evidence,{stage:"selected",criterion:task?Number(task.id.slice(1)):0,...sourceManifest(selected)});
   for (const candidate of selected) {
     signal.throwIfAborted();
     // A privacy-filtered rewrite cannot serve as an original actor anchor.
@@ -63,6 +65,11 @@ async function selectEvidence(
     const accepted = anchored
       ? checkedPreparedPassageBundle(scopedResult, candidate, scopeQuestions)
       : checkedPassageBundle(scopedResult, candidate);
+    // Checked closed classifications only. Never forward the generic raw trace.
+    const criterion = task ? Number(task.id.slice(1)) : 0;
+    const diagnostics = providers.profile?.evidenceActive() ? providers.profile.evidence : undefined;
+    recordScope(diagnostics,criterion,candidate,scopedResult);
+    if(diagnostics)recordEvidence(diagnostics,{stage:"accepted",criterion,...sourceManifest(accepted ? [accepted] : [])});
     // The observer cannot repair a wrong task ID or change a checked judgement.
     if (task) providers.trace?.({ stage: "source-scope", url: candidate.url, passageCount: candidate.passages.length, taskId: task.id, result: structuredClone(scopedResult) });
     if (accepted) evidence.push({

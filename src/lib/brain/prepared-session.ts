@@ -1,5 +1,6 @@
 
 import type {SearchProfile} from "./search-profile";
+import { recordEvidence, sourceManifest } from "./answer-evidence-diagnostics";
 import type {PassageModel} from "./passage-decision";
 import {balancedPassages} from "./source-passages";
 /** Review-only combined reader. No HTTP route, activation, crawling or provider credentials. */
@@ -76,10 +77,12 @@ export async function preparedCorpus(db:Client,ref:PreparationRef,c:Criterion,me
  for(let i=0;i<queries.length;i++)for(const kind of ["webChunks","ptvChunks"] as const){
   signal.throwIfAborted();const read=()=>reviewCandidates(db,ref.generation,linked.space,queries[i],embeddings.vectors[i],kind);
   const found=await (providers.profile ? providers.profile.measure("hybrid-read",read) : read());
+  if(providers.profile?.evidenceActive())recordEvidence(providers.profile.evidence,{stage:"retrieval",criterion:c.needIndex,branch:kind,queryOrdinal:i+1,...sourceManifest(found.candidates)});
   providers.trace?.({stage:"hybrid-retrieval",kind,query:queries[i],rejected:found.rejected,truncated:found.truncated,candidates:found.candidates.map(c=>({url:c.url,sourceId:c.sourceId,language:c.language,fingerprint:c.fingerprint}))});
   lists.push(found.candidates.filter(candidate=>sourcePolicy(candidate.url).mode==="adapt"));
  }
  const candidates=rankPreparedCandidates(lists);if(!candidates.length)return [];
+ if(providers.profile?.evidenceActive())recordEvidence(providers.profile.evidence,{stage:"fused",criterion:c.needIndex,...sourceManifest(candidates)});
  providers.trace?.({stage:"hybrid-fused",candidates:candidates.map(c=>({url:c.url,kind:c.kind,language:c.language,fingerprint:c.fingerprint}))});
  return selectPreparedCriterionEvidence(candidates,context,queries,signal,providers,task);
 }

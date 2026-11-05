@@ -24,8 +24,10 @@ export async function preparedChat(messages:ChatMessage[],language:BrainLanguage
  const db=new Client({connectionString,connectionTimeoutMillis:3000,query_timeout:10000});
  const budget=createPreparedTurnBudget(signal);
  let stage="connect";
+ let diagnosticOutcome:"completed"|"failed"="failed";
  const generateFor=(expectedStage:PreparedTurnStage):typeof structuredChat=>async(system,history,schema,child,_admin,tokens)=>{budget.consume("model",expectedStage,child);return profile.measure("model",()=>structuredChat(system,history,schema,child,true,tokens,profile));};
  try {
+  profile.enableEvidenceDiagnostics({generation,preparation:id});
   await profile.measure("database-connect",()=>db.connect());
   const providers={generate:generateFor("execution"),profile,embed:async(queries:string[],child:AbortSignal)=>profile.measure("embedding",async()=>{
    budget.consume("embedding","execution",child);const request=embeddingRequest(process.env,queries,"query");
@@ -45,14 +47,15 @@ export async function preparedChat(messages:ChatMessage[],language:BrainLanguage
   stage="narrate";
   budget.enter("narration");
   const answer=execution.data.length||execution.web.length
-   ? await profile.measure("narration",()=>writeEvidenceAnswer(execution.data,execution.web,scopedMessages,language,signal,true,generateFor("narration"),progress,execution.outcomes))
+   ? await profile.measure("narration",()=>writeEvidenceAnswer(execution.data,execution.web,scopedMessages,language,signal,true,generateFor("narration"),progress,execution.outcomes,undefined,profile.evidence))
    : {markdown:"",sources:[]};
+  diagnosticOutcome="completed";
   return {...answer,markdown:[answer.markdown,renderCriteriaCoverage(execution.outcomes,language)].filter(Boolean).join("\n\n"),memory:{version:1 as const,summary:"",selections:[],criteria:plan}};
  }catch(error){
-  if(error instanceof MeasureClarification) return {markdown:measureClarificationText(error.options,language),sources:[],...(memory?{memory}:{})};
+  if(error instanceof MeasureClarification){diagnosticOutcome="completed";return {markdown:measureClarificationText(error.options,language),sources:[],...(memory?{memory}:{})};}
   // Fixed diagnostic fields only: never log messages, SQL, prompts or credentials.
   const sqlState=typeof error==="object" && error && "code" in error && typeof error.code==="string" && /^[0-9A-Z]{5}$/.test(error.code) ? error.code : undefined;
   console.info(JSON.stringify({event:"brain-search-failure",stage,code:"PREPARED_STAGE_FAILED",sqlState,errorType:error instanceof TypeError?"type":error instanceof SyntaxError?"syntax":"other"}));
   throw error;
- }finally{budget.close();await db.end().catch(()=>{});}
+ }finally{profile.finishEvidenceDiagnostics(signal.aborted?"cancelled":diagnosticOutcome);budget.close();await db.end().catch(()=>{});}
 }

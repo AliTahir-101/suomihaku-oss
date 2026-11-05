@@ -35,7 +35,7 @@ void test("actual long question reaches page and passage selection while outgoin
     const input = JSON.parse(history[0].content); calls++;
     if (calls === 1) { assert.equal(input.question, question); assert.deepEqual(input.previousAndCurrentQuestions, [question]); return checkedModelOutput(schema, { ids: [0] }); }
     assert.equal(input.originalQuestion, question);
-    assert.deepEqual(input.candidates.map((p: { passages: { text: string }[] }) => p.passages[0].text), candidate.passages);
+    assert.deepEqual(input.candidates.map((p: { text: string }) => p.text), candidate.passages);
     return checkedModelOutput(schema, verdict());
   } });
   assert.equal(calls, 2); assert.deepEqual(evidence[0].passages, candidate.passages);

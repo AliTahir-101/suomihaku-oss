@@ -50,6 +50,13 @@ Classify requestedTask globally as procedure, conditions or fact from the newest
 Applicability is direct when a passage helps a requested task without an unestablished prerequisite; conditional-answer only when a conditions question asks about that prerequisite. For a procedure, an offered alternative channel for the same task/actor is direct only with its stated access condition retained. A condition within an applicable general guide can be useful. A specialized workflow with unestablished entry conditions cannot answer a general procedure merely by adding an if-clause. Unspecified circumstances do not establish prerequisites. Reject conflicting subject, action, actor, jurisdiction/place, channel, situation or direction. Another form/process is not equivalent unless the passage establishes it. Translated institution names are not conflicts. One passage need not answer the whole question; later verification checks completeness.
 Return exactly one judgement for every supplied passage ID. Each ID already identifies its one passage; do not output a separate supportingPassage pointer. A matching judgement needs a valid actorId, substantive evidence, scopeMatches true, conflict none, compatible known actor and direct applicability (conditional-answer only for conditions). Use actorId minus one if no requested actor applies. Write evidenceScope as at most six English words describing that passage's actual task. Use short quotes once in requestedActors; never repeat them per passage. Do not invent IDs or silently discard a passage judgement. Return only the schema's requestedActors, requestedTask and sources.`;
 
+/** Each prepared item is already one passage. Keep its single public identity
+ * beside its text; the legacy nested singleton ID is not another passage ID.
+ * Reuse the unchanged shared validator and bounds before projecting the wire. */
+export function preparedPassageScopeCandidates(candidate: RankCandidate) {
+  return passageScopeCandidates(candidate).map(({ id, url, title, passages }) => ({ id, url, title, text: passages[0].text }));
+}
+
 export function preparedPassageScopeSchema(count: number, safeScopeQuestions: readonly string[]) {
   checkedQuestions(safeScopeQuestions);
   const base = passageScopeSchema(count);

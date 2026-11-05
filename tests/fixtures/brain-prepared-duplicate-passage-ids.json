@@ -1,0 +1,102 @@
+{
+  "classification": "CONTROLLED_PUBLIC_SCOPE_REPLAY_NOT_HISTORICAL_RAW_OUTPUT",
+  "responseFileSha256": "5d58947996bc6c42aad368b0f236950adc1c9dcfadb1d8380325256b7c4b35df",
+  "originalQuestions": [
+    "Onko Kela-kortti virallinen henkilöllisyystodistus? Voinko asioida julkisessa terveydenhuollossa ilman Kela-korttia ja mihin oikeus julkisiin terveyspalveluihin perustuu?"
+  ],
+  "task": {
+    "id": "c1",
+    "query": "Is a Kela card an official identity document?",
+    "finnishQuery": "Onko Kela-kortti virallinen henkilöllisyystodistus?"
+  },
+  "candidate": {
+    "url": "https://www.kela.fi/kela-kortti",
+    "title": "Kela-kortti | Henkilöasiakkaat | Kela",
+    "passages": [
+      "Kela-kortti > Mikä on Kela-kortti?\nKela-kortti osoittaa, että sinulla on oikeus Kela-korvauksiin eli Kelan maksamiin sairausvakuutuskorvauksiin.\nUseimmiten sinun ei kuitenkaan tarvitse esittää Kela-korttia, koska tiedot voidaan tarkistaa sähköisesti, kun esität henkilöllisyystodistuksen. Tiedot voidaan tarkistaa myös, kun esität ajokortin.\nKela lähettää Kela-kortin automaattisesti\nkaikille, jotka on sairausvakuutettu Suomessa\nvastasyntyneelle, kun Kela saa lapsen tiedot Digi- ja väestötietovirastosta.\nKela-kortti ei ole virallinen henkilöllisyystodistus. Siitä ei myöskään ole mahdollista saada sähköistä versiota. Kuvallisia Kela-kortteja ei enää myönnetä.\nJos sinulla on oikeus lääkkeiden erityiskorvaukseen, lisäämme merkinnän siitä Kela-korttiisi.",
+      "Kela-kortti > Mihin tarvitset Kela-korttia? > Kela-korttia ei tarvita julkisessa terveydenhuollossa\nKela-kortti ei vaikuta oikeuteesi saada julkisen terveydenhuollon palvelua. Oikeus julkiseen terveydenhuoltoon perustuu Digi- ja väestötietoviraston merkintään siitä, että sinulla on kotikunta Suomessa (ns. kotikuntamerkintä).\nVaikka julkisessa terveydenhuollossa voidaan pyytää tunnistautumaan Kela-kortilla, saat julkisia terveyspalveluita myös, kun tunnistaudut muilla tavoilla.",
+      "Kela-kortti > Mihin tarvitset Kela-korttia?\nTarvitset Kela-korttia, jotta voit todistaa oikeutesi Kela-korvaukseen niillä yksityislääkärin ja yksityisen hammaslääkärin vastaanotoilla, jotka eivät vielä voi tarkistaa tietojasi sähköisen kyselypalvelun kautta.\nOikeus Kela-korvaukseen täytyy todistaa, jotta voit saada suorakorvauksen kuluistasi. Tällöin loppusummasta vähennetään Kela-korvaus ja maksat ainoastaan omavastuun.\nJos et saa korvausta heti yksityisen lääkärin vastaanotolla, voit hakea sen jälkikäteen Kelasta .",
+      "Kela-kortti > Mihin tarvitset Kela-korttia? > Kela-korvauksen saaminen apteekissa ja Kela-taksissa\nKun asioit apteekissa tai Kela-taksissa, voit todistaa oikeuden Kela-korvaukseen henkilöllisyystodistuksella. Myös ajokortti käy tässä yhteydessä. Apteekit ja Kela-taksit saavat tiedon oikeudestasi korvauksiin sähköisesti suoraan Kelasta, eikä Kela-korttia tarvita. Tällöin maksat lääkkeistä ja matkasta vain omavastuun.\nApteekki saa Kelasta myös tiedon oikeudestasi lääkkeiden erityiskorvaukseen.\nTutustu myös muihin tapoihin, joilla voit todistaa oikeuden Kela-korvaukseen apteekissa.",
+      "Kela-kortti > Hae Kela-korttia ja ilmoita Suomeen muutosta > Jos et voi käyttää OmaKelaa, postita hakemus Kelaan\nJos et voi käyttää OmaKelaa, toimi näin:\nHae Kela-korttia lomakkeella Kela-kortti SV 157 (pdf) . Ilmoita myös Suomeen muutosta lomakkeella Ilmoitus Muutto Suomeen Y 77 (pdf) .\nTallenna tyhjä lomake laitteellesi. Älä täytä lomaketta suoraan selaimessa, koska silloin osa tiedoista voi jäädä tallentumatta.\nTäytä lomake ja tulosta se. Allekirjoita lomake.\nLähetä lomake ja liitteet osoitteeseen Kela, PL 10, 00056 KELA.",
+      "Kela-kortti > Jos korttisi katoaa\nHae Kela-korttia OmaKelassa .\nOmaKelassa näet, onko hakemuksesi käsitelty. OmaKelassa voit myös antaa luvan siihen, että Kela saa lähettää sinulle viestejä. Näin nopeutat asioidesi hoitoa.\nKela-kortin uusimisesta ei peritä maksua. Jos löydät toisen henkilön Kela-kortin, palauta se Kelaan."
+    ],
+    "pageContext": "Kela-kortti > Mikä on Kela-kortti?\nKela-kortti osoittaa, että sinulla on oikeus Kela-korvauksiin eli Kelan maksamiin sairausvakuutuskorvauksiin.\nUseimmiten sinun ei kuitenkaan tarvitse esittää Kela-korttia, koska tiedot voidaan tarkistaa sähköisesti, kun esität henkilöllisyystodistuksen. Tiedot voidaan tarkistaa myös, kun esität ajokortin.\nKela lähettää Kela-kortin automaattisesti\nkaikille, jotka on sairausvakuutettu Suomessa\nvastasyntyneelle, kun Kela saa lapsen tiedot Digi- ja väestötietovirastosta.\nKela-kortti ei ole virallinen henkilöllisyystodistus. Siitä ei myöskään ole mahdollista saada sähköistä versiota. Kuvallisia Kela-kortteja ei enää myönnetä.\nJos sinulla on oikeus lääkkeiden erityiskorvaukseen, lisäämme merkinnän siitä Kela-korttiisi.\nKela-kortti > Mihin tarvitset Kela-korttia?\nTarvitset Kela-korttia, jotta voit todistaa oikeutesi Kela-korvaukseen niillä yksityislääkärin ja yksityisen hammaslääkärin vastaanotoilla, jotka eivät vielä voi tarkistaa tietojasi sähköisen kyselypalvelun kautta.\nOikeus Kela-korvaukseen täytyy todistaa, jotta voit saada suorakorvauksen kuluistasi. Tällöin loppusummasta vähennetään Kela-korvaus ja maksat ainoastaan omavastuun.\nJos et saa korvausta heti yksityisen lääkärin vastaanotolla, voit hakea sen jälkikäteen Kelasta .",
+    "fingerprint": "871c5a0cba27eb6a6861cea379998e8ec4ffda5a957edeea3fe4b8cf0eb3ae16",
+    "retrievedAt": "2026-10-20T10:28:56.989+00:00",
+    "language": "fi",
+    "kind": "webChunks",
+    "sourceId": "https://www.kela.fi/kela-kortti"
+  },
+  "verdict": {
+    "requestedActors": [
+      {
+        "audience": "individual",
+        "requestQuote": "Voinko asioida julkisessa terveydenhuollossa ilman Kela-korttia"
+      }
+    ],
+    "requestedTask": "fact",
+    "sources": [
+      {
+        "id": 0,
+        "applicability": "direct",
+        "evidenceKind": "substantive",
+        "evidenceScope": "Kela card identity status",
+        "evidenceAudience": "individual",
+        "conflict": "none",
+        "scopeMatches": true,
+        "actorId": 0
+      },
+      {
+        "id": 0,
+        "applicability": "direct",
+        "evidenceKind": "substantive",
+        "evidenceScope": "Public healthcare access without card",
+        "evidenceAudience": "individual",
+        "conflict": "none",
+        "scopeMatches": false,
+        "actorId": -1
+      },
+      {
+        "id": 0,
+        "applicability": "direct",
+        "evidenceKind": "substantive",
+        "evidenceScope": "Private care reimbursement proof",
+        "evidenceAudience": "individual",
+        "conflict": "none",
+        "scopeMatches": false,
+        "actorId": -1
+      },
+      {
+        "id": 0,
+        "applicability": "direct",
+        "evidenceKind": "substantive",
+        "evidenceScope": "Pharmacy and taxi reimbursement proof",
+        "evidenceAudience": "individual",
+        "conflict": "none",
+        "scopeMatches": false,
+        "actorId": -1
+      },
+      {
+        "id": 0,
+        "applicability": "unestablished",
+        "evidenceKind": "substantive",
+        "evidenceScope": "Postal card application procedure",
+        "evidenceAudience": "individual",
+        "conflict": "none",
+        "scopeMatches": false,
+        "actorId": -1
+      },
+      {
+        "id": 0,
+        "applicability": "unestablished",
+        "evidenceKind": "substantive",
+        "evidenceScope": "Replacing a lost card",
+        "evidenceAudience": "individual",
+        "conflict": "none",
+        "scopeMatches": false,
+        "actorId": -1
+      }
+    ],
+    "taskId": "c1"
+  }
+}

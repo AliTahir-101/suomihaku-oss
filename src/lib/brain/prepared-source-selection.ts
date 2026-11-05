@@ -6,7 +6,7 @@ import type { PreparedProviders } from "./prepared-session";
 import type { PreparedSourceContext } from "./prepared-source-context";
 import { rankPreview, sourceSelectionPreview } from "./source-ranking";
 import { checkedPassageBundle, passageScopeCandidates, passageScopePrompt, passageScopeSchema } from "./source-passage-scope";
-import { checkedPreparedPassageBundle, preparedPassageScopePrompt, preparedPassageScopeSchema } from "./prepared-passage-scope";
+import { checkedPreparedPassageBundle, preparedPassageScopeCandidates, preparedPassageScopePrompt, preparedPassageScopeSchema } from "./prepared-passage-scope";
 import type { WebEvidence } from "./web-search";
 import { checkedPreparedCriterionTask, preparedCriterionScopeInstruction, preparedCriterionScopeResult, preparedCriterionScopeSchema, type PreparedCriterionTask } from "./prepared-criterion-task";
 
@@ -55,7 +55,7 @@ async function selectEvidence(
       (anchored ? preparedPassageScopePrompt : passageScopePrompt)+(task ? "\n"+preparedCriterionScopeInstruction : ""),
       [{ role: "user", content: JSON.stringify({
         originalQuestion, previousAndCurrentQuestions: scopeQuestions, ...(task ? {retrievalTask:task} : {queryVariants:queries}),
-        pageContext: rankPreview(candidate.pageContext, 1000), candidates: passageScopeCandidates(candidate),
+        pageContext: rankPreview(candidate.pageContext, 1000), candidates: anchored ? preparedPassageScopeCandidates(candidate) : passageScopeCandidates(candidate),
       }) }],
       task ? preparedCriterionScopeSchema(baseSchema,task) : baseSchema,
       signal, true,

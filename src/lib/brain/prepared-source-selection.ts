@@ -7,6 +7,7 @@ import { rankPreview, sourceSelectionPreview } from "./source-ranking";
 import { checkedPassageBundle, passageScopeCandidates, passageScopePrompt, passageScopeSchema } from "./source-passage-scope";
 import { checkedPreparedPassageBundle, preparedPassageScopePrompt, preparedPassageScopeSchema } from "./prepared-passage-scope";
 import type { WebEvidence } from "./web-search";
+import { checkedPreparedCriterionTask, preparedCriterionScopeInstruction, preparedCriterionScopeResult, preparedCriterionScopeSchema, type PreparedCriterionTask } from "./prepared-criterion-task";
 
 /** Pure selection boundary: no database, URL fetches, new calls or unchecked text.
  * Retrieval rewrites remain aids; the server-retained original controls scope.
@@ -15,34 +16,55 @@ export async function selectPreparedEvidence(
   candidates: GenerationCandidate[], context: PreparedSourceContext, queries: string[],
   signal: AbortSignal, providers: PreparedProviders,
 ): Promise<WebEvidence[]> {
+  return selectEvidence(candidates,context,queries,signal,providers);
+}
+
+/** Prepared per-criterion reader: original scope is still the authority, while
+ * this explicit subtask determines which criterion may receive the evidence. */
+export async function selectPreparedCriterionEvidence(
+  candidates: GenerationCandidate[], context: PreparedSourceContext, queries: string[],
+  signal: AbortSignal, providers: PreparedProviders, rawTask: PreparedCriterionTask,
+): Promise<WebEvidence[]> {
+  return selectEvidence(candidates,context,queries,signal,providers,checkedPreparedCriterionTask(rawTask));
+}
+async function selectEvidence(
+  candidates: GenerationCandidate[], context: PreparedSourceContext, queries: string[],
+  signal: AbortSignal, providers: PreparedProviders, task?: PreparedCriterionTask,
+): Promise<WebEvidence[]> {
   if (!candidates.length) return [];
   const evidence: WebEvidence[] = [];
   const originalQuestion = context.scope.originalQuery ?? context.retrieval.originalQuery;
   const scopeQuestions = context.scope.scopeQuestions;
-  const passageContext = { question: originalQuestion, previousAndCurrentQuestions: scopeQuestions, queryVariants: queries };
+  const passageContext = { question: originalQuestion, previousAndCurrentQuestions: scopeQuestions, queryVariants: queries, ...(task ? {retrievalTask:task} : {}) };
+  const generateSelection: PreparedProviders["generate"] = task ? (system,...args)=>providers.generate(system+"\n"+preparedCriterionScopeInstruction,...args) : providers.generate;
+  const decideSelection: PreparedProviders["decide"] = task && providers.decide ? (request,s)=>providers.decide!({...request,instructions:request.instructions+"\n"+preparedCriterionScopeInstruction},s) : providers.decide;
   const selected = providers.classifyPassages
-    ? await selectJevPassages(candidates, passageContext, signal, providers.generate, providers.classifyPassages, providers.trace)
+    ? await selectJevPassages(candidates, passageContext, signal, generateSelection, providers.classifyPassages, providers.trace)
     : (await selectSourceIds({ ...passageContext, candidates: candidates.map((item, id) => ({
       id, url: item.url, language: item.language, title: rankPreview(item.title, 160),
       pageContext: rankPreview(item.pageContext, 300), preview: sourceSelectionPreview(item.passages),
-    })) }, candidates.length, 2, signal, providers.generate, providers.decide)).map(id => candidates[id]);
+    })) }, candidates.length, 2, signal, generateSelection, decideSelection)).map(id => candidates[id]);
   for (const candidate of selected) {
     signal.throwIfAborted();
     // A privacy-filtered rewrite cannot serve as an original actor anchor.
     const anchored = context.scopeStatus === "original";
+    const baseSchema = anchored ? preparedPassageScopeSchema(candidate.passages.length, scopeQuestions) : passageScopeSchema(candidate.passages.length);
     const result = await providers.generate(
-      anchored ? preparedPassageScopePrompt : passageScopePrompt,
+      (anchored ? preparedPassageScopePrompt : passageScopePrompt)+(task ? "\n"+preparedCriterionScopeInstruction : ""),
       [{ role: "user", content: JSON.stringify({
-        originalQuestion, previousAndCurrentQuestions: scopeQuestions, queryVariants: queries,
+        originalQuestion, previousAndCurrentQuestions: scopeQuestions, ...(task ? {retrievalTask:task} : {queryVariants:queries}),
         pageContext: rankPreview(candidate.pageContext, 1000), candidates: passageScopeCandidates(candidate),
       }) }],
-      anchored ? preparedPassageScopeSchema(candidate.passages.length, scopeQuestions) : passageScopeSchema(candidate.passages.length),
+      task ? preparedCriterionScopeSchema(baseSchema,task) : baseSchema,
       signal, true,
     );
-    providers.trace?.({ stage: "source-scope", url: candidate.url, passageCount: candidate.passages.length, result });
+    if (!task) providers.trace?.({ stage: "source-scope", url: candidate.url, passageCount: candidate.passages.length, result });
+    const scopedResult = task ? preparedCriterionScopeResult(result,task,anchored) : result;
     const accepted = anchored
-      ? checkedPreparedPassageBundle(result, candidate, scopeQuestions)
-      : checkedPassageBundle(result, candidate);
+      ? checkedPreparedPassageBundle(scopedResult, candidate, scopeQuestions)
+      : checkedPassageBundle(scopedResult, candidate);
+    // The observer cannot repair a wrong task ID or change a checked judgement.
+    if (task) providers.trace?.({ stage: "source-scope", url: candidate.url, passageCount: candidate.passages.length, taskId: task.id, result: structuredClone(scopedResult) });
     if (accepted) evidence.push({
       scopeVerified: true, url: accepted.url, title: accepted.title, quote: accepted.passages[0],
       passages: accepted.passages, retrievedAt: accepted.retrievedAt, sourceUpdatedAt: null, savedState: "snapshot",

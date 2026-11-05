@@ -13,6 +13,7 @@ import { reserveSearchSpend } from "./chat-settings";
 import type { ChatMessage } from "./chat-contract";
 import type { ChatMemory } from "./chat-memory";
 import type { BrainLanguage } from "./answer";
+import { createPreparedTurnBudget, type PreparedTurnStage } from "./prepared-turn-budget";
 /** Private admin reader. No activation, import, external search or Jev ranking. */
 export async function preparedChat(messages:ChatMessage[],language:BrainLanguage,signal:AbortSignal,admin:boolean,memory?:ChatMemory, profile:SearchProfile=createSearchProfile(crypto.randomUUID()), progress?:(stage:"understand"|"retrieve"|"format"|"verify")=>void) {
  if(!admin || process.env.APP_ENV!=="production" || process.env.BRAIN_ADMIN_CHAT_ENABLED!=="true") throw Error("ADMIN_PREVIEW_ONLY");
@@ -21,14 +22,13 @@ export async function preparedChat(messages:ChatMessage[],language:BrainLanguage
  const connectionString=getCloudflareContext().env.HYPERDRIVE?.connectionString;
  if(!connectionString) throw Error("PREPARATION_DATABASE");
  const db=new Client({connectionString,connectionTimeoutMillis:3000,query_timeout:10000});
- let calls=0;
+ const budget=createPreparedTurnBudget(signal);
  let stage="connect";
- const guard=()=>{signal.throwIfAborted();if(++calls>12) throw Error("TURN_CALL_LIMIT");};
- const generate:typeof structuredChat=async(system,history,schema,child,_admin,tokens)=>{guard();return profile.measure("model",()=>structuredChat(system,history,schema,child,true,tokens,profile));};
+ const generateFor=(expectedStage:PreparedTurnStage):typeof structuredChat=>async(system,history,schema,child,_admin,tokens)=>{budget.consume("model",expectedStage,child);return profile.measure("model",()=>structuredChat(system,history,schema,child,true,tokens,profile));};
  try {
   await profile.measure("database-connect",()=>db.connect());
-  const providers={generate,profile,embed:async(queries:string[],child:AbortSignal)=>profile.measure("embedding",async()=>{
-   guard();const request=embeddingRequest(process.env,queries,"query");
+  const providers={generate:generateFor("execution"),profile,embed:async(queries:string[],child:AbortSignal)=>profile.measure("embedding",async()=>{
+   budget.consume("embedding","execution",child);const request=embeddingRequest(process.env,queries,"query");
    if(request.provider!=="cloudflare") throw Error("PREPARATION_EMBEDDING_PROVIDER");
    await reserveSearchSpend(true,"embedding",new TextEncoder().encode(request.body).length);
    child.throwIfAborted();
@@ -36,13 +36,16 @@ export async function preparedChat(messages:ChatMessage[],language:BrainLanguage
    return {space:request.space,vectors:embeddingVectors("cloudflare",await boundedModelJson(response,262144),queries.length,1024)};
   })};
   stage="plan";
-  const {plan,messages:scopedMessages}=await profile.measure("planning",()=>planPreparedTurn(db,{generation,id},messages,language,signal,providers,memory?.criteria));
+  budget.enter("planning");
+  const {plan,messages:scopedMessages}=await profile.measure("planning",()=>planPreparedTurn(db,{generation,id},messages,language,signal,{...providers,generate:generateFor("planning")},memory?.criteria));
   stage="execute";
+  budget.enter("execution");
   progress?.("retrieve");
   const execution=await profile.measure("execution",()=>executePrepared(db,{generation,id},plan,scopedMessages,language,signal,providers));
   stage="narrate";
+  budget.enter("narration");
   const answer=execution.data.length||execution.web.length
-   ? await profile.measure("narration",()=>writeEvidenceAnswer(execution.data,execution.web,scopedMessages,language,signal,true,generate,progress,execution.outcomes))
+   ? await profile.measure("narration",()=>writeEvidenceAnswer(execution.data,execution.web,scopedMessages,language,signal,true,generateFor("narration"),progress,execution.outcomes))
    : {markdown:"",sources:[]};
   return {...answer,markdown:[answer.markdown,renderCriteriaCoverage(execution.outcomes,language)].filter(Boolean).join("\n\n"),memory:{version:1 as const,summary:"",selections:[],criteria:plan}};
  }catch(error){
@@ -51,5 +54,5 @@ export async function preparedChat(messages:ChatMessage[],language:BrainLanguage
   const sqlState=typeof error==="object" && error && "code" in error && typeof error.code==="string" && /^[0-9A-Z]{5}$/.test(error.code) ? error.code : undefined;
   console.info(JSON.stringify({event:"brain-search-failure",stage,code:"PREPARED_STAGE_FAILED",sqlState,errorType:error instanceof TypeError?"type":error instanceof SyntaxError?"syntax":"other"}));
   throw error;
- }finally{await db.end().catch(()=>{});}
+ }finally{budget.close();await db.end().catch(()=>{});}
 }

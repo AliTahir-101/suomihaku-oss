@@ -22,7 +22,8 @@ import type {ChatMessage} from "./chat-contract";
 import type {WebEvidence} from "./web-search";
 import {publicQuery,sourcePolicy} from "./web-policy";
 import {preparedSourceContext} from "./prepared-source-context";
-import {selectPreparedEvidence} from "./prepared-source-selection";
+import {selectPreparedCriterionEvidence} from "./prepared-source-selection";
+import {preparedCriterionTask} from "./prepared-criterion-task";
 import {distinctSourceContent} from "./source-ranking";
 export type PreparationRef={generation:string;id:string};
 export async function preparedStatistics(db:Client,ref:PreparationRef,call:unknown,language:BrainLanguage,signal:AbortSignal){
@@ -63,6 +64,7 @@ export function preparedQueries(c: Pick<Criterion,"need"|"query"|"finnishQuery">
  return [...new Set(hasRetainedContext ? [query,finnishQuery,original] : [original,query,finnishQuery])].slice(0,3);
 }
 export async function preparedCorpus(db:Client,ref:PreparationRef,c:Criterion,messages:ChatMessage[],signal:AbortSignal,providers:PreparedProviders):Promise<WebEvidence[]>{
+ const task=preparedCriterionTask(c);
  const query=publicQuery(c.query);
  const context=preparedSourceContext(messages,query),queries=preparedQueries(c,context.retrieval.originalQuery,context.retrieval.scopeQuestions.length>1);
  const linked=await preparedRead(db,ref,async checked=>checked.corpus);
@@ -77,7 +79,7 @@ export async function preparedCorpus(db:Client,ref:PreparationRef,c:Criterion,me
  }
  const candidates=rankPreparedCandidates(lists);if(!candidates.length)return [];
  providers.trace?.({stage:"hybrid-fused",candidates:candidates.map(c=>({url:c.url,kind:c.kind,language:c.language,fingerprint:c.fingerprint}))});
- return selectPreparedEvidence(candidates,context,queries,signal,providers);
+ return selectPreparedCriterionEvidence(candidates,context,queries,signal,providers,task);
 }
 export async function executePrepared(db:Client,ref:PreparationRef,plan:CriteriaPlan,messages:ChatMessage[],language:BrainLanguage,signal:AbortSignal,providers:PreparedProviders){
  return executeCriteria(plan,language,signal,{read:call=>providers.profile ? providers.profile.measure("statistics",()=>preparedStatistics(db,ref,call,language,signal)) : preparedStatistics(db,ref,call,language,signal),corpus:(c,s)=>preparedCorpus(db,ref,c,messages,s,providers)});

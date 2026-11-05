@@ -86,7 +86,10 @@ export async function writeEvidenceAnswer(
     previous: messages
       .slice(0, -1)
       .filter((m) => m.role === "user")
-      .slice(-2),
+      // The checked chat contract has at most four earlier user turns. Prepared
+      // callers already retain only exact anchors needed by the current task;
+      // dropping an older anchor here changes the writer/verifier's task.
+      .slice(-4),
     current: messages.at(-1)?.content,
   };
   const payload = JSON.stringify({ question, evidence, requirements });

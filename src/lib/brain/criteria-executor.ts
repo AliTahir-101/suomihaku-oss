@@ -86,6 +86,10 @@ export async function executeCriteria(
         outcome.periods = answer.sources.map((s) => s.period);
       } catch (error) {
         signal.throwIfAborted();
+        if(error instanceof Error && error.message === "TURN_CALL_LIMIT") {
+          outcome.status="budget";
+          continue;
+        }
         outcome.status = "failed";
         outcome.failure =
           error instanceof Error && /timeout/i.test(error.message)
@@ -126,6 +130,10 @@ export async function executeCriteria(
         outcome.periods = found.map((s) => s.retrievedAt.slice(0, 10));
       } catch (error) {
         signal.throwIfAborted();
+        if(error instanceof Error && error.message === "TURN_CALL_LIMIT") {
+          outcome.status="budget";
+          continue;
+        }
         if (
           error instanceof Error &&
           error.message === "CORPUS_REFRESH_REQUIRED"
@@ -231,7 +239,8 @@ export function renderCriteriaCoverage(
   // Guidance is prose, not a statistical comparison. Keep genuine gaps visible
   // without appending an implementation-oriented evidence table to every answer.
   if (outcomes.length && outcomes.every(o => o.concept === "guidance.saved")) {
-    return [...new Set(outcomes.filter(o => o.status !== "evidence").map(o => status[o.status]))].join("\n\n");
+    const task = (need: string) => esc(need).replace(/[+~.!()-]/g, "\\$&");
+    return [...new Set(outcomes.filter(o => o.status !== "evidence").map(o => task(o.need) + ": " + status[o.status]))].join("\n\n");
   }
   return (
     "**" +

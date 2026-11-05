@@ -162,6 +162,8 @@ const labels = {
     columns: ["Requested information", "Evidence status", "Data period"],
     evidence: "Evidence found; coverage limits apply",
     missing: "No matching evidence found in the saved data",
+    guidanceUnverified: "This part could not be verified from the selected saved passages",
+    guidanceValidation: "The selected source passages could not be validated for this part",
     failed: "Read failed; availability is unknown",
     budget: "Not checked within this request's evidence budget",
     unmapped: "No reviewed capability matches this requirement",
@@ -178,6 +180,8 @@ const labels = {
     evidence: "Tietoja löytyi; kattavuudessa on rajoituksia",
     missing:
       "Tallennetuista tiedoista ei löytynyt vastaavaa aineistoa",
+    guidanceUnverified: "Tätä kohtaa ei voitu varmistaa valituista tallennetuista katkelmista",
+    guidanceValidation: "Valittuja lähdekatkelmia ei voitu vahvistaa tämän kohdan tueksi",
     failed: "Tietojen haku epäonnistui; saatavuutta ei voitu varmistaa",
     budget: "Ei tarkistettu tämän pyynnön lähderajan vuoksi",
     unmapped: "Vaatimukselle ei ole tarkistettua tietotoimintoa",
@@ -193,6 +197,8 @@ const labels = {
     columns: ["Ditt önskemål", "Tillgängligt underlag", "Period"],
     evidence: "Underlag hittades; täckningen är begränsad",
     missing: "Inget motsvarande underlag hittades i sparade data",
+    guidanceUnverified: "Den här delen kunde inte verifieras utifrån de valda sparade utdragen",
+    guidanceValidation: "De valda källutdragen kunde inte valideras som stöd för den här delen",
     failed: "Hämtningen misslyckades; tillgängligheten är okänd",
     budget: "Kontrollerades inte inom frågans källbudget",
     unmapped: "Ingen granskad funktion motsvarar önskemålet",
@@ -208,6 +214,8 @@ const labels = {
     columns: ["Ваш критерий", "Доступность данных", "Период"],
     evidence: "Данные найдены; охват ограничен",
     missing: "В сохранённых данных не найдено подходящих сведений",
+    guidanceUnverified: "Эту часть не удалось подтвердить по выбранным сохранённым фрагментам",
+    guidanceValidation: "Выбранные фрагменты источников не удалось проверить для этой части",
     failed: "Ошибка чтения; доступность данных не установлена",
     budget: "Не проверено в пределах лимита источников этого запроса",
     unmapped: "Нет проверенного инструмента для этого критерия",
@@ -236,11 +244,13 @@ export function renderCriteriaCoverage(
     "needs-detail": c.detail,
     "unsupported-operation": c.operation,
   };
+  const displayStatus = (o: CriterionOutcome) => o.concept === "guidance.saved" && o.status === "no-evidence" ? c.guidanceUnverified
+    : o.concept === "guidance.saved" && o.status === "failed" && o.failure === "validation" ? c.guidanceValidation : status[o.status];
   // Guidance is prose, not a statistical comparison. Keep genuine gaps visible
   // without appending an implementation-oriented evidence table to every answer.
   if (outcomes.length && outcomes.every(o => o.concept === "guidance.saved")) {
     const task = (need: string) => esc(need).replace(/[+~.!()-]/g, "\\$&");
-    return [...new Set(outcomes.filter(o => o.status !== "evidence").map(o => task(o.need) + ": " + status[o.status]))].join("\n\n");
+    return [...new Set(outcomes.filter(o => o.status !== "evidence").map(o => task(o.need) + ": " + displayStatus(o)))].join("\n\n");
   }
   return (
     "**" +
@@ -256,7 +266,7 @@ export function renderCriteriaCoverage(
             capability(o.concept)?.labels[
               ["en", "fi", "sv", "ru"].indexOf(language)
             ] ?? o.need,
-            status[o.status],
+            displayStatus(o),
             o.periods.join(", ") || "—",
           ]
             .map(esc)

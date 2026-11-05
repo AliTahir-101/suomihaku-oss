@@ -20,7 +20,7 @@ const candidate: GenerationCandidate = {
   passages: ["Applicant steps\nSubmit your application and prove your identity.", "Employer steps\nThe employer supplies the terms of employment."],
   sourceId: "offline-fixture", kind: "webChunks", language: "en", fingerprint: "offline-fixture", retrievedAt: "2026-10-26T13:28:19.934Z",
 };
-const judgement = (id: number) => ({ id, actorId: id, supportingPassage: 0, evidenceKind: "substantive", applicability: "direct", evidenceScope: id ? "Employer supplies terms of employment" : "Applicant submits application and proves identity", evidenceAudience: id ? "employer" : "individual", conflict: "none", scopeMatches: true });
+const judgement = (id: number) => ({ id, actorId: id, evidenceKind: "substantive", applicability: "direct", evidenceScope: id ? "Employer supplies terms of employment" : "Applicant submits application and proves identity", evidenceAudience: id ? "employer" : "individual", conflict: "none", scopeMatches: true });
 const verdict = () => ({ requestedActors: [{ audience: "individual", requestQuote: "my next steps" }, { audience: "employer", requestQuote: "what my employer needs to do" }], requestedTask: "procedure", sources: [judgement(0), judgement(1)] });
 const signal = () => AbortSignal.timeout(5000);
 const embed: PreparedProviders["embed"] = async () => { throw Error("OFFLINE_EMBEDDING_FORBIDDEN"); };
@@ -68,7 +68,7 @@ void test("a privacy-filtered fallback keeps the legacy actor check and cannot a
     assert.ok(!history[0].content.includes("private@example.fi")); calls++;
     if (calls === 1) return { ids: [0] };
     assert.ok(!Object.hasOwn((schema as { properties: object }).properties, "requestedActors"));
-    return { requestedAudience: "individual", requestedScope: "First application", requestedTask: "procedure", sources: verdict().sources.map(({ actorId: _id, ...row }) => { void _id; return row; }) };
+    return { requestedAudience: "individual", requestedScope: "First application", requestedTask: "procedure", sources: verdict().sources.map(({ actorId: _id, ...row }) => { void _id; return { ...row, supportingPassage: 0 }; }) };
   } });
   assert.deepEqual(evidence[0].passages, [candidate.passages[0]]);
 });

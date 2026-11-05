@@ -20,7 +20,7 @@ const question = 'Explain how to apply for an employed person residence permit a
 const criterion = (needIndex: number, need: string, query: string, finnishQuery: string): Criterion => ({ needIndex, need, concept: 'guidance.saved', operation: 'explain', direction: 'none', areas: [], year: 'latest', detail: '', limit: 5, timeComparison: 'same-period', rankBy: 'value', query, finnishQuery });
 const permit = criterion(1, 'Residence permit application', 'Employed person residence permit application steps', 'Työntekijän oleskeluluvan hakemisen vaiheet');
 const tax = criterion(2, 'Tax card application', 'Tax card application steps', 'Verokortin hakemisen vaiheet');
-const verdict = (taskId?: string, matches = true) => ({ ...(taskId ? { taskId } : {}), requestedActors: [{ audience: 'individual', requestQuote: 'apply for an employed person residence permit' }], requestedTask: 'procedure', sources: [{ id: 0, actorId: 0, supportingPassage: matches ? 0 : -1, evidenceKind: matches ? 'substantive' : 'background', applicability: matches ? 'direct' : 'conflicting', evidenceScope: 'Residence permit application steps', evidenceAudience: 'individual', conflict: matches ? 'none' : 'subject', scopeMatches: matches }] });
+const verdict = (taskId?: string, matches = true) => ({ ...(taskId ? { taskId } : {}), requestedActors: [{ audience: 'individual', requestQuote: 'apply for an employed person residence permit' }], requestedTask: 'procedure', sources: [{ id: 0, actorId: 0, evidenceKind: matches ? 'substantive' : 'background', applicability: matches ? 'direct' : 'conflicting', evidenceScope: 'Residence permit application steps', evidenceAudience: 'individual', conflict: matches ? 'none' : 'subject', scopeMatches: matches }] });
 function fixture() {
   const binding = { version: 1, generation, space, archiveHash: 'fixture', snapshot: { datasets: [], weather: [], ptv: [] } }, id = hash(canonicalPreparation(binding)).slice(0, 24);
   const sections = [{ heading: 'Residence permit applicant steps', text: 'To apply for the employed person residence permit, submit the permit application and arrange an identity visit. This synthetic page contains no tax card instructions.' }];
@@ -134,7 +134,7 @@ void test('privacy-filtered fallback retains its legacy actor contract plus task
     if (++calls === 1) return { ids: [0] };
     assert.equal(Object.hasOwn((schema as { properties: object }).properties, 'requestedActors'), false);
     const row = verdict().sources[0]; const { actorId: _ignored, ...source } = row; void _ignored;
-    return { taskId: 'c1', requestedAudience: 'individual', requestedScope: permit.query, requestedTask: 'procedure', sources: [source] };
+    return { taskId: 'c1', requestedAudience: 'individual', requestedScope: permit.query, requestedTask: 'procedure', sources: [{ ...source, supportingPassage: 0 }] };
   } }, preparedCriterionTask(permit));
   assert.equal(found.length, 1); assert.equal(calls, 2);
 });

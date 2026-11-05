@@ -26,7 +26,7 @@ async function run(mode:Mode,retainContext:boolean){
  const signal=AbortSignal.timeout(5000);
  const web=await selectPreparedCriterionEvidence([candidate],preparedSourceContext(messages,task.query),[task.query],signal,{profile,embed:async()=>{throw Error("FORBIDDEN_EMBEDDING");},generate:async(system,history,schema)=>{
   requests.push(structuredClone({system,history,schema}));selectionCalls++;
-  return checkedModelOutput(schema,selectionCalls===1?{ids:[0]}:{taskId:"c1",requestedActors:[{audience:"individual",requestQuote:"apply for this service"}],requestedTask:"procedure",sources:candidate.passages.map((_,id)=>({id,actorId:0,supportingPassage:id===0&&!retainContext?-1:0,evidenceKind:id===0&&!retainContext?"background":"substantive",applicability:"direct",evidenceScope:"service application",evidenceAudience:"individual",conflict:"none",scopeMatches:id!==0||retainContext}))});
+  return checkedModelOutput(schema,selectionCalls===1?{ids:[0]}:{taskId:"c1",requestedActors:[{audience:"individual",requestQuote:"apply for this service"}],requestedTask:"procedure",sources:candidate.passages.map((_,id)=>({id,actorId:0,evidenceKind:id===0&&!retainContext?"background":"substantive",applicability:"direct",evidenceScope:"service application",evidenceAudience:"individual",conflict:"none",scopeMatches:id!==0||retainContext}))});
  }},task);
  const result=await writeEvidenceAnswer([],web,messages,"en",signal,true,async(system,history,schema)=>{
   requests.push(structuredClone({system,history,schema}));writerCalls++;

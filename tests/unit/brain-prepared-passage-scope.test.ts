@@ -12,7 +12,7 @@ const employer = "Employer’s role in the permit process\nThe employer must not
 const candidate = { url: "https://infofinland.fi/moving-to-finland/non-eu-citizens/work-in-finland", title: "Work in Finland", passages: [applicant, employer], fingerprint: "unchanged-fixture" };
 const questions = ["I am outside Finland and have a job offer. Explain my next steps and what my employer needs to do."];
 const actor = (audience = "individual", requestQuote = "my next steps") => ({ audience, requestQuote });
-const judgement = (id: number, actorId = id, evidenceAudience = id ? "employer" : "individual") => ({ id, actorId, supportingPassage: 0, evidenceKind: "substantive", applicability: "direct", evidenceScope: id ? "Employer submits terms of employment" : "Applicant submits first permit application abroad", evidenceAudience, conflict: "none", scopeMatches: true });
+const judgement = (id: number, actorId = id, evidenceAudience = id ? "employer" : "individual") => ({ id, actorId, evidenceKind: "substantive", applicability: "direct", evidenceScope: id ? "Employer submits terms of employment" : "Applicant submits first permit application abroad", evidenceAudience, conflict: "none", scopeMatches: true });
 const response = () => ({ requestedActors: [actor(), actor("employer", "what my employer needs to do")], requestedTask: "procedure", sources: [judgement(0), judgement(1)] });
 const checked = (raw: unknown, qs = questions, c = candidate) => checkedPreparedPassageBundle(raw, c, qs);
 
@@ -32,7 +32,7 @@ void test("explicit applicant and employer tasks retain both same-page passages 
   assert.deepEqual(after, candidate); assert.notEqual(after, candidate);
   const { actorId: _a, ...first } = raw.sources[0], { actorId: _b, ...second } = raw.sources[1]; void _a; void _b;
   for (const requestedAudience of ["individual", "employer", "professional", "organisation", "authority", "general", "unknown"]) {
-    const before = checkedPassageBundle({ requestedAudience, requestedScope: "Applicant and employer tasks", requestedTask: "procedure", sources: [first, second] }, candidate);
+    const before = checkedPassageBundle({ requestedAudience, requestedScope: "Applicant and employer tasks", requestedTask: "procedure", sources: [first, second].map(s => ({ ...s, supportingPassage: 0 })) }, candidate);
     assert.ok((before?.passages.length ?? 0) < 2);
   }
 });
@@ -80,7 +80,7 @@ void test("genuinely general evidence keeps legacy compatibility only for the re
   const raw = response(); raw.sources[0].evidenceAudience = "general";
   assert.deepEqual(checked(raw)!.passages, candidate.passages);
   raw.sources[1].actorId = -1; raw.sources[1].evidenceAudience = "general";
-  assert.throws(() => checked(raw), /SOURCE_RANK_INVALID/);
+  assert.deepEqual(checked(raw)!.passages, [applicant]);
 });
 void test("quotes require exact safe-original provenance and bounded distinct actor references", () => {
   for (const quote of ["my", "My next steps", "employer fills in the form", "x".repeat(101), " my next steps"]) {
@@ -92,7 +92,7 @@ void test("quotes require exact safe-original provenance and bounded distinct ac
 void test("one judgement per original passage and source shape remain strict", () => {
   const missing = response(); missing.sources.pop(); assert.throws(() => checked(missing), /SOURCE_RANK_INVALID/);
   const duplicate = response(); duplicate.sources[1].id = 0; assert.throws(() => checked(duplicate), /SOURCE_RANK_INVALID/);
-  const wrong = response(); wrong.sources[1].supportingPassage = 1; assert.throws(() => checked(wrong), /SOURCE_RANK_INVALID/);
+  const wrong = response(); Object.assign(wrong.sources[1], { supportingPassage: 1 }); assert.throws(() => checked(wrong), /SOURCE_RANK_INVALID/);
   const extra = response(); Object.assign(extra.sources[0], { arbitrary: "ignored?" }); assert.throws(() => checked(extra), /SOURCE_RANK_INVALID/);
   const inherited = Object.create(response()) as unknown; assert.throws(() => checked(inherited), /SOURCE_RANK_INVALID/);
 });
@@ -106,7 +106,7 @@ void test("rejection does not mutate the source, and output retains passage orde
   const raw = response(); raw.sources.reverse(); const original = structuredClone(candidate);
   const result = checked(raw)!; assert.deepEqual(result, original); assert.deepEqual(candidate, original);
   assert.equal(result.fingerprint, candidate.fingerprint); assert.equal(result.url, candidate.url);
-  raw.sources.forEach(s => { s.scopeMatches = false; s.actorId = -1; s.supportingPassage = -1; }); assert.equal(checked(raw), null);
+  raw.sources.forEach(s => { s.scopeMatches = false; s.actorId = -1; }); assert.equal(checked(raw), null);
 });
 void test("question/passages/schema bounds do not add a call or expand existing read budgets", () => {
   for (const qs of [[], [""], Array(5).fill("valid question"), ["x".repeat(2049)], ["ä".repeat(1025)]]) assert.throws(() => preparedPassageScopeSchema(2, qs), /SOURCE_RANK_INVALID/);

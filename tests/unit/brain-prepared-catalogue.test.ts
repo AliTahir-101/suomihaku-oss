@@ -80,11 +80,11 @@ void test("page retrieval retains a lower-ranked alternative within six passages
  assert.ok(!balancedPassages([items],6,30).includes('postal alternative'));
 });
 
-void test("resolved localized subject survives a follow-up without expanding query bounds",async()=>{
+void test("resolved task queries lead a follow-up without using the display caption",async()=>{
  const {preparedQueries}=await import('../../src/lib/brain/prepared-session');
  const c={need:'Ansöka om ett tillstånd utan e-tjänsten',query:'Apply for a permit offline',finnishQuery:'Luvan hakeminen ilman verkkopalvelua'};
- assert.deepEqual(preparedQueries(c,'Om jag inte kan använda tjänsten?',true),[c.need,c.query,c.finnishQuery]);
- assert.equal(preparedQueries({...c,need:'Email me at private@example.com'},'How do I apply?',true)[0],'How do I apply?');
+ assert.deepEqual(preparedQueries(c,'Om jag inte kan använda tjänsten?',true),[c.query,c.finnishQuery,'Om jag inte kan använda tjänsten?']);
+ assert.equal(preparedQueries({...c,need:'Email me at private@example.com'},'How do I apply?',true)[0],c.query);
  assert.equal(preparedQueries(c,'How do I apply?')[0],'How do I apply?');
  assert.throws(()=>preparedQueries({...c,query:'token secret'},'How do I apply?'),/WEB_QUERY/);
 });

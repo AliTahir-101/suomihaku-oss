@@ -197,6 +197,7 @@ export async function planCriteriaTurn(
     );
     trace?.({ stage: "plan", value: raw });
     let phase: CriteriaPlanDiagnostic["phase"] = "canonical-plan";
+    let rejectedQuery: { queryField: "query" | "finnishQuery"; criterionIndex: number } | undefined;
     try {
       const proposed = raw as { criteria?: unknown[] };
       const plan = canonicalCriteriaPlan({
@@ -218,14 +219,14 @@ export async function planCriteriaTurn(
         phase = "rank-scope";
         if (c.operation === "rank" && c.areas.length === 1) throw Error("RANK_SCOPE");
         if (c.concept === "guidance.saved") {
-          // Validate every string that the saved-source reader will send through
-          // the public-query contract, before accepting the plan. Invalid model
-          // rewrites receive the existing bounded repair; no sanitization can
-          // silently change meaning or bypass privacy restrictions.
+          // Search phrases cross the public-query boundary. A human-facing
+          // need caption has a different purpose and must not become a query
+          // fallback in readers. Never sanitize rejected query values here.
           phase = "guidance-query";
-          publicQuery(c.query);
-          publicQuery(c.finnishQuery);
-          publicQuery(c.need);
+          for (const queryField of ["query", "finnishQuery"] as const) {
+            try { publicQuery(c[queryField]); }
+            catch (error) { rejectedQuery = { queryField, criterionIndex: c.needIndex }; throw error; }
+          }
         }
         if (c.concept !== "migration.origins") continue;
         phase = "ranking-order";
@@ -277,7 +278,9 @@ export async function planCriteriaTurn(
       const reason = e instanceof Error ? e.message : "INVALID_PLAN";
       lastRejection = { phase, attempt: attempt === 0 ? 1 : 2, reason: criteriaPlanRejectionReason(reason) };
       feedback = {
-        draft: raw,
+        // Do not reflect a rejected query or its containing draft back into a
+        // model prompt. The closed field/index identifies what needs repair.
+        ...(reason === "WEB_QUERY" ? rejectedQuery : { draft: raw }),
         reason,
         correction:
           reason === "MEASURE_OUTSIDE_SHORTLIST"
@@ -285,7 +288,7 @@ export async function planCriteriaTurn(
             : reason === "RANK_SCOPE"
             ? "A single selected place cannot establish a rank among municipalities. For the current named-place observation use compare, preserving its requested measure and period. Do not append the prior nationwide ranking. An explicit request for an unsupported national position must remain unmapped rather than claiming a singleton is first."
             : reason === "WEB_QUERY"
-            ? "Rewrite the guidance need and its English/Finnish search phrases as equivalent plain public-language text, three to 160 characters, without private identifiers, digits, URLs, operator punctuation or credential words. Preserve the actor, action and conditions; spell out abbreviations if punctuation would be needed. Do not invent facts."
+            ? "Regenerate the full plan from the original request while repairing the indicated search field. query needs brief neutral English keywords; finnishQuery needs equivalent Finnish keywords. Each actual search phrase must be three to 160 characters without private identifiers, digits, URLs, operator punctuation or credential words. Preserve the requested procedure, actors, actions and indispensable conditions using complete words; rephrase abbreviations when needed. Do not copy or mechanically strip punctuation from a rejected value. need is a human-facing task caption, not a search phrase. Do not invent facts or drop another requested task."
             : reason === "DUPLICATE_CRITERION" || reason === "OVERLAPPING_CRITERION"
             ? "Several criteria repeat or overlap the same measure and period. Use ONE criterion containing all the requested places instead of separate per-place criteria plus a combined comparison. Preserve the CURRENT requested measure and unchanged constraints; do not revert to an earlier measure. Retain all requested columns through its supported comparison and ordering fields. Keep genuinely different measures separate."
             : "Correct the invalid structure or binding in this draft without losing requested information.",

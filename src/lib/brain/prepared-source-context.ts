@@ -25,8 +25,8 @@ export function preparedSourceContext(messages: ChatMessage[], fallback: string)
         !message || !["user", "assistant"].includes(message.role) || typeof message.content !== "string"))
     throw Error("PREPARED_SOURCE_CONTEXT");
   const retrieval = publicSourceContext(messages, fallback);
-  // A model caption is not necessarily a query. Validate it only if the public
-  // context actually selected it instead of a safe newest search question.
+  // Callers supply a validated task query, never a display caption. Validate the
+  // selected result here too, including direct callers that supplied a fallback.
   retrieval.originalQuery = publicQuery(retrieval.originalQuery);
   // planMessages keeps the existing agency/topic-switch and user-only history
   // rules; these earlier messages are exact server-retained user anchors.

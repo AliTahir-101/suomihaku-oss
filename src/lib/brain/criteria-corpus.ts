@@ -32,7 +32,7 @@ export async function readCriteriaCorpus(
       route: "web",
       query,
       finnishQuery,
-      ...publicSourceContext(messages, c.need),
+      ...publicSourceContext(messages, query),
       terms: [],
       action: true,
       statisticsQuestion: "",

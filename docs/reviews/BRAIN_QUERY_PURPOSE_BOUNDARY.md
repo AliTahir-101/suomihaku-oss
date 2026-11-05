@@ -1,0 +1,23 @@
+# Search captions and executable queries — 5 November 2026
+
+An ordinary task caption could reject an otherwise valid private chat plan. For example, Finnish `EU:n` and Russian `ЕС/ЕЭЗ` contain punctuation forbidden in a public search phrase. The planner applied that search rule to the display caption as well as the actual English and Finnish searches. Some corpus readers also reused the caption as a fallback query.
+
+This change gives those fields separate purposes. Only `query` and `finnishQuery` are executable search phrases. Both retain the existing privacy, grammar and length validation, including validation before prepared corpus reads and embeddings. A rejected actual search phrase receives a bounded criterion index and field name for repair; its rejected value and containing draft are not reflected in repair feedback. The original question remains available for semantic repair. The planner regenerates an equivalent phrase rather than mechanically stripping punctuation.
+
+Prepared and legacy readers use a validated criterion query as the fallback. Prepared follow-ups use the resolved English and Finnish searches, plus the independently validated original search wording, with the existing three-query maximum. A display caption cannot enter embeddings, hybrid retrieval or saved-source queries through these paths. Full safe original source context, its 2,048-byte bound, actor checks, source-use checks and the strict actual-query policy remain unchanged.
+
+The production planner still independently extracts constraints on each attempt. This patch does not cache its interpretation, relax text-count agreement, add a coverage model call, change numerical agreement, change models or SDKs, or increase call/token limits. Both public-chat controls remain off; admin chat remains enabled. Migri ingestion remains paused.
+
+## Evidence and limits
+
+Regression cases cover real captured Finnish query repair and Russian caption punctuation, both corpus readers, private and long-question fallbacks, follow-ups, invalid English/Finnish queries, and captions containing URLs, emails, identifiers and operators. Invalid actual queries fail before corpus/cache/embedding access. Existing source-context, actor-role, provenance, numerical, error-history and rendering checks remain in scope.
+
+The separate live experiments are not an answer-quality certification. A prompt-only condition rejected two of eight planner inputs. An experimental stable-audit cache completed all eight but caused a Swedish repair to omit explicitly requested employer duties from both search phrases. Its independent judge rejected that experiment. No final answer was generated in those planner probes. The caching experiment and the later original-coverage prototype are excluded from this release candidate.
+
+This patch does not establish that every task is represented, every selected passage supports the correct criterion, or every final answer is complete. Slash-bearing original context can still be unavailable under the existing source-scope privacy policy. Changing the order of follow-up query variants can affect recall; English/Finnish task phrases remain available, but multilingual end-to-end recall is not certified. Further work must measure original-intent coverage, selected evidence, final answers and the whole turn's finite call budget, which also counts embeddings.
+
+Official guidance distinguishes schema adherence from semantic correctness and recommends task-specific, adversarial and held-out evaluation. The separate original-coverage prototype follows that experimental direction; no structured verdict or exact quote is treated as a proof of meaning. [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs), [evaluation guidance](https://developers.openai.com/api/docs/guides/evaluation-best-practices).
+
+## Validation
+
+The isolated Linux validation passed on 5 November 2026: 839 server tests and 23 DOM tests, binding type generation, lint, typecheck, Next.js/OpenNext Worker build and the production-config packaging dry run. No tests failed or were skipped. Independent source review passed 34 focused checks; final review of the build receipt is recorded separately. The exact eight source/test overlays were reconstructed from production main `ed2a53a56e5e8ea731887eabc16cc79b22935107`; unrelated worktree changes are excluded. Validation runs in a separate copy with networking disabled and no provider/database credentials, preserving the frozen source and all earlier results. Existing pinned Linux build image and dependency volume are reused; this is not a clean dependency install. Worker packaging is not a production deployment or hosted behavior test.

@@ -1,0 +1,161 @@
+{
+  "provenance": {
+    "syntheticPublicCases": true,
+    "cohortId": "generic-planner-diagnostic-20261105-v2",
+    "condition": "prompt-transform-v1",
+    "scope": "Exact captured plan objects; fixture-only Finnish query repair is supplied separately"
+  },
+  "cases": {
+    "diag-fi-two-procedures": {
+      "sourceResultSha256": "2b64121a3580e7a34b174d889f4dccc70c09d268fcf898f8df0edc33feacd01a",
+      "input": {
+        "language": "fi",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Olen tulossa Suomeen töihin EU:n ulkopuolelta. Miten haen ensimmäistä työntekijän oleskelulupaa ja miten haen verokorttia? Haluan erikseen kummankin hakumenettelyn seuraavat vaiheet."
+          }
+        ]
+      },
+      "plans": [
+        {
+          "version": "prototype-2026-10-22-1",
+          "goal": "Selvitä ensimmäisen työluvan ja verokortin hakeminen",
+          "criteria": [
+            {
+              "need": "Ensimmäisen työntekijän oleskeluluvan hakumenettely ja seuraavat vaiheet EU:n ulkopuolelta Suomeen töihin tulevalle",
+              "concept": "guidance.saved",
+              "operation": "explain",
+              "direction": "none",
+              "areas": [],
+              "year": "latest",
+              "detail": "",
+              "limit": 5,
+              "timeComparison": "same-period",
+              "rankBy": "value",
+              "query": "How to apply for a first residence permit for an employed person when coming to Finland from outside the EU; application steps",
+              "finnishQuery": "Ensimmäisen työntekijän oleskeluluvan hakeminen Suomeen EU:n ulkopuolelta tulevalle; hakemuksen vaiheet"
+            },
+            {
+              "need": "Verokortin hakumenettely ja seuraavat vaiheet Suomeen töihin tulevalle",
+              "concept": "guidance.saved",
+              "operation": "explain",
+              "direction": "none",
+              "areas": [],
+              "year": "latest",
+              "detail": "",
+              "limit": 5,
+              "timeComparison": "same-period",
+              "rankBy": "value",
+              "query": "How to apply for a Finnish tax card when coming to Finland for work; application steps",
+              "finnishQuery": "Verokortin hakeminen Suomeen töihin tulevalle; hakemuksen vaiheet"
+            }
+          ]
+        },
+        {
+          "version": "prototype-2026-10-22-1",
+          "goal": "Selvitä ensimmäisen työluvan ja verokortin hakumenettelyt",
+          "criteria": [
+            {
+              "need": "Ensimmäisen työntekijän oleskeluluvan hakeminen ja seuraavat vaiheet EU:n ulkopuolelta Suomeen töihin tulevalle",
+              "concept": "guidance.saved",
+              "operation": "explain",
+              "direction": "none",
+              "areas": [],
+              "year": "latest",
+              "detail": "",
+              "limit": 5,
+              "timeComparison": "same-period",
+              "rankBy": "value",
+              "query": "Applying for a first residence permit for an employed person coming to Finland from outside the European Union and the next steps",
+              "finnishQuery": "Ensimmäisen työntekijän oleskeluluvan hakeminen EU:n ulkopuolelta Suomeen töihin tulevalle ja seuraavat vaiheet"
+            },
+            {
+              "need": "Verokortin hakeminen Suomeen töihin tulevalle ja hakumenettelyn seuraavat vaiheet",
+              "concept": "guidance.saved",
+              "operation": "explain",
+              "direction": "none",
+              "areas": [],
+              "year": "latest",
+              "detail": "",
+              "limit": 5,
+              "timeComparison": "same-period",
+              "rankBy": "value",
+              "query": "Applying for a Finnish tax card when coming to Finland for work and the next steps in the application process",
+              "finnishQuery": "Verokortin hakeminen Suomeen töihin tulevalle ja hakumenettelyn seuraavat vaiheet"
+            }
+          ]
+        }
+      ],
+      "fixtureOnlyRepairedFinnishQuery": "Ensimmäinen työntekijän oleskelulupa Euroopan unionin ulkopuolelta hakeminen seuraavat vaiheet"
+    },
+    "diag-ru-actors": {
+      "sourceResultSha256": "56dd5c80b35b8f98cf3f1b5eb2e39cdef4098dd79e2dff20fb5893dc2c883daf",
+      "input": {
+        "language": "ru",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Я не являюсь гражданином страны ЕС или ЕЭЗ. Я нахожусь за пределами Финляндии и получил предложение о работе. Как подать заявление на первый вид на жительство для работы по найму (TTOL)? Объясните мои следующие шаги и что должен сделать работодатель."
+          }
+        ]
+      },
+      "plans": [
+        {
+          "version": "prototype-2026-10-22-1",
+          "goal": "Разобраться с подачей на первый ВНЖ по найму из-за границы",
+          "criteria": [
+            {
+              "need": "Порядок подачи из-за границы на первый вид на жительство для работы по найму (TTOL), включая следующие шаги заявителя и действия работодателя",
+              "concept": "guidance.saved",
+              "operation": "explain",
+              "direction": "none",
+              "areas": [],
+              "year": "latest",
+              "detail": "",
+              "limit": 5,
+              "timeComparison": "same-period",
+              "rankBy": "value",
+              "query": "First residence permit for employed person TTOL from abroad; applicant next steps and employer actions",
+              "finnishQuery": "Ensimmäinen oleskelulupa työntekijälle ulkomailta; hakijan seuraavat vaiheet ja työnantajan tehtävät"
+            }
+          ]
+        },
+        {
+          "version": "prototype-2026-10-22-1",
+          "goal": "Подать на первый ВНЖ по найму в Финляндии",
+          "criteria": [
+            {
+              "need": "Первый вид на жительство в Финляндии для работы по найму (TTOL): следующие шаги заявителя, находящегося за пределами Финляндии и не являющегося гражданином ЕС/Е",
+              "concept": "guidance.saved",
+              "operation": "explain",
+              "direction": "none",
+              "areas": [],
+              "year": "latest",
+              "detail": "",
+              "limit": 5,
+              "timeComparison": "same-period",
+              "rankBy": "value",
+              "query": "First Finnish residence permit for employed person TTOL from abroad; applicant next steps",
+              "finnishQuery": "Ensimmäinen oleskelulupa työntekijälle ulkomailta; hakijan seuraavat vaiheet"
+            },
+            {
+              "need": "Что должен сделать работодатель для оформления первого вида на жительство в Финляндии для работы по найму (TTOL)",
+              "concept": "guidance.saved",
+              "operation": "explain",
+              "direction": "none",
+              "areas": [],
+              "year": "latest",
+              "detail": "",
+              "limit": 5,
+              "timeComparison": "same-period",
+              "rankBy": "value",
+              "query": "Employer actions for first Finnish residence permit for employed person TTOL",
+              "finnishQuery": "Työnantajan tehtävät työntekijän ensimmäisessä oleskelulupahakemuksessa"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

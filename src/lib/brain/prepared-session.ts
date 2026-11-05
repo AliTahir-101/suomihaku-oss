@@ -56,16 +56,17 @@ export function rankPreparedCandidates(lists:GenerationCandidate[][]){
  }}
  return distinctSourceContent([...merged.values()].sort((a,b)=>b.score-a.score||a.candidate.url.localeCompare(b.candidate.url)).map(v=>({...v.candidate,passages:balancedPassages(v.groups,6,9000)}))).slice(0,12);
 }
-// Keep the resolved subject in the user's language without sending private wording.
+// Search phrases have their own privacy/grammar contract. A display caption is
+// never a query fallback; follow-ups prefer the validated, resolved task query.
 export function preparedQueries(c: Pick<Criterion,"need"|"query"|"finnishQuery">, originalQuery: string, hasRetainedContext = false) {
- let localized=originalQuery;
- try { if(hasRetainedContext) localized=publicQuery(c.need); } catch { /* Keep the privacy-filtered original fallback. */ }
- return [...new Set([localized,c.query,c.finnishQuery].filter((v):v is string=>!!v))].slice(0,3).map(publicQuery);
+ const query=publicQuery(c.query),finnishQuery=publicQuery(c.finnishQuery),original=publicQuery(originalQuery);
+ return [...new Set(hasRetainedContext ? [query,finnishQuery,original] : [original,query,finnishQuery])].slice(0,3);
 }
 export async function preparedCorpus(db:Client,ref:PreparationRef,c:Criterion,messages:ChatMessage[],signal:AbortSignal,providers:PreparedProviders):Promise<WebEvidence[]>{
+ const query=publicQuery(c.query);
+ const context=preparedSourceContext(messages,query),queries=preparedQueries(c,context.retrieval.originalQuery,context.retrieval.scopeQuestions.length>1);
  const linked=await preparedRead(db,ref,async checked=>checked.corpus);
  if(!linked.indexReady)throw Error("PREPARED_CORPUS_INDEX_PENDING");
- const context=preparedSourceContext(messages,c.need),queries=preparedQueries(c,context.retrieval.originalQuery,context.retrieval.scopeQuestions.length>1);
  signal.throwIfAborted();const embeddings=await providers.embed(queries,signal);if(embeddings.space!==linked.space||embeddings.vectors.length!==queries.length)throw Error("PREPARED_QUERY_SPACE");
  const lists:GenerationCandidate[][]=[];
  for(let i=0;i<queries.length;i++)for(const kind of ["webChunks","ptvChunks"] as const){

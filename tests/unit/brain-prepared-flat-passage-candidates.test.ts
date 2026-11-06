@@ -13,6 +13,8 @@ import type { PreparedProviders } from "../../src/lib/brain/prepared-session";
 const candidate = captured.candidate, questions = captured.originalQuestions, task = captured.task;
 const schema = preparedCriterionScopeSchema(preparedPassageScopeSchema(candidate.passages.length, questions), task);
 const correctedIdControl = () => ({ ...structuredClone(captured.verdict), sources: captured.verdict.sources.map((row, id) => ({ ...row, id })) });
+const actorSelection = () => ({ ids: [0], requestedActors: captured.verdict.requestedActors.map(actor => ({ ...actor, questionIndex: 0 })) });
+const boundControl = (duplicateIds = false) => { const { requestedActors: _actors, ...value } = correctedIdControl(); void _actors; return { ...value, taskId: task.id, sources: value.sources.map(row => ({ ...row, id: duplicateIds ? 0 : row.id, actorId: `${task.id}:a0` })) }; };
 const projected = (raw: unknown) => preparedCriterionScopeResult(checkedModelOutput(schema, raw), task, true);
 const signal = () => AbortSignal.timeout(5000);
 const embed: PreparedProviders["embed"] = async () => { throw Error("NO_REAL_EMBEDDING"); };
@@ -60,20 +62,20 @@ void test("anchored criterion path actually sends flat IDs, retains task binding
   let calls = 0;
   const result = await selectPreparedCriterionEvidence([candidate], context, [task.query, task.finnishQuery], signal(), { embed, generate: async (system, messages, actualSchema) => {
     calls++; const input = JSON.parse(messages[0].content);
-    if (calls === 1) return checkedModelOutput(actualSchema, { ids: [0] });
+    if (calls === 1) return checkedModelOutput(actualSchema, actorSelection());
     assert.deepEqual(input.candidates, preparedPassageScopeCandidates(candidate));
     assert.deepEqual(input.retrievalTask, task);
-    assert.ok(system.includes("Return exactly one judgement for every supplied passage ID"));
+    assert.ok(system.includes("Return exactly one judgement per supplied passage ID"));
     const request = chatRequest({ BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder" }, [{ role: "system", content: system }, ...messages], actualSchema);
     assert.ok(Buffer.byteLength(request.body) <= 24000); assert.equal(JSON.parse(request.body).max_completion_tokens, 512);
-    return checkedModelOutput(actualSchema, correctedIdControl());
+    return checkedModelOutput(actualSchema, boundControl());
   } }, task);
   assert.equal(calls, 2); assert.deepEqual(result[0].passages, [candidate.passages[0]]);
 });
 void test("actual selector still rejects captured duplicate IDs instead of returning or retrying evidence", async () => {
   const context = preparedSourceContext([{ role: "user", content: questions[0] }], task.query);
   let calls = 0;
-  await assert.rejects(selectPreparedCriterionEvidence([candidate], context, [task.query], signal(), { embed, generate: async (_s, _m, actualSchema) => checkedModelOutput(actualSchema, ++calls === 1 ? { ids: [0] } : captured.verdict) }, task), /SOURCE_RANK_INVALID/);
+  await assert.rejects(selectPreparedCriterionEvidence([candidate], context, [task.query], signal(), { embed, generate: async (_s, _m, actualSchema) => checkedModelOutput(actualSchema, ++calls === 1 ? actorSelection() : boundControl(true)) }, task), /SOURCE_RANK_INVALID/);
   assert.equal(calls, 2);
 });
 void test("privacy-filtered unanchored path still sends the exact legacy nested payload", async () => {

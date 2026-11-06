@@ -24,6 +24,14 @@ export type CriterionOutcome = {
   caveat: string;
   failure?: "timeout" | "validation" | "read";
 };
+/** Server-owned array positions, never model-assigned URLs or source IDs. */
+export type CriterionEvidenceBinding = {
+  needIndex: number;
+  need: string;
+  status: CriterionStatus;
+  data: number[];
+  web: number[];
+};
 export async function executeCriteria(
   plan: CriteriaPlan,
   language: BrainLanguage,
@@ -41,6 +49,8 @@ export async function executeCriteria(
     web: WebEvidence[] = [],
     outcomes: CriterionOutcome[] = [];
   const cache = new Map<string, ChatResult | WebEvidence[]>();
+  const ownership = new Map<string, { data: number[]; web: number[] }>();
+  const bindings: CriterionEvidenceBinding[] = [];
   let sourceCount = 0;
   for (const c of checked.criteria) {
     signal.throwIfAborted();
@@ -54,6 +64,10 @@ export async function executeCriteria(
         card?.caveat ?? "No reviewed capability matches this requirement.",
     };
     outcomes.push(outcome);
+    const binding: CriterionEvidenceBinding = {
+      needIndex: c.needIndex, need: c.need, status: outcome.status, data: [], web: [],
+    };
+    bindings.push(binding);
     if (card?.scope !== "text") {
       const compiled = compileCriterion(c);
       if (compiled.reason) {
@@ -79,10 +93,12 @@ export async function executeCriteria(
           continue;
         }
         if (!prior) {
+          ownership.set(key, { data: [data.length], web: [] });
           data.push(answer);
           sourceCount += answer.sources.length;
         }
         outcome.status = "evidence";
+        binding.data = [...ownership.get(key)!.data];
         outcome.periods = answer.sources.map((s) => s.period);
       } catch (error) {
         signal.throwIfAborted();
@@ -123,10 +139,12 @@ export async function executeCriteria(
         cache.set(key, found);
         if (!found.length) continue;
         if (!prior) {
+          ownership.set(key, { data: [], web: found.map((_, index) => web.length + index) });
           web.push(...found);
           sourceCount += found.length;
         }
         outcome.status = "evidence";
+        binding.web = [...ownership.get(key)!.web];
         outcome.periods = found.map((s) => s.retrievedAt.slice(0, 10));
       } catch (error) {
         signal.throwIfAborted();
@@ -152,7 +170,8 @@ export async function executeCriteria(
       }
     }
   }
-  return { data, web, outcomes };
+  bindings.forEach((binding, index) => { binding.status = outcomes[index].status; });
+  return { data, web, outcomes, bindings };
 }
 const labels = {
   en: {

@@ -8,6 +8,7 @@ import { embeddingRequest, embeddingVectors } from "./embedding-contract";
 import { boundedModelJson } from "./model-provider";
 import { writeEvidenceAnswer } from "./evidence-writer";
 import { renderCriteriaCoverage } from "./criteria-executor";
+import { evidencePackets, answerRequirements } from "./evidence-answer";
 import { MeasureClarification, measureClarificationText } from "./measure-selection";
 import { reserveSearchSpend } from "./chat-settings";
 import type { ChatMessage } from "./chat-contract";
@@ -44,13 +45,15 @@ export async function preparedChat(messages:ChatMessage[],language:BrainLanguage
   budget.enter("execution");
   progress?.("retrieve");
   const execution=await profile.measure("execution",()=>executePrepared(db,{generation,id},plan,scopedMessages,language,signal,providers));
+  const report=answerRequirements(execution.bindings,evidencePackets(execution.data,execution.web,execution.bindings));
+  const outcomes=execution.outcomes.map((outcome,index)=>({...outcome,status:report[index].status}));
   stage="narrate";
   budget.enter("narration");
   const answer=execution.data.length||execution.web.length
-   ? await profile.measure("narration",()=>writeEvidenceAnswer(execution.data,execution.web,scopedMessages,language,signal,true,generateFor("narration"),progress,execution.outcomes,undefined,profile.evidence))
+   ? await profile.measure("narration",()=>writeEvidenceAnswer(execution.data,execution.web,scopedMessages,language,signal,true,generateFor("narration"),progress,execution.outcomes,undefined,profile.evidence,execution.bindings))
    : {markdown:"",sources:[]};
   diagnosticOutcome="completed";
-  return {...answer,markdown:[answer.markdown,renderCriteriaCoverage(execution.outcomes,language)].filter(Boolean).join("\n\n"),memory:{version:1 as const,summary:"",selections:[],criteria:plan}};
+  return {...answer,markdown:[answer.markdown,renderCriteriaCoverage(outcomes,language)].filter(Boolean).join("\n\n"),memory:{version:1 as const,summary:"",selections:[],criteria:plan}};
  }catch(error){
   if(error instanceof MeasureClarification){diagnosticOutcome="completed";return {markdown:measureClarificationText(error.options,language),sources:[],...(memory?{memory}:{})};}
   // Fixed diagnostic fields only: never log messages, SQL, prompts or credentials.

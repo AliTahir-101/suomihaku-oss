@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { sourcePolicy } from "./web-policy";
 import type { AnswerEvidence } from "./evidence-answer";
 import type { WebEvidence } from "./web-search";
+import type { PreparedPassageBindingDiagnostic } from "./prepared-passage-scope";
 
 /** These are linkable identities of policy-approved SAVED PUBLIC content, not
  * anonymization. Never call the identity helper on user/model/answer text. */
@@ -31,6 +32,17 @@ function array(raw: unknown, max: number): unknown[] | undefined {
 const hex = (v: unknown): v is string => typeof v === "string" && /^[a-f0-9]{64}$/.test(v);
 const integer = (v: unknown, min: number, max: number): v is number => typeof v === "number" && Number.isSafeInteger(v) && v >= min && v <= max;
 const choice = (v: unknown, values: readonly string[]): v is string => typeof v === "string" && values.includes(v);
+const actorAudiences = ["individual", "employer", "professional", "organisation", "authority", "general", "unknown"];
+const rejectionReasons = ["actor-unbound", "actor-unknown", "audience-incompatible", "non-substantive", "scope-mismatch", "conflict", "applicability-not-established", "conditional-not-requested"];
+function bindingDiagnostic(raw: unknown): Value | undefined {
+ const v=object(raw,["disposition","reasons","actorOrdinal","bound","actorAudience","requestedTask"]),reasons=v&&array(v.reasons,8);
+ if(!v||!choice(v.disposition,["accepted","rejected"])||!reasons||reasons.some(r=>!choice(r,rejectionReasons))||new Set(reasons).size!==reasons.length||!integer(v.actorOrdinal,-1,1)||typeof v.bound!=="boolean"||!(v.actorAudience===null||choice(v.actorAudience,actorAudiences))||!choice(v.requestedTask,["procedure","conditions","fact"]))return;
+ if(v.bound?(v.actorOrdinal<0||v.actorAudience===null):(v.actorOrdinal!==-1||v.actorAudience!==null||!reasons.includes("actor-unbound")))return;
+ if(v.bound&&reasons.includes("actor-unbound"))return;
+ if(v.actorAudience==="unknown"?!reasons.includes("actor-unknown"):reasons.includes("actor-unknown"))return;
+ if(v.disposition==="accepted"?reasons.length!==0||!v.bound||v.actorAudience==="unknown":reasons.length===0)return;
+ return{...v,reasons};
+}
 function refs(raw: unknown) { const values = array(raw, 6); return values?.every(hex) ? values as string[] : undefined; }
 function identity(raw: unknown): Identity | undefined { const v = object(raw, ["sourceRef", "passageRefs"]), p = v && refs(v.passageRefs); return v && hex(v.sourceRef) && p ? { sourceRef: v.sourceRef, passageRefs: p } : undefined; }
 /** Strict closed metadata projection. Getters, extra/private fields and unknown
@@ -54,11 +66,14 @@ export function checkedEvidenceDiagnostic(raw: unknown): Value | undefined {
   if (name === "scope") {
    const v = object(raw, ["stage", "criterion", "sourceRef", "judgements"]), rows = v && array(v.judgements, 6);
    if (!v || !integer(v.criterion, 1, 4) || !hex(v.sourceRef) || !rows) return;
-   const judgements = [];
+   const judgements: Value[] = [];
    for (const rawRow of rows) {
-    const r = object(rawRow, ["passageIndex", "passageRef", "evidenceKind", "applicability", "evidenceAudience", "conflict", "scopeMatches"]);
+    const hasBinding=!!rawRow&&typeof rawRow==="object"&&Object.hasOwn(rawRow,"binding");
+    const r = object(rawRow, ["passageIndex", "passageRef", "evidenceKind", "applicability", "evidenceAudience", "conflict", "scopeMatches",...(hasBinding?["binding"]:[])]);
     if (!r || !integer(r.passageIndex, 0, 5) || !hex(r.passageRef) || !choice(r.evidenceKind, ["substantive", "navigation", "background", "unknown"]) || !choice(r.applicability, ["direct", "conditional-answer", "unestablished", "conflicting", "unknown"]) || !choice(r.evidenceAudience, ["individual", "employer", "professional", "organisation", "authority", "general", "unknown"]) || !choice(r.conflict, ["none", "subject", "action", "audience", "place", "direction"]) || typeof r.scopeMatches !== "boolean") return;
-    judgements.push(r);
+    const binding=hasBinding&&r?bindingDiagnostic(r.binding):undefined;if(hasBinding&&!binding)return;
+    if(binding?.disposition==="accepted"&&(r.evidenceKind!=="substantive"||r.scopeMatches!==true||r.conflict!=="none"||!["direct","conditional-answer"].includes(r.applicability as string)||r.applicability==="conditional-answer"&&binding.requestedTask!=="conditions"||r.evidenceAudience!=="general"&&r.evidenceAudience!==binding.actorAudience))return;
+    judgements.push({...r,...(binding?{binding}:{})});
    }
    if (new Set(judgements.map(r => r.passageIndex)).size !== judgements.length) return;
    return { stage: name, criterion: v.criterion, sourceRef: v.sourceRef, judgements };
@@ -136,17 +151,20 @@ export function sourceManifest(candidates: readonly { url: string; retrievedAt: 
  try { const rows=array(candidates,12);if(!rows)return{sources,omitted:null,incomplete:true};for (const candidate of rows) { const value = savedPublicIdentity(candidate as Parameters<typeof savedPublicIdentity>[0]); if (value) sources.push(value); else omitted++; } } catch { return { sources: [], omitted: null,incomplete:true }; }
  return { sources, omitted,incomplete:omitted>0 };
 }
-export function recordScope(recorder: EvidenceRecorder | undefined, criterion: number, candidate: { url: string; retrievedAt: string; passages: string[] }, raw: unknown) {
+export function recordScope(recorder: EvidenceRecorder | undefined, criterion: number, candidate: { url: string; retrievedAt: string; passages: string[] }, raw: unknown, diagnostics?: readonly PreparedPassageBindingDiagnostic[]) {
  try {
   if (!recorder) return;
   const saved = savedPublicIdentity(candidate), descriptor = raw && typeof raw === "object" ? Object.getOwnPropertyDescriptor(raw, "sources") : undefined, rows = descriptor && Object.hasOwn(descriptor, "value") ? array(descriptor.value, 6) : undefined;
   if (!saved || !rows) {recordEvidence(recorder,{stage:"invalid"});return;}
   const keys = ["id", "evidenceKind", "applicability", "evidenceAudience", "conflict", "scopeMatches"], judgements = [];
+  const decisions=diagnostics===undefined?undefined:array(diagnostics,6),bindings=new Map<number,Value>();
+  if(diagnostics!==undefined){if(!decisions||decisions.length!==rows.length){recordEvidence(recorder,{stage:"invalid"});return;}for(const rawDecision of decisions){const d=object(rawDecision,["id","kind","reasons","actorOrdinal","bound","actorAudience","requestedTask"]);if(!d||!integer(d.id,0,saved.passageRefs.length-1)||bindings.has(d.id)){recordEvidence(recorder,{stage:"invalid"});return;}const binding=bindingDiagnostic({disposition:d.kind,reasons:d.reasons,actorOrdinal:d.actorOrdinal,bound:d.bound,actorAudience:d.actorAudience,requestedTask:d.requestedTask});if(!binding){recordEvidence(recorder,{stage:"invalid"});return;}bindings.set(d.id,binding);}}
   for (const row of rows) {
    if (!row || typeof row !== "object") {recordEvidence(recorder,{stage:"invalid"});return;} const ds = Object.getOwnPropertyDescriptors(row);
    if (keys.some(k => !Object.hasOwn(ds[k] ?? {}, "value"))) {recordEvidence(recorder,{stage:"invalid"});return;}
    const id = ds.id.value; if (!integer(id, 0, saved.passageRefs.length - 1)) {recordEvidence(recorder,{stage:"invalid"});return;}
-   judgements.push({ passageIndex: id, passageRef: saved.passageRefs[id], ...Object.fromEntries(keys.slice(1).map(k => [k, ds[k].value])) });
+   if(decisions&&!bindings.has(id)){recordEvidence(recorder,{stage:"invalid"});return;}
+   judgements.push({ passageIndex: id, passageRef: saved.passageRefs[id], ...Object.fromEntries(keys.slice(1).map(k => [k, ds[k].value])),...(decisions?{binding:bindings.get(id)}:{}) });
   }
   recordEvidence(recorder, { stage: "scope", criterion, sourceRef: saved.sourceRef, judgements });
  } catch { recordEvidence(recorder,{stage:"invalid"}); }

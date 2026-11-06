@@ -5,7 +5,15 @@ import type { WebEvidence } from "./web-search";
 import { safeSource } from "./chat-sources";
 import { sourcePolicy } from "./web-policy";
 import { secondaryCopy, adaptationCopy } from "./web-narration";
+import type { CriterionEvidenceBinding, CriterionStatus } from "./criteria-executor";
+export type AnswerRequirement = {
+  needIndex: number;
+  need: string;
+  status: CriterionStatus;
+  evidenceIds: number[];
+};
 export type AnswerEvidence = {
+  needs?: number[];
   snapshot?: { retrievedAt: string };
   tables?: DataTable[];
   id: number;
@@ -18,21 +26,38 @@ export type AnswerDocument = {
   blocks: {
     kind: "paragraph" | "steps" | "table";
     headers: string[];
-    rows: { cells: string[]; evidence: number[] }[];
+    rows: { cells: string[]; evidence: number[]; needs?: number[] }[];
   }[];
 };
 export function evidencePackets(
   data: ChatResult[],
   web: WebEvidence[],
+  bindings?: CriterionEvidenceBinding[],
 ): AnswerEvidence[] {
+  if (bindings) {
+    if (!bindings.length || bindings.length > 4 ||
+      new Set(bindings.map(b => b.needIndex)).size !== bindings.length ||
+      bindings.some(b => !Number.isInteger(b.needIndex) || b.needIndex < 1 || b.needIndex > bindings.length ||
+        typeof b.need !== "string" || !b.need.trim() || b.need.length > 160 ||
+        [b.data, b.web].some(a => !Array.isArray(a) || new Set(a).size !== a.length) ||
+        b.data.some(i => !Number.isInteger(i) || i < 0 || i >= data.length) ||
+        b.web.some(i => !Number.isInteger(i) || i < 0 || i >= web.length) ||
+        (b.status === "evidence") !== Boolean(b.data.length + b.web.length)) ||
+      data.some((_, i) => !bindings.some(b => b.data.includes(i))) ||
+      web.some((_, i) => !bindings.some(b => b.web.includes(i))))
+      throw Error("ANSWER_HANDOFF_INVALID");
+  }
+  const owners = (kind: "data" | "web", index: number) => bindings
+    ? { needs: bindings.filter(b => b[kind].includes(index)).map(b => b.needIndex) } : {};
   const packets: AnswerEvidence[] = [];
-  for (const result of data.slice(0, 4)) {
+  for (const [index, result] of data.slice(0, 4).entries()) {
     if (
       !result.sources.length ||
       result.sources.some((s) => !safeSource(s.url))
     )
       continue;
     packets.push({
+      ...owners("data", index),
       id: packets.length + 1,
       kind: "database",
       ...(result.tables?.length ? { tables: result.tables } : {}),
@@ -43,12 +68,13 @@ export function evidencePackets(
       sources: result.sources,
     });
   }
-  for (const row of web.slice(0, 4)) {
+  for (const [index, row] of web.slice(0, 4).entries()) {
     if (row.savedState === "stale" || sourcePolicy(row.url).mode !== "adapt")
       continue;
     const text = (row.passages ?? [row.quote]).filter(Boolean).join("\n\n");
     if (!text) continue;
     packets.push({
+      ...owners("web", index),
       id: packets.length + 1,
       kind: sourcePolicy(row.url).kind === "official" ? "official" : "context",
       text,
@@ -68,6 +94,13 @@ export function evidencePackets(
   }
   return packets;
 }
+export function answerRequirements(bindings: CriterionEvidenceBinding[], evidence: AnswerEvidence[]): AnswerRequirement[] {
+  return bindings.map(({ needIndex, need, status }) => {
+    const evidenceIds = evidence.filter(e => e.needs?.includes(needIndex)).map(e => e.id);
+    // Policy-filtered packets cannot support a requirement even if retrieval succeeded.
+    return { needIndex, need, status: status === "evidence" && !evidenceIds.length ? "no-evidence" : status, evidenceIds };
+  });
+}
 /** The renderer owns numbers in computed tables. The narrator needs their
  * meaning, ordering and labels, not a second copy of every numeric cell. Full
  * evidence remains unchanged for validation and the independent verifier. */
@@ -84,7 +117,8 @@ function hideTableValues(text: string, tables: DataTable[], periods: string[]) {
   });
 }
 export function narrationEvidence(evidence: AnswerEvidence[]) {
-  return evidence.map(({ id, kind, text, tables, snapshot, sources }) => ({
+  return evidence.map(({ id, kind, text, tables, snapshot, sources, needs }) => ({
+    ...(needs ? { needs } : {}),
     ...(snapshot ? { snapshot } : {}),
     id,
     kind,
@@ -217,7 +251,7 @@ export const answerDocumentSchema = {
   },
 };
 /** Expose only references to tables that actually exist in this request. */
-export function answerSchemaForEvidence(evidence: AnswerEvidence[]) {
+export function answerSchemaForEvidence(evidence: AnswerEvidence[], requirements?: AnswerRequirement[]) {
   const schema = structuredClone(answerDocumentSchema);
   const variants = schema.properties.blocks.items.anyOf;
   const template = variants.find(
@@ -240,6 +274,16 @@ export function answerSchemaForEvidence(evidence: AnswerEvidence[]) {
       }),
     ),
   ];
+  if (requirements) {
+    for (const variant of schema.properties.blocks.items.anyOf) {
+      const row = variant.properties.rows.items;
+      row.required = [...new Set([...row.required, "needs"])];
+      Object.assign(row.properties, { needs: {
+        type: "array", minItems: 1, maxItems: 4, uniqueItems: true,
+        items: { type: "integer", enum: requirements.filter(r => r.evidenceIds.length).map(r => r.needIndex) },
+      } });
+    }
+  }
   return schema;
 }
 const numbers = (s: string) => [
@@ -252,13 +296,24 @@ const numbers = (s: string) => [
       .replace(",", "."),
   ) ?? []), ...writtenTimeQuantities(s),
 ];
+function checkRowNeeds(row: AnswerDocument["blocks"][number]["rows"][number], evidence: AnswerEvidence[], requirements?: AnswerRequirement[]) {
+  if (!requirements) return;
+  if (!Array.isArray(row.evidence) || !Array.isArray(row.needs) || !row.needs.length || row.needs.length > 4 ||
+    new Set(row.needs).size !== row.needs.length ||
+    row.needs.some(id => {
+      const need = requirements.find(n => n.needIndex === id);
+      return !need || need.status !== "evidence" || !row.evidence.some(e => need.evidenceIds.includes(e));
+    }) || row.evidence.some(id => !row.needs!.some(need => evidence.find(e => e.id === id)?.needs?.includes(need))))
+    throw Error("ANSWER_REQUIREMENT_SUPPORT");
+}
 export function checkAnswerDocument(
   raw: unknown,
   evidence: AnswerEvidence[],
+  requirements?: AnswerRequirement[],
 ): AnswerDocument {
   const d = structuredClone(raw) as AnswerDocument;
   // A model reference selects placement only. Values and headers come from the server.
-  const seenTables = new Set<string>();
+  const seenTables = new Map<string, AnswerDocument["blocks"][number]>();
   if (d && Array.isArray(d.blocks) && d.blocks.length > 4)
     throw Error("ANSWER_SHAPE");
   if (d && Array.isArray(d.blocks))
@@ -278,20 +333,25 @@ export function checkAnswerDocument(
       ];
       if (!table) throw Error("ANSWER_TABLE_REFERENCE");
       const key = `${row.evidence[0]}:${row.cells[0]}`;
+      checkRowNeeds(row, evidence, requirements);
       // Repeated references identify exactly the same immutable server data.
       // Render once; never deduplicate prose or different tables/sources.
-      if (seenTables.has(key)) return [];
-      seenTables.add(key);
-      return [
-        {
+      const previous = seenTables.get(key);
+      if (previous) {
+        if (requirements) previous.rows.forEach(r => { r.needs = [...new Set([...(r.needs ?? []), ...(row.needs ?? [])])]; });
+        return [];
+      }
+      const expanded = {
           kind: "table" as const,
           headers: [...table.headers],
           rows: table.rows.map((cells) => ({
             cells: [...cells],
             evidence: [...row.evidence],
+            ...(row.needs ? { needs: [...row.needs] } : {}),
           })),
-        },
-      ];
+        };
+      seenTables.set(key, expanded);
+      return [expanded];
     });
   if (
     !d ||
@@ -343,6 +403,7 @@ export function checkAnswerDocument(
         evidence.find((e) => e.id === id),
       );
       if (supporting.some((e) => !e)) throw Error("ANSWER_CITATION");
+      checkRowNeeds(r, evidence, requirements);
       const support = supporting
         .map(
           (e) => e!.text + " | " + e!.sources.map((s) => s.period).join(" | "),
@@ -410,6 +471,13 @@ export function checkAnswerDocument(
       );
       if (matches.length !== 1) throw Error("ANSWER_TABLE_INCOMPLETE");
     }
+  if (requirements) {
+    const used = new Set(d.blocks.flatMap(b => b.rows.flatMap(r => r.needs ?? [])));
+    if (requirements.some(r => r.evidenceIds.length && !used.has(r.needIndex)))
+      throw Error("ANSWER_REQUIREMENT_OMITTED");
+    if (d.coverage === "complete" && requirements.some(r => r.status !== "evidence"))
+      throw Error("ANSWER_COVERAGE_GAP");
+  }
   return d;
 }
 const plain = (s: string) =>

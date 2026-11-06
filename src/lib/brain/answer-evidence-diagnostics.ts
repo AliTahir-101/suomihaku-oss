@@ -6,8 +6,11 @@ import type { PreparedPassageBindingDiagnostic } from "./prepared-passage-scope"
 
 /** These are linkable identities of policy-approved SAVED PUBLIC content, not
  * anonymization. Never call the identity helper on user/model/answer text. */
-export const evidenceDiagnosticLimits = Object.freeze({ events: 64, bytes: 32768, retrievalBytes: 8192, sources: 12, passages: 6, passageBytes: 12000 });
+export const evidenceDiagnosticLimits = Object.freeze({ events: 64, bytes: 32768, retrievalBytes: 8192, provenanceEvents: 54, provenanceBytes: 14848, criticalEvents: 9, criticalBytes: 16384, summaryBytes: 1536, sources: 12, passages: 6, passageBytes: 12000 });
 export type EvidenceRecorder = (event: unknown) => void;
+export type WriterDiagnosticPhase = "payload" | "generation" | "document" | "requirement" | "verification" | "final";
+export type WriterDiagnosticOutcome = "failed" | "rejected" | "accepted" | "fallback" | "empty" | "thrown";
+const writerCodes = ["ANSWER_CITATION", "ANSWER_COVERAGE_GAP", "ANSWER_HANDOFF_INVALID", "ANSWER_HEADER", "ANSWER_NUMBER", "ANSWER_REQUIREMENT_OMITTED", "ANSWER_REQUIREMENT_SUPPORT", "ANSWER_SHAPE", "ANSWER_TABLE_INCOMPLETE", "ANSWER_TABLE_REFERENCE", "ANSWER_TEXT", "ANSWER_EVIDENCE_LIMIT", "REQUESTED_EVIDENCE_OMITTED", "OTHER"];
 type Value = Record<string, unknown>;
 type Identity = { sourceRef: string; passageRefs: string[] };
 function object(raw: unknown, keys: readonly string[]): Value | undefined {
@@ -98,44 +101,77 @@ export function checkedEvidenceDiagnostic(raw: unknown): Value | undefined {
    if (v.accepted && (v.issueCount !== 0 || flags.some(k => v[k] !== true))) return;
    return v;
   }
+  if (name === "writer-outcome") {
+   const v=object(raw,["stage","phase","attempt","outcome","code"]);
+   if(!v||!choice(v.phase,["payload","generation","document","requirement","verification","final"])||!integer(v.attempt,0,2))return;
+   if(v.phase==="final"){
+    if(!choice(v.outcome,["accepted","fallback","empty","thrown"])||v.code!=="NONE"||v.outcome==="accepted"&&v.attempt===0||v.outcome==="empty"&&v.attempt!==0)return;
+   }else{
+    if(v.phase==="payload"?v.attempt!==0:v.attempt===0)return;
+    if(v.outcome==="rejected"?v.phase!=="verification"||v.code!=="VERDICT_REJECTED":v.outcome!=="failed"||!choice(v.code,writerCodes))return;
+   }
+   return v;
+  }
   return;
  } catch { return; }
 }
-/** Synchronous request-local collector with separate retrieval priority budget.
- * One retrieval overflow marker preserves space for actual selected/writer
- * evidence; one global overflow marker closes all further output. */
+/** Low-priority provenance can never spend the reserved writer/verifier/outcome
+ * bytes or event slots. Counts describe emitted events, never proof of execution. */
 export function createEvidenceDiagnosticRecorder(requestId: string, emit: (line: string) => void) {
  const validId = typeof requestId==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestId);
- let events = 0, bytes = 0, retrievalBytes = 0, retrievalClosed = false, closed = false, finished = false, dropped = 0, sinkFailures = 0, started = false, identityIncomplete = false;
- const counts = {retrieval:0,fused:0,selected:0,scope:0,accepted:0,writerEvidence:0,verification:0};
+ let events = 0, bytes = 0, retrievalBytes = 0, provenanceBytes = 0, provenanceEvents = 0, criticalBytes = 0, retrievalClosed = false, provenanceClosed = false, closed = false, finished = false, dropped = 0, sinkFailures = 0, started = false, identityIncomplete = false;
+ const criticalKeys = new Set<string>();
+ const counts = {retrieval:0,fused:0,selected:0,scope:0,accepted:0,writerEvidence:0,verification:0,writerOutcome:0};
  const send = (record: Value) => { const line = JSON.stringify(record); bytes += Buffer.byteLength(line); try { emit(line); } catch { sinkFailures=Math.min(65535,sinkFailures+1); } };
- const overflow = (partition: "retrieval" | "all") => { send({ event: "brain-answer-evidence", schema: 1, requestId, stage: "overflow", partition, incomplete: true }); };
+ const overflow = (partition: "retrieval" | "provenance" | "all") => { send({ event: "brain-answer-evidence", schema: 1, requestId, stage: "overflow", partition, incomplete: true }); };
  const record = (raw: unknown) => {
   try {
    if (!validId || finished || closed) return;
    const checked = checkedEvidenceDiagnostic(raw); if (!checked) {dropped=Math.min(65535,dropped+1);return;}
    if(checked.stage==="start"&&started){dropped=Math.min(65535,dropped+1);return;}
-   if(checked.stage === "retrieval" && retrievalClosed)return;
+   const critical=checked.stage==="start"||checked.stage==="writer-evidence"||checked.stage==="verification"||checked.stage==="writer-outcome";
+   const key=critical?(checked.stage==="writer-outcome"?`outcome:${checked.phase==="final"?"final":checked.attempt}`:`${checked.stage}:${checked.attempt??0}`):undefined;
+   if(key&&criticalKeys.has(key)){dropped=Math.min(65535,dropped+1);return;}
+   if(!critical&&(provenanceClosed||checked.stage === "retrieval" && retrievalClosed))return;
    const output = { event: "brain-answer-evidence", schema: 1, requestId, sequence: events + 1, ...checked }, lineBytes = Buffer.byteLength(JSON.stringify(output));
-   // Reserve1024B for two fixed overflow markers and one terminal summary.
-   if (events >= evidenceDiagnosticLimits.events || bytes + lineBytes > evidenceDiagnosticLimits.bytes - 1024) { closed = true; overflow("all"); return; }
-   if (checked.stage === "retrieval" && retrievalBytes + lineBytes > evidenceDiagnosticLimits.retrievalBytes) { retrievalClosed = true; overflow("retrieval"); return; }
-   events++; if (checked.stage === "retrieval") retrievalBytes += lineBytes;
+   if(critical){
+    if(criticalKeys.size>=evidenceDiagnosticLimits.criticalEvents||criticalBytes+lineBytes>evidenceDiagnosticLimits.criticalBytes){closed=true;overflow("all");return;}
+   }else{
+    if(provenanceEvents>=evidenceDiagnosticLimits.provenanceEvents||provenanceBytes+lineBytes>evidenceDiagnosticLimits.provenanceBytes){provenanceClosed=true;overflow("provenance");return;}
+    if(checked.stage==="retrieval"&&retrievalBytes+lineBytes>evidenceDiagnosticLimits.retrievalBytes){retrievalClosed=true;overflow("retrieval");return;}
+   }
+   // Includes every serialized ordinary event; summaryBytes reserves all three
+   // possible overflow markers and the terminal summary, even at worst counts.
+   if(events>=evidenceDiagnosticLimits.events||bytes+lineBytes>evidenceDiagnosticLimits.bytes){closed=true;overflow("all");return;}
+   events++;if(critical){criticalBytes+=lineBytes;criticalKeys.add(key!);}else{provenanceBytes+=lineBytes;provenanceEvents++;if(checked.stage==="retrieval")retrievalBytes+=lineBytes;}
    if(checked.incomplete===true||typeof checked.omitted==="number"&&checked.omitted>0||typeof checked.unmapped==="number"&&checked.unmapped>0)identityIncomplete=true;
    if(checked.stage==="start")started=true;
-   const key=checked.stage==="writer-evidence"?"writerEvidence":checked.stage;
-   if(typeof key==="string"&&Object.hasOwn(counts,key))counts[key as keyof typeof counts]++;
+   const countKey=checked.stage==="writer-evidence"?"writerEvidence":checked.stage==="writer-outcome"?"writerOutcome":checked.stage;
+   if(typeof countKey==="string"&&Object.hasOwn(counts,countKey))counts[countKey as keyof typeof counts]++;
    send(output);
   } catch { /* No getters, serializers or sinks may alter answers/errors. */ }
  };
  return Object.assign(record,{finish(outcome:"completed"|"failed"|"cancelled"){
   try{if(!validId||finished)return;finished=true;
-   const captureComplete=started&&outcome==="completed"&&counts.writerEvidence>0&&counts.verification>0&&!retrievalClosed&&!closed&&!identityIncomplete&&dropped===0&&sinkFailures===0;
-   send({event:"brain-answer-evidence",schema:1,requestId,stage:"end",outcome,captureComplete,events,dropped,sinkFailures,retrievalTruncated:retrievalClosed,globalTruncated:closed,identityIncomplete,counts:{...counts}});
+   const captureComplete=started&&outcome==="completed"&&counts.writerEvidence>0&&counts.verification>0&&criticalKeys.has("outcome:final")&&!retrievalClosed&&!provenanceClosed&&!closed&&!identityIncomplete&&dropped===0&&sinkFailures===0;
+   send({event:"brain-answer-evidence",schema:1,requestId,stage:"end",outcome,captureComplete,events,dropped,sinkFailures,retrievalTruncated:retrievalClosed,provenanceTruncated:provenanceClosed,globalTruncated:closed,identityIncomplete,counts:{...counts}});
   }catch{/* Terminal diagnostics never replace release/original errors. */}
  }});
 }
 export function recordEvidence(recorder: EvidenceRecorder | undefined, raw: unknown) { try { const checked = checkedEvidenceDiagnostic(raw); if (recorder) recorder(checked ?? Object.freeze({stage:"invalid"})); } catch { /* Never an answer dependency. */ } }
+
+/** Phase is supplied at the actual code boundary, never inferred from prose. */
+export function recordWriterOutcome(recorder:EvidenceRecorder|undefined,attempt:number,phase:WriterDiagnosticPhase,outcome:WriterDiagnosticOutcome,error?:unknown){
+ if(!recorder)return;
+ try{
+  let code=outcome==="rejected"?"VERDICT_REJECTED":phase==="final"?"NONE":"OTHER";
+  if(phase!=="final"&&outcome==="failed"&&error instanceof Error){
+   const d=Object.getOwnPropertyDescriptor(error,"message");
+   if(d&&Object.hasOwn(d,"value")&&typeof d.value==="string"&&writerCodes.includes(d.value))code=d.value;
+  }
+  recordEvidence(recorder,{stage:"writer-outcome",attempt,phase,outcome,code});
+ }catch{/* Original exceptions and answers are independent of diagnostics. */}
+}
 
 export function savedPublicIdentity(raw: { url: string; retrievedAt: string; passages: string[] }): Identity | undefined {
  try {

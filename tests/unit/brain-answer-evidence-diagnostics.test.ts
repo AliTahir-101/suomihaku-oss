@@ -45,7 +45,7 @@ void test("event and byte budgets emit bounded overflow once and reserve a termi
  for(let i=0;i<200;i++)r(wide);
  for(let i=0;i<200;i++)r(event());r.finish("completed");
  assert.ok(lines.reduce((n,line)=>n+Buffer.byteLength(line),0)<=evidenceDiagnosticLimits.bytes);
- const records=lines.map(line=>JSON.parse(line));assert.equal(records.filter(e=>e.stage==="overflow"&&e.partition==="retrieval").length,1);assert.equal(records.filter(e=>e.stage==="overflow"&&e.partition==="all").length,1);assert.equal(records.at(-1).stage,"end");assert.equal(records.at(-1).captureComplete,false);
+ const records=lines.map(line=>JSON.parse(line));assert.equal(records.filter(e=>e.stage==="overflow"&&e.partition==="retrieval").length,1);assert.equal(records.filter(e=>e.stage==="overflow"&&e.partition==="provenance").length,1);assert.equal(records.filter(e=>e.stage==="overflow"&&e.partition==="all").length,0);assert.equal(records.at(-1).stage,"end");assert.equal(records.at(-1).captureComplete,false);
 });
 void test("throwing and malicious-mutating observers do not change caller data or error identity",()=>{
  const before=structuredClone(source),raw=event(),original=structuredClone(raw);

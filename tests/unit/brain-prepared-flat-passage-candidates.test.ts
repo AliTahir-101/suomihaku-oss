@@ -9,12 +9,13 @@ import { preparedSourceContext } from "../../src/lib/brain/prepared-source-conte
 import { checkedModelOutput } from "../../src/lib/brain/openai-schema";
 import { chatRequest } from "../../src/lib/brain/model-provider";
 import type { PreparedProviders } from "../../src/lib/brain/prepared-session";
+import { guidanceWire } from "../fixtures/brain-guidance-wire";
 
 const candidate = captured.candidate, questions = captured.originalQuestions, task = captured.task;
 const schema = preparedCriterionScopeSchema(preparedPassageScopeSchema(candidate.passages.length, questions), task);
 const correctedIdControl = () => ({ ...structuredClone(captured.verdict), sources: captured.verdict.sources.map((row, id) => ({ ...row, id })) });
-const actorSelection = () => ({ ids: [0], requestedActors: captured.verdict.requestedActors.map(actor => ({ ...actor, questionIndex: 0 })) });
-const boundControl = (duplicateIds = false) => { const { requestedActors: _actors, ...value } = correctedIdControl(); void _actors; return { ...value, taskId: task.id, sources: value.sources.map(row => ({ ...row, id: duplicateIds ? 0 : row.id, actorId: `${task.id}:a0` })) }; };
+const actorSelection = () => ({ ids: [0],intent:"fact",facets:32,personalEligibility:false,requestedActors: captured.verdict.requestedActors.map(actor => ({ ...actor,requestQuote:actor.requestQuote.slice(0,12),questionIndex:0,role:"self" })) });
+const boundControl = (duplicateIds = false) => { const { requestedActors: _actors, ...value } = correctedIdControl(); void _actors; return guidanceWire({ ...value, taskId: task.id, sources: value.sources.map(row => ({id:duplicateIds?0:row.id,actor:`${task.id}:a0`,recipient:"none",as:"self",kind:row.evidenceKind,applies:row.applicability,audience:row.evidenceAudience,conflict:row.conflict,match:row.scopeMatches,mode:"case",facets:row.scopeMatches?32:0})) }); };
 const projected = (raw: unknown) => preparedCriterionScopeResult(checkedModelOutput(schema, raw), task, true);
 const signal = () => AbortSignal.timeout(5000);
 const embed: PreparedProviders["embed"] = async () => { throw Error("NO_REAL_EMBEDDING"); };
@@ -65,7 +66,7 @@ void test("anchored criterion path actually sends flat IDs, retains task binding
     if (calls === 1) return checkedModelOutput(actualSchema, actorSelection());
     assert.deepEqual(input.candidates, preparedPassageScopeCandidates(candidate));
     assert.deepEqual(input.retrievalTask, task);
-    assert.ok(system.includes("Return exactly one judgement per supplied passage ID"));
+    assert.ok(system.includes("Return one row per passage ID"));
     const request = chatRequest({ BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder" }, [{ role: "system", content: system }, ...messages], actualSchema);
     assert.ok(Buffer.byteLength(request.body) <= 24000); assert.equal(JSON.parse(request.body).max_completion_tokens, 512);
     return checkedModelOutput(actualSchema, boundControl());

@@ -13,6 +13,7 @@ import { checkedCandidate, type GenerationCandidate } from '../../src/lib/brain/
 import { semanticCatalogueVersion } from '../../src/lib/brain/semantic-catalogue';
 import { chatRequest } from '../../src/lib/brain/model-provider';
 import type { Criterion } from '../../src/lib/brain/criteria-plan';
+import { guidanceWire } from '../fixtures/brain-guidance-wire';
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 const generation = 'qwen-' + 'a'.repeat(24), space = 'cloudflare/@cf/qwen/qwen3-embedding-0.6b/fixture/1024/qwen-query-document-v1';
@@ -39,11 +40,11 @@ function fixture() {
     embed: async outgoing => ({ space, vectors: outgoing.map(() => Array(1024).fill(0.1)) }),
     generate: async (system, messages, schema) => {
       const input = JSON.parse(messages[0].content); modelInputs.push(input); prompts.push(system);
-      if (Object.hasOwn((schema as { properties: object }).properties, 'ids')) return actorSelection();
+      if (Object.hasOwn((schema as { properties: object }).properties, 'ids')) return {ids:[0],intent:'procedure',facets:4,personalEligibility:false,requestedActors:[{audience:'individual',questionIndex:0,requestQuote:'employed person',role:'applicant'}]};
       const task = input.retrievalTask as { id: string; query: string } | undefined;
       assert.ok(task, 'every actual prepared reader passage call carries explicit criterion ownership');
       assert.equal((schema as { properties: { taskId: { const: string } } }).properties.taskId.const, task.id);
-      return boundVerdict(task.id, task.id === 'c1');
+      const value=boundVerdict(task.id,task.id==='c1');return guidanceWire({...value,sources:value.sources.map(row=>({id:row.id,actor:row.actorId,recipient:'none',as:'applicant',kind:row.evidenceKind,applies:row.applicability,audience:row.evidenceAudience,conflict:row.conflict,match:row.scopeMatches,mode:'case',facets:row.scopeMatches?4:0}))});
     },
   };
   return { db, ref: { generation, id }, queries, modelInputs, prompts, providers, candidate: checkedCandidate(raw, 'webChunks') };

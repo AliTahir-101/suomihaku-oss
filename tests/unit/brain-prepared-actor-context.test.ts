@@ -10,6 +10,7 @@ import { checkedModelOutput } from "../../src/lib/brain/openai-schema";
 import { chatRequest } from "../../src/lib/brain/model-provider";
 import { checkedEvidenceDiagnostic, createEvidenceDiagnosticRecorder, evidenceDiagnosticLimits, recordScope } from "../../src/lib/brain/answer-evidence-diagnostics";
 import { createSearchProfile } from "../../src/lib/brain/search-profile";
+import { guidanceWire } from "../fixtures/brain-guidance-wire";
 import type { PreparedProviders } from "../../src/lib/brain/prepared-session";
 
 const qs = captured.originalQuestions, candidate = captured.candidate, task = captured.task;
@@ -22,7 +23,7 @@ const embed: PreparedProviders["embed"] = async () => { throw Error("NO_REAL_EMB
 const good = () => preparedBoundPassageDecision(verdict(), candidate, context(), task, qs);
 
 void test("selection produces detached criterion IDs and validates exact original span/question provenance", () => {
-  const raw = selection(), questions = [...qs], c = checkedPreparedActorSelection(checkedModelOutput(preparedActorSelectionSchema(1, qs), raw), 1, task, questions).context;
+  const raw = selection(), questions = [...qs], c = checkedPreparedActorSelection(raw, 1, task, questions).context;
   raw.requestedActors[0].audience = "employer"; questions[0] = "changed";
   assert.deepEqual(c.actors[0], { id: "c1:a0", ordinal: 0, audience: "individual", questionIndex: 0, requestQuote: quote });
   assert.ok(Object.isFrozen(c) && Object.isFrozen(c.task) && Object.isFrozen(c.questions) && Object.isFrozen(c.actors[0]));
@@ -72,13 +73,13 @@ void test("actual production generate branch passes one selected context to ever
     calls++; bodies.push(JSON.stringify({ system, messages, schema }));
     const request = chatRequest({ BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder" }, [{ role: "system", content: system }, ...messages], schema);
     assert.ok(Buffer.byteLength(request.body) <= 24000); assert.equal(JSON.parse(request.body).max_completion_tokens, 512);
-    if (calls === 1) return checkedModelOutput(schema, raw);
+    if (calls === 1) return checkedModelOutput(schema, {...raw,intent:"fact",facets:32,personalEligibility:false,requestedActors:raw.requestedActors.map(a=>({...a,requestQuote:"Kela-kortti",role:"self"}))});
     raw.requestedActors[0].audience = "employer";
     const input = JSON.parse(messages[0].content);
     assert.equal(input.actorContext.criterionId, "c1"); assert.equal(input.actorContext.actors[0].id, "c1:a0"); assert.equal(input.actorContext.actors[0].audience, "individual");
     assert.equal(input.originalQuestion, originals.scope.originalQuery); assert.deepEqual(input.previousAndCurrentQuestions, qs);
-    assert.match(system, /Reject a wrong proposal/); assert.match(system, /newest USER/);
-    return checkedModelOutput(schema, verdict());
+    assert.match(system, /reject an incorrect proposal/); assert.match(system, /newest original USER/);
+    return checkedModelOutput(schema,guidanceWire({taskId:task.id,requestedTask:"fact",sources:verdict().sources.map(r=>({id:r.id,actor:r.actorId,recipient:"none",as:"self",kind:r.evidenceKind,applies:r.applicability,audience:r.evidenceAudience,conflict:r.conflict,match:r.scopeMatches,mode:"case",facets:r.scopeMatches?32:0}))}));
   } }, task);
   assert.equal(calls, 2); assert.deepEqual(result[0].passages, [candidate.passages[0]]); assert.equal(result[0].scopeVerified, true); assert.equal(bodies.length, 2);
 });

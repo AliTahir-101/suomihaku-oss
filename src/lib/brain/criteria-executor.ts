@@ -31,7 +31,12 @@ export type CriterionEvidenceBinding = {
   status: CriterionStatus;
   data: number[];
   web: number[];
+  guidanceContract?: "prepared-guidance-v1";
 };
+const guidanceAliases=new WeakMap<object,string>();
+function guidanceContract(row:WebEvidence){const ds=Object.getOwnPropertyDescriptors(row),tag=ds.guidanceContract,mint=ds.guidance;return tag&&mint&&Object.hasOwn(tag,"value")&&Object.hasOwn(mint,"value")&&tag.value==="prepared-guidance-v1"&&mint.value?"prepared-guidance-v1":undefined;}
+/** Only the executor's exact cache-key reuse can extend a checked task's owner. */
+export function criterionOwnsGuidance(binding:CriterionEvidenceBinding,taskId:string){return taskId===`c${binding.needIndex}`||guidanceAliases.get(binding)===taskId;}
 export async function executeCriteria(
   plan: CriteriaPlan,
   language: BrainLanguage,
@@ -42,6 +47,9 @@ export async function executeCriteria(
       c: Criterion,
     ) => Promise<ChatResult>;
     corpus: (c: Criterion, signal: AbortSignal) => Promise<WebEvidence[]>;
+    // Prepared original-scope callers declare the contract before reading;
+    // losing both row fields must not silently downgrade to legacy evidence.
+    corpusContract?: (c: Criterion) => "prepared-guidance-v1" | undefined;
   },
 ) {
   const checked = checkedCriteriaPlan(plan);
@@ -49,7 +57,7 @@ export async function executeCriteria(
     web: WebEvidence[] = [],
     outcomes: CriterionOutcome[] = [];
   const cache = new Map<string, ChatResult | WebEvidence[]>();
-  const ownership = new Map<string, { data: number[]; web: number[] }>();
+  const ownership = new Map<string, { data: number[]; web: number[]; guidanceTask?:string }>();
   const bindings: CriterionEvidenceBinding[] = [];
   let sourceCount = 0;
   for (const c of checked.criteria) {
@@ -126,12 +134,15 @@ export async function executeCriteria(
         need: c.need,
       });
       try {
+        const expectedGuidance=deps.corpusContract?.(c);
+        if(expectedGuidance)binding.guidanceContract=expectedGuidance;
         const prior = cache.get(key) as WebEvidence[] | undefined;
         if (!prior && sourceCount >= 4) {
           outcome.status = "budget";
           continue;
         }
         const found = prior ?? (await deps.corpus(c, signal));
+        if(expectedGuidance&&found.some(row=>guidanceContract(row)!==expectedGuidance))throw Error("ANSWER_HANDOFF_INVALID");
         if (!prior && sourceCount + found.length > 4) {
           outcome.status = "budget";
           continue;
@@ -139,12 +150,13 @@ export async function executeCriteria(
         cache.set(key, found);
         if (!found.length) continue;
         if (!prior) {
-          ownership.set(key, { data: [], web: found.map((_, index) => web.length + index) });
+          ownership.set(key, { data: [], web: found.map((_, index) => web.length + index),...(found.some(w=>guidanceContract(w))?{guidanceTask:`c${c.needIndex}`}:{}) });
           web.push(...found);
           sourceCount += found.length;
         }
         outcome.status = "evidence";
         binding.web = [...ownership.get(key)!.web];
+        if(ownership.get(key)!.guidanceTask){binding.guidanceContract="prepared-guidance-v1";guidanceAliases.set(binding,ownership.get(key)!.guidanceTask!);}
         outcome.periods = found.map((s) => s.retrievedAt.slice(0, 10));
       } catch (error) {
         signal.throwIfAborted();

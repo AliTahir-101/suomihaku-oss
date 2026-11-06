@@ -1,0 +1,20 @@
+{
+  "provenance": "Exact two public saved PTV passages from bounded read-only incident capture, not live procedure gold.",
+  "url": "https://www.suomi.fi/services/74247d68-4348-43ff-b13d-f1972de71d49",
+  "title": "Residence permit application on the basis of family ties when your spouse has a residence permit",
+  "retrievedAt": "2026-10-21T02:05:45.877+00:00",
+  "passages": [
+    {
+      "id": "1fd69443b45599fde5b0b33a672ad3fdecff16df0d5b0f7c8c18cfbbf1235454:0",
+      "text": "Residence permit application on the basis of family ties when your spouse has a residence permit > summary\nA residence permit application for the spouse of a person who lives in Finland with a residence permit.",
+      "textHash": "a1188867e5c56b5b1990445d1560d26bea8d72af37363ccdcf289a37581b3373",
+      "bytes": 210
+    },
+    {
+      "id": "1fd69443b45599fde5b0b33a672ad3fdecff16df0d5b0f7c8c18cfbbf1235454:1",
+      "text": "Residence permit application on the basis of family ties when your spouse has a residence permit > description\nApply for a residence permit with this application if:\n* your spouse holds a residence permit in Finland and\n* you are married or in a registered partnership.",
+      "textHash": "c6e64a2890da802db7773e62ffaf1c17935aa996c2cbc540ff0c7ce763412a6d",
+      "bytes": 269
+    }
+  ]
+}

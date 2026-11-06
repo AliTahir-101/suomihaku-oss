@@ -18,6 +18,9 @@ export type WebPage = {
   savedState?: "fresh" | "snapshot" | "stale";
 };
 export type WebEvidence = WebHit & {
+  /** Server-minted exact-passage/participant ownership, never client/model metadata. */
+  guidance?: import("./prepared-guidance-scope").GuidanceSupport;
+  guidanceContract?: "prepared-guidance-v1";
   /** Set only after saved-passage identity and source-scope checks. Never from the client. */
   scopeVerified?: true;
   quote: string | null;

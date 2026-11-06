@@ -8,7 +8,7 @@ const invalid = () => { throw Error("EVIDENCE_PACKING_INVALID"); };
 function data(raw: unknown): Record<string, unknown> {
   if (!raw || typeof raw !== "object" || ![Object.prototype, null].includes(Object.getPrototypeOf(raw))) return invalid();
   const descriptors = Object.getOwnPropertyDescriptors(raw), keys = Reflect.ownKeys(raw);
-  if (keys.some(key => typeof key !== "string" || !["id", "kind", "text", "sameTextAsEvidence", "needs", "snapshot", "tables"].includes(key) || !Object.hasOwn(descriptors[key], "value"))) return invalid();
+  if (keys.some(key => typeof key !== "string" || !["id", "kind", "text", "sameTextAsEvidence", "needs", "snapshot", "tables", "guidance"].includes(key) || !Object.hasOwn(descriptors[key], "value"))) return invalid();
   return Object.fromEntries(keys.map(key => [key, descriptors[key as string].value]));
 }
 /** Only exact repeated strings are shared. Packet identities and every other field stay separate. */

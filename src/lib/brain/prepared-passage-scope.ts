@@ -166,6 +166,7 @@ export function checkedPreparedPassageBundle<T extends RankCandidate>(raw: unkno
 export type PreparedPassageBindingDiagnostic = Readonly<{
   id: number; kind: "accepted" | "rejected"; reasons: readonly PreparedPassageRejectionReason[];
   actorOrdinal: number; bound: boolean; actorAudience: PreparedActorAudience | null; requestedTask: "procedure" | "conditions" | "fact";
+  support?: Readonly<{mode:"case"|"public";recipientOrdinal:number;facets:number}>;
 }>;
 export type PreparedBoundPassageDecision<T> = PreparedPassageDecision<T> & Readonly<{ diagnostics: readonly PreparedPassageBindingDiagnostic[] }>;
 

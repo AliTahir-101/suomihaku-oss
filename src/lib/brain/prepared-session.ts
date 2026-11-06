@@ -58,7 +58,13 @@ export function rankPreparedCandidates(lists:GenerationCandidate[][]){
   const old=merged.get(key);if(old){old.score+=1/(60+rank+1);old.groups.push(item.passages);}
   else merged.set(key,{candidate:{...item,passages:[...item.passages]},groups:[item.passages],score:1/(60+rank+1)});
  }}
- return distinctSourceContent([...merged.values()].sort((a,b)=>b.score-a.score||a.candidate.url.localeCompare(b.candidate.url)).map(v=>({...v.candidate,passages:balancedPassages(v.groups,6,9000)}))).slice(0,12);
+ const ranked=distinctSourceContent([...merged.values()].sort((a,b)=>b.score-a.score||a.candidate.url.localeCompare(b.candidate.url)).map(v=>({...v.candidate,passages:balancedPassages(v.groups,6,9000)})));
+ // Repetition across rewrites is not procedural completeness. Reserve half
+ // the unchanged12 slots for each stored corpus kind when both have enough
+ // candidates, then fill unused slots in the original fused order. This is a
+ // recall safeguard, not proof a missing page was retrieved.
+ const selected=new Set<GenerationCandidate>();for(const kind of["webChunks","ptvChunks"]as const)for(const c of ranked.filter(c=>c.kind===kind).slice(0,6))selected.add(c);
+ for(const c of ranked){if(selected.size>=12)break;selected.add(c);}return ranked.filter(c=>selected.has(c)).slice(0,12);
 }
 // Search phrases have their own privacy/grammar contract. A display caption is
 // never a query fallback; follow-ups prefer the validated, resolved task query.
@@ -87,7 +93,7 @@ export async function preparedCorpus(db:Client,ref:PreparationRef,c:Criterion,me
  return selectPreparedCriterionEvidence(candidates,context,queries,signal,providers,task);
 }
 export async function executePrepared(db:Client,ref:PreparationRef,plan:CriteriaPlan,messages:ChatMessage[],language:BrainLanguage,signal:AbortSignal,providers:PreparedProviders){
- return executeCriteria(plan,language,signal,{read:call=>providers.profile ? providers.profile.measure("statistics",()=>preparedStatistics(db,ref,call,language,signal)) : preparedStatistics(db,ref,call,language,signal),corpus:(c,s)=>preparedCorpus(db,ref,c,messages,s,providers)});
+ return executeCriteria(plan,language,signal,{read:call=>providers.profile ? providers.profile.measure("statistics",()=>preparedStatistics(db,ref,call,language,signal)) : preparedStatistics(db,ref,call,language,signal),corpusContract:c=>!providers.classifyPassages&&!providers.decide&&preparedSourceContext(messages,publicQuery(c.query)).scopeStatus==="original"?"prepared-guidance-v1":undefined,corpus:(c,s)=>preparedCorpus(db,ref,c,messages,s,providers)});
 }
 export async function planPreparedTurn(db:Client,ref:PreparationRef,messages:ChatMessage[],language:BrainLanguage,signal:AbortSignal,providers:PreparedProviders,previous?:CriteriaPlan){
 

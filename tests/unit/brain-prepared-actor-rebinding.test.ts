@@ -5,6 +5,7 @@ import { preparedSourceContext } from "../../src/lib/brain/prepared-source-conte
 import { preparedCriterionTask } from "../../src/lib/brain/prepared-criterion-task";
 import { checkedModelOutput } from "../../src/lib/brain/openai-schema";
 import type { GenerationCandidate } from "../../src/lib/brain/generation-reader";
+import { guidanceWire } from "../fixtures/brain-guidance-wire";
 
 // This file deliberately imports ONLY pre-existing public entrypoints. It can
 // run against the unchanged main source to demonstrate the baseline failure.
@@ -19,7 +20,7 @@ void test("criterion selection's individual actor cannot be replaced by a schema
       calls++; const properties = (schema as { properties: Record<string, unknown> }).properties;
       if (Object.hasOwn(properties, "ids")) {
         return checkedModelOutput(schema, Object.hasOwn(properties, "requestedActors")
-          ? { ids: [0], requestedActors: [{ audience: "individual", questionIndex: 0, requestQuote: "my application" }] }
+          ? { ids: [0], ...(Object.hasOwn(properties,"intent")?{intent:"procedure",facets:4,personalEligibility:false}:{}),requestedActors: [{ audience: "individual", questionIndex: 0, requestQuote: "my application",...(Object.hasOwn(properties,"intent")?{role:"applicant"}:{}) }] }
           : { ids: [0] });
       }
       const input = JSON.parse(messages[0].content);
@@ -29,6 +30,7 @@ void test("criterion selection's individual actor cannot be replaced by a schema
       // Candidate resolves c1:a0 to the prior individual and must reject it.
       if (Object.hasOwn(properties, "requestedActors")) return checkedModelOutput(schema, { taskId: "c1", requestedActors: [{ audience: "employer", requestQuote: "my employer duties" }], requestedTask: "procedure", sources: [{ ...source, actorId: 0 }] });
       assert.equal(input.actorContext.actors[0].audience, "individual");
+      if(Object.hasOwn(input.actorContext,"intent"))return checkedModelOutput(schema,guidanceWire({taskId:"c1",requestedTask:"procedure",sources:[{id:0,actor:"c1:a0",recipient:"none",as:"employer",kind:"substantive",applies:"direct",audience:"employer",conflict:"none",match:true,mode:"case",facets:4}]}));
       return checkedModelOutput(schema, { taskId: "c1", requestedTask: "procedure", sources: [{ ...source, actorId: "c1:a0" }] });
     },
   }, task);

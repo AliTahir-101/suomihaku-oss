@@ -9,6 +9,7 @@ import { checkedModelOutput } from "../../src/lib/brain/openai-schema";
 import { sourceManifest, savedPublicIdentity } from "../../src/lib/brain/answer-evidence-diagnostics";
 import type { GenerationCandidate } from "../../src/lib/brain/generation-reader";
 import type { SearchProfile } from "../../src/lib/brain/search-profile";
+import { guidanceWire } from "../fixtures/brain-guidance-wire";
 type Mode="absent"|"enabled"|"throwing"|"mutating";
 const messages=[{role:"user" as const,content:"How do I apply for this service?"}],binding={generation:"qwen-"+"a".repeat(24),preparation:"b".repeat(24)};
 const task=preparedCriterionTask({needIndex:1,query:"How to apply for this service",finnishQuery:"Palvelun hakeminen"});
@@ -26,11 +27,11 @@ async function run(mode:Mode,retainContext:boolean){
  const signal=AbortSignal.timeout(5000);
  const web=await selectPreparedCriterionEvidence([candidate],preparedSourceContext(messages,task.query),[task.query],signal,{profile,embed:async()=>{throw Error("FORBIDDEN_EMBEDDING");},generate:async(system,history,schema)=>{
   requests.push(structuredClone({system,history,schema}));selectionCalls++;
-  return checkedModelOutput(schema,selectionCalls===1?{ids:[0],requestedActors:[{audience:"individual",questionIndex:0,requestQuote:"apply for this service"}]}:{taskId:"c1",requestedTask:"procedure",sources:candidate.passages.map((_,id)=>({id,actorId:"c1:a0",evidenceKind:id===0&&!retainContext?"background":"substantive",applicability:"direct",evidenceScope:"service application",evidenceAudience:"individual",conflict:"none",scopeMatches:id!==0||retainContext}))});
+  return checkedModelOutput(schema,selectionCalls===1?{ids:[0],intent:"procedure",facets:4,personalEligibility:false,requestedActors:[{audience:"individual",role:"applicant",questionIndex:0,requestQuote:"apply for this service"}]}:guidanceWire({taskId:"c1",requestedTask:"procedure",sources:candidate.passages.map((_,id)=>({id,actor:"c1:a0",recipient:"none",as:"applicant",kind:id===0&&!retainContext?"background":"substantive",applies:"direct",audience:"individual",conflict:"none",match:id!==0||retainContext,mode:"case",facets:id!==0||retainContext?4:0}))}));
  }},task);
  const result=await writeEvidenceAnswer([],web,messages,"en",signal,true,async(system,history,schema)=>{
   requests.push(structuredClone({system,history,schema}));writerCalls++;
-  const raw=system.startsWith("Validate")?{valid:true,issues:[],grounded:true,relevant:true,natural:true,coverageAccurate:true,rolesPreserved:true,reason:"Synthetic passing verdict; not gold quality"}:{coverage:"complete",blocks:[{kind:"paragraph",headers:[],rows:[{cells:["Submit the service application online."],evidence:[1]}]}]};
+  const raw=system.startsWith("Validate")?{valid:true,issues:[],grounded:true,relevant:true,natural:true,coverageAccurate:true,rolesPreserved:true,conditionsPreserved:true,reason:"Synthetic passing verdict; not gold quality"}:{coverage:"complete",blocks:[{kind:"paragraph",headers:[],rows:[{cells:["Submit the service application online."],evidence:[1],claimMode:"case",claimRefs:[retainContext?"1:1":"1:0"]}]}]};
   return checkedModelOutput(schema,Object.hasOwn(schema,"anyOf")?{result:raw}:raw,"openai");
  },undefined,undefined,undefined,profile?.evidence);
  profile?.finishEvidenceDiagnostics("completed");assert.deepEqual(candidate,original);

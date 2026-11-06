@@ -1,0 +1,45 @@
+{
+  "provenance": "Exact six already-saved public Migri chunks, hash-verified from owner-authorized read-only corpus lookup; not live-web gold.",
+  "url": "https://migri.fi/en/spouse-in-finland-with-a-residence-permit",
+  "retrievedAt": "2026-10-24T16:51:15.201Z",
+  "sourceId": "https://migri.fi/en/spouse-in-finland-with-a-residence-permit",
+  "passages": [
+    {
+      "id": "2284661857f0c56b7299f7751506d4c83521df3943556e7ac0b76dd17fad161b",
+      "textHash": "14c0c8007ebb3f713ab3abaae3c0861a9ac798aecf483a329bc2aa001d267f43",
+      "bytes": 357,
+      "text": "Residence permit application on the basis of family ties when your spouse has a residence permit > Permit requirements for applications submitted before 16 June 2025\nMake sure you meet the following requirements and the general requirements for entry into Finland. See the general requirements for entry into the country on the page First residence permit ."
+    },
+    {
+      "id": "7390c27cc493268371555c6499c34b0d2fbe35042e218fc77dab4005e7d14527",
+      "textHash": "fa80170b9e3e9ba6c961b7245f833a9a9095c50416937b8f3df4499b9d119b23",
+      "bytes": 212,
+      "text": "Residence permit application on the basis of family ties when your spouse has a residence permit > Right to work\nYou have an unrestricted right to work. You cannot start working before you get a residence permit."
+    },
+    {
+      "id": "aced8aebd20f0b51ec93d118df11ba15e76a05a92f86bc52a8a9f02dc5f8b6e3",
+      "textHash": "ab4872a26e9b99a7a4bc41658aff3302094e6ffe3ccaeb3f54618321c7cab1fd",
+      "bytes": 1039,
+      "text": "Residence permit application on the basis of family ties when your spouse has a residence permit > General attachments\nA valid passport issued by your country of nationality. For more information, see the page Passports and other travel documents . Show the passport when you visit a service point to prove your identity.\nA passport photo complying with the photo guidelines issued by the police (poliisi.fi) , or a photograph retrieval code you received from a photo shop\nThe passport photo must be no more than 6 months old.\nColour copy of the passport page containing your personal data and copies of all passport pages with notes.\nColour copy of your spouse’s passport page containing personal data and copies of all passport pages with notes.\nSupplement form for spouse LIITE_PUOLISO (pdf) (your spouse or partner must fill in and sign the form).\nDocument showing that you are legally staying in the country where you submit the application.\nForm MP_1 (pdf) (if you already are in Finland and apply for your first residence permit)."
+    },
+    {
+      "id": "cc33e5ae27ca16721cb9086e0ed5f2b765cad486489fec07da435e074280d4b2",
+      "textHash": "e49d67105802a0de4977c66cd899494d98e9de2e8bdc73ff818b94809b5339e1",
+      "bytes": 362,
+      "text": "Residence permit application on the basis of family ties when your spouse has a residence permit > Permit requirements for applications submitted on or after 16 June 2025\nMake sure you meet the following requirements and the general requirements for entry into Finland. See the general requirements for entry into the country on the page First residence permit ."
+    },
+    {
+      "id": "d41e86addee0b2b818b0efd347fe6acf3599b016d464f7cb1b399530c4e0af0c",
+      "textHash": "36eb5818604efa10cc41e79fa58a531d066f50c85de63655b3464425231c63d1",
+      "bytes": 1872,
+      "text": "Residence permit application on the basis of family ties when your spouse has a residence permit > General attachments > Application-specific attachments\nBelow is a list of application-specific documents. Submit the documents that your situation requires. The documents must be legalised, unless they have been issued by authorities of the Nordic countries or by authorities of an EU Member State. If the attachments are in a language other than Finnish, Swedish or English, you must have them translated by an authorised translator or by an official translator of another EU Member State. In some situations, the attachments must also be verified before legalisation. See the page Interpretation, translation and legalisation for instructions.\nMarriage certificate if the marriage was contracted in another country than Finland.\nCertificate of registered partnership if the partnership was registered in another country than Finland.\nIf you must meet the income requirement, submit evidence of sufficient financial resources. The application form contains further details on what documents you must submit as proof of your income and financial resources. What documents you must provide depends on how you will secure sufficient financial resources for yourself in Finland.\nExamples of acceptable income sources:\nYour or your spouse’s gainful employment or business activities.\nYour or your spouse’s pension, assets or other income (such as rental income or income from dividends).\nDivorce certificate (if your spouse or you have previously been married to someone and have divorced)\nCertificate of dissolution of registered partnership (if your spouse or you have previously been in a registered partnership that has been dissolved)\nDeath certificate (if your spouse or you have previously been married or in a registered partnership and the former spouse has died)."
+    },
+    {
+      "id": "de29c2ac138127fdb81f1240466c10ee03a96656ddda4dc9f814fe1a64ff3842",
+      "textHash": "66658ee6d4567a6e09bc45f005d76080fc1030f5b6f2f66a178a674f682008a3",
+      "bytes": 609,
+      "text": "Residence permit application on the basis of family ties when your spouse has a residence permit\nApply for a residence permit with this application if:\nyour spouse holds a residence permit in Finland and\nyou are married or in a registered partnership.\nIf you apply for this permit as a first residence permit, you must submit the application abroad. In contrast, applications for an extended permit can only be submitted in Finland. Read more on the pages First residence permit and Extended permit .\nExpected processing times:\nProcessing times\nElectronic application fee\n750 €\nPaper application fee\n800 €"
+    }
+  ],
+  "missing": "Dynamic eligibility fields and online full-process steps were not present in this captured six-chunk set."
+}

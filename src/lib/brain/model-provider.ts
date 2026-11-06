@@ -84,6 +84,36 @@ export function chatRequest(
   messages = modelTrustMessages(messages);
   const provider = modelProvider(env),
     config = providerCredentials(provider, env);
+  const text = serializedTrustedChatBody(env, provider, messages, schema);
+  return {
+    provider,
+    url:
+      config.base +
+      (provider === "ollama"
+        ? "/api/chat"
+        : provider === "cloudflare"
+          ? "/v1/chat/completions"
+          : "/chat/completions"),
+    headers: config.headers,
+    body: text,
+  };
+}
+/** Exact request-body preflight without loading credentials or dispatching. */
+export function serializedChatBody(
+  env: ModelEnv,
+  messages: { role: string; content: string }[],
+  schema: object,
+) {
+  messages = modelTrustMessages(messages);
+  const provider = modelProvider(env);
+  return serializedTrustedChatBody(env, provider, messages, schema);
+}
+function serializedTrustedChatBody(
+  env: ModelEnv,
+  provider: ModelProvider,
+  messages: { role: string; content: string }[],
+  schema: object,
+) {
   const body =
     provider === "ollama"
       ? {
@@ -116,18 +146,7 @@ export function chatRequest(
   const text = JSON.stringify(body);
   if (new TextEncoder().encode(text).length > 24000)
     throw Error("CONTEXT_LIMIT");
-  return {
-    provider,
-    url:
-      config.base +
-      (provider === "ollama"
-        ? "/api/chat"
-        : provider === "cloudflare"
-          ? "/v1/chat/completions"
-          : "/chat/completions"),
-    headers: config.headers,
-    body: text,
-  };
+  return text;
 }
 export async function boundedModelJson(
   response: Response,

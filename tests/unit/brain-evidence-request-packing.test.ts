@@ -65,7 +65,7 @@ void test("pure preflight includes actual trust/model/strict-schema bytes withou
     { BRAIN_CHAT_PROVIDER: "ollama", APP_ENV: "local" },
   ]) assert.equal(serializedChatBody(providerEnv, messages, schema), chatRequest(providerEnv, messages, schema).body);
   let secretReads = 0;
-  const noSecrets = { ...env, get OPENAI_API_KEY() { secretReads++; throw Error("DO_NOT_READ"); } };
+  const noSecrets = { ...env, get OPENAI_API_KEY(): string { secretReads++; throw Error("DO_NOT_READ"); } };
   assert.equal(serializedChatBody(noSecrets, messages, schema), body);
   assert.equal(secretReads, 0);
   const input = { evidence: [{ id: 1, text: "Public fixture" }], question: "Original task" };

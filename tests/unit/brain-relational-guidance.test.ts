@@ -558,7 +558,7 @@ void test("mint binds URL/date/ordered exact bytes; accessors, inherited fields 
     { guidance: { ...web[0].guidance, actors: [] } },
   ])
     assert.throws(
-      () => evidencePackets([], [{ ...web[0], ...edit }]),
+      () => evidencePackets([], [{ ...web[0], ...edit }] as unknown as Parameters<typeof evidencePackets>[1]),
       /SOURCE_RANK_INVALID/,
     );
   const poisoned = { ...web[0] };
@@ -896,6 +896,7 @@ void test("condition ranges use exact Unicode/newline text and text sharing cann
       passages: d.candidate!.passages,
       quote: passages[0],
       retrievedAt: p.retrievedAt,
+      sourceUpdatedAt: null,
       scopeVerified: true as const,
       guidance: d.support,
       guidanceContract: "prepared-guidance-v1" as const,
@@ -1070,6 +1071,7 @@ void test("newest negation vetoes an older role and missing personal-eligibility
       {
         ...accepted.candidate!,
         quote: accepted.candidate!.passages[0],
+        sourceUpdatedAt: null,
         scopeVerified: true as const,
         guidance: accepted.support,
         guidanceContract: "prepared-guidance-v1" as const,
@@ -1131,6 +1133,7 @@ void test("maximal combined metadata refuses before dispatch; bounded four-need 
       return {
         ...decision.candidate!,
         quote: passages[0],
+        sourceUpdatedAt: null,
         scopeVerified: true as const,
         guidance: decision.support,
         guidanceContract: "prepared-guidance-v1" as const,
@@ -1186,6 +1189,7 @@ void test("maximal combined metadata refuses before dispatch; bounded four-need 
     return {
       ...d.candidate!,
       quote: passages[0],
+      sourceUpdatedAt: null,
       savedState: "snapshot" as const,
       scopeVerified: true as const,
       guidance: d.support,
@@ -1281,7 +1285,7 @@ void test("maximal combined metadata refuses before dispatch; bounded four-need 
 });
 
 void test("claim-local full passages prevent quantity/role borrowing even when another row cites the neighbor",async()=>{
- const q="I am the employer. How does my employee apply?",c=checkedPreparedActorSelection({ids:[0],intent:"procedure",facets:4,personalEligibility:false,requestedActors:[{audience:"employer",role:"employer",questionIndex:0,requestQuote:"the employer"},{audience:"individual",role:"employee",questionIndex:0,requestQuote:"my employee"}]},1,task,[q]).context,passages=["Äiti 😀\nThe employee applies only if the stated employment condition holds.","The employer pays 700 euros only for the employer procedure."],p=candidate(passages,"two-roles"),d=preparedGuidanceDecision({taskId:task.id,requestedTask:"procedure",sources:[{...row(0,4),as:"employee"},{...row(1,4),actor:"c1:a0",recipient:"c1:a1",as:"employer",audience:"employer"}]},p,c,task,[q]),web=[{...d.candidate!,quote:passages[0],scopeVerified:true as const,guidance:d.support,guidanceContract:"prepared-guidance-v1"as const}],binding=[{needIndex:1,need:q,status:"evidence"as const,data:[],web:[0]}],packets=evidencePackets([],web,binding),requirements=answerRequirements(binding,packets);
+ const q="I am the employer. How does my employee apply?",c=checkedPreparedActorSelection({ids:[0],intent:"procedure",facets:4,personalEligibility:false,requestedActors:[{audience:"employer",role:"employer",questionIndex:0,requestQuote:"the employer"},{audience:"individual",role:"employee",questionIndex:0,requestQuote:"my employee"}]},1,task,[q]).context,passages=["Äiti 😀\nThe employee applies only if the stated employment condition holds.","The employer pays 700 euros only for the employer procedure."],p=candidate(passages,"two-roles"),d=preparedGuidanceDecision({taskId:task.id,requestedTask:"procedure",sources:[{...row(0,4),as:"employee"},{...row(1,4),actor:"c1:a0",recipient:"c1:a1",as:"employer",audience:"employer"}]},p,c,task,[q]),web=[{...d.candidate!,quote:passages[0],sourceUpdatedAt:null,scopeVerified:true as const,guidance:d.support,guidanceContract:"prepared-guidance-v1"as const}],binding=[{needIndex:1,need:q,status:"evidence"as const,data:[],web:[0]}],packets=evidencePackets([],web,binding),requirements=answerRequirements(binding,packets);
  assert.throws(()=>checkAnswerDocument(draft("public","partial",1,"1:0","The employee pays 700 euros."),packets,requirements),/ANSWER_NUMBER/);
  const first=draft("public","partial",1,"1:0","The employee applies only if the stated employment condition holds."),second={cells:["The employer pays 700 euros only for the employer procedure."],evidence:[1],needs:[1],claimMode:"public",claimRefs:["1:1"]};first.blocks[0].rows.push(second);assert.ok(checkAnswerDocument(first,packets,requirements));
  const borrowed=structuredClone(first);borrowed.blocks[0].rows[0].cells=["The employee pays 700 euros."];assert.throws(()=>checkAnswerDocument(borrowed,packets,requirements),/ANSWER_NUMBER/);

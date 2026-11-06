@@ -1,6 +1,6 @@
 # Prepared evidence handoff repair — 6 November 2026
 
-Status: implemented and independently source-reviewed; native offline checks pass. Linux packaging and owner review are pending. No release or fresh live comparison has occurred.
+Status: implemented and independently source-reviewed; native and Linux offline checks pass, including production Worker packaging. Owner review is pending. No release or fresh live comparison has occurred.
 
 ## Problem and scope
 
@@ -24,8 +24,12 @@ Base production main: `2d542a7bee91ee252b3c051b57e3d85d152df681`.
 - Actor rebinding witness uses schema-valid responses in both versions. The baseline accepts a page-local replacement of an individual with an employer; the candidate rejects the role mismatch using the immutable original context. A compatible negative-fact control already passed the baseline and is labeled accordingly.
 - Independent review: both reported edge cases (duplicate table owners and filtered-evidence coverage) corrected. Actor, handoff and actual provider-request-size checks pass. Captured multi-need request bodies fit the unchanged 24 KB cap in all four languages; the largest observed writer body is 18,099 bytes and verifier body 16,098 bytes, with 512 output tokens unchanged.
 - Initial validation failures are preserved: missing generated Prisma/Worker declarations and stale protocol/test-fixture shapes were corrected using ordinary generation and fixture updates. No guard was weakened to pass them.
+- Linux validation passed all seven phases: Worker types, Prisma generation, typecheck, lint, **936 server + 23 DOM tests**, OpenNext production Worker build and production-configuration Wrangler dry run. Run: 10:38:54.885–10:46:20.517 UTC. Exit zero, no guard stop; no network, credentials, provider/database calls or deployment. All 1,195 input files (20,381,932 bytes) and candidate head `fb6d465fb21fb20217a93febbb8fe900c175f88f` remained unchanged. Source freeze SHA-256: `666310176e606958e91685cc0d84f67a2eb788b198fba046d9a64273685db8c2`.
+- Linux reused the pinned dependency volume read-only: 738 shared installed packages match the candidate lock and physical versions; 101 additional SDK packages remain preserved. The generated Prisma client uses an isolated overlay. This is reuse of validated dependencies, not a fresh Linux npm install. Three earlier runner failures remain recorded: Docker could not see the SSD bind path; duplicate empty npm-config paths conflicted; the shell-based disk probe failed with an undetermined subprocess cause. The successful working copy ran under the existing project review folder; source and logs remain on Ali's SSD. A native available-space probe retains the original reserve, headroom, sampling and stop limits. Final C free space: 3,513,810,944 bytes.
 
 Native artifacts are preserved in the task's ignored `artifacts/evidence-handoff-fix-20261106` folder. The independent judge's early review receipt is `HANDOFF_FIX_EARLY_SOURCE_REVIEW_20261106.json`, SHA-256 `02885f662cf06f64faab998d72180e378d39bcbdf7e2256cae732ad158f9dd4f`. Actor baseline witness and initial logs are preserved separately.
+
+Final source review pins all 14 source/test files and the original two documents to `fb6d465`: `HANDOFF_FIX_FINAL_SOURCE_REVIEW_20261106.json`, SHA-256 `0d8636652d9053060981ba78e53461374d36188be06f512528c01d2429761c33`. This validation update changes documentation only. Linux receipts and earlier failures are preserved in `code-review/evidence-handoff-linux-20261106`; the full final log is on the SSD in `logs/evidence-handoff-20261106/linux-validation-c-fallback3.log`.
 
 ## Corrected private comparison workflow
 
@@ -35,12 +39,13 @@ An inert V7 plan preserves all 565 historical ledger rows, both 245,450-microdol
 
 The next workflow must collect fresh anonymous-denial receipts **after terminal completion and verified closure**, check every original proof's age immediately before dispatch, and budget the measured UI/bridge latency. New closed actor-binding diagnostic fields require explicit decoder validation and preservation; historical V6 evidence/decoder remains unchanged. A new-code cold rehearsal and independent operational gate precede any paid dispatch.
 
+The prospective decoder is implemented and independently reviewed: 11 offline tests pass and all 17 checked legacy V6 records remain unchanged; missing fields stay unknown. Decoder freeze: `2f08b83bf219a5213c35845d9fb4a15a01f4d423b9185ef058b2defcd356ef09`. Independent decoder/clock receipt: `V7_DECODER_AND_PRIOR_CLOCK_REVIEW_20261106.json`, SHA-256 `0887616d06946336a9f74d140a271b38f0936e01919831de9e54b10bd1d31d0d`. The original prior certificate lasts 600 seconds and cannot be renewed; fresh per-arm source/runtime proofs last 300 seconds. Actual fetch-time expiry checks, all bridge/UI latency and prior-collection age must pass the new-code rehearsal. This is prospective readiness work, not live admission.
+
 ## Remaining gates and limits
 
-1. Complete the bounded Linux/OpenNext build and production-package dry run on Ali's SSD, preserving the source and exact dependency identity.
-2. Freeze the candidate and finish independent review; request owner review of each concrete new PR before merging into dev and releasing the isolated main change, as required by AGENTS.md.
-3. Verify the released app, private Agent and gateway identities, public-chat-off/saved-live-off controls and enabled admin access.
-4. Prepare a genuinely fresh private comparison window and ledger admission with the corrected workflow; run and independently grade both arms, recording answer quality, citations, latency and reservations separately.
+1. Obtain owner review of development PR140 and isolated production release PR141 before merging, as required by AGENTS.md. Their 14 source/test files are byte-identical; development-only pilot changes remain outside the production candidate.
+2. Verify the released app, private Agent and gateway identities, public-chat-off/saved-live-off controls and enabled admin access.
+3. Prepare a genuinely fresh private comparison window and ledger admission with the corrected workflow; run and independently grade both arms, recording answer quality, citations, latency and reservations separately.
 
 Stable actor proposals remain model inferences. A statement mislabeled as another supported need still requires semantic verification; typed ownership cannot prove arbitrary prose true. Live answer improvement, broader accuracy, scalability and an Agent advantage remain unproved. No Agent promotion is authorized by these offline checks.
 

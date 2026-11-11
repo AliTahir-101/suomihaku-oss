@@ -131,13 +131,44 @@ function hideTableValues(text: string, tables: DataTable[], periods: string[]) {
     return values.has(value) && !context.has(value) ? "[table value]" : token;
   });
 }
+/** Writer-only labels; original evidence and its UTF-16 ranges remain authoritative. */
+function narrationGuidance(id: number, text: string, guidance: AnswerGuidance) {
+  const ranges = new Map<string, { start: number; end: number; refs: string[] }>();
+  const claims = guidance.claims.map((claim, index) => {
+    const { start, end, ...metadata } = claim;
+    const splitsSurrogate = (at: number) => at > 0 && at < text.length &&
+      /[\uD800-\uDBFF]/u.test(text[at - 1]) && /[\uDC00-\uDFFF]/u.test(text[at]);
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+      start < 0 || end <= start || end > text.length ||
+      splitsSurrogate(start) || splitsSurrogate(end) || claim.conditionSource !== "full-passage")
+      throw Error("ANSWER_HANDOFF_INVALID");
+    const claimRef = `${id}:${index}`, key = `${start}:${end}`;
+    const range = ranges.get(key) ?? { start, end, refs: [] };
+    range.refs.push(claimRef);
+    ranges.set(key, range);
+    return { ...metadata, claimRef };
+  });
+  let offset = 0, labelled = "";
+  for (const range of [...ranges.values()].sort((a, b) => a.start - b.start)) {
+    // Same-range claims are grouped above; partially overlapping spans are not repaired.
+    if (range.start < offset) throw Error("ANSWER_HANDOFF_INVALID");
+    labelled += text.slice(offset, range.start);
+    if (labelled && !labelled.endsWith("\n")) labelled += "\n";
+    labelled += `[Claim refs: ${range.refs.join(", ")}]\n` + text.slice(range.start, range.end);
+    offset = range.end;
+  }
+  return { text: labelled + text.slice(offset), guidance: { ...guidance, claims } };
+}
 export function narrationEvidence(evidence: AnswerEvidence[]) {
-  return evidence.map(({ id, kind, text, tables, snapshot, sources, needs, guidance }) => ({
+  return evidence.map(({ id, kind, text, tables, snapshot, sources, needs, guidance }) => {
+    const labelled = guidance ? narrationGuidance(id, text, guidance) : undefined;
+    if (guidance && tables?.length) throw Error("ANSWER_HANDOFF_INVALID");
+    return ({
     ...(needs ? { needs } : {}),
     ...(snapshot ? { snapshot } : {}),
     id,
     kind,
-    ...(guidance?{guidance}:{}),
+    ...(labelled ? { guidance: labelled.guidance } : {}),
     text: tables?.length
       ? hideTableValues(tables
           .reduce(
@@ -148,7 +179,7 @@ export function narrationEvidence(evidence: AnswerEvidence[]) {
           .split("\n")
           .filter((line) => !line.trimStart().startsWith("|"))
           .join("\n"), tables, sources.map(s => s.period))
-      : text,
+      : labelled?.text ?? text,
     tables: tables?.map((table, index) => ({
       tableIndex: index + 1,
       headers: table.headers,
@@ -160,7 +191,8 @@ export function narrationEvidence(evidence: AnswerEvidence[]) {
             ),
           }),
     })),
-  }));
+  });
+  });
 }
 const cellSchema = {
   type: "object",

@@ -144,7 +144,12 @@ export function preparedGuidanceScopeSchema(
             c: integer(0, 5),
             m: integer(0, 1),
             t: integer(0, 1),
-            f: integer(0, 63),
+            f: {
+              ...integer(0, 63),
+              enum: Array.from({ length: 64 }, (_, mask) => mask).filter(
+                (mask) => (mask & ~context.facets) === 0,
+              ),
+            },
           },
         },
       },

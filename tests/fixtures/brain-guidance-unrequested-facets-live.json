@@ -1,0 +1,113 @@
+{
+  "provenance": "Exact two completed gpt-6-luna outputs from the 11 November 2026 fixed-public-evidence test. No answer was produced; these are untrusted model outputs for rejection regression, not gold decisions.",
+  "question": "how to bring my spuse to finland as a work permit person in finland",
+  "selectionReceiptSha256": "5a0789c7e8b005128e9a19e3a793214f71e54c1512622d1f6dbbee1779060b00",
+  "scopeReceiptSha256": "cdbbec8c5b5f90a1c4bb4ab8f65717cf3d76572a0456c68ae5d7db98470923b9",
+  "selection": {
+    "ids": [
+      1,
+      0
+    ],
+    "personalEligibility": false,
+    "intent": "procedure",
+    "facets": 15,
+    "requestedActors": [
+      {
+        "role": "applicant",
+        "audience": "individual",
+        "questionIndex": 0,
+        "requestQuote": "bring my spuse to finland"
+      },
+      {
+        "role": "sponsor",
+        "audience": "individual",
+        "questionIndex": 0,
+        "requestQuote": "work permit person in finland"
+      }
+    ]
+  },
+  "scope": {
+    "taskId": "c1",
+    "requestedTask": "procedure",
+    "sources": [
+      {
+        "i": 0,
+        "a": -1,
+        "r": -1,
+        "s": 12,
+        "k": 0,
+        "p": 1,
+        "u": 5,
+        "c": 0,
+        "m": 1,
+        "t": 1,
+        "f": 16
+      },
+      {
+        "i": 1,
+        "a": 0,
+        "r": -1,
+        "s": 1,
+        "k": 0,
+        "p": 1,
+        "u": 0,
+        "c": 0,
+        "m": 1,
+        "t": 1,
+        "f": 32
+      },
+      {
+        "i": 2,
+        "a": 0,
+        "r": 1,
+        "s": 1,
+        "k": 0,
+        "p": 1,
+        "u": 0,
+        "c": 0,
+        "m": 1,
+        "t": 1,
+        "f": 8
+      },
+      {
+        "i": 3,
+        "a": -1,
+        "r": -1,
+        "s": 12,
+        "k": 0,
+        "p": 1,
+        "u": 5,
+        "c": 0,
+        "m": 1,
+        "t": 1,
+        "f": 16
+      },
+      {
+        "i": 4,
+        "a": 0,
+        "r": 1,
+        "s": 1,
+        "k": 0,
+        "p": 1,
+        "u": 0,
+        "c": 0,
+        "m": 1,
+        "t": 1,
+        "f": 24
+      },
+      {
+        "i": 5,
+        "a": 0,
+        "r": 1,
+        "s": 1,
+        "k": 0,
+        "p": 1,
+        "u": 0,
+        "c": 0,
+        "m": 1,
+        "t": 1,
+        "f": 5
+      }
+    ]
+  }
+}

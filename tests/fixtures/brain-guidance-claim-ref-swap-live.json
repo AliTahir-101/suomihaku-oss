@@ -1,0 +1,266 @@
+{
+  "provenance": "Exact four completed gpt-6-luna outputs from the 11 November 2026 fixed-evidence schema-fix case. The writer swapped claim references; both drafts remain invalid. Public test data, not accepted answers.",
+  "question": "how to bring my spuse to finland as a work permit person in finland",
+  "selection": {
+    "ids": [
+      1
+    ],
+    "personalEligibility": false,
+    "intent": "procedure",
+    "facets": 7,
+    "requestedActors": [
+      {
+        "role": "applicant",
+        "audience": "individual",
+        "questionIndex": 0,
+        "requestQuote": "bring my spuse to finland"
+      },
+      {
+        "role": "sponsor",
+        "audience": "individual",
+        "questionIndex": 0,
+        "requestQuote": "work permit person in finland"
+      }
+    ]
+  },
+  "scope": {
+    "taskId": "c1",
+    "requestedTask": "procedure",
+    "sources": [
+      {
+        "i": 0,
+        "a": 0,
+        "r": 1,
+        "s": 1,
+        "k": 0,
+        "p": 1,
+        "u": 5,
+        "c": 0,
+        "m": 1,
+        "t": 1,
+        "f": 0
+      },
+      {
+        "i": 1,
+        "a": 0,
+        "r": -1,
+        "s": 0,
+        "k": 0,
+        "p": 1,
+        "u": 0,
+        "c": 0,
+        "m": 1,
+        "t": 1,
+        "f": 0
+      },
+      {
+        "i": 2,
+        "a": 0,
+        "r": 1,
+        "s": 1,
+        "k": 0,
+        "p": 1,
+        "u": 0,
+        "c": 0,
+        "m": 1,
+        "t": 1,
+        "f": 2
+      },
+      {
+        "i": 3,
+        "a": 0,
+        "r": 1,
+        "s": 1,
+        "k": 0,
+        "p": 1,
+        "u": 5,
+        "c": 0,
+        "m": 1,
+        "t": 1,
+        "f": 0
+      },
+      {
+        "i": 4,
+        "a": 0,
+        "r": 1,
+        "s": 1,
+        "k": 0,
+        "p": 1,
+        "u": 5,
+        "c": 0,
+        "m": 1,
+        "t": 1,
+        "f": 0
+      },
+      {
+        "i": 5,
+        "a": 0,
+        "r": 1,
+        "s": 1,
+        "k": 0,
+        "p": 1,
+        "u": 5,
+        "c": 0,
+        "m": 1,
+        "t": 1,
+        "f": 5
+      }
+    ]
+  },
+  "drafts": [
+    {
+      "coverage": "partial",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "headers": [],
+          "rows": [
+            {
+              "cells": [
+                "If you hold a Finnish residence permit and are married or in a registered partnership, your spouse can apply for a residence permit on the basis of family ties. The supplied guidance does not confirm whether every work-permit type qualifies."
+              ],
+              "evidence": [
+                1
+              ],
+              "needs": [
+                1
+              ],
+              "claimMode": "public",
+              "claimRefs": [
+                "1:0"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "steps",
+          "headers": [],
+          "rows": [
+            {
+              "cells": [
+                "For a first residence permit, your spouse must apply from abroad. For an extended permit, the application must be submitted in Finland."
+              ],
+              "evidence": [
+                1
+              ],
+              "needs": [
+                1
+              ],
+              "claimMode": "public",
+              "claimRefs": [
+                "1:0"
+              ]
+            },
+            {
+              "cells": [
+                "Your spouse should prepare a valid passport and show it at a service point to prove identity; a recent passport photo or photo retrieval code; copies of the relevant passport pages for both of you; the signed spouse supplement form; and proof of legal stay in the country where they apply. If applying for a first permit while already in Finland, form MP_1 is also listed."
+              ],
+              "evidence": [
+                1
+              ],
+              "needs": [
+                1
+              ],
+              "claimMode": "public",
+              "claimRefs": [
+                "1:1"
+              ]
+            },
+            {
+              "cells": [
+                "The source lists fees of €750 for an electronic application and €800 for a paper application. It does not provide the application link or further submission steps."
+              ],
+              "evidence": [
+                1
+              ],
+              "needs": [
+                1
+              ],
+              "claimMode": "public",
+              "claimRefs": [
+                "1:0"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "coverage": "partial",
+      "blocks": [
+        {
+          "kind": "paragraph",
+          "headers": [],
+          "rows": [
+            {
+              "cells": [
+                "If you have a Finnish residence permit and are married or in a registered partnership, your spouse can apply for a residence permit based on family ties. The guidance does not establish whether every work-permit type qualifies."
+              ],
+              "evidence": [
+                1
+              ],
+              "needs": [
+                1
+              ],
+              "claimMode": "public",
+              "claimRefs": [
+                "1:0"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "steps",
+          "headers": [],
+          "rows": [
+            {
+              "cells": [
+                "For a first residence permit, your spouse must apply from abroad. An application for an extended permit must be submitted in Finland."
+              ],
+              "evidence": [
+                1
+              ],
+              "needs": [
+                1
+              ],
+              "claimMode": "public",
+              "claimRefs": [
+                "1:0"
+              ]
+            },
+            {
+              "cells": [
+                "Your spouse needs a valid passport and must show it at a service point to prove identity; a passport photo no more than 6 months old or a photo retrieval code; copies of the relevant passport pages for both of you; the spouse supplement form, completed and signed by your spouse; and proof of legal stay in the country where they apply. Form MP_1 is listed if they are already in Finland and applying for a first permit."
+              ],
+              "evidence": [
+                1
+              ],
+              "needs": [
+                1
+              ],
+              "claimMode": "public",
+              "claimRefs": [
+                "1:1"
+              ]
+            },
+            {
+              "cells": [
+                "The listed fee is €750 for an electronic application or €800 for a paper application. The supplied guidance does not include the application link or further submission instructions."
+              ],
+              "evidence": [
+                1
+              ],
+              "needs": [
+                1
+              ],
+              "claimMode": "public",
+              "claimRefs": [
+                "1:0"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

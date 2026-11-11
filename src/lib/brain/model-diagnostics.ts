@@ -1,6 +1,7 @@
 import {
   boundedModelJson, chatContent, checkedModelOutput, type ModelProvider,
 } from "./model-provider";
+import { modelCallBudget, type ModelCallPurpose } from "./model-call-budget";
 
 export const modelFailureProviders = ["openai", "cloudflare", "ollama"] as const;
 export const modelFailurePhases = ["reservation", "fetch", "body", "completion", "model-json", "schema"] as const;
@@ -55,11 +56,13 @@ function completionMetadata(provider: ModelProvider, raw: unknown) {
  * rethrown by identity; the observer is never allowed to change execution. */
 export async function runStructuredModelPipeline(options: {
   provider: ModelProvider; schema: object; signal: AbortSignal;
+  purpose?: ModelCallPurpose;
   reserve?: () => Promise<unknown>;
   dispatch: () => Promise<Response>;
   measureProvider?: <T>(work: () => Promise<T>) => Promise<T>;
   onFailure?: (error: unknown, diagnostic: ModelFailureDiagnostic) => void;
 }): Promise<unknown> {
+  const budget = modelCallBudget(options.provider, options.purpose);
   let phase: ModelFailureDiagnostic["phase"] = "reservation";
   let httpStatus: number | null = null, httpFailure = false;
   let completion: ReturnType<typeof completionMetadata> = { finishReason: null, refusal: false, incomplete: false };
@@ -72,10 +75,10 @@ export async function runStructuredModelPipeline(options: {
       httpStatus = Number.isInteger(response.status) && response.status >= 100 && response.status <= 599 ? response.status : null;
       httpFailure = !response.ok;
       phase = "body";
-      const raw = await boundedModelJson(response);
+      const raw = await boundedModelJson(response, budget.maxResponseBytes);
       phase = "completion";
       completion = completionMetadata(options.provider, raw);
-      const content = chatContent(options.provider, raw);
+      const content = chatContent(options.provider, raw, options.purpose);
       phase = "model-json";
       const parsed: unknown = JSON.parse(content);
       phase = "schema";

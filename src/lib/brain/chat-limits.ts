@@ -1,3 +1,4 @@
+import { modelCallBudget, type ModelCallPurpose } from "./model-call-budget";
 export type SearchSettings = {
   live: boolean; daily: number; monthly: number;
   dailyBudgetCents: number; dailyStopCents: number; maxQuestionSeconds: number;
@@ -32,14 +33,16 @@ export function allowance(settings: SearchSettings, usage: SearchUsage, now = ne
 export type PaidSearchKind = "chat" | "embedding" | "security";
 // Upper-bound reservation: UTF-8 bytes as input tokens, template overhead,
 // maximum generated output and margin. Never refund unknown/cancelled usage.
-export function searchCost(kind: PaidSearchKind, bytes: number, provider = "cloudflare") {
-  if (!Number.isInteger(bytes) || bytes < 1 || bytes > 24000) throw Error("CONTEXT_LIMIT");
+export function searchCost(kind: PaidSearchKind, bytes: number, provider = "cloudflare", purpose: ModelCallPurpose = "structured") {
   if (provider !== "cloudflare" && provider !== "neon-jev" && provider !== "openai") throw Error("UNPRICED_PROVIDER");
   if ((kind === "security") !== (provider === "neon-jev")) throw Error("UNPRICED_PROVIDER");
   if (provider === "openai" && kind !== "chat") throw Error("UNPRICED_PROVIDER");
+  if (kind !== "chat" && purpose !== "structured") throw Error("MODEL_CALL_PURPOSE");
+  const budget = kind === "chat" ? modelCallBudget(provider, purpose) : { maxRequestBytes: 24000, maxCompletionTokens: 512 };
+  if (!Number.isInteger(bytes) || bytes < 1 || bytes > budget.maxRequestBytes) throw Error("CONTEXT_LIMIT");
   // GPT-6 Luna standard pricing: USD 0.10/M input, 0.50/M output.
   // Qwen embeddings and Jev security retain their existing providers/rates.
-  return Math.ceil((kind === "chat" ? (bytes + 2048) * (provider === "openai" ? .10 : .15) + 512 * .50 : (bytes + 2048) * (kind === "security" ? .042 : .0118)) * 1.2);
+  return Math.ceil((kind === "chat" ? (bytes + 2048) * (provider === "openai" ? .10 : .15) + budget.maxCompletionTokens * .50 : (bytes + 2048) * (kind === "security" ? .042 : .0118)) * 1.2);
 }
 function helsinkiParts(date: Date) {
   return Object.fromEntries(

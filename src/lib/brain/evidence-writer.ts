@@ -4,6 +4,8 @@ import { savedSnapshotPolicy } from "./snapshot-policy";
 import { facilityEvidencePolicy } from "./facility-policy";
 import "server-only";
 import { structuredChat } from "./chat-provider";
+import { modelProvider } from "./model-provider";
+import { modelCallBudget } from "./model-call-budget";
 import {
   evidencePackets,
   answerRequirements,
@@ -122,7 +124,11 @@ export async function writeEvidenceAnswer(
       diagnosticOutcome = "empty";
       return answer;
     }
-    if (new TextEncoder().encode(payload).length > 20000)
+    // Keep the raw payload bounded; the exact serialized request (including
+    // policy and schema) is checked again before either paid dispatch.
+    const payloadLimit = modelProvider(process.env) === "openai"
+      ? modelCallBudget("openai", "evidence-write").maxRequestBytes : 20000;
+    if (new TextEncoder().encode(payload).length > payloadLimit)
       throw Error("ANSWER_EVIDENCE_LIMIT");
     for (let attempt = 0; attempt < 2; attempt++) {
       diagnosticAttempt = attempt + 1;
@@ -147,13 +153,16 @@ Cite evidence IDs for every row. Use one cell for each prose paragraph or step; 
         ? "\nWriter evidence labels each whole passage with its exact server-owned [Claim refs: packet:index] values. Copy those values into claimRefs only for the passage supporting that row. Do not infer references from passage numbers, display order or character offsets. Labels are references, not factual source text.\n"
         : ""), {
         question, evidence: narrationEvidence(evidence), requirements: requirementReport, feedback,
-      }, writerSchema, [{ role: "user", content: question.current ?? "" }]);
+      }, writerSchema, [{ role: "user", content: question.current ?? "" }], "evidence-write");
       const raw = await generate(
         writerRequest.system,
         writerRequest.messages,
         writerSchema,
         signal,
         admin,
+        512,
+        undefined,
+        "evidence-write",
       );
       try {
         phase("document");
@@ -195,13 +204,16 @@ Also reject irrelevant repetition of earlier topics, misleading completeness cla
                   })),
                 ),
                 coverage: draft.coverage,
-              }, effectiveVerdictSchema);
+              }, effectiveVerdictSchema, [], "evidence-verify");
         const verdict = (await generate(
           verifierRequest.system,
           verifierRequest.messages,
           effectiveVerdictSchema,
           signal,
           admin,
+          512,
+          undefined,
+          "evidence-verify",
         )) as {
           issues?: unknown;
           valid?: boolean;

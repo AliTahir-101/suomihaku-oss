@@ -1,16 +1,21 @@
-/** Last verified against the deployed admin model on 11 November 2026.
- * Update after verifying a production model change, never as a dev-only upgrade.
+import { modelCallBudget, type ModelCallPurpose } from "./model-call-budget";
+/** Same deployed admin model verified on 11 November 2026.
+ * Purpose budgets are the owner-authorized candidate for this code revision;
+ * they are not deployment-verified until that revision is released.
  * This profile contains no credentials and makes no requests.
  */
 export const productionLlmProfile = Object.freeze({
   provider: "openai",
   model: "gpt-6-luna",
   temperature: 0,
-  maxCompletionTokens: 512,
+  maxCompletionTokens: modelCallBudget("openai").maxCompletionTokens,
   reasoningEffort: "none",
   store: false,
   strictJson: true,
 });
+export function productionLlmProfileForPurpose(purpose: ModelCallPurpose = "structured") {
+  return Object.freeze({ ...productionLlmProfile, maxCompletionTokens: modelCallBudget("openai", purpose).maxCompletionTokens });
+}
 
 type Environment = Record<string, string | undefined>;
 
@@ -37,7 +42,9 @@ export function productionLlmDevelopmentEnv(env: Environment): Environment {
 export function assertProductionLlmRequest(
   provider: string,
   body: Record<string, unknown>,
+  purpose: ModelCallPurpose = "structured",
 ) {
+  const expectedProfile = productionLlmProfileForPurpose(purpose);
   const response = body.response_format as
     | { type?: unknown; json_schema?: { strict?: unknown } }
     | undefined;
@@ -52,10 +59,10 @@ export function assertProductionLlmRequest(
       response?.type === "json_schema" && response.json_schema?.strict === true,
   };
   if (
-    Object.entries(productionLlmProfile).some(
+    Object.entries(expectedProfile).some(
       ([key, expected]) => actual[key as keyof typeof actual] !== expected,
     )
   )
     throw Error("PRODUCTION_LLM_PARITY_MISMATCH");
-  return productionLlmProfile;
+  return expectedProfile;
 }

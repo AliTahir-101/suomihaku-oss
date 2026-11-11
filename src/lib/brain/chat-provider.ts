@@ -12,11 +12,12 @@ let localRunning = false;
 import { toolDataContext } from "./data-context";
 import "server-only";
 import { reserveChatCall } from "./chat-settings";
+import type { ModelCallPurpose } from "./model-call-budget";
 import { type ChatMessage } from "./chat-contract";
 import { brainCatalogue } from "./catalogue";
 import places from "../weather/places-2026.json";
 export const CHAT_MODEL = chatModels.cloudflare;
-// Each reserved slot covers at most 24,000 UTF-8 input bytes and 512 output tokens.
+// Each reservation covers its server-owned provider/purpose input and output budget.
 // Cloud providers retain shared call caps; Cloudflare neuron estimates are model-specific.
 export async function routeChat(
   messages: ChatMessage[],
@@ -90,11 +91,13 @@ export async function structuredChat(
   admin: boolean,
   localOutputTokens: 512 | 1024 = 512,
   profile?: SearchProfile,
+  purpose: ModelCallPurpose = "structured",
 ): Promise<unknown> {
   const request = chatRequest(
     process.env,
     [{ role: "system", content: system }, ...messages],
     schema,
+    purpose,
   );
   signal.throwIfAborted();
   if (localOutputTokens !== 512) {
@@ -114,9 +117,9 @@ export async function structuredChat(
   try {
     const provider = request.provider;
     return await runStructuredModelPipeline({
-      provider, schema, signal,
+      provider, schema, signal, purpose,
       reserve: provider === "ollama" ? undefined : () => {
-        const reserve = () => reserveChatCall(admin, new TextEncoder().encode(request.body).length, provider);
+        const reserve = () => reserveChatCall(admin, new TextEncoder().encode(request.body).length, provider, purpose);
         return profile ? profile.measure("model-reservation", reserve) : reserve();
       },
       dispatch: () => fetch(request.url, {

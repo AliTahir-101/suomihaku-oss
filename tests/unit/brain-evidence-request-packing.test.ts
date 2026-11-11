@@ -9,7 +9,8 @@ import { createEvidenceDiagnosticRecorder } from "../../src/lib/brain/answer-evi
 import type { WebEvidence } from "../../src/lib/brain/web-search";
 import type { CriterionEvidenceBinding } from "../../src/lib/brain/criteria-executor";
 
-const env = { BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true" };
+// Retain the original 24k/512 packing boundaries on the legacy provider profile.
+const env = { BRAIN_CHAT_PROVIDER: "cloudflare", CF_ACCOUNT_ID: "a".repeat(32), CF_AI_TOKEN: "offline-placeholder-never-dispatched" };
 const passing = { valid: true, issues: [], reason: "Synthetic verdict only", grounded: true, relevant: true, natural: true, coverageAccurate: true, rolesPreserved: true };
 const fact = "Kortti ei ole henkilöllisyystodistus.";
 const json = <T>(value: T): T => JSON.parse(JSON.stringify(value));
@@ -56,11 +57,11 @@ void test("pure preflight includes actual trust/model/strict-schema bytes withou
   const schema = { anyOf: [{ type: "object", additionalProperties: false, required: ["ok"], properties: { ok: { const: true } } }] };
   const messages = [{ role: "user", content: "Public fixture" }], body = serializedChatBody(env, messages, schema);
   assert.equal(body, chatRequest({ ...env, OPENAI_API_KEY: "offline-placeholder" }, messages, schema).body);
-  assert.deepEqual(Object.keys(JSON.parse(body).response_format.json_schema.schema.properties), ["result"]);
+  assert.deepEqual(JSON.parse(body).response_format.json_schema.schema, schema);
   assert.throws(() => serializedChatBody(env, [{ role: "user", content: "x".repeat(24000) }], schema), /CONTEXT_LIMIT/);
   assert.throws(() => chatRequest({}, [{ role: "forged", content: "Untrusted" }], schema), /MODEL_MESSAGE_ROLE/);
   for (const providerEnv of [
-    { ...env, OPENAI_API_KEY: "offline-placeholder" },
+    { BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder" },
     { BRAIN_CHAT_PROVIDER: "cloudflare", CF_ACCOUNT_ID: "a".repeat(32), CF_AI_TOKEN: "offline-placeholder" },
     { BRAIN_CHAT_PROVIDER: "ollama", APP_ENV: "local" },
   ]) assert.equal(serializedChatBody(providerEnv, messages, schema), chatRequest(providerEnv, messages, schema).body);
@@ -119,7 +120,7 @@ void test("irreducible oversized writer makes zero model calls; oversized verifi
   assert.ok(first.result.markdown.includes("Osittaista tietoa"));
   const verify = await run(3500, true);
   assert.deepEqual(verify.requests.map(row => row.stage), ["write"]);
-  assert.ok(verify.logs.some(row => row.stage === "writer-outcome" && row.phase === "verification" && row.outcome === "failed"));
+  assert.ok(verify.logs.some(row => row.stage === "writer-outcome" && row.phase === "verification" && row.outcome === "failed" && row.code === "CONTEXT_LIMIT"));
   assert.ok(verify.result.markdown.includes("Osittaista tietoa"));
 }));
 void test("sharing does not bypass rejection or add attempts; checked feedback still permits a successful existing retry", async () => withProvider(async () => {

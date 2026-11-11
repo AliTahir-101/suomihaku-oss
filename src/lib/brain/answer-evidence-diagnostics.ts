@@ -10,7 +10,7 @@ export const evidenceDiagnosticLimits = Object.freeze({ events: 64, bytes: 32768
 export type EvidenceRecorder = (event: unknown) => void;
 export type WriterDiagnosticPhase = "payload" | "generation" | "document" | "requirement" | "verification" | "final";
 export type WriterDiagnosticOutcome = "failed" | "rejected" | "accepted" | "fallback" | "empty" | "thrown";
-const writerCodes = ["ANSWER_CITATION", "ANSWER_COVERAGE_GAP", "ANSWER_CLAIM_SUPPORT", "ANSWER_GUIDANCE_COVERAGE", "ANSWER_HANDOFF_INVALID", "ANSWER_HEADER", "ANSWER_NUMBER", "ANSWER_REQUIREMENT_OMITTED", "ANSWER_REQUIREMENT_SUPPORT", "ANSWER_SHAPE", "ANSWER_TABLE_INCOMPLETE", "ANSWER_TABLE_REFERENCE", "ANSWER_TEXT", "ANSWER_EVIDENCE_LIMIT", "REQUESTED_EVIDENCE_OMITTED", "OTHER"];
+const writerCodes = ["ANSWER_CITATION", "ANSWER_COVERAGE_GAP", "ANSWER_CLAIM_SUPPORT", "ANSWER_GUIDANCE_COVERAGE", "ANSWER_HANDOFF_INVALID", "ANSWER_HEADER", "ANSWER_NUMBER", "ANSWER_REQUIREMENT_OMITTED", "ANSWER_REQUIREMENT_SUPPORT", "ANSWER_SHAPE", "ANSWER_TABLE_INCOMPLETE", "ANSWER_TABLE_REFERENCE", "ANSWER_TEXT", "ANSWER_EVIDENCE_LIMIT", "REQUESTED_EVIDENCE_OMITTED", "CONTEXT_LIMIT", "EVIDENCE_PACKING_INVALID", "OTHER"];
 type Value = Record<string, unknown>;
 type Identity = { sourceRef: string; passageRefs: string[] };
 function object(raw: unknown, keys: readonly string[]): Value | undefined {

@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { checkedEvidenceDiagnostic, createEvidenceDiagnosticRecorder, evidenceDiagnosticLimits as limits, recordWriterOutcome, type EvidenceRecorder } from "../../src/lib/brain/answer-evidence-diagnostics";
 import { writeEvidenceAnswer } from "../../src/lib/brain/evidence-writer";
 import type { WebEvidence } from "../../src/lib/brain/web-search";
+import { EvidenceRequestLimit } from "../../src/lib/brain/evidence-request-packing";
+import { restoreStatementSupportText } from "../../src/lib/brain/statement-support-packing";
 
 const ID="3a3b3411-e460-4475-acab-c99fb844c69d",binding={generation:"qwen-"+"a".repeat(24),preparation:"b".repeat(24)},hash="f".repeat(64);
 const identity={sourceRef:hash,passageRefs:Array(6).fill(hash)};
@@ -44,6 +46,15 @@ const web:WebEvidence[]=[{url:"https://www.kela.fi/fixture",title:"Synthetic pub
 const messages=[{role:"user" as const,content:"Explain this public fixture."}];
 const verdict={valid:true,issues:[],reason:"PRIVATE_REASON",grounded:true,relevant:true,natural:true,coverageAccurate:true,rolesPreserved:true};
 const draft=(evidence=[1])=>({coverage:"complete",blocks:[{kind:"paragraph",headers:[],rows:[{cells:["Public fixture statement."],evidence}]}]});
+void test("real packing failures retain closed diagnostic codes without serializing arbitrary error text",()=>{
+ let packingError:unknown;try{restoreStatementSupportText([{support:[{id:1,sameTextAsSupport:[1,0]}]}]);}catch(error){packingError=error;}
+ assert.ok(packingError instanceof Error);let reads=0;const getter=Error();Object.defineProperty(getter,"message",{get(){reads++;return"CONTEXT_LIMIT:PRIVATE";}});
+ for(const [error,expected]of [[new EvidenceRequestLimit(),"CONTEXT_LIMIT"],[packingError,"EVIDENCE_PACKING_INVALID"],[Error("CONTEXT_LIMIT:PRIVATE"),"OTHER"],[Error("EVIDENCE_PACKING_INVALID:PRIVATE"),"OTHER"],[getter,"OTHER"]] as const){
+  const lines:string[]=[],recorder=createEvidenceDiagnosticRecorder(ID,line=>lines.push(line));recordWriterOutcome(recorder,1,"verification","failed",error);recorder.finish("completed");
+  const event=lines.map(line=>JSON.parse(line)).find(row=>row.stage==="writer-outcome");assert.equal(event.code,expected);assert.equal(event.phase,"verification");assert.equal(lines.join("").includes("PRIVATE"),false);
+ }
+ assert.equal(reads,0);
+});
 async function run(mode:Mode,scenario:Scenario){
  const logs:string[]=[],requests:unknown[]=[],controller=new AbortController(),sentinel=Error("ORIGINAL_ABORT"),r=createEvidenceDiagnosticRecorder(ID,line=>{if(mode==="throwing")throw Error("SINK");logs.push(line);});
  const observer:EvidenceRecorder|undefined=mode==="absent"?undefined:mode==="mutating"?e=>{Object.assign(e as object,{private:"PRIVATE"});throw Error("SINK");}:r;

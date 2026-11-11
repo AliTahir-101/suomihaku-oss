@@ -68,7 +68,7 @@ void test("cloud providers have fixed endpoints and no implicit OpenAI opt-in", 
   assert.equal(JSON.parse(openai.body).store, false);
   assert.equal(JSON.parse(openai.body).model, "gpt-6-luna");
   assert.equal(JSON.parse(openai.body).reasoning_effort, "none");
-  assert.equal(JSON.parse(openai.body).max_completion_tokens, 512);
+  assert.equal(JSON.parse(openai.body).max_completion_tokens, 1024);
   assert.equal(
     JSON.parse(openai.body).response_format.json_schema.strict,
     true,
@@ -290,6 +290,6 @@ void test("private Luna release keeps thinking off and production corpus/securit
  assert.equal(body.model,"gpt-6-luna");
  assert.equal(body.reasoning_effort,"none");
  assert.equal(body.store,false);
- assert.equal(body.max_completion_tokens,512);
+ assert.equal(body.max_completion_tokens,1024);
  assert.equal(Object.hasOwn(config.vars,"OPENAI_API_KEY"),false);
 });

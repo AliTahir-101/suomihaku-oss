@@ -66,7 +66,7 @@ for (const fixture of [
   { name: "unknown-finish", raw: envelope("", SECRET), phase: "completion", failure: "incomplete", code: "INCOMPLETE_OUTPUT" },
   { name: "refusal", raw: envelope("", "stop", SECRET), phase: "completion", failure: "refusal", code: "INCOMPLETE_OUTPUT", finishReason: "stop", refusal: true },
   { name: "content-contract", raw: envelope(null), phase: "completion", failure: "content", code: "PROVIDER", finishReason: "stop" },
-  { name: "content-limit", raw: envelope("x".repeat(6001)), phase: "completion", failure: "content", code: "PROVIDER", finishReason: "stop" },
+  { name: "content-limit", raw: envelope("x".repeat(8193)), phase: "completion", failure: "content", code: "PROVIDER", finishReason: "stop" },
   { name: "model-json", raw: envelope(SECRET), phase: "model-json", failure: "model-json", code: "SyntaxError", finishReason: "stop" },
   { name: "schema", raw: envelope('{"matches":null}'), phase: "schema", failure: "schema", code: "MODEL_SCHEMA_INVALID", finishReason: "stop" },
 ] as const) void test(`real bounded parser and validator classify ${fixture.name} without leaking provider data`, async () => {
@@ -84,10 +84,10 @@ for (const fixture of [
   assert.equal(events[0].finishReason, "finishReason" in fixture ? fixture.finishReason : null);
   assert.equal(events[0].refusal, "refusal" in fixture && fixture.refusal);
 });
-void test("body byte bound and original OUTPUT_LIMIT remain unchanged", async () => {
+void test("OpenAI body byte bound retains the original OUTPUT_LIMIT failure", async () => {
   const events: ModelFailureDiagnostic[] = [];
   await assert.rejects(runStructuredModelPipeline({ provider: "openai", schema, signal: new AbortController().signal,
-    dispatch: async () => new Response("x".repeat(32769)), onFailure: (_error, diagnostic) => events.push(diagnostic),
+    dispatch: async () => new Response("x".repeat(65537)), onFailure: (_error, diagnostic) => events.push(diagnostic),
   }), /OUTPUT_LIMIT/);
   safeDiagnostic(events[0]); assert.equal(events[0].failure, "body");
 });

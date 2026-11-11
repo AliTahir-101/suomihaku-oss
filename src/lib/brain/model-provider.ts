@@ -2,6 +2,7 @@ import {openaiResponseSchema} from "./openai-schema";
 export {explicitSchemaTypes,checkedModelOutput} from "./openai-schema";
 import { modelTrustMessages } from "./model-trust";
 import { assertProductionLlmRequest } from "./production-llm-profile";
+import { modelCallBudget, type ModelCallPurpose } from "./model-call-budget";
 // Server configuration only. Never populate this from request parameters.
 export type ModelProvider = "ollama" | "cloudflare" | "openai";
 export type ModelEnv = Record<string, string | undefined>;
@@ -81,11 +82,12 @@ export function chatRequest(
   env: ModelEnv,
   messages: { role: string; content: string }[],
   schema: object,
+  purpose: ModelCallPurpose = "structured",
 ) {
   messages = modelTrustMessages(messages);
   const provider = modelProvider(env),
     config = providerCredentials(provider, env);
-  const text = serializedTrustedChatBody(env, provider, messages, schema);
+  const text = serializedTrustedChatBody(env, provider, messages, schema, purpose);
   return {
     provider,
     url:
@@ -104,17 +106,20 @@ export function serializedChatBody(
   env: ModelEnv,
   messages: { role: string; content: string }[],
   schema: object,
+  purpose: ModelCallPurpose = "structured",
 ) {
   messages = modelTrustMessages(messages);
   const provider = modelProvider(env);
-  return serializedTrustedChatBody(env, provider, messages, schema);
+  return serializedTrustedChatBody(env, provider, messages, schema, purpose);
 }
 function serializedTrustedChatBody(
   env: ModelEnv,
   provider: ModelProvider,
   messages: { role: string; content: string }[],
   schema: object,
+  purpose: ModelCallPurpose,
 ) {
+  const budget = modelCallBudget(provider, purpose);
   const body =
     provider === "ollama"
       ? {
@@ -135,7 +140,7 @@ function serializedTrustedChatBody(
           model: chatModels[provider],
           messages,
           temperature: 0,
-          max_completion_tokens: 512,
+          max_completion_tokens: budget.maxCompletionTokens,
           ...(provider === "cloudflare"
             ? { reasoning_effort: "low", store: false }
             : { reasoning_effort: "none", store: false }),
@@ -148,9 +153,9 @@ function serializedTrustedChatBody(
     env.APP_ENV === "local" &&
     env.BRAIN_PRODUCTION_LLM_PARITY === "true"
   )
-    assertProductionLlmRequest(provider, body);
+    assertProductionLlmRequest(provider, body, purpose);
   const text = JSON.stringify(body);
-  if (new TextEncoder().encode(text).length > 24000)
+  if (new TextEncoder().encode(text).length > budget.maxRequestBytes)
     throw Error("CONTEXT_LIMIT");
   return text;
 }
@@ -183,7 +188,8 @@ export async function boundedModelJson(
   }
   return JSON.parse(new TextDecoder().decode(bytes));
 }
-export function chatContent(provider: ModelProvider, raw: unknown): string {
+export function chatContent(provider: ModelProvider, raw: unknown, purpose: ModelCallPurpose = "structured"): string {
+  const budget = modelCallBudget(provider, purpose);
   const data = raw as {
     done?: boolean;
     done_reason?: string;
@@ -202,7 +208,7 @@ export function chatContent(provider: ModelProvider, raw: unknown): string {
     throw Error("INCOMPLETE_OUTPUT");
   const content =
     provider === "ollama" ? data.message?.content : choice?.message?.content;
-  if (typeof content !== "string" || content.length > 6000)
+  if (typeof content !== "string" || content.length > budget.maxContentChars)
     throw Error("PROVIDER");
   return content;
 }

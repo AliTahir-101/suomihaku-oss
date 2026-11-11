@@ -26,7 +26,7 @@ export async function preparedChat(messages:ChatMessage[],language:BrainLanguage
  const budget=createPreparedTurnBudget(signal);
  let stage="connect";
  let diagnosticOutcome:"completed"|"failed"="failed";
- const generateFor=(expectedStage:PreparedTurnStage):typeof structuredChat=>async(system,history,schema,child,_admin,tokens)=>{budget.consume("model",expectedStage,child);return profile.measure("model",()=>structuredChat(system,history,schema,child,true,tokens,profile));};
+ const generateFor=(expectedStage:PreparedTurnStage):typeof structuredChat=>async(system,history,schema,child,_admin,tokens,_profile,purpose)=>{budget.consume("model",expectedStage,child);return profile.measure("model",()=>structuredChat(system,history,schema,child,true,tokens,profile,purpose));};
  try {
   profile.enableEvidenceDiagnostics({generation,preparation:id});
   await profile.measure("database-connect",()=>db.connect());

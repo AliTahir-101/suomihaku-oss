@@ -1,5 +1,7 @@
 import { serializedChatBody, type ModelEnv } from "./model-provider";
 import type { ChatMessage } from "./chat-contract";
+import { shareStatementSupportText, statementSupportReferencePolicy } from "./statement-support-packing";
+import type { ModelCallPurpose } from "./model-call-budget";
 
 type EvidenceText = { id: number; text: string };
 type SharedText<T extends EvidenceText> = T | (Omit<T, "text"> & { sameTextAsEvidence: number });
@@ -67,16 +69,26 @@ export function evidenceModelRequest<T extends EvidenceText>(
   input: { evidence: T[]; [key: string]: unknown },
   schema: object,
   tail: ChatMessage[] = [],
+  purpose: ModelCallPurpose = "structured",
 ) {
-  const build = (text: string, evidence: SharedText<T>[]) => {
-    const messages: ChatMessage[] = [{ role: "user", content: JSON.stringify({ ...input, evidence }) }, ...tail];
-    serializedChatBody(env, [{ role: "system", content: text }, ...messages], schema);
+  const build = (text: string, body: Record<string, unknown>) => {
+    const messages: ChatMessage[] = [{ role: "user", content: JSON.stringify(body) }, ...tail];
+    serializedChatBody(env, [{ role: "system", content: text }, ...messages], schema, purpose);
     return { system: text, messages };
   };
-  try { return build(system, input.evidence); }
+  try { return build(system, input); }
   catch (error) { if (!(error instanceof Error) || error.message !== "CONTEXT_LIMIT") throw error; }
   const packed = shareEvidenceText(input.evidence);
-  if (!packed.some(row => Object.hasOwn(row, "sameTextAsEvidence"))) throw new EvidenceRequestLimit();
-  try { return build(system + referencePolicy, packed); }
+  const sharedEvidence = packed.some(row => Object.hasOwn(row, "sameTextAsEvidence"));
+  const packedInput = sharedEvidence ? { ...input, evidence: packed } : input;
+  const packedSystem = system + (sharedEvidence ? referencePolicy : "");
+  if (sharedEvidence) {
+    try { return build(packedSystem, packedInput); }
+    catch (error) { if (!(error instanceof Error) || error.message !== "CONTEXT_LIMIT") throw error; }
+  }
+  if (!Array.isArray(input.statements) || !input.statements.some(row => row && Object.hasOwn(row, "support"))) throw new EvidenceRequestLimit();
+  const statements = shareStatementSupportText(input.statements);
+  if (!statements.some(row => row.support.some(support => Object.hasOwn(support, "sameTextAsSupport")))) throw new EvidenceRequestLimit();
+  try { return build(packedSystem + statementSupportReferencePolicy, { ...packedInput, statements }); }
   catch (error) { if (!(error instanceof Error) || error.message !== "CONTEXT_LIMIT") throw error; throw new EvidenceRequestLimit(); }
 }

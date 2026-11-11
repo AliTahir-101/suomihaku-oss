@@ -18,8 +18,8 @@ void test("budget settings cannot hide extra fields, fractions, negative values 
  for(const kind of ["chat","embedding","security"] as const)assert.ok(searchCost(kind,500,kind==="security"?"neon-jev":"cloudflare")>0);
 });
 void test("Luna reservations include bounded output and keep unpriced combinations closed",()=>{
- assert.equal(searchCost("chat",100,"openai"),565);
- assert.equal(searchCost("chat",24000,"openai"),3433);
+ assert.equal(searchCost("chat",100,"openai"),873);
+ assert.equal(searchCost("chat",24000,"openai"),3741);
  for(const kind of ["embedding","security"] as const)assert.throws(()=>searchCost(kind,100,"openai"),/UNPRICED_PROVIDER/);
  assert.throws(()=>searchCost("chat",100,"neon-jev"),/UNPRICED_PROVIDER/);
  assert.throws(()=>searchCost("security",100,"cloudflare"),/UNPRICED_PROVIDER/);

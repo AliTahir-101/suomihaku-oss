@@ -2,6 +2,7 @@ import "server-only";
 import { questionDeliveryMs } from "./search-timeouts";
 import type { Prisma } from "@prisma/client";
 import { chatModels, modelProvider } from "./model-provider";
+import { modelCallBudget, type ModelCallPurpose } from "./model-call-budget";
 import { withDatabase } from "../db";
 import { localChatBudgetEnabled, localNeuronReservation, localBudgetReset, LOCAL_NEURON_LIMIT, LEGACY_CALL_NEURONS } from "./local-chat-budget";
 import { allowance, defaultSettings, searchSettings, resetTimes, SearchLimit, searchCost, type PaidSearchKind } from "./chat-limits";
@@ -77,8 +78,8 @@ export async function reserveQuestion(admin:boolean) {
 }
 /** Before each paid dispatch. Serializes across workers; the last admitted
  * question may finish under its money allowance even when the count is full. */
-export async function reserveSearchSpend(admin:boolean,kind:PaidSearchKind,bytes:number,provider="cloudflare") {
- const cost=searchCost(kind,bytes,provider);
+export async function reserveSearchSpend(admin:boolean,kind:PaidSearchKind,bytes:number,provider="cloudflare",purpose:ModelCallPurpose="structured") {
+ const cost=searchCost(kind,bytes,provider,purpose);
  const result=await withDatabase(db=>db.$transaction(async tx=>{
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(747281)`;
   const settings=await settingsFrom(tx),now=new Date(),expires=resetTimes(now).daily;
@@ -106,6 +107,6 @@ export async function reserveSearchSpend(admin:boolean,kind:PaidSearchKind,bytes
  if(result.denied)throw new SearchLimit("daily",result.denied);
  return result.cost;
 }
-export async function reserveChatCall(admin:boolean,inputBytes=24000,provider:"cloudflare"|"openai"="cloudflare") {
- return reserveSearchSpend(admin,"chat",inputBytes,provider);
+export async function reserveChatCall(admin:boolean,inputBytes:number|undefined=undefined,provider:"cloudflare"|"openai"="cloudflare",purpose:ModelCallPurpose="structured") {
+ return reserveSearchSpend(admin,"chat",inputBytes??modelCallBudget(provider,purpose).maxRequestBytes,provider,purpose);
 }

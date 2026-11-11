@@ -17,6 +17,7 @@ import { verifyConnectionRecovery } from "../tests/integration/connection-recove
 import { verifyReadBudgets } from "../tests/integration/read-budgets";
 import { verifyOrigins } from "../tests/integration/origins";
 import { verifyNationalPtv } from "../tests/integration/national-ptv";
+import { verifyPtvBoundedPasses } from "../tests/integration/ptv-bounded-passes";
 import { verifyDirectoryLanguages } from "../tests/integration/directory-languages";
 import { verifyDemographics } from "../tests/integration/demographics";
 import { verifyStatistics } from "../tests/integration/statistics";
@@ -118,6 +119,7 @@ try {
     await verifyDirectoryLanguages(db);
     await verifyComparison(db);
     await verifyNationalPtv(db);
+    await verifyPtvBoundedPasses(db);
     await verifyBrainPtv(db);
     await verifyConnectionRecovery(db);
     await verifyOrigins(db);

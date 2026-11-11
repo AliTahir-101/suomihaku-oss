@@ -1,6 +1,7 @@
 import {openaiResponseSchema} from "./openai-schema";
 export {explicitSchemaTypes,checkedModelOutput} from "./openai-schema";
 import { modelTrustMessages } from "./model-trust";
+import { assertProductionLlmRequest } from "./production-llm-profile";
 // Server configuration only. Never populate this from request parameters.
 export type ModelProvider = "ollama" | "cloudflare" | "openai";
 export type ModelEnv = Record<string, string | undefined>;
@@ -143,6 +144,11 @@ function serializedTrustedChatBody(
             json_schema: { name: "plan", strict: true, schema: provider === "openai" ? openaiResponseSchema(schema) : schema },
           },
         };
+  if (
+    env.APP_ENV === "local" &&
+    env.BRAIN_PRODUCTION_LLM_PARITY === "true"
+  )
+    assertProductionLlmRequest(provider, body);
   const text = JSON.stringify(body);
   if (new TextEncoder().encode(text).length > 24000)
     throw Error("CONTEXT_LIMIT");

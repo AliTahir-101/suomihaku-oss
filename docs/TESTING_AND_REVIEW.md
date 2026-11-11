@@ -16,6 +16,14 @@ Source acceptance: independently compare selected real provider values/card fiel
 Deployment acceptance at M6: actual Cloudflare Workers runtime, Neon connection/pooling, OAuth/email, webhook raw-body handling and job execution.
 Evaluation: fixed multilingual question set and human citation/entailment review; separate fake provider regression from model quality.
 
+## Live development LLM
+
+Use `npm run check:llm-parity` to check the actual serialized LLM request without loading credentials or making a provider call. `npm run dev:ai` starts the local server with the production LLM profile: OpenAI `gpt-6-luna`, temperature 0, reasoning effort `none`, 512 completion tokens, `store:false` and strict JSON schema. This was verified against the active production configuration on 11 November 2026. Refresh the reviewed profile after a production model change; do not upgrade only the development model.
+
+The explicit live profile enforces that signature before every local model request, keeps public chat off and uses the validated local database. Startup requires an existing local OpenAI key; the configuration-only check does not load or test credentials. Existing keys stay in the normal local environment; no credentials or production data are copied. Normal unit fixtures remain offline. Label their results as regression checks rather than live answer-quality evidence.
+
+Matching the LLM alone does not certify the complete production route, prompts, corpus or runtime. The local criteria pilot currently has different activation conditions from the prepared production path. Feature acceptance still needs the reviewed production-route comparison and its accounting, source and citation checks.
+
 ## Data correctness matrix
 
 - Same input twice: no duplicate records or extra embedding charges.

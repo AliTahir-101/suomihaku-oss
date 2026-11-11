@@ -1,6 +1,6 @@
 # PTV refresh: bounded passes and resumable bursts — 11 November 2026
 
-Status: implemented candidate; database/Linux validation and owner review pending. Not deployed. Migri collection remains paused and public chat remains disabled.
+Status: implemented and independently reviewed offline; owner release approval pending in PR151 (dev) and PR152 (isolated main). Not deployed. Migri collection remains paused and public chat remains disabled.
 
 ## Confirmed failure
 
@@ -16,7 +16,7 @@ Read-only evidence is preserved outside the product tree under `cloudflare-chat-
 
 Each census uses its first accepted total to fix a finite last page. A resumed older checkpoint uses its previously saved total. Later source growth cannot extend that pass; valid empty responses caused by shrinkage can still finish it. The existing exact-count early exit for a union repair is retained. Catch-up and final count checks continue to reconcile additions and removals.
 
-Each archived/published change feed likewise pins its page ceiling. Total changes, conflicting duplicate identities and a final unique-count mismatch mark the resource pass unstable. That marker survives checkpoints and the archived-to-published transition. Both bounded feeds finish before a retry is consumed. An unstable inbox never reaches the removal or upsert stages. The existing three-restart allowance remains; four unsuccessful complete attempts still stop with the previous catalogue intact.
+Each archived/published change feed likewise pins its page ceiling. Total changes, cross-page conflicting duplicate identities and a final unique-count mismatch mark the resource pass unstable. That marker survives checkpoints and the archived-to-published transition. Both bounded feeds finish before a retry is consumed. An unstable inbox never reaches the removal or upsert stages. The existing three-restart allowance remains; four unsuccessful complete attempts still stop with the previous catalogue intact. Existing malformed-page and within-page contradictory-record rejections remain immediate.
 
 An invocation may perform at most eight small operations instead of one. All its transports share a 24-attempt limit (including retries), a 12 MiB response budget and the existing 2 MiB single-response limit. PTV's three-second provider spacing remains. Requests require 50 seconds of remaining headroom after pacing for a 15-second fetch, a 30-second transaction and finalization. Publication retains 45 seconds for its existing 40-second transaction. Work yields normally at a committed checkpoint when safe headroom runs out. The 110-second invocation deadline, provider/job/runner leases and 30-second Worker CPU limit remain unchanged.
 
@@ -30,10 +30,17 @@ Schema/extraction limits, lease fencing, unique identity checks, repair/verifica
 
 ## Validation and release
 
-- Focused unit tests cover shared request/byte limits, pacing/deadline yield and sanitized error metadata.
-- Disposable PostgreSQL tests cover fixed feed/census bounds, instability across checkpoints, retries, last-good protection, claim loss and resume.
-- Full Node 22.23.3 Linux type/lint/unit/build checks and both app/refresh Worker packages are required before review.
-- An independent reviewer checks the final diff and validation evidence.
+- Main: 1,016 server + 23 renderer tests pass, with no skips; typecheck, lint, Linux/OpenNext build and both production app/refresh Worker dry-runs pass.
+- Dev: 1,056 server + 23 renderer tests pass, with no skips; typecheck, lint, Linux/OpenNext build and both production app/refresh Worker dry-runs pass. Existing generated-file lint warnings remain.
+- Fresh disposable PostgreSQL migrations and focused regressions pass on both candidates: fixed feed/census bounds, durable instability, eight-page bursts, graceful yield, claim loss/resume, exact-count/last-good protection and diagnostic save/reload/admin projection.
+- The full main integration suite also passes with local fixture auth/email defaults. Its ingestion tests now set their own test-only embedding revision after the local-database check; injected savers/fixed vectors make no model call. The new PTV cases run in the standard integration suite as well as the focused runner.
+- The independent reviewer found no remaining runtime blocker and checked matching implementation/test content across the isolated main and dev candidates. This is offline approval, not evidence of live recovery.
+
+Validation used fresh lockfile installs in separate task-owned Linux dependency volumes, Node 22.23.3, fixture providers and no production credentials. Build containers had no network. The database runners created and dropped only their own random local test databases. Logs, source inventories and results are preserved under owner-workspace `code-review/ptv-validation-20261111/` and `code-review/ptv-dev-validation-20261111/`.
+
+Earlier failed attempts are preserved: a new fixture initially violated the one-staging-build constraint (fixed by retiring only its own previous fixture IDs); the first main run stopped at its disk-growth guard during a parallel dependency install; concurrent dev lint was killed with exit137 and passed on the sequential retry. Broader integration attempts first exposed missing fixture revision/auth defaults before the PTV tests. None was a successful run or a production failure; no runtime guard was relaxed to clear validation.
+
+Evidence directories: main `integration-1794412937641` (focused DB), `full-1794413000639` (passing types/lint before guard stop), `finish-1794413272355` (unit/build/packages), `suite-1794413860020` (full integration with explicit fixture setup); dev `integration-1794413206703`, `full-1794413366285` (passing types before lint termination), `finish-1794413612822`. The final harness-only revision passed the full standard suite again without an external embedding revision in main `suite-1794414076697` at 16:22 UTC. It does not change the packaged application code.
 
 The refresh Worker is deployed separately from the website. A successful website build alone does not release this fix. After owner approval, verify the exact `suomihaku-refresh` bundle/configuration, retain the existing production bindings and two-minute schedule, then observe a fresh scheduled candidate through its checkpoints. Do not resurrect the failed candidate or declare recovery from a single successful invocation. A new verified catalogue publication and subsequent successful refresh are the recovery evidence.
 

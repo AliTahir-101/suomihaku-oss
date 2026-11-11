@@ -155,7 +155,7 @@ void test('maximal passage payload retains original byte/output caps without a p
   let calls = 0;
   await assert.rejects(selectPreparedCriterionEvidence([candidate], preparedSourceContext([{ role: 'user', content: 'q'.repeat(950) }], permit.query), ['q'.repeat(160)], signal(), { ...f.providers, generate: async (system, messages, schema) => {
     calls++; const request = chatRequest({ BRAIN_CHAT_PROVIDER: 'openai', BRAIN_OPENAI_ENABLED: 'true', OPENAI_API_KEY: 'offline-placeholder' }, [{ role: 'system', content: system }, ...messages], schema);
-    assert.ok(Buffer.byteLength(request.body) <= 24000); assert.equal(JSON.parse(request.body).max_completion_tokens, 512);
+    assert.ok(Buffer.byteLength(request.body) <= 32768); assert.equal(JSON.parse(request.body).max_completion_tokens, 1024);
     if (calls === 1) return actorSelection('qqq'); throw Error('OFFLINE_STOP_BEFORE_DISPATCH');
   } }, preparedCriterionTask(permit)), /OFFLINE_STOP_BEFORE_DISPATCH/);
   assert.equal(calls, 2);

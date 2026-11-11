@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { modelCallBudget } from "../../src/lib/brain/model-call-budget";
 import { executeCriteria, renderCriteriaCoverage, type CriterionOutcome } from "../../src/lib/brain/criteria-executor";
 import { PreparedPassageContractError } from "../../src/lib/brain/prepared-passage-scope";
 import { semanticCatalogueVersion } from "../../src/lib/brain/semantic-catalogue";
@@ -30,10 +31,11 @@ void test("actual writer and verifier receive bounded-excerpt absence rules with
   let writes = 0, checks = 0;
   const unsupported = "The whole saved source contains no guidance for the waiting period.";
   const checkedGap = "You can start a replacement request online. The selected excerpts do not verify the waiting period.";
-  const result = await writeEvidenceAnswer([], web, messages, "en", AbortSignal.timeout(5000), true, async (system, history, schema) => {
+  const result = await writeEvidenceAnswer([], web, messages, "en", AbortSignal.timeout(5000), true, async (system, history, schema, _signal, _admin, _tokens, _profile, purpose) => {
+    assert.equal(purpose, writes === checks ? "evidence-write" : "evidence-verify");
     const payload = JSON.parse(history[0].content); assert.equal(payload.evidence[0].text, web[0].quote);
-    const request = chatRequest({ BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder" }, [{ role: "system", content: system }, ...history], schema);
-    assert.ok(Buffer.byteLength(request.body) <= 24000); assert.equal(JSON.parse(request.body).max_completion_tokens, 512);
+    const request = chatRequest({ BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder" }, [{ role: "system", content: system }, ...history], schema, purpose);
+    assert.ok(Buffer.byteLength(request.body) <= modelCallBudget("openai", purpose).maxRequestBytes); assert.equal(JSON.parse(request.body).max_completion_tokens, modelCallBudget("openai", purpose).maxCompletionTokens);
     let raw: unknown;
     if (system.startsWith("Validate")) {
       checks++; assert.match(system, /Reject source-wide absence/); assert.match(system, /selected excerpts/);

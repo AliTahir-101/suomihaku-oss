@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { modelCallBudget } from "../../src/lib/brain/model-call-budget";
 import { executeCriteria, type CriterionEvidenceBinding } from "../../src/lib/brain/criteria-executor";
 import { evidencePackets, answerRequirements, answerSchemaForEvidence, checkAnswerDocument } from "../../src/lib/brain/evidence-answer";
 import { writeEvidenceAnswer } from "../../src/lib/brain/evidence-writer";
@@ -107,11 +108,12 @@ void test("multi-need writer and verifier requests fit the actual provider body 
   const owners: CriterionEvidenceBinding[] = [{ ...bindings[0], status: "evidence", data: [0] }, bindings[1]];
   const sizes: number[] = [];
   const passage = "The card is not required to use public healthcare. ".repeat(72).trim();
-  const result = await writeEvidenceAnswer([table], [hit(passage)], messages, "fi", AbortSignal.timeout(5000), true, async (system, history, schema) => {
-    const request = chatRequest({ BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder" }, [{ role: "system", content: system }, ...history], schema);
+  const result = await writeEvidenceAnswer([table], [hit(passage)], messages, "fi", AbortSignal.timeout(5000), true, async (system, history, schema, _signal, _admin, _tokens, _profile, purpose) => {
+    assert.equal(purpose, sizes.length === 0 ? "evidence-write" : "evidence-verify");
+    const request = chatRequest({ BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder" }, [{ role: "system", content: system }, ...history], schema, purpose);
     sizes.push(Buffer.byteLength(request.body));
-    assert.ok(sizes.at(-1)! <= 24000);
-    assert.equal(JSON.parse(request.body).max_completion_tokens, 512);
+    assert.ok(sizes.at(-1)! <= modelCallBudget("openai", purpose).maxRequestBytes);
+    assert.equal(JSON.parse(request.body).max_completion_tokens, modelCallBudget("openai", purpose).maxCompletionTokens);
     if (system.startsWith("Validate")) return passing;
     return { coverage: "complete", blocks: [{ kind: "data-table", headers: [], rows: [{ cells: ["1"], evidence: [1], needs: [1] }] }, { kind: "paragraph", headers: [], rows: [{ cells: [web[0].quote], evidence: [2], needs: [2] }] }] };
   }, undefined, [], undefined, undefined, owners);

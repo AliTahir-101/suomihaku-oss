@@ -72,7 +72,7 @@ void test("actual production generate branch passes one selected context to ever
   const result = await selectPreparedCriterionEvidence([candidate], originals, [task.query], signal(), { embed, generate: async (system, messages, schema) => {
     calls++; bodies.push(JSON.stringify({ system, messages, schema }));
     const request = chatRequest({ BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder" }, [{ role: "system", content: system }, ...messages], schema);
-    assert.ok(Buffer.byteLength(request.body) <= 24000); assert.equal(JSON.parse(request.body).max_completion_tokens, 512);
+    assert.ok(Buffer.byteLength(request.body) <= 32768); assert.equal(JSON.parse(request.body).max_completion_tokens, 1024);
     if (calls === 1) return checkedModelOutput(schema, {...raw,intent:"fact",facets:32,personalEligibility:false,requestedActors:raw.requestedActors.map(a=>({...a,requestQuote:"Kela-kortti",role:"self"}))});
     raw.requestedActors[0].audience = "employer";
     const input = JSON.parse(messages[0].content);

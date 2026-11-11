@@ -32,6 +32,9 @@ import { loadLocalDatabase } from "./local-env";
 import { localDatabaseTarget } from "../src/lib/config";
 
 const base = loadLocalDatabase();
+// Ingestion fixtures inject their saver; the fingerprint still needs a stable
+// test-only space identifier. No embedding model is called by this suite.
+process.env.BRAIN_EMBEDDING_REVISION = "integration-fixture";
 const name = "suomihaku_test_" + randomUUID().replaceAll("-", "");
 const url = new URL(base.connectionString);
 url.pathname = "/" + name;

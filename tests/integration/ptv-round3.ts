@@ -75,6 +75,7 @@ export async function verifyPtvRound3(db: PrismaClient) {
       for (let i = 0; i < 12; i++) {
         const r = await importNationalPtv(db, {
           mode: "fixture",
+          maxOperations: 1,
           read,
           job: { id: run.id, claim: "old-claim" },
         });
@@ -121,6 +122,7 @@ export async function verifyPtvRound3(db: PrismaClient) {
       await assert.rejects(
         importNationalPtv(db, {
           mode: "fixture",
+          maxOperations: 1,
           read,
           job: { id: run.id, claim: "old-claim" },
         }),
@@ -137,6 +139,7 @@ export async function verifyPtvRound3(db: PrismaClient) {
       const calls: Array<[Entity, number]> = [];
       const resumed = await importNationalPtv(db, {
         mode: "fixture",
+        maxOperations: 1,
         job: { id: run.id, claim: "new-claim" },
         read: async (e, p) => {
           calls.push([e, p]);
@@ -247,7 +250,11 @@ export async function verifyPtvRound3(db: PrismaClient) {
           },
         ],
       });
-      const repaired = await importNationalPtv(db, { mode: "fixture", read });
+      const repaired = await importNationalPtv(db, {
+        mode: "fixture",
+        maxOperations: 1,
+        read,
+      });
       assert.equal(repaired.buildId, candidate.id);
       const saved = await db.ptvBuild.findUniqueOrThrow({
         where: { id: candidate.id },
@@ -275,7 +282,7 @@ export async function verifyPtvRound3(db: PrismaClient) {
           .currentBuildId,
         uninterrupted.buildId,
       );
-      await importNationalPtv(db, { mode: "fixture", read });
+      await importNationalPtv(db, { mode: "fixture", maxOperations: 1, read });
       const next = await db.ptvBuild.findUniqueOrThrow({
         where: { id: candidate.id },
       });

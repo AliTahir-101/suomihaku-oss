@@ -1,5 +1,10 @@
 import { createHash } from "node:crypto";
 import type { PtvBuild, Prisma, PrismaClient } from "@prisma/client";
+import type { PtvWorkBudget } from "./work-budget";
+import {
+  PtvReconciliationError,
+  type PtvReconciliationDiagnostic,
+} from "./reconciliation-diagnostics";
 import {
   decodeArchivedPage,
   archivedIdentity,
@@ -29,7 +34,6 @@ export type ChangeReader = (
 ) => Promise<unknown>;
 type RecordRow = ReturnType<typeof decodeNationalPage>["records"][number];
 export const ptvCaptureMaxAgeMs = 14 * 24 * 3600000;
-export const ptvCensusPagesPerStep = 1;
 export const ptvReconciliationSteps = 1;
 
 /** Persisted pre-pair receipts only. Live archive decoding remains strict. */
@@ -69,7 +73,14 @@ export async function recoverLegacyConnections(
         AND "contentId" ~* '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$') AS found`;
       if (!legacy.found && !state.connectionArchives?.length) return build;
       const repairs = (state.repairs?.connection ?? 0) + 1;
-      if (repairs > 3) throw Error("PTV_RECONCILIATION_EXHAUSTED");
+      if (repairs > 3)
+        throw new PtvReconciliationError({
+          reason: "legacy-repair-exhausted",
+          resource: "connection",
+          feed: "current",
+          page: 1,
+          attempt: repairs,
+        });
       // A fresh census supersedes this connection inbox, including mixed pairs.
       // Other resources and the last published catalogue remain untouched.
       await tx.ptvChange.deleteMany({
@@ -159,6 +170,10 @@ type DeltaState = {
   after?: string;
   changed: boolean;
   retries: number;
+  /** Freeze each feed's extent; a growing provider must not extend this pass. */
+  pageCeiling?: number;
+  /** Kept through archived -> published. An unstable inbox is never applied. */
+  instability?: PtvReconciliationDiagnostic;
 };
 const initialDelta = (): DeltaState => ({
   step: "archived",
@@ -166,7 +181,7 @@ const initialDelta = (): DeltaState => ({
   changed: false,
   retries: 0,
 });
-// One bounded operation per invocation. Both network and database work
+// A bounded burst per invocation. Both network and database work
 // resume from a checkpoint committed atomically with each inbox/data batch.
 export async function reconcileResource(
   db: PrismaClient,
@@ -174,9 +189,14 @@ export async function reconcileResource(
   read: (e: Entity, p: number) => Promise<unknown>,
   changes: ChangeReader,
   fence: (tx: Prisma.TransactionClient) => Promise<void>,
+  budget?: PtvWorkBudget,
 ) {
   const index = (build.syncState as SyncState).index ?? 0;
-  for (let work = 0; work < ptvReconciliationSteps; work++) {
+  for (
+    let work = 0;
+    budget ? budget.startOperation() : work < ptvReconciliationSteps;
+    work++
+  ) {
     build = await reconcileStep(db, build, read, changes, fence);
     if (
       build.entityIndex !== entities.length ||
@@ -233,8 +253,12 @@ async function reconcileStep(
         await tx.ptvChange.deleteMany({
           where: { ...scope, kind: { in: ["archived", "published"] } },
         });
-      const retry = async () => {
-        if (delta.retries >= 3) throw Error("PTV_RECONCILIATION_EXHAUSTED");
+      const retry = async (diagnostic: PtvReconciliationDiagnostic) => {
+        if (delta.retries >= 3)
+          throw new PtvReconciliationError({
+            ...diagnostic,
+            attempt: delta.retries + 1,
+          });
         await tx.ptvChange.deleteMany({
           where: { ...scope, kind: { in: ["archived", "published"] } },
         });
@@ -242,7 +266,14 @@ async function reconcileStep(
       };
       const restart = async (fresh = true) => {
         const repairs = (state.repairs?.[entity] ?? 0) + 1;
-        if (repairs > 3) throw Error("PTV_RECONCILIATION_EXHAUSTED");
+        if (repairs > 3)
+          throw new PtvReconciliationError({
+            reason: "resource-repair-exhausted",
+            resource: entity,
+            feed: "current",
+            page: 1,
+            attempt: repairs,
+          });
         return tx.ptvBuild.update({
           where: { id: build.id },
           data: {
@@ -271,8 +302,29 @@ async function reconcileStep(
         });
       };
       if (decoded) {
-        if (delta.total !== undefined && decoded.total !== delta.total)
-          return retry();
+        // Old checkpoints already have the first total. Never adopt a later,
+        // growing response as their bound when resuming after a deployment.
+        const total = delta.total ?? decoded.total;
+        const pageCeiling =
+          delta.pageCeiling ?? Math.max(1, Math.ceil(total / 100));
+        let instability = delta.instability;
+        const unstable = (
+          reason: PtvReconciliationDiagnostic["reason"],
+          expected: number,
+          observed: number,
+        ) => {
+          instability ??= {
+            reason,
+            resource: entity,
+            feed: delta.step === "archived" ? "archived" : "published",
+            page: delta.page,
+            attempt: delta.retries + 1,
+            expected,
+            observed,
+          };
+        };
+        if (decoded.total !== total)
+          unstable("total-changed", total, decoded.total);
         const rows =
           "ids" in decoded
             ? decoded.ids.map((contentId) => ({
@@ -301,39 +353,43 @@ async function reconcileStep(
           take: 100,
         });
         const hashes = new Map(old.map((r) => [r.contentId, r.fingerprint]));
-        if (
-          rows.some(
-            (r) =>
-              hashes.has(r.contentId) &&
-              hashes.get(r.contentId) !== r.fingerprint,
-          )
-        )
-          return retry();
+        const conflicts = rows.filter(
+          (r) =>
+            hashes.has(r.contentId) &&
+            hashes.get(r.contentId) !== r.fingerprint,
+        ).length;
+        if (conflicts) unstable("content-changed", 0, conflicts);
         await tx.ptvChange.createMany({ data: rows, skipDuplicates: true });
-        if (delta.page < decoded.pages)
+        if (delta.page < pageCeiling)
           return checkpoint({
             ...delta,
             page: delta.page + 1,
-            total: decoded.total,
+            total,
+            pageCeiling,
+            ...(instability ? { instability } : {}),
           });
-        if (
-          (await tx.ptvChange.count({
-            where: { ...scope, kind: delta.step },
-          })) !== decoded.total
-        )
-          return retry();
+        const unique = await tx.ptvChange.count({
+          where: { ...scope, kind: delta.step },
+        });
+        if (unique !== total) unstable("unique-count-mismatch", total, unique);
         if (delta.step === "archived")
           return checkpoint({
             ...delta,
             step: "published",
             page: 1,
             total: undefined,
+            pageCeiling: undefined,
+            ...(instability ? { instability } : {}),
           });
+        // Finish both bounded feeds before using a restart. No removals or
+        // upserts from an unstable resource pass can reach the candidate.
+        if (instability) return retry(instability);
         return checkpoint({
           ...delta,
           step: "remove",
           after: undefined,
           total: undefined,
+          pageCeiling: undefined,
         });
       }
       if (delta.step === "remove") {
@@ -424,7 +480,14 @@ async function reconcileStep(
       const changed = (await apply(current.records)) || delta.changed;
       const rounds =
         (state.rounds ?? 0) + (state.phase === "verify" && changed ? 1 : 0);
-      if (rounds > 6) throw Error("PTV_RECONCILIATION_EXHAUSTED");
+      if (rounds > 6)
+        throw new PtvReconciliationError({
+          reason: "verification-rounds-exhausted",
+          resource: entity,
+          feed: "current",
+          page: 1,
+          attempt: rounds,
+        });
       const count = await tx.ptvEntity.count({ where: scope });
       if (count !== current.total) {
         const mismatches = (state.mismatches?.[entity] ?? 0) + 1;

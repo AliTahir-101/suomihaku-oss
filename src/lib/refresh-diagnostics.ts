@@ -3,6 +3,10 @@ import {
   schemaColumns,
   schemaConstraints,
 } from "./generated/schema-allowlist";
+import {
+  sanitizePtvReconciliationDiagnostic,
+  type PtvReconciliationDiagnostic,
+} from "./ptv/reconciliation-diagnostics";
 
 // Never emit arbitrary messages, stacks, SQL, parameters or provider bodies.
 // Even syntactically valid identifiers may contain user data: accept only names
@@ -34,6 +38,7 @@ export type RefreshDiagnostics = {
   constraint?: string;
   model?: string;
   detail?: string;
+  ptv?: PtvReconciliationDiagnostic;
 };
 const record = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" ? (value as Record<string, unknown>) : {};
@@ -55,6 +60,10 @@ export function refreshDiagnostics(error: unknown): RefreshDiagnostics {
     if (seen.has(value)) continue;
     seen.add(value);
     const node = record(value);
+    const ptv = Object.getOwnPropertyDescriptor(node, "ptv");
+    result.ptv ??= sanitizePtvReconciliationDiagnostic(
+      ptv && "value" in ptv ? ptv.value : undefined,
+    );
     for (const code of [
       node.code,
       node.originalCode,

@@ -1,12 +1,14 @@
 import { refreshDiagnostics } from "../refresh-diagnostics";
 import { boundedBody } from "../auth-policy";
 import { ptvQuery } from "./contract";
+import { type PtvWorkBudget, ptvResponseBytes } from "./work-budget";
 export function ptvTransport(
   key: string,
   reserve: () => Promise<void>,
   deadline: number,
   fetcher: typeof fetch = fetch,
   query: (page: number) => URL = ptvQuery,
+  budget?: PtvWorkBudget,
 ) {
   if (!key || /[\r\n]/.test(key)) throw Error("PTV_KEY_MISSING");
   let requests = 0,
@@ -16,6 +18,7 @@ export function ptvTransport(
       if (++requests > 24 || Date.now() >= deadline)
         throw Error("PTV_RUN_BUDGET");
       await reserve();
+      budget?.beforeRequest();
       const remaining = deadline - Date.now();
       if (remaining <= 0) throw Error("PTV_RUN_BUDGET");
       let response: Response;
@@ -37,7 +40,8 @@ export function ptvTransport(
         continue;
       }
       if (response.ok) {
-        const raw = await boundedBody(response, 2 * 1024 * 1024);
+        const raw = await boundedBody(response, ptvResponseBytes);
+        budget?.received(new TextEncoder().encode(raw).length);
         bytes += new TextEncoder().encode(raw).length;
         if (bytes > 12 * 1024 * 1024) throw Error("PTV_BYTE_BUDGET");
         return JSON.parse(raw);

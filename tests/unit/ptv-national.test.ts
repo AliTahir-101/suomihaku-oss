@@ -245,10 +245,10 @@ void test("PTV stability ignores only top-level migration time and preserves pub
 
 import {
   isLegacyConnectionReceipt,
-  ptvCensusPagesPerStep,
   ptvReconciliationSteps,
   ptvCaptureMaxAgeMs,
 } from "../../src/lib/ptv/national-reconcile";
+import { ptvInvocationOperations } from "../../src/lib/ptv/work-budget";
 void test("only persisted UUID receipts qualify for legacy recovery; worker budgets stay bounded", () => {
   assert.equal(
     isLegacyConnectionReceipt("00000000-0000-4000-8000-000000000001"),
@@ -260,7 +260,7 @@ void test("only persisted UUID receipts qualify for legacy recovery; worker budg
     "00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002",
   ])
     assert.equal(isLegacyConnectionReceipt(value), false);
-  assert.equal(ptvCensusPagesPerStep, 1);
+  assert.equal(ptvInvocationOperations, 8);
   assert.equal(ptvReconciliationSteps, 1);
   assert.equal(ptvCaptureMaxAgeMs, 14 * 86400000);
 });

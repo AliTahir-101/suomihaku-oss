@@ -4,7 +4,6 @@ import {
   reconcileResource,
   recoverLegacyConnections,
   ptvCaptureMaxAgeMs,
-  ptvCensusPagesPerStep,
   saveRecords,
   type SyncState,
 } from "./national-reconcile";
@@ -20,9 +19,12 @@ import {
   type Entity,
 } from "./national-contract";
 import fixtures from "../../../tests/fixtures/ptv/national.json";
+import { ptvWorkBudget, PtvWorkYield } from "./work-budget";
 type Options = {
   mode: "fixture" | "live";
   job?: { id: string; claim: string };
+  /** A lower bounded burst is useful for checkpoint rehearsals. */
+  maxOperations?: number;
   read?: (entity: Entity, page: number) => Promise<unknown>;
   readChanges?: (
     entity: Entity,
@@ -35,6 +37,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
   const token = randomUUID(),
     deadline = Date.now() + 110000,
     key = nationalKey(options.mode);
+  const workBudget = ptvWorkBudget(deadline, options.maxOperations);
   const owned = await db.$queryRaw<
     Array<{ key: string }>
   >`INSERT INTO "ProviderLease" ("key","token","expiresAt","nextCallAt") VALUES ('ptv',${token},NOW()+INTERVAL '150 seconds',NOW()) ON CONFLICT ("key") DO UPDATE SET "token"=EXCLUDED."token","expiresAt"=EXCLUDED."expiresAt" WHERE "ProviderLease"."expiresAt"<=NOW() OR "ProviderLease"."token" IS NULL RETURNING "key"`;
@@ -100,7 +103,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
       >`UPDATE "ProviderLease" SET "nextCallAt"=GREATEST("nextCallAt",NOW())+INTERVAL '3 seconds' WHERE "key"='ptv' AND "token"=${token} AND "expiresAt">NOW() RETURNING "nextCallAt"-INTERVAL '3 seconds' AS slot`;
       if (!rows[0]) throw Error("PTV_LEASE_LOST");
       const delay = Math.max(0, rows[0].slot.getTime() - Date.now());
-      if (Date.now() + delay >= deadline) throw Error("PTV_RUN_BUDGET");
+      if (Date.now() + delay > deadline - 50000) throw new PtvWorkYield();
       if (delay) await new Promise((r) => setTimeout(r, delay));
     };
     const transport =
@@ -111,6 +114,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
             deadline,
             await managedProviderFetch(db),
             (page) => nationalQuery(entity, page),
+            workBudget,
           )
         : null;
     const read =
@@ -123,17 +127,17 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
           });
 
     let censusWorked = false;
-    for (
-      let work = 0;
-      work < ptvCensusPagesPerStep && build.entityIndex < entities.length;
-      work++
-    ) {
+    while (build.entityIndex < entities.length && workBudget.startOperation()) {
       entity = entities[build.entityIndex];
       censusWorked = true;
       const page: number = build.nextPage;
       const part = decodeNationalPage(entity, await read(entity, page), page);
 
-      const last: boolean = page >= part.pages;
+      // Keep this census finite even when the source adds pages mid-pass.
+      // On an older checkpoint, its saved total is the conservative boundary.
+      // Catch-up and exact current-count checks still reconcile later changes.
+      const censusTotal: number = build.expectedTotal ?? part.total;
+      const last: boolean = page >= Math.max(1, Math.ceil(censusTotal / 100));
       const records = part.records;
       build = await db.$transaction(
         async (tx) => {
@@ -186,7 +190,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
                   reconciliationPass: last
                     ? build!.reconciliationPass + 1
                     : build!.reconciliationPass,
-                  expectedTotal: part.total,
+                  expectedTotal: censusTotal,
                   firstPageHash: null,
                   errorCode: null,
                 },
@@ -214,6 +218,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
               deadline,
               await managedProviderFetch(db),
               () => verificationUrl,
+              workBudget,
             )
           : null;
       if ((build.syncState as SyncState).index !== entities.length)
@@ -236,12 +241,14 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
             return verifyRead!(page);
           },
           fence,
+          workBudget,
         );
       const sync = build.syncState as SyncState;
       if (
         build.entityIndex !== entities.length ||
         sync.phase !== "verify" ||
-        sync.index !== entities.length
+        sync.index !== entities.length ||
+        !workBudget.canPublish()
       )
         return {
           kind: "ptv-national",
@@ -352,6 +359,10 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
       reconciliationPass: build.reconciliationPass,
     };
   } catch (error) {
+    // Every earlier operation committed its checkpoint. No counter reset or
+    // failed job is needed when this invocation runs out of safe headroom.
+    if (error instanceof PtvWorkYield && buildId)
+      return { kind: "ptv-national", pending: true, published: false, buildId };
     const message = error instanceof Error ? error.message : "";
     const code =
       error instanceof Error && "code" in error && error.code === "P2002"

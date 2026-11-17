@@ -295,7 +295,8 @@ export async function savedSourceHits(
     await sourceRead("CANDIDATES", () => savedSourceCandidates(plan, signal));
   if (!shortlist.length) return [];
   // This pilot cannot silently start hosted-model spending.
-  if (modelProvider(process.env) !== "ollama")
+  // Local-ranker pilot: unreachable under the production-only model profile.
+  if ((modelProvider(process.env) as string) !== "ollama")
     throw Error("LOCAL_RANKER_REQUIRED");
 
   const select = async (

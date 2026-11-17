@@ -60,10 +60,10 @@ void test("actual writer request carries aligned labels within its purpose budge
     assert.ok(text.includes("[Claim refs: 1:0]\n" + procedure.passages[2].text));
     assert.ok(text.includes("[Claim refs: 1:1]\n" + procedure.passages[5].text));
     assert.ok(input.evidence[0].guidance.claims.every((c: object) => !Object.hasOwn(c, "start") && !Object.hasOwn(c, "end")));
-    for (const provider of ["openai", "cloudflare", "ollama"] as const) {
-      const budget = modelCallBudget(provider, purpose), body = serializedChatBody({ APP_ENV: "local", BRAIN_CHAT_PROVIDER: provider, BRAIN_OPENAI_ENABLED: "true" }, [{ role: "system", content: system }, ...history], schema, purpose);
+    {
+      const budget = modelCallBudget("openai", purpose), body = serializedChatBody({ APP_ENV: "local", BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true" }, [{ role: "system", content: system }, ...history], schema, purpose);
       assert.ok(Buffer.byteLength(body) <= budget.maxRequestBytes);
-      const json = JSON.parse(body); assert.equal(provider === "ollama" ? json.options.num_predict : json.max_completion_tokens, budget.maxCompletionTokens);
+      assert.equal("max_completion_tokens" in JSON.parse(body), false);
     }
     assert.ok(writes < 2);return checkedModelOutput(schema, captured.drafts[writes++], "openai");
   }, undefined, execution.outcomes, undefined, undefined, execution.bindings);

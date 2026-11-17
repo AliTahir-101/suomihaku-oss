@@ -1,36 +1,31 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createPreparedTurnBudget,preparedTurnCallLimits} from "../../src/lib/brain/prepared-turn-budget";
+import {createPreparedTurnBudget} from "../../src/lib/brain/prepared-turn-budget";
 import {executeCriteria} from "../../src/lib/brain/criteria-executor";
 import {writeEvidenceAnswer} from "../../src/lib/brain/evidence-writer";
 import {semanticCatalogueVersion} from "../../src/lib/brain/semantic-catalogue";
 import type {CriteriaPlan} from "../../src/lib/brain/criteria-plan";
 
-void test("planning and execution cannot consume narration capacity or renew a stage",()=>{
+void test("stages run in order with no per-stage or per-turn call caps",()=>{
  const budget=createPreparedTurnBudget(new AbortController().signal);
  assert.throws(()=>budget.consume("model","planning"),/TURN_BUDGET_STAGE/);
  budget.enter("planning");
  assert.throws(()=>budget.consume("embedding","planning"),/TURN_BUDGET_STAGE/);
- for(let i=0;i<12;i++)budget.consume("model","planning");
- assert.throws(()=>budget.consume("model","planning"),/TURN_CALL_LIMIT/);
+ for(let i=0;i<100;i++)budget.consume("model","planning");
  assert.throws(()=>budget.enter("planning"),/TURN_BUDGET_STAGE/);
- budget.enter("execution");for(let i=0;i<16;i++)budget.consume(i%4?"model":"embedding","execution");
- assert.throws(()=>budget.consume("model","execution"),/TURN_CALL_LIMIT/);
- assert.equal(budget.snapshot().total,28);
- budget.enter("narration");for(let i=0;i<4;i++)budget.consume("model","narration");
- assert.equal(budget.snapshot().total,32);assert.throws(()=>budget.consume("model","narration"),/TURN_CALL_LIMIT/);
+ budget.enter("execution");for(let i=0;i<100;i++)budget.consume(i%4?"model":"embedding","execution");
+ budget.enter("narration");for(let i=0;i<100;i++)budget.consume("model","narration");
+ assert.equal(budget.snapshot().total,300);
  assert.throws(()=>budget.enter("execution"),/TURN_BUDGET_STAGE/);
  assert.throws(()=>budget.consume("embedding","narration"),/TURN_BUDGET_STAGE/);
- assert.deepEqual(preparedTurnCallLimits,{planning:12,execution:16,narration:4,total:32});
 });
 
-void test("unused stage slots are not borrowed and failed dispatches keep their consumed slot",async()=>{
+void test("concurrent narration calls are all admitted and counted",async()=>{
  const budget=createPreparedTurnBudget(new AbortController().signal);budget.enter("planning");budget.consume("model","planning");
- try{throw Error("SYNTHETIC_PROVIDER_FAILURE");}catch{/* no refund */}
  budget.enter("execution");budget.enter("narration");
  const starts=await Promise.allSettled(Array.from({length:8},async()=>budget.consume("model","narration")));
- assert.equal(starts.filter(r=>r.status==="fulfilled").length,4);
- assert.deepEqual(budget.snapshot(),{planning:1,execution:0,narration:4,total:5});
+ assert.equal(starts.filter(r=>r.status==="fulfilled").length,8);
+ assert.deepEqual(budget.snapshot(),{planning:1,execution:0,narration:8,total:9});
  const copy=budget.snapshot();assert.equal(Object.isFrozen(copy),true);
 });
 

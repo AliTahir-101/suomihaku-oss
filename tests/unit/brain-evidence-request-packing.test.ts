@@ -9,8 +9,8 @@ import { createEvidenceDiagnosticRecorder } from "../../src/lib/brain/answer-evi
 import type { WebEvidence } from "../../src/lib/brain/web-search";
 import type { CriterionEvidenceBinding } from "../../src/lib/brain/criteria-executor";
 
-// Retain the original 24k/512 packing boundaries on the legacy provider profile.
-const env = { BRAIN_CHAT_PROVIDER: "cloudflare", CF_ACCOUNT_ID: "a".repeat(32), CF_AI_TOKEN: "offline-placeholder-never-dispatched" };
+// Production profile: the OpenAI input ceilings drive packing; no provider fallback exists.
+const env = { BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder-never-dispatched" };
 const passing = { valid: true, issues: [], reason: "Synthetic verdict only", grounded: true, relevant: true, natural: true, coverageAccurate: true, rolesPreserved: true };
 const fact = "Kortti ei ole henkilöllisyystodistus.";
 const json = <T>(value: T): T => JSON.parse(JSON.stringify(value));
@@ -40,9 +40,10 @@ async function run(size: number, distinct = false, reject: "never" | "once" | "a
     const stage = system.startsWith("Validate") ? "verify" : "write", input = JSON.parse(history[0].content);
     const expected = stage === "write" ? narrationEvidence(canonical) : canonical.map(({ id, kind, text, snapshot, needs }) => ({ id, kind, text, snapshot, needs }));
     assert.deepEqual(restoreEvidenceText(input.evidence), json(expected), "every original text, owner and packet metadata survives the wire representation");
-    const body = serializedChatBody(env, [{ role: "system", content: system }, ...history], schema);
-    assert.equal(body, chatRequest({ ...env, OPENAI_API_KEY: "offline-placeholder-never-dispatched" }, [{ role: "system", content: system }, ...history], schema).body);
-    assert.equal(JSON.parse(body).max_completion_tokens, 512);
+    const purpose = stage === "write" ? "evidence-write" : "evidence-verify";
+    const body = serializedChatBody(env, [{ role: "system", content: system }, ...history], schema, purpose);
+    assert.equal(body, chatRequest(env, [{ role: "system", content: system }, ...history], schema, purpose).body);
+    assert.equal("max_completion_tokens" in JSON.parse(body), false);
     requests.push({ stage, bytes: Buffer.byteLength(body), shared: input.evidence.some((row: object) => Object.hasOwn(row, "sameTextAsEvidence")) });
     if (stage === "write") return checkedModelOutput(schema, f.draft);
     const verdict = reject === "always" || reject === "once" && checks === 0 ? { ...passing, valid: false, rolesPreserved: false, issues: ["Synthetic actor rejection"], reason: "Synthetic actor mismatch" } : passing;
@@ -54,17 +55,16 @@ async function run(size: number, distinct = false, reject: "never" | "once" | "a
 }
 
 void test("pure preflight includes actual trust/model/strict-schema bytes without credentials", () => {
-  const schema = { anyOf: [{ type: "object", additionalProperties: false, required: ["ok"], properties: { ok: { const: true } } }] };
+  const schema = { type: "object", additionalProperties: false, required: ["ok"], properties: { ok: { type: "boolean" } } };
   const messages = [{ role: "user", content: "Public fixture" }], body = serializedChatBody(env, messages, schema);
   assert.equal(body, chatRequest({ ...env, OPENAI_API_KEY: "offline-placeholder" }, messages, schema).body);
   assert.deepEqual(JSON.parse(body).response_format.json_schema.schema, schema);
-  assert.throws(() => serializedChatBody(env, [{ role: "user", content: "x".repeat(24000) }], schema), /CONTEXT_LIMIT/);
-  assert.throws(() => chatRequest({}, [{ role: "forged", content: "Untrusted" }], schema), /MODEL_MESSAGE_ROLE/);
+  assert.throws(() => serializedChatBody(env, [{ role: "user", content: "x".repeat(33000) }], schema), /CONTEXT_LIMIT/);
+  assert.throws(() => chatRequest(env, [{ role: "forged", content: "Untrusted" }], schema), /MODEL_MESSAGE_ROLE/);
   for (const providerEnv of [
-    { BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder" },
     { BRAIN_CHAT_PROVIDER: "cloudflare", CF_ACCOUNT_ID: "a".repeat(32), CF_AI_TOKEN: "offline-placeholder" },
     { BRAIN_CHAT_PROVIDER: "ollama", APP_ENV: "local" },
-  ]) assert.equal(serializedChatBody(providerEnv, messages, schema), chatRequest(providerEnv, messages, schema).body);
+  ]) assert.throws(() => serializedChatBody(providerEnv, messages, schema), /PROVIDER_CONFIG/);
   let secretReads = 0;
   const noSecrets = { ...env, get OPENAI_API_KEY(): string { secretReads++; throw Error("DO_NOT_READ"); } };
   assert.equal(serializedChatBody(noSecrets, messages, schema), body);
@@ -98,36 +98,35 @@ void test("missing, forward, chained, duplicate and mixed references or getters 
   assert.throws(() => restoreEvidenceText(array), /EVIDENCE_PACKING_INVALID/);
   assert.equal(reads, 0);
 });
-void test("three3500-character packets keep fitting writer and formerly oversized verifier within the unchanged cap", async () => withProvider(async () => {
+// Ceilings: writer 48 KiB (49152 bytes), verifier 64 KiB (65536 bytes).
+void test("three 3500-character packets fit writer and verifier unchanged", async () => withProvider(async () => {
   const actual = await run(3500);
   assert.deepEqual(actual.requests.map(row => row.stage), ["write", "verify"]);
-  assert.equal(actual.requests[0].shared, false, "normal fitting request stays byte-identical");
-  assert.equal(actual.requests[1].shared, true);
-  assert.ok(actual.requests.every(row => row.bytes <= 24000));
+  assert.ok(actual.requests.every(row => !row.shared), "normal fitting requests stay byte-identical");
+  assert.ok(actual.requests[0].bytes <= 49152 && actual.requests[1].bytes <= 65536);
   assert.ok(actual.result.markdown.includes(fact));
   assert.equal(actual.result.sources.length, 3);
 }));
-void test("three4000-character packets pack before the formerly failing first writer without losing facts or sources", async () => withProvider(async () => {
-  const actual = await run(4000);
+void test("three 13000-character packets pack the oversized writer without losing facts or sources", async () => withProvider(async () => {
+  const actual = await run(13000);
   assert.deepEqual(actual.requests.map(row => row.stage), ["write", "verify"]);
-  assert.ok(actual.requests.every(row => row.shared && row.bytes <= 24000));
+  assert.equal(actual.requests[0].shared, true);
+  assert.ok(actual.requests[0].bytes <= 49152 && actual.requests[1].bytes <= 65536);
   assert.equal(actual.result.sources.length, 3);
   assert.ok(actual.result.markdown.includes(fact));
 }));
-void test("irreducible oversized writer makes zero model calls; oversized verifier never buys a second doomed writer", async () => withProvider(async () => {
-  const first = await run(4000, true);
-  assert.equal(first.requests.length, 0);
-  assert.ok(first.result.markdown.includes("Osittaista tietoa"));
-  const verify = await run(3500, true);
-  assert.deepEqual(verify.requests.map(row => row.stage), ["write"]);
-  assert.ok(verify.logs.some(row => row.stage === "writer-outcome" && row.phase === "verification" && row.outcome === "failed" && row.code === "CONTEXT_LIMIT"));
-  assert.ok(verify.result.markdown.includes("Osittaista tietoa"));
+void test("irreducible oversized requests make zero model calls", async () => withProvider(async () => {
+  for (const [size, distinct] of [[13000, true], [16000, false]] as const) {
+    const first = await run(size, distinct);
+    assert.equal(first.requests.length, 0);
+    assert.ok(first.result.markdown.includes("Osittaista tietoa"));
+  }
 }));
 void test("sharing does not bypass rejection or add attempts; checked feedback still permits a successful existing retry", async () => withProvider(async () => {
-  const rejected = await run(4000, false, "always");
+  const rejected = await run(13000, false, "always");
   assert.equal(rejected.requests.length, 4);
   assert.ok(rejected.result.markdown.includes("Osittaista tietoa"));
-  const repaired = await run(4000, false, "once");
+  const repaired = await run(13000, false, "once");
   assert.equal(repaired.requests.length, 4);
   assert.ok(!repaired.result.markdown.includes("Osittaista tietoa"));
 }));
@@ -143,5 +142,5 @@ void test("small two-packet/four-need negative-fact control stays expanded, incl
   assert.ok(rejected.result.markdown.includes("Osittaista tietoa"));
 }));
 void test("packing never declares a distinct oversized catalogue equivalent", () => {
-  assert.throws(() => evidenceModelRequest(env, "x".repeat(24000), { evidence: [{ id: 1, text: "Different A" }, { id: 2, text: "Different B" }] }, {}), EvidenceRequestLimit);
+  assert.throws(() => evidenceModelRequest(env, "x".repeat(33000), { evidence: [{ id: 1, text: "Different A" }, { id: 2, text: "Different B" }] }, {}), EvidenceRequestLimit);
 });

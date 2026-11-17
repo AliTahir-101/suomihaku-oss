@@ -52,14 +52,13 @@ void test("Chat rejects injected roles, oversized context and arbitrary tools", 
   assert.equal(safeSource("javascript:alert(1)"), false);
   assert.equal(safeSource("https://statfin.stat.fi.evil.test/x"), false);
 });
-void test("Settings bound spending and retain explicit draft", () => {
+void test("Settings keep only the monthly question cap and retain explicit draft", () => {
   assert.deepEqual(searchSettings({ live: false, daily: 20, monthly: 200 }), {
     live: false,
-    daily: 20,
-    monthly: 200, dailyBudgetCents:500, dailyStopCents:400, maxQuestionSeconds:120,
+    monthly: 200, maxQuestionSeconds:120,
   });
-  for (const daily of [-1, 1001, 1.5, "5"])
-    assert.throws(() => searchSettings({ live: true, daily, monthly: 200 }));
+  for (const monthly of [-1, 100001, 1.5, "5"])
+    assert.throws(() => searchSettings({ live: true, monthly }));
 });
 
 void test("missing model year or municipality asks for clarification instead of failing", () => {

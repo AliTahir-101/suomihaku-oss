@@ -41,7 +41,9 @@ export async function maybeResearchLoop(
   progress?: (stage: "retrieve" | "verify" | "format") => void,
 ): Promise<ChatResult | null> {
   if (!loopEnabled(process.env, admin)) return null;
-  if (modelProvider(process.env) !== "ollama") throw Error("LOOP_LOCAL_ONLY");
+  // Local-model pilot: unreachable while every environment uses the
+  // production OpenAI profile (modelProvider never returns a local model).
+  if ((modelProvider(process.env) as string) !== "ollama") throw Error("LOOP_LOCAL_ONLY");
   const signal = AbortSignal.any([parent, AbortSignal.timeout(searchTimeouts(process.env, admin).processingMs)]);
   const evidence: WebEvidence[] = [];
   const data: ChatResult[] = [];

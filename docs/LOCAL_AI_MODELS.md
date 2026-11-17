@@ -2,6 +2,18 @@
 
 Local review only; no production changes or public AI release. Existing SQL tool restrictions and Draft gating remain. This adds inference/embedding infrastructure, not the document upload pipeline.
 
+## Current state (17 November 2026)
+
+Local development now uses the production profile only; this section supersedes the switching table and Ollama instructions below, which stay as history.
+
+- Chat: OpenAI `gpt-6-luna` (`BRAIN_CHAT_PROVIDER=openai`, `BRAIN_OPENAI_ENABLED=true`, server-only `OPENAI_API_KEY`).
+- Embeddings: Cloudflare `@cf/qwen/qwen3-embedding-0.6b` (`BRAIN_EMBEDDING_PROVIDER=cloudflare`, `BRAIN_REMOTE_EMBEDDINGS_ENABLED=true`, `CF_ACCOUNT_ID`, `CF_AI_TOKEN`, production `BRAIN_EMBEDDING_REVISION`). Copy the values from `.env.example`.
+- There is no default provider and no fallback. Ollama and Cloudflare chat are refused; a missing or wrong value stops with a configuration error instead of quietly switching models.
+- Local development has no usage caps of any kind (no daily, monthly, per-call, per-stage or output-token caps). Local calls are real paid calls on the production models; watch spend in the provider dashboards.
+- Features that only worked with local Ollama embeddings (local ingestion, local RAG and criteria pilots, local ranker) now fail loudly until they are moved to the production embedding space.
+
+See [production profile and caps](reviews/BRAIN_PRODUCTION_MODELS.md).
+
 ## Hardware and selection
 
 Inspected 16 October 2026: RTX 5060 Laptop GPU, 8,151 MiB VRAM, about 16 GB physical RAM. Start with Qwen 3.5 **4B**, not 9B: browser, app, PostgreSQL, model context and runtime buffers also need memory. GPU offloading and throughput must be measured, not inferred from weight-file size.

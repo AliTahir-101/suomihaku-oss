@@ -35,7 +35,7 @@ void test("actual writer and verifier receive bounded-excerpt absence rules with
     assert.equal(purpose, writes === checks ? "evidence-write" : "evidence-verify");
     const payload = JSON.parse(history[0].content); assert.equal(payload.evidence[0].text, web[0].quote);
     const request = chatRequest({ BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder" }, [{ role: "system", content: system }, ...history], schema, purpose);
-    assert.ok(Buffer.byteLength(request.body) <= modelCallBudget("openai", purpose).maxRequestBytes); assert.equal(JSON.parse(request.body).max_completion_tokens, modelCallBudget("openai", purpose).maxCompletionTokens);
+    assert.ok(Buffer.byteLength(request.body) <= modelCallBudget("openai", purpose).maxRequestBytes); assert.equal("max_completion_tokens" in JSON.parse(request.body), false);
     let raw: unknown;
     if (system.startsWith("Validate")) {
       checks++; assert.match(system, /Reject source-wide absence/); assert.match(system, /selected excerpts/);

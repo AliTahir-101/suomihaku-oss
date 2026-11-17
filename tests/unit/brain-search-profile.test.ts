@@ -20,19 +20,18 @@ void test('profiling never serializes separate users or changes failure semantic
  await assert.rejects(()=>b.measure('model',async()=>{throw Error('guard');}),/guard/);
 });
 
-void test('local inference remains serialized until profiled provider work settles',async()=>{
+void test('provider calls are not serialized: concurrent profiled calls dispatch independently',async()=>{
  const {structuredChat}=await import('../../src/lib/brain/chat-provider');
- const old={APP_ENV:process.env.APP_ENV,BRAIN_CHAT_PROVIDER:process.env.BRAIN_CHAT_PROVIDER};
  const originalFetch=globalThis.fetch;
- process.env.APP_ENV='local';process.env.BRAIN_CHAT_PROVIDER='ollama';
  let release!:()=>void;const pending=new Promise<void>(r=>{release=r;});let calls=0;
- globalThis.fetch=async()=>{calls++;await pending;return Response.json({done:true,message:{content:'{}'}});};
+ globalThis.fetch=async()=>{calls++;await pending;return Response.json({choices:[{finish_reason:'stop',message:{content:'{}'}}]});};
  try {
   const profile=createSearchProfile('local-fixture',()=>{});
   const signal=AbortSignal.timeout(2000);
   const first=structuredChat('Fixture',[],{type:'object'},signal,true,512,profile);
-  await assert.rejects(()=>structuredChat('Fixture',[],{type:'object'},signal,true,512,profile),/busy/);
-  assert.equal(calls,1);release();assert.deepEqual(await first,{});
-  assert.deepEqual(await structuredChat('Fixture',[],{type:'object'},signal,true,512,profile),{});
- }finally{release();globalThis.fetch=originalFetch;for(const [key,value] of Object.entries(old)){if(value===undefined)delete process.env[key];else process.env[key]=value;}}
+  const second=structuredChat('Fixture',[],{type:'object'},signal,true,512,profile);
+  await new Promise(r=>setTimeout(r,10));
+  assert.equal(calls,2);release();
+  assert.deepEqual(await first,{});assert.deepEqual(await second,{});
+ }finally{release();globalThis.fetch=originalFetch;}
 });

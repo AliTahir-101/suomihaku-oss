@@ -5,15 +5,18 @@ import { createSearchProfile } from "../../src/lib/brain/search-profile";
 
 const diagnostic={provider:"openai",phase:"fetch",failure:"http",httpStatus:401,finishReason:null,refusal:false};
 
-void test("nonadmin errors retain the exact generic frame and never inspect diagnostic values",()=>{
+void test("nonadmin errors expose only a closed code: provider failures become the friendly traffic frame",()=>{
   const hostile=new Proxy({}, {ownKeys(){throw Error("secret");}});
   for (const value of [diagnostic,hostile,undefined]) {
-    assert.deepEqual(requestErrorFrame(false,false,value),{type:"error",code:"request"});
+    assert.deepEqual(requestErrorFrame(false,false,value),{type:"error",code:value===diagnostic?"provider":"request"});
     assert.deepEqual(requestErrorFrame(false,true,value),{type:"error",code:"timeout"});
   }
+  for (const failure of ["network","body","provider-json","incomplete"])
+    assert.deepEqual(requestErrorFrame(false,false,{...diagnostic,failure}),{type:"error",code:"provider"});
+  assert.deepEqual(requestErrorFrame(false,false,{...diagnostic,failure:"schema"}),{type:"error",code:"request"});
 });
 void test("only a validated admin diagnostic accompanies the existing terminal error",()=>{
-  assert.deepEqual(requestErrorFrame(true,false,diagnostic),{type:"error",code:"request",diagnostic});
+  assert.deepEqual(requestErrorFrame(true,false,diagnostic),{type:"error",code:"provider",diagnostic});
   assert.deepEqual(requestErrorFrame(true,true,diagnostic),{type:"error",code:"timeout",diagnostic});
   for (const value of [undefined,null,{...diagnostic,provider:"private-key-canary"},{...diagnostic,httpStatus:999},{...diagnostic,prompt:"private-key-canary"}])
     assert.deepEqual(requestErrorFrame(true,false,value),{type:"error",code:"request"});

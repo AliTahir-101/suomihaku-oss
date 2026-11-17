@@ -38,10 +38,10 @@ void test("clean live launcher enables the actual local chat guard while public 
   }
 });
 
-void test("live parity refuses Ollama and Cloudflare instead of silently substituting", () => {
+void test("Ollama and Cloudflare chat are refused instead of silently substituted", () => {
   const env = productionLlmDevelopmentEnv({ APP_ENV: "local" });
   for (const provider of ["ollama", "cloudflare"])
-    assert.throws(() => serializedChatBody({ ...env, BRAIN_CHAT_PROVIDER: provider }, messages, schema), /PRODUCTION_LLM_PARITY_MISMATCH/);
+    assert.throws(() => serializedChatBody({ ...env, BRAIN_CHAT_PROVIDER: provider }, messages, schema), /PROVIDER_CONFIG|PRODUCTION_LLM_PARITY_MISMATCH/);
 });
 
 void test("model or generation-setting drift is rejected before a provider call", () => {

@@ -288,8 +288,8 @@ export function BrainChat({
       timer = setTimeout(expire, remainingSearchTime(deliveryFromHeader(response.headers.get("X-Search-Timeout-Ms"), initialDeadline), started));
       if (response.status === 429) {
         const event = await response.json().catch(()=>({kind:"busy"})) as {kind:string;reset?:string};
-        if(["daily","monthly"].includes(event.kind)) availability.limit(event);
-        else {setIcon("busy");setNotice(a.busy);}
+        if(event.kind==="monthly") availability.limit(event);
+        setIcon("busy");setNotice(a.traffic);
         return;
       }
       if (!response.ok || !response.body) throw Error();
@@ -330,34 +330,12 @@ export function BrainChat({
           );
           setPendingQuestion(null);
         } else if (event.type === "limit") {
-          if(["daily","monthly"].includes(event.kind)) availability.limit(event);
-          const reset = new Date(event.reset);
-          setIcon(event.kind === "busy" ? "busy" : "coffee");
-          setNotice(
-            event.kind === "busy"
-              ? a.busy
-              : event.kind === "daily"
-                ? a.day.replace(
-                    "{time}",
-                    new Intl.DateTimeFormat(language, {
-                      timeZone: "Europe/Helsinki",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    }).format(reset),
-                  )
-                : event.kind === "monthly"
-                  ? a.month.replace(
-                      "{date}",
-                      new Intl.DateTimeFormat(language, {
-                        timeZone: "Europe/Helsinki",
-                        dateStyle: "long",
-                        timeStyle: "short",
-                      }).format(reset),
-                    )
-                  : c.error,
-          );
+          // Monthly cap or provider overload: one friendly message, no fallback.
+          if (event.kind === "monthly") availability.limit(event);
+          setIcon("busy");
+          setNotice(event.kind === "busy" || event.kind === "monthly" ? a.traffic : c.error);
         } else if (event.type === "error") {
-          setNotice(event.code === "timeout" ? c.timeout : c.error);
+          setNotice(event.code === "timeout" ? c.timeout : event.code === "provider" ? a.traffic : c.error);
         } else throw Error();
       });
     } catch {

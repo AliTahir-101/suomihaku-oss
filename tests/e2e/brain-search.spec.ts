@@ -268,28 +268,12 @@ test("Draft/Live, shared limits, conversation and four-language messages", async
       await page.getByRole("button", { name: c.send, exact: true }).click();
       await expect(page.locator(".brain-turn")).toHaveCount(2);
       expect(history).toBe(3);
-      for (const kind of ["daily", "monthly", "busy"]) {
+      // A hit monthly cap or a busy provider shows the same friendly traffic message.
+      for (const kind of ["busy", "monthly"]) {
         mode = kind;
         await page.locator("#brain-question").fill("2025?");
         await page.getByRole("button", { name: c.send, exact: true }).click();
-        await expect(page.getByRole("status")).toContainText(
-          kind === "busy"
-            ? a.busy
-            : kind === "daily"
-              ? a.day.split("{time}")[0]
-              : a.month.split("{date}")[0],
-        );
-        if (kind === "daily") {
-          await expect(page.locator(".brain-coffee-break")).toBeVisible();
-          if (language === "en") await page.screenshot({ path: `artifacts/brain-coffee-${test.info().project.name}.png` });
-          await page.getByRole("button", { name: h.close, exact: true }).click();
-          await expect(page.locator(".brain-coffee-break")).toBeHidden();
-          await page.getByRole("button", { name: h.open, exact: true }).click();
-      if (!await page.locator(".brain-sidebar").count()) await page.getByRole("button", { name: h.showSidebar, exact: true }).click();
-          await page.getByRole("button", { name: h.new, exact: true }).click();
-          await expect(page.locator(".brain-chat-status svg")).toHaveCount(0);
-          await expect(page.getByRole("status")).toHaveText("");
-        }
+        await expect(page.getByRole("status")).toContainText(a.traffic);
       }
       expect(
         await page.evaluate(

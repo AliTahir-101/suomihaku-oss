@@ -21,20 +21,20 @@ test("admin controls, API exhaustion and disabled composer in four languages",as
  for(const language of ["en","fi","sv","ru"] as const){
   const c=adminChatCopy[language],controls=searchControlCopy[language];
   await page.goto(`/${language}/admin/brain`);
-  await page.getByLabel(c.daily,{exact:false}).fill("0");
+  await page.getByLabel(c.monthly,{exact:false}).fill("0");
   await page.getByRole("button",{name:c.save,exact:true}).click();await expect(page.getByTestId("brain-search-controls").getByRole("status")).toHaveText(c.saved);
   await page.getByRole("button",{name:controls.test,exact:true}).click();await expect(page.getByTestId("brain-search-controls").getByRole("status")).toHaveText(controls.passed);
   if(language==="en")await page.screenshot({path:"artifacts/admin-controls-panel.png",fullPage:true});
   await page.goto(`/${language}#ask`);await expect(page.locator("#brain-question")).toBeDisabled();
-  await expect(page.getByText(c.day.split("{time}")[0],{exact:false})).toBeVisible();
+  await expect(page.getByText(c.traffic,{exact:false})).toBeVisible();
   const blocked=await page.request.post("/api/search",{headers:{Origin:base},data:{...question,language}});
-  expect(blocked.status()).toBe(429);expect((await blocked.json()).kind).toBe("daily");
+  expect(blocked.status()).toBe(429);expect((await blocked.json()).kind).toBe("monthly");
   await page.reload();await expect(page.locator("#brain-question")).toBeDisabled();
-  await expect(page.getByText(c.day.split("{time}")[0],{exact:false})).toBeVisible();
+  await expect(page.getByText(c.traffic,{exact:false})).toBeVisible();
   await page.screenshot({path:`artifacts/admin-controls-${language}.png`,fullPage:true});
   await set(saved.settings);
  }
- for(const [change,kind] of [[{monthly:0},"monthly"],[{dailyStopCents:0},"daily"]] as const){
+ for(const [change,kind] of [[{monthly:0},"monthly"]] as const){
   await set({...saved.settings,...change});
   expect((await(await page.request.get("/api/search")).json()).kind).toBe(kind);
   expect((await page.request.post("/api/search",{headers:{Origin:base},data:question})).status()).toBe(429);

@@ -68,7 +68,7 @@ void test("anchored criterion path actually sends flat IDs, retains task binding
     assert.deepEqual(input.retrievalTask, task);
     assert.ok(system.includes("Return one row per passage ID"));
     const request = chatRequest({ BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder" }, [{ role: "system", content: system }, ...messages], actualSchema);
-    assert.ok(Buffer.byteLength(request.body) <= 32768); assert.equal(JSON.parse(request.body).max_completion_tokens, 1024);
+    assert.ok(Buffer.byteLength(request.body) <= 32768); assert.equal("max_completion_tokens" in JSON.parse(request.body), false);
     return checkedModelOutput(actualSchema, boundControl());
   } }, task);
   assert.equal(calls, 2); assert.deepEqual(result[0].passages, [candidate.passages[0]]);

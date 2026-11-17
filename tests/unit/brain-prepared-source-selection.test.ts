@@ -89,7 +89,7 @@ void test("maximal passage payload retains the provider byte and output-token ca
     calls++;
     const request = chatRequest({ BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder" }, [{ role: "system", content: system }, ...history], schema);
     assert.ok(Buffer.byteLength(request.body) <= 32768);
-    assert.equal(JSON.parse(request.body).max_completion_tokens, 1024);
+    assert.equal("max_completion_tokens" in JSON.parse(request.body), false);
     if (calls === 1) return { ids: [0] };
     throw Error("OFFLINE_STOP_BEFORE_DISPATCH");
   } }), /OFFLINE_STOP_BEFORE_DISPATCH/);

@@ -59,7 +59,7 @@ async function run(mode:Mode,scenario:Scenario){
  const logs:string[]=[],requests:unknown[]=[],controller=new AbortController(),sentinel=Error("ORIGINAL_ABORT"),r=createEvidenceDiagnosticRecorder(ID,line=>{if(mode==="throwing")throw Error("SINK");logs.push(line);});
  const observer:EvidenceRecorder|undefined=mode==="absent"?undefined:mode==="mutating"?e=>{Object.assign(e as object,{private:"PRIVATE"});throw Error("SINK");}:r;
  if(observer){r({stage:"start",...binding});if(mode==="saturated")for(let i=0;i<200;i++)r(wide());}
- let writes=0,checks=0;const rows=scenario==="payload"?Array.from({length:4},(_,i)=>({...web[0],url:"https://www.kela.fi/fixture-"+i,quote:"x".repeat(12000),passages:["x".repeat(12000)]})):web;
+ let writes=0,checks=0;const rows=scenario==="payload"?Array.from({length:4},(_,i)=>({...web[0],url:"https://www.kela.fi/fixture-"+i,quote:"x".repeat(20000),passages:["x".repeat(20000)]})):web;
  const data=scenario==="requirement"?[{markdown:"Public fixture statement.",sources:[{url:"https://statfin.stat.fi/fixture",period:"2025",version:"fixture"}]}]:[];
  try{const result=await writeEvidenceAnswer(data,rows,messages,"en",controller.signal,true,async(system,history,schema)=>{
   requests.push(structuredClone({system,history,schema}));if(system.startsWith("Validate")){checks++;return scenario==="verification"?{...verdict,valid:false,relevant:false,issues:["PRIVATE_ISSUE"]}:verdict;}

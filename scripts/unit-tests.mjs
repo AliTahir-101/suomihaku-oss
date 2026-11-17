@@ -7,7 +7,7 @@ const dom=new Set(["brain-answer-presentation.test.ts","brain-answer.test.ts","b
 let failed=false;
 for(const server of [true,false]) {
  const selected=files.filter(f=>server?!dom.has(f):dom.has(f)).map(f=>"tests/unit/"+f);
- const result=spawnSync(process.execPath,[...(server?["--conditions=react-server"]:[]),"--import","tsx","--test",...selected],{stdio:"inherit"});
+ const result=spawnSync(process.execPath,[...(server?["--conditions=react-server"]:[]),"--import","tsx","--import","./tests/unit/setup-brain-env.ts","--test",...selected],{stdio:"inherit"});
  if(result.status!==0)failed=true;
 }
 process.exitCode=failed?1:0;

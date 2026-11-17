@@ -20,6 +20,7 @@ import {
 } from "./national-contract";
 import fixtures from "../../../tests/fixtures/ptv/national.json";
 import { ptvWorkBudget, PtvWorkYield } from "./work-budget";
+import { isPtvDbTimeout } from "./db-timeout";
 type Options = {
   mode: "fixture" | "live";
   job?: { id: string; claim: string };
@@ -196,7 +197,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
                 },
           });
         },
-        { timeout: 15000 },
+        { timeout: 25000 },
       );
     }
     if (build.entityIndex === entities.length && censusWorked)
@@ -364,12 +365,16 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
     if (error instanceof PtvWorkYield && buildId)
       return { kind: "ptv-national", pending: true, published: false, buildId };
     const message = error instanceof Error ? error.message : "";
+    // A transaction/statement timeout is a capacity signal. It must not fail
+    // the staging build: all earlier checkpoints committed and stay resumable.
     const code =
       error instanceof Error && "code" in error && error.code === "P2002"
         ? "PTV_DUPLICATE"
         : /^PTV_[A-Z_]+$/.test(message)
           ? message
-          : "PTV_IMPORT_FAILED";
+          : isPtvDbTimeout(error)
+            ? "PTV_DB_TIMEOUT"
+            : "PTV_IMPORT_FAILED";
     if (buildId && code !== "PTV_LEASE_LOST" && code !== "PTV_JOB_LEASE_LOST")
       await db
         .$transaction(async (tx) => {

@@ -35,6 +35,10 @@ export type ChangeReader = (
 type RecordRow = ReturnType<typeof decodeNationalPage>["records"][number];
 export const ptvCaptureMaxAgeMs = 14 * 24 * 3600000;
 export const ptvReconciliationSteps = 1;
+/** Inbox rows applied per catch-up upsert step. Matches the remove step and
+ * the 100-record census pages, and must not exceed the 100-row stored lookup
+ * used to detect semantic changes. */
+export const ptvUpsertBatch = 100;
 
 /** Persisted pre-pair receipts only. Live archive decoding remains strict. */
 export function isLegacyConnectionReceipt(value: string) {
@@ -443,7 +447,7 @@ async function reconcileStep(
             contentId: { in: records.map((r) => r.contentId) },
           },
           select: { contentId: true, payload: true },
-          take: 100,
+          take: ptvUpsertBatch,
         });
         const known = new Map(
           stored.map((r) => [r.contentId, nationalContent(r.payload)]),
@@ -462,7 +466,7 @@ async function reconcileStep(
             ...(delta.after ? { contentId: { gt: delta.after } } : {}),
           },
           orderBy: { contentId: "asc" },
-          take: 10,
+          take: ptvUpsertBatch,
           select: { contentId: true, record: true },
         });
         if (!rows.length)

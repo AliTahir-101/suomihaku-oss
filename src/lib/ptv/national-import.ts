@@ -262,6 +262,9 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
               : (sync.phase ?? "catchup"),
           nextPage: sync.delta?.page ?? build.nextPage,
           reconciliationStep: sync.delta?.step ?? sync.phase,
+          // During remove/upsert, nextPage stays at the feed's last page;
+          // the inbox cursor and remaining rows show the real progress.
+          ...(await inboxProgress(db, build)),
         };
 
       const publication = await db.$transaction(
@@ -403,4 +406,34 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
       data: { token: null, expiresAt: new Date() },
     });
   }
+}
+
+/** Read-only progress of the remove/upsert inbox walk for the run result. */
+export async function inboxProgress(
+  db: Pick<PrismaClient, "ptvChange">,
+  build: Pick<PtvBuild, "id" | "syncState" | "entityIndex">,
+): Promise<{ deltaAfter?: string; rowsLeft?: number }> {
+  const sync = build.syncState as SyncState;
+  const step = sync.delta?.step;
+  if (
+    build.entityIndex !== entities.length ||
+    (step !== "remove" && step !== "upsert")
+  )
+    return {};
+  const entity = entities[sync.index ?? 0];
+  const after = sync.delta?.after;
+  const rowsLeft = await db.ptvChange
+    .count({
+      where: {
+        buildId: build.id,
+        entity,
+        kind: step === "remove" ? "archived" : "published",
+        ...(after ? { contentId: { gt: after } } : {}),
+      },
+    })
+    .catch(() => undefined);
+  return {
+    ...(after ? { deltaAfter: after } : {}),
+    ...(rowsLeft === undefined ? {} : { rowsLeft }),
+  };
 }

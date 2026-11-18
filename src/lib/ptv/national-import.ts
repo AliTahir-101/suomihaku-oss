@@ -20,7 +20,7 @@ import {
 } from "./national-contract";
 import fixtures from "../../../tests/fixtures/ptv/national.json";
 import { ptvWorkBudget, PtvWorkYield } from "./work-budget";
-import { isPtvDbTimeout } from "./db-timeout";
+import { failsPtvStagingBuild, isPtvDbTimeout } from "./db-timeout";
 type Options = {
   mode: "fixture" | "live";
   job?: { id: string; claim: string };
@@ -383,23 +383,8 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
             where: { id: buildId, status: "staging" },
             data: {
               errorCode: code,
-              ...([
-                "PTV_CHANGED_DURING_RUN",
-                "PTV_DUPLICATE",
-                "PTV_RECONCILIATION_EXHAUSTED",
-                "PTV_CHANGE_WINDOW_LIMIT",
-                "PTV_PAGINATION",
-                "PTV_COUNT",
-                "PTV_SCHEMA",
-                "PTV_NAME",
-                "PTV_ID",
-                "PTV_AREA",
-                "PTV_EMPTY",
-                "PTV_REMOVAL_REVIEW",
-                "PTV_IMPORT_FAILED",
-              ].includes(code)
-                ? { status: "failed" }
-                : {}),
+              // Unknown and transient codes keep status=staging.
+              ...(failsPtvStagingBuild(code) ? { status: "failed" } : {}),
             },
           });
         })

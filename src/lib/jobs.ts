@@ -17,7 +17,11 @@ import {
 import { nationalJob } from "./ptv/national-contract";
 import { ptvCaptureMaxAgeMs } from "./ptv/national-reconcile";
 import { importNationalPtv } from "./ptv/national-import";
-import { ptvDbTimeoutRequeues } from "./ptv/db-timeout";
+import {
+  isPtvTransientErrorCode,
+  ptvTransientRetryCount,
+  ptvTransientRequeues,
+} from "./ptv/db-timeout";
 import { ptvJob } from "./ptv/contract";
 import { importPtv } from "./ptv/import";
 import { languageJob } from "./statistics/languages";
@@ -305,7 +309,7 @@ async function runClaimedTick(db: PrismaClient) {
       id: string;
       jobKey: string;
       sourceMode: SourceMode;
-      result: { ptvLeaseRecoveries?: number; ptvDbTimeouts?: number } | null;
+      result: { ptvLeaseRecoveries?: number; ptvDbTimeouts?: number; ptvTransientRetries?: number } | null;
     }>
   >`
     UPDATE "JobRun" SET "status"='running',"startedAt"=NOW(),"leaseUntil"=NOW()+INTERVAL '3 minutes',"claimToken"=${claim}
@@ -379,6 +383,8 @@ async function runClaimedTick(db: PrismaClient) {
           ...(run.result?.ptvLeaseRecoveries
             ? { ptvLeaseRecoveries: run.result.ptvLeaseRecoveries }
             : {}),
+          // Omit ptvTransientRetries / ptvDbTimeouts so a successful
+          // checkpoint tick resets the consecutive transient counter.
         },
         errorCode: null,
         finishedAt: "pending" in result && result.pending ? null : new Date(),
@@ -403,21 +409,20 @@ async function runClaimedTick(db: PrismaClient) {
         ...failure,
       }),
     );
-    // A national PTV database timeout keeps its staging checkpoint. Requeue the
-    // same run a bounded number of consecutive times (successful progress
+    // A national PTV transient failure keeps its staging checkpoint. Requeue
+    // the same run a bounded number of consecutive times (successful progress
     // replaces the result and resets the count) instead of failing it and
     // waiting hours for a scheduled retry.
-    const timeouts = Number(run.result?.ptvDbTimeouts ?? 0);
+    const retries = ptvTransientRetryCount(run.result);
     if (
       run.jobKey === nationalJob &&
-      errorCode === "PTV_DB_TIMEOUT" &&
-      Number.isInteger(timeouts) &&
-      timeouts >= 0 &&
-      timeouts < ptvDbTimeoutRequeues
+      isPtvTransientErrorCode(errorCode) &&
+      Number.isInteger(retries) &&
+      retries < ptvTransientRequeues
     ) {
       const requeued =
         await db.$executeRaw`UPDATE "JobRun" SET status='queued',"errorCode"=NULL,
-        result=COALESCE(result,'{}'::jsonb) || ${JSON.stringify({ failure, ptvDbTimeouts: timeouts + 1 })}::jsonb,
+        result=COALESCE(result,'{}'::jsonb) || ${JSON.stringify({ failure, ptvTransientRetries: retries + 1 })}::jsonb,
         "leaseUntil"=NULL,"claimToken"=NULL
         WHERE id=${run.id} AND status='running' AND "claimToken"=${claim}`;
       if (requeued) return true;

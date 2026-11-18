@@ -84,3 +84,22 @@ void test("untrusted names and identifier-shaped secrets are not diagnostics; cy
     "TypeError",
   );
 });
+
+void test("wrapper errors expose the root cause name and allowlisted reason, never the raw message", () => {
+  const root = Object.assign(new Error("private SQL and the connection string"), {
+    name: "PrismaClientKnownRequestError",
+    code: "P2024",
+  });
+  const wrapped = new Error("PTV_IMPORT_FAILED", { cause: root });
+  const result = refreshDiagnostics(wrapped);
+  assert.equal(result.errorName, "PrismaClientKnownRequestError");
+  assert.deepEqual(result.causeNames, ["Error", "PrismaClientKnownRequestError"]);
+  assert.equal(result.prismaCode, "P2024");
+  assert.equal(result.detail, "Database connection pool timeout");
+  assert.ok(!JSON.stringify(result).includes("private SQL"));
+  assert.ok(!JSON.stringify(result).includes("connection string"));
+  assert.ok(!JSON.stringify(result).includes("PTV_IMPORT_FAILED"));
+  const phrase = refreshDiagnostics(new Error("Network connection lost."));
+  assert.equal(phrase.detail, "Network connection lost");
+  assert.ok(!JSON.stringify(phrase).includes("Network connection lost."));
+});

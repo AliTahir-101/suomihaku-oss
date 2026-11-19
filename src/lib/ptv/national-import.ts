@@ -5,6 +5,7 @@ import {
   recoverLegacyConnections,
   ptvCaptureMaxAgeMs,
   saveRecords,
+  getArchivedGapWarnings,
   type SyncState,
 } from "./national-reconcile";
 import { randomUUID } from "node:crypto";
@@ -345,13 +346,16 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
         },
         { timeout: 40000 },
       );
+      const warnings = getArchivedGapWarnings(build);
       return {
         kind: "ptv-national",
         pending: false,
         published: publication.published,
         buildId: publication.buildId,
+        ...(warnings.length > 0 ? { archivedGapWarnings: warnings } : {}),
       };
     }
+    const warnings = getArchivedGapWarnings(build);
     return {
       kind: "ptv-national",
       pending: true,
@@ -361,6 +365,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
       nextPage: build.nextPage,
       expectedTotal: build.expectedTotal,
       reconciliationPass: build.reconciliationPass,
+      ...(warnings.length > 0 ? { archivedGapWarnings: warnings } : {}),
     };
   } catch (error) {
     // Every earlier operation committed its checkpoint. No counter reset or

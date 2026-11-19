@@ -13,6 +13,14 @@ import {
   nationalContent,
   type Entity,
 } from "./national-contract";
+export type ArchivedGapWarning = {
+  resource: string;
+  feed: "archived";
+  page: number;
+  expected: number;
+  observed: number;
+  retryAttempt: number;
+};
 export type SyncState = {
   delta?: DeltaState | null;
   since?: Record<string, string>;
@@ -25,6 +33,8 @@ export type SyncState = {
   scanOnly?: boolean;
   unionRepair?: boolean;
   mismatches?: Record<string, number>;
+  /** Warnings for tolerated archived feed gaps (deduped by resource/feed). */
+  archivedGapWarnings?: ArchivedGapWarning[];
 };
 export type ChangeReader = (
   entity: Entity,
@@ -35,10 +45,22 @@ export type ChangeReader = (
 type RecordRow = ReturnType<typeof decodeNationalPage>["records"][number];
 export const ptvCaptureMaxAgeMs = 14 * 24 * 3600000;
 export const ptvReconciliationSteps = 1;
+/** Max fraction of reported total that may be missing due to duplicates in archived feeds. */
+export const ptvArchivedGapFraction = 0.05;
+/** Absolute cap on missing records tolerated in archived feeds. */
+export const ptvArchivedGapMaxRecords = 50;
 /** Inbox rows applied per catch-up upsert step. Matches the remove step and
  * the 100-record census pages, and must not exceed the 100-row stored lookup
  * used to detect semantic changes. */
 export const ptvUpsertBatch = 100;
+
+/** Extract archived gap warnings from a build's sync state. */
+export function getArchivedGapWarnings(
+  build: Pick<PtvBuild, "syncState">,
+): ArchivedGapWarning[] {
+  const state = build.syncState as SyncState | null;
+  return state?.archivedGapWarnings ?? [];
+}
 
 /** Persisted pre-pair receipts only. Live archive decoding remains strict. */
 export function isLegacyConnectionReceipt(value: string) {
@@ -173,17 +195,44 @@ type DeltaState = {
   total?: number;
   after?: string;
   changed: boolean;
+  /** Published feed retry counter. */
   retries: number;
+  /** Archived feed retry counter (separate from published). */
+  archivedRetries?: number;
+  /** Total retries across all feeds (combined bound to ensure termination). */
+  totalRetries?: number;
   /** Freeze each feed's extent; a growing provider must not extend this pass. */
   pageCeiling?: number;
   /** Kept through archived -> published. An unstable inbox is never applied. */
   instability?: PtvReconciliationDiagnostic;
+  /** Pages where duplicates were detected in CURRENT attempt only. */
+  currentAttemptDuplicatePages?: number[];
+  /** Archived feed gap history: [unique count per retry attempt]. */
+  archivedGapHistory?: number[];
+  /** Tolerated archived gap (carried forward for downstream count check consistency). */
+  toleratedArchivedGap?: number;
 };
+/** Hard limit on total retries across archived+published to guarantee termination. */
+const maxTotalRetries = 12;
 const initialDelta = (): DeltaState => ({
   step: "archived",
   page: 1,
   changed: false,
   retries: 0,
+});
+const initialArchivedRetry = (
+  archivedRetries: number,
+  history: number[],
+  totalRetries: number,
+  publishedRetries: number,
+): DeltaState => ({
+  step: "archived",
+  page: 1,
+  changed: false,
+  retries: publishedRetries,
+  archivedRetries,
+  totalRetries,
+  archivedGapHistory: history,
 });
 // A bounded burst per invocation. Both network and database work
 // resume from a checkpoint committed atomically with each inbox/data batch.
@@ -258,7 +307,8 @@ async function reconcileStep(
           where: { ...scope, kind: { in: ["archived", "published"] } },
         });
       const retry = async (diagnostic: PtvReconciliationDiagnostic) => {
-        if (delta.retries >= 3)
+        const newTotalRetries = (delta.totalRetries ?? 0) + 1;
+        if (delta.retries >= 3 || newTotalRetries > maxTotalRetries)
           throw new PtvReconciliationError({
             ...diagnostic,
             attempt: delta.retries + 1,
@@ -266,7 +316,12 @@ async function reconcileStep(
         await tx.ptvChange.deleteMany({
           where: { ...scope, kind: { in: ["archived", "published"] } },
         });
-        return checkpoint({ ...initialDelta(), retries: delta.retries + 1 });
+        return checkpoint({
+          ...initialDelta(),
+          retries: delta.retries + 1,
+          archivedRetries: delta.archivedRetries,
+          totalRetries: newTotalRetries,
+        });
       };
       const restart = async (fresh = true) => {
         const repairs = (state.repairs?.[entity] ?? 0) + 1;
@@ -357,12 +412,16 @@ async function reconcileStep(
           take: 100,
         });
         const hashes = new Map(old.map((r) => [r.contentId, r.fingerprint]));
-        const conflicts = rows.filter(
-          (r) =>
-            hashes.has(r.contentId) &&
-            hashes.get(r.contentId) !== r.fingerprint,
+        const duplicatesOnPage = rows.filter((r) => hashes.has(r.contentId));
+        const conflicts = duplicatesOnPage.filter(
+          (r) => hashes.get(r.contentId) !== r.fingerprint,
         ).length;
         if (conflicts) unstable("content-changed", 0, conflicts);
+        // Track pages where duplicates appeared in CURRENT attempt only.
+        const currentAttemptDuplicatePages =
+          duplicatesOnPage.length > 0
+            ? [...(delta.currentAttemptDuplicatePages ?? []), delta.page]
+            : delta.currentAttemptDuplicatePages;
         await tx.ptvChange.createMany({ data: rows, skipDuplicates: true });
         if (delta.page < pageCeiling)
           return checkpoint({
@@ -370,21 +429,158 @@ async function reconcileStep(
             page: delta.page + 1,
             total,
             pageCeiling,
+            currentAttemptDuplicatePages,
             ...(instability ? { instability } : {}),
           });
         const unique = await tx.ptvChange.count({
           where: { ...scope, kind: delta.step },
         });
-        if (unique !== total) unstable("unique-count-mismatch", total, unique);
-        if (delta.step === "archived")
+        // Handle archived feed gaps with union-based recovery.
+        if (delta.step === "archived") {
+          const gap = total - unique;
+          const archivedRetries = delta.archivedRetries ?? 0;
+          const totalRetries = delta.totalRetries ?? 0;
+          const gapHistory = [...(delta.archivedGapHistory ?? []), unique];
+          // Helper to create archived retry checkpoint (does NOT carry instability).
+          const archivedRetryCheckpoint = (
+            newArchivedRetries: number,
+            history: number[],
+          ) =>
+            checkpoint(
+              initialArchivedRetry(
+                newArchivedRetries,
+                history,
+                totalRetries + 1,
+                delta.retries,
+              ),
+            );
+          // Negative gap means union accumulated more than total (record left archived
+          // feed between attempts). Treat as total-changed: clear inbox and retry fresh.
+          if (gap < 0) {
+            if (archivedRetries >= 3 || totalRetries >= maxTotalRetries) {
+              throw new PtvReconciliationError({
+                reason: "total-changed",
+                resource: entity,
+                feed: "archived",
+                page: delta.page,
+                attempt: archivedRetries + 1,
+                expected: total,
+                observed: unique,
+              });
+            }
+            await tx.ptvChange.deleteMany({
+              where: { ...scope, kind: { in: ["archived", "published"] } },
+            });
+            return archivedRetryCheckpoint(archivedRetries + 1, []);
+          }
+          // Handle any other instability (total-changed, content-changed) - must retry.
+          if (instability) {
+            if (archivedRetries >= 3 || totalRetries >= maxTotalRetries)
+              throw new PtvReconciliationError({
+                ...instability,
+                attempt: archivedRetries + 1,
+              });
+            await tx.ptvChange.deleteMany({
+              where: { ...scope, kind: { in: ["archived", "published"] } },
+            });
+            return archivedRetryCheckpoint(archivedRetries + 1, gapHistory);
+          }
+          // No instability, check for unique-count gap.
+          if (gap > 0) {
+            const gapWithinBounds =
+              gap <= Math.min(
+                ptvArchivedGapMaxRecords,
+                Math.ceil(total * ptvArchivedGapFraction),
+              );
+            // Retry with union to try to recover skipped IDs.
+            if (archivedRetries < 3 && totalRetries < maxTotalRetries) {
+              await tx.ptvChange.deleteMany({
+                where: { ...scope, kind: "published" },
+              });
+              return archivedRetryCheckpoint(archivedRetries + 1, gapHistory);
+            }
+            // After exhausting retries, check if we can tolerate.
+            // Only tolerate for connection resource (service-channel links).
+            // Tolerating on service/organization could keep withdrawn items searchable.
+            const tolerableResource = entity === "connection";
+            const consistentGaps = gapHistory.every(
+              (count) =>
+                total - count > 0 &&
+                total - count <=
+                  Math.min(
+                    ptvArchivedGapMaxRecords,
+                    Math.ceil(total * ptvArchivedGapFraction),
+                  ),
+            );
+            if (tolerableResource && gapWithinBounds && consistentGaps) {
+              const warning: ArchivedGapWarning = {
+                resource: entity,
+                feed: "archived",
+                page: currentAttemptDuplicatePages?.length
+                  ? currentAttemptDuplicatePages[0]
+                  : delta.page,
+                expected: total,
+                observed: unique,
+                retryAttempt: archivedRetries + 1,
+              };
+              const existingWarnings = (state.archivedGapWarnings ?? []).filter(
+                (w) => w.resource !== entity || w.feed !== "archived",
+              );
+              console.log(
+                JSON.stringify({
+                  event: "ptv-archived-gap-tolerated",
+                  resource: entity,
+                  feed: "archived",
+                  expected: total,
+                  observed: unique,
+                  gap,
+                  currentAttemptDuplicatePages,
+                  retryAttempts: archivedRetries + 1,
+                  gapHistory,
+                }),
+              );
+              return checkpoint(
+                {
+                  ...delta,
+                  step: "published",
+                  page: 1,
+                  total: undefined,
+                  pageCeiling: undefined,
+                  currentAttemptDuplicatePages: undefined,
+                  archivedGapHistory: undefined,
+                  archivedRetries: undefined,
+                  toleratedArchivedGap: gap,
+                },
+                { archivedGapWarnings: [...existingWarnings, warning] },
+              );
+            }
+            throw new PtvReconciliationError({
+              reason: "unique-count-mismatch",
+              resource: entity,
+              feed: "archived",
+              page: currentAttemptDuplicatePages?.length
+                ? currentAttemptDuplicatePages[0]
+                : delta.page,
+              attempt: archivedRetries + 1,
+              expected: total,
+              observed: unique,
+            });
+          }
+          // Exact match - proceed to published.
           return checkpoint({
             ...delta,
             step: "published",
             page: 1,
             total: undefined,
             pageCeiling: undefined,
+            currentAttemptDuplicatePages: undefined,
+            archivedGapHistory: undefined,
+            archivedRetries: undefined,
             ...(instability ? { instability } : {}),
           });
+        }
+        // Published feed - standard handling.
+        if (unique !== total) unstable("unique-count-mismatch", total, unique);
         // Finish both bounded feeds before using a restart. No removals or
         // upserts from an unstable resource pass can reach the candidate.
         if (instability) return retry(instability);
@@ -493,13 +689,33 @@ async function reconcileStep(
           attempt: rounds,
         });
       const count = await tx.ptvEntity.count({ where: scope });
-      if (count !== current.total) {
+      // If we tolerated missing archived IDs, those records couldn't be removed,
+      // so entity count may exceed current.total by that amount. Tolerate it.
+      const toleratedGap = delta.toleratedArchivedGap ?? 0;
+      const countMismatch = count - current.total;
+      const countWithinTolerance =
+        countMismatch >= 0 &&
+        countMismatch <= toleratedGap &&
+        toleratedGap > 0;
+      if (count !== current.total && !countWithinTolerance) {
         const mismatches = (state.mismatches?.[entity] ?? 0) + 1;
         if (mismatches >= 3) return restart(count > current.total);
         return checkpoint(null, {
           phase: "catchup",
           mismatches: { ...state.mismatches, [entity]: mismatches },
         });
+      }
+      if (countWithinTolerance) {
+        console.log(
+          JSON.stringify({
+            event: "ptv-count-mismatch-tolerated",
+            resource: entity,
+            entityCount: count,
+            currentTotal: current.total,
+            mismatch: countMismatch,
+            toleratedArchivedGap: toleratedGap,
+          }),
+        );
       }
       const next = index + 1,
         repeat = state.phase === "verify" && changed;

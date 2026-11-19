@@ -247,6 +247,8 @@ import {
   isLegacyConnectionReceipt,
   ptvReconciliationSteps,
   ptvCaptureMaxAgeMs,
+  ptvArchivedGapFraction,
+  ptvArchivedGapMaxRecords,
 } from "../../src/lib/ptv/national-reconcile";
 import { ptvInvocationOperations } from "../../src/lib/ptv/work-budget";
 void test("only persisted UUID receipts qualify for legacy recovery; worker budgets stay bounded", () => {
@@ -346,4 +348,20 @@ void test("legacy persisted receipts recover atomically once, preserve other res
     );
     assert.equal(deletes, 1);
   }
+});
+
+void test("archived gap tolerance thresholds are bounded and consistent", () => {
+  assert.equal(ptvArchivedGapFraction, 0.05);
+  assert.equal(ptvArchivedGapMaxRecords, 50);
+  const withinTolerance = (total: number, gap: number) =>
+    gap > 0 &&
+    gap <= Math.min(ptvArchivedGapMaxRecords, Math.ceil(total * ptvArchivedGapFraction));
+  assert.equal(withinTolerance(319, 7), true, "7 missing from 319 (2.2%) should be tolerated");
+  assert.equal(withinTolerance(100, 5), true, "5 missing from 100 (5%) should be tolerated");
+  assert.equal(withinTolerance(100, 6), false, "6 missing from 100 (6%) exceeds fraction");
+  assert.equal(withinTolerance(1000, 50), true, "50 missing from 1000 (5%) at absolute cap");
+  assert.equal(withinTolerance(1000, 51), false, "51 missing exceeds absolute cap");
+  assert.equal(withinTolerance(2000, 51), false, "51 missing exceeds absolute cap regardless of fraction");
+  assert.equal(withinTolerance(100, 0), false, "zero gap is not a tolerance case");
+  assert.equal(withinTolerance(100, -1), false, "negative gap (more unique than expected) not tolerated");
 });

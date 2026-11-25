@@ -184,7 +184,19 @@ export async function reportRefreshFailures(
     (permissions?.missing.length ?? 0) > 0 ||
     Boolean(permissions?.failed);
   const day = helsinkiDay(now);
-  const key = "refresh-alert:" + day;
+  // Problem alerts and the healthy all-clear use separate daily keys, so a
+  // healthy tick after midnight can no longer take the lock and suppress a
+  // later failure alert. A problem alert may still send after an all-clear;
+  // an all-clear never follows a problem alert the same day, so the problem
+  // email's "no further email today" stays honest.
+  const alertKey = "refresh-alert:" + day;
+  const okKey = "refresh-ok:" + day;
+  const key = problems ? alertKey : okKey;
+  if (
+    !problems &&
+    (await db.appMetadata.findUnique({ where: { key: alertKey } }))
+  )
+    return;
   const claimed =
     await db.$executeRaw`INSERT INTO "AppMetadata" (key,value,"updatedAt")
     VALUES (${key},'attempting',NOW()) ON CONFLICT (key) DO NOTHING`;
@@ -261,7 +273,7 @@ export async function reportRefreshFailures(
     : "Suomihaku daily data refresh: OK";
   const html = problems
     ? `<h1>A data refresh needs attention</h1><p>The last verified public data remains available.</p><ul>${jobs.join("")}${ptvLine}</ul><p><a href="https://suomihaku.fi/en/admin">Review refresh history</a></p><p>No further refresh email will be sent today. Source details and errors remain in your admin dashboard.</p>`
-    : `<h1>All data refreshes are healthy</h1><p>Every scheduled public data refresh is up to date.</p><ul>${ptvLine}</ul><p><a href="https://suomihaku.fi/en/admin">Review refresh history</a></p><p>No further refresh email will be sent today.</p>`;
+    : `<h1>All data refreshes are healthy</h1><p>Every scheduled public data refresh is up to date.</p><ul>${ptvLine}</ul><p><a href="https://suomihaku.fi/en/admin">Review refresh history</a></p><p>No further all-clear email will be sent today. If a refresh fails later today, you will still receive a problem alert.</p>`;
   try {
     await (options.send ?? deliverEmail)({
       key: options.key,

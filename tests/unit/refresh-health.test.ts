@@ -208,6 +208,107 @@ void test("a healthy day sends an all-clear with a succeeded PTV line and public
   assert.equal(sent.length, 1, "one durable email per day");
 });
 
+void test("a healthy all-clear does not suppress a later failure alert the same day", async () => {
+  const sent: Array<{ subject: string; html: string }> = [];
+  const claimed = new Set<string>();
+  let failing = false;
+  const db = {
+    appMetadata: {
+      findUnique: async ({ where: { key } }: { where: { key: string } }) =>
+        claimed.has(key) ? { key } : null,
+      update: async () => ({}),
+    },
+    $queryRaw: async (strings: TemplateStringsArray) => {
+      const sql = strings.join("?");
+      if (sql.includes("ptv-finland-import")) return [ptvRow()];
+      if (sql.includes('AS "lastSuccess"')) return [];
+      return failing
+        ? [
+            {
+              jobKey: "statfin-rents-import",
+              errorCode: "IMPORT_FAILED",
+              finishedAt: new Date("2026-11-03T01:00:00Z"),
+              failure: {},
+            },
+          ]
+        : [];
+    },
+    $executeRaw: async (_s: TemplateStringsArray, key: string) => {
+      if (claimed.has(key)) return 0;
+      claimed.add(key);
+      return 1;
+    },
+  } as unknown as PrismaClient;
+  const options = {
+    now: new Date("2026-11-03T12:00:00Z"),
+    recipient: "contributor@example.test",
+    key: "fake",
+    send: async (mail: { subject: string; html: string }) => {
+      sent.push(mail);
+    },
+  };
+  await reportRefreshFailures(db, options);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0]!.subject, "Suomihaku daily data refresh: OK");
+  failing = true;
+  await reportRefreshFailures(db, options);
+  assert.equal(sent.length, 2, "a later failure still sends after an all-clear");
+  assert.equal(sent[1]!.subject, "Suomihaku data refresh needs attention");
+  assert.match(sent[1]!.html, /statfin-rents-import: IMPORT_FAILED/);
+  await reportRefreshFailures(db, options);
+  assert.equal(sent.length, 2, "the failure alert is one per day");
+  assert.ok(claimed.has("refresh-ok:2026-11-03"));
+  assert.ok(claimed.has("refresh-alert:2026-11-03"));
+});
+
+void test("an all-clear never follows a problem alert the same day", async () => {
+  const sent: Array<{ subject: string; html: string }> = [];
+  const claimed = new Set<string>();
+  let failing = true;
+  const db = {
+    appMetadata: {
+      findUnique: async ({ where: { key } }: { where: { key: string } }) =>
+        claimed.has(key) ? { key } : null,
+      update: async () => ({}),
+    },
+    $queryRaw: async (strings: TemplateStringsArray) => {
+      const sql = strings.join("?");
+      if (sql.includes("ptv-finland-import")) return [ptvRow()];
+      if (sql.includes('AS "lastSuccess"')) return [];
+      return failing
+        ? [
+            {
+              jobKey: "statfin-rents-import",
+              errorCode: "IMPORT_FAILED",
+              finishedAt: new Date("2026-11-03T01:00:00Z"),
+              failure: {},
+            },
+          ]
+        : [];
+    },
+    $executeRaw: async (_s: TemplateStringsArray, key: string) => {
+      if (claimed.has(key)) return 0;
+      claimed.add(key);
+      return 1;
+    },
+  } as unknown as PrismaClient;
+  const options = {
+    now: new Date("2026-11-03T12:00:00Z"),
+    recipient: "contributor@example.test",
+    key: "fake",
+    send: async (mail: { subject: string; html: string }) => {
+      sent.push(mail);
+    },
+  };
+  await reportRefreshFailures(db, options);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0]!.subject, "Suomihaku data refresh needs attention");
+  failing = false;
+  await reportRefreshFailures(db, options);
+  assert.equal(sent.length, 1, "no all-clear after a problem alert");
+  assert.ok(!claimed.has("refresh-ok:2026-11-03"));
+});
+
 void test("an unrelated failure flags attention but still reports the PTV success honestly", async () => {
   const sent: Array<{ subject: string; html: string }> = [];
   const db = {

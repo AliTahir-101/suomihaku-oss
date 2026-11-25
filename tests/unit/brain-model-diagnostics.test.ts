@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { providerResponseSafetyBytes } from "../../src/lib/brain/model-provider";
 import {
   checkedModelFailureDiagnostic, runStructuredModelPipeline, type ModelFailureDiagnostic,
 } from "../../src/lib/brain/model-diagnostics";
@@ -66,7 +67,6 @@ for (const fixture of [
   { name: "unknown-finish", raw: envelope("", SECRET), phase: "completion", failure: "incomplete", code: "INCOMPLETE_OUTPUT" },
   { name: "refusal", raw: envelope("", "stop", SECRET), phase: "completion", failure: "refusal", code: "INCOMPLETE_OUTPUT", finishReason: "stop", refusal: true },
   { name: "content-contract", raw: envelope(null), phase: "completion", failure: "content", code: "PROVIDER", finishReason: "stop" },
-  { name: "content-limit", raw: envelope("x".repeat(8193)), phase: "completion", failure: "content", code: "PROVIDER", finishReason: "stop" },
   { name: "model-json", raw: envelope(SECRET), phase: "model-json", failure: "model-json", code: "SyntaxError", finishReason: "stop" },
   { name: "schema", raw: envelope('{"matches":null}'), phase: "schema", failure: "schema", code: "MODEL_SCHEMA_INVALID", finishReason: "stop" },
 ] as const) void test(`real bounded parser and validator classify ${fixture.name} without leaking provider data`, async () => {
@@ -84,10 +84,13 @@ for (const fixture of [
   assert.equal(events[0].finishReason, "finishReason" in fixture ? fixture.finishReason : null);
   assert.equal(events[0].refusal, "refusal" in fixture && fixture.refusal);
 });
-void test("OpenAI body byte bound retains the original OUTPUT_LIMIT failure", async () => {
+void test("long complete outputs are never truncated; only the 4 MiB memory guard yields OUTPUT_LIMIT", async () => {
+  const long = '{"matches":[]' + " ".repeat(100000) + "}";
+  assert.deepEqual(await runStructuredModelPipeline({ provider: "openai", schema, signal: new AbortController().signal,
+    dispatch: async () => response(envelope(long)) }), { matches: [] });
   const events: ModelFailureDiagnostic[] = [];
   await assert.rejects(runStructuredModelPipeline({ provider: "openai", schema, signal: new AbortController().signal,
-    dispatch: async () => new Response("x".repeat(65537)), onFailure: (_error, diagnostic) => events.push(diagnostic),
+    dispatch: async () => new Response("x".repeat(providerResponseSafetyBytes + 1)), onFailure: (_error, diagnostic) => events.push(diagnostic),
   }), /OUTPUT_LIMIT/);
   safeDiagnostic(events[0]); assert.equal(events[0].failure, "body");
 });
@@ -123,12 +126,11 @@ void test("body stream failure preserves its original error identity", async () 
   }), error => error === original);
   safeDiagnostic(events[0]); assert.equal(events[0].failure, "body");
 });
-void test("Cloudflare and Ollama retain their existing successful output semantics", async () => {
+void test("Cloudflare and Ollama chat output is refused instead of silently accepted", async () => {
   for (const provider of ["cloudflare", "ollama"] as const) {
     const raw = provider === "ollama" ? { done: true, done_reason: "stop", message: { content: '{"unvalidated":true}' } } : envelope('{"unvalidated":true}');
-    const result = await runStructuredModelPipeline({ provider, schema, signal: new AbortController().signal,
-      dispatch: async () => response(raw), onFailure: () => assert.fail("unexpected diagnostic"),
-    });
-    assert.deepEqual(result, { unvalidated: true });
+    await assert.rejects(runStructuredModelPipeline({ provider: provider as "openai", schema, signal: new AbortController().signal,
+      dispatch: async () => response(raw),
+    }), /PROVIDER_CONFIG/);
   }
 });

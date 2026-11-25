@@ -1,6 +1,7 @@
 import { municipalSources } from "./municipal-sources";
 import { officialUrl } from "../web-policy";
 import { cachePermitted } from "../web-cache-policy";
+import { assertEmbeddingConfig } from "../embedding-contract";
 export const ingestionJob = "brain-source-ingestion";
 export const MAX_BROWSER_MS = 8 * 3600000;
 export const BROWSER_RESERVATION_MS = 60000;
@@ -87,6 +88,7 @@ export function lastmod(value: unknown): Date | null {
 }
 export function localIngestion() {
   if (process.env.APP_ENV !== "local") throw Error("INGEST_LOCAL_ONLY");
-  if ((process.env.BRAIN_EMBEDDING_PROVIDER ?? "ollama") !== "ollama")
-    throw Error("INGEST_LOCAL_EMBEDDINGS_ONLY");
+  // One embedding profile everywhere: ingestion must use the same validated
+  // Cloudflare Qwen vector space as search, or it fails loudly here.
+  assertEmbeddingConfig(process.env);
 }

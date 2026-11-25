@@ -4,7 +4,7 @@ import { logSafeSearchError } from "@/lib/brain/safe-search-error";
 import { preparedChat } from "@/lib/brain/prepared-chat";
 import { createJevSecurityObserver } from "@/lib/brain/security-observer";
 import { screenQuestion, SecurityScreeningError, securityCopy } from "@/lib/brain/security-gate";
-import { reserveQuestion, reserveSearchSpend, searchAvailability } from "@/lib/brain/chat-settings";
+import { reserveQuestion, admitModelCall, searchAvailability } from "@/lib/brain/chat-settings";
 import {
   answerWithCriteria,
   criteriaPilotEnabled,
@@ -19,7 +19,7 @@ import {
 } from "@/lib/brain/vero-router";
 import { maybeVero } from "@/lib/brain/vero-pilot";
 import { createRequestGate } from "@/lib/brain/request-gate";
-import { modelProvider } from "@/lib/brain/model-provider";
+import { assertBrainRuntimeConfig } from "@/lib/brain/embedding-contract";
 import { answerWithTools } from "@/lib/brain/agent-provider";
 import { currentIdentity } from "@/lib/auth";
 import { boundedBody, requireSameOrigin } from "@/lib/auth-policy";
@@ -48,6 +48,8 @@ export async function POST(request: Request) {
   }
 }
 async function search(request: Request, release: () => void, startedAt: number) {
+  // Fail loudly on a missing or non-production model profile.
+  assertBrainRuntimeConfig(process.env);
   const headers = { "Cache-Control": "no-store" };
   const requestId = crypto.randomUUID();
   const profile = createSearchProfile(requestId);
@@ -58,8 +60,7 @@ async function search(request: Request, release: () => void, startedAt: number) 
     admin = !!(await currentIdentity())?.admin;
     if (
       !admin &&
-      (modelProvider(process.env) === "ollama" ||
-        (!(await readSearchSettings()).live || process.env.BRAIN_PUBLIC_CHAT_ENABLED !== "true"))
+      (!(await readSearchSettings()).live || process.env.BRAIN_PUBLIC_CHAT_ENABLED !== "true")
     ) {
       release();
       return new Response(null, { status: 403, headers });
@@ -101,7 +102,7 @@ async function search(request: Request, release: () => void, startedAt: number) 
       try {
         emit({ type: "progress", stage: "understand" });
         await profile.measure("security",()=>screenQuestion(input.messages,input.memory,signal,createJevSecurityObserver(process.env,{
-          reserve: async(bytes,childSignal)=>{childSignal.throwIfAborted();await reserveSearchSpend(admin,"security",bytes,"neon-jev");},
+          reserve: async(_bytes,childSignal)=>{childSignal.throwIfAborted();await admitModelCall(admin);},
           trace: event=>console.info(JSON.stringify({event:"brain-security",...event})),
         })));
   const greeting = greetingReply(

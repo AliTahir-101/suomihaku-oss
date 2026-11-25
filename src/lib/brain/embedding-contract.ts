@@ -1,23 +1,32 @@
 import {
+  assertBrainModelConfig,
   providerCredentials,
   type ModelEnv,
   type ModelProvider,
 } from "./model-provider";
+/** The only embedding model, local and production alike. */
 export const embeddingModels = {
-  ollama: { model: "embeddinggemma:300m", dimensions: 768 },
   cloudflare: { model: "@cf/qwen/qwen3-embedding-0.6b", dimensions: 1024 },
-  openai: { model: "text-embedding-3-small", dimensions: 1536 },
 } as const;
+/** Production vector-space revision (wrangler.production.jsonc). Query and
+ * document vectors must share it; any other value fails loudly. */
+export const productionEmbeddingRevision =
+  "cf-cb254e3b-372b-4d4e-8526-ada79940427a-20261023";
+export function assertEmbeddingConfig(env: ModelEnv) {
+  if (env.BRAIN_EMBEDDING_PROVIDER !== "cloudflare")
+    throw Error("PROVIDER_CONFIG");
+  if (env.BRAIN_REMOTE_EMBEDDINGS_ENABLED !== "true")
+    throw Error("REMOTE_EMBEDDINGS_DISABLED");
+  if (env.BRAIN_EMBEDDING_REVISION !== productionEmbeddingRevision)
+    throw Error("EMBEDDING_REVISION_REQUIRED");
+  return "cloudflare" as const;
+}
 export function embeddingRequest(
   env: ModelEnv,
   texts: string[],
   kind: "query" | "document",
 ) {
-  const provider = env.BRAIN_EMBEDDING_PROVIDER ?? "ollama";
-  if (!["ollama", "cloudflare", "openai"].includes(provider))
-    throw Error("PROVIDER_CONFIG");
-  if (provider !== "ollama" && env.BRAIN_REMOTE_EMBEDDINGS_ENABLED !== "true")
-    throw Error("REMOTE_EMBEDDINGS_DISABLED");
+  const p = assertEmbeddingConfig(env);
   if (
     !["query", "document"].includes(kind) ||
     !Array.isArray(texts) ||
@@ -31,47 +40,21 @@ export function embeddingRequest(
     )
   )
     throw Error("EMBEDDING_INPUT");
-  const p = provider as ModelProvider,
-    config = providerCredentials(p, env),
-    model = embeddingModels[p];
-  const revision = env.BRAIN_EMBEDDING_REVISION;
-  if (!revision || !/^[a-zA-Z0-9:._-]{1,150}$/.test(revision))
-    throw Error("EMBEDDING_REVISION_REQUIRED");
-  const input =
-    p === "ollama"
-      ? texts.map((t) =>
-          kind === "query"
-            ? `task: search result | query: ${t}`
-            : `title: none | text: ${t}`,
-        )
-      : texts;
+  const config = providerCredentials(p, env),
+    model = embeddingModels[p],
+    revision = productionEmbeddingRevision;
+  const input = texts;
   const body =
-    p === "ollama"
-      ? {
-          model: model.model,
-          input,
-          truncate: false,
-          keep_alive: "1m",
-          options: { num_gpu: 0, num_thread: 4 },
-        }
-      : p === "openai"
-        ? { model: model.model, input, encoding_format: "float" }
-        : kind === "query"
-          ? { queries: input, instruction: "Given a web search query, retrieve relevant passages that answer the query" }
-          : { documents: input };
+    kind === "query"
+      ? { queries: input, instruction: "Given a web search query, retrieve relevant passages that answer the query" }
+      : { documents: input };
   return {
     provider: p,
-    url:
-      config.base +
-      (p === "ollama"
-        ? "/api/embed"
-        : p === "openai"
-          ? "/embeddings"
-          : `/run/${model.model}`),
+    url: config.base + `/run/${model.model}`,
     headers: config.headers,
     body: JSON.stringify(body),
     dimensions: model.dimensions,
-    space: `${p}/${model.model}/${revision}/${model.dimensions}/${p === "cloudflare" ? "qwen-query-document-v1" : "retrieval-v1"}`,
+    space: `${p}/${model.model}/${revision}/${model.dimensions}/qwen-query-document-v1`,
     count: texts.length,
   };
 }
@@ -81,33 +64,10 @@ export function embeddingVectors(
   count: number,
   dimensions: number,
 ): number[][] {
-  const data = raw as {
-    embeddings?: unknown;
-    success?: boolean;
-    result?: { data?: unknown };
-    data?: { index: number; embedding: unknown }[];
-  };
-  if (provider === "cloudflare" && data?.success !== true)
-    throw Error("EMBEDDING_RESPONSE");
-  if (
-    provider === "openai" &&
-    (!Array.isArray(data?.data) ||
-      data.data.length !== count ||
-      new Set(data.data.map((d) => d.index)).size !== count ||
-      data.data.some(
-        (d) => !Number.isInteger(d.index) || d.index < 0 || d.index >= count,
-      ))
-  )
-    throw Error("EMBEDDING_RESPONSE");
-  const vectors =
-    provider === "ollama"
-      ? data?.embeddings
-      : provider === "cloudflare"
-        ? data?.result?.data
-        : data?.data
-            ?.slice()
-            .sort((a, b) => a.index - b.index)
-            .map((d) => d.embedding);
+  if (provider !== "cloudflare") throw Error("PROVIDER_CONFIG");
+  const data = raw as { success?: boolean; result?: { data?: unknown } };
+  if (data?.success !== true) throw Error("EMBEDDING_RESPONSE");
+  const vectors = data?.result?.data;
   if (
     !Array.isArray(vectors) ||
     vectors.length !== count ||
@@ -127,4 +87,13 @@ export function requireEmbeddingSpace(
   documentSpace: string,
 ) {
   if (querySpace !== documentSpace) throw Error("REINDEX_REQUIRED");
+}
+
+/** Startup/config validation for the whole brain model profile. Throws on any
+ * missing or non-production setting; nothing falls back to another provider. */
+export function assertBrainRuntimeConfig(env: ModelEnv) {
+  const chat = assertBrainModelConfig(env);
+  assertEmbeddingConfig(env);
+  providerCredentials("cloudflare", env);
+  return { ...chat, embedding: embeddingModels.cloudflare.model, revision: productionEmbeddingRevision };
 }

@@ -20,10 +20,9 @@ export function useSearchAvailability(language:BrainLanguage) {
  },[refresh]);
  let message="";
  if(!state.available && state.kind) {
-  const date=state.reset?new Date(state.reset):null,c=adminChatCopy[language];
-  message=date && Number.isFinite(date.getTime()) && ["daily","monthly"].includes(state.kind)
-   ? state.kind==="daily" ? c.day.replace("{time}",new Intl.DateTimeFormat(language,{timeZone:"Europe/Helsinki",hour:"2-digit",minute:"2-digit"}).format(date))
-     : c.month.replace("{date}",new Intl.DateTimeFormat(language,{timeZone:"Europe/Helsinki",dateStyle:"long",timeStyle:"short"}).format(date))
+  const c=adminChatCopy[language];
+  // Monthly cap reached: the same friendly traffic message as provider overload.
+  message=state.kind==="monthly" ? c.traffic
    : securityCopy[language].unavailable;
  }
  return {available:state.available,requestTimeoutMs:state.requestTimeoutMs,message,refresh,limit:(value:{kind:string;reset?:string})=>setState({available:false,...value})};

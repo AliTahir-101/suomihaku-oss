@@ -1,11 +1,10 @@
 import { proceduralAnswerPolicy, proceduralCompletenessPolicy } from "./procedural-answer-policy";
+import { modelCallBudget } from "./model-call-budget";
 import { recordWriterEvidence, recordVerification, recordWriterOutcome, type EvidenceRecorder, type WriterDiagnosticPhase, type WriterDiagnosticOutcome } from "./answer-evidence-diagnostics";
 import { savedSnapshotPolicy } from "./snapshot-policy";
 import { facilityEvidencePolicy } from "./facility-policy";
 import "server-only";
 import { structuredChat } from "./chat-provider";
-import { modelProvider } from "./model-provider";
-import { modelCallBudget } from "./model-call-budget";
 import {
   evidencePackets,
   answerRequirements,
@@ -124,11 +123,9 @@ export async function writeEvidenceAnswer(
       diagnosticOutcome = "empty";
       return answer;
     }
-    // Keep the raw payload bounded; the exact serialized request (including
-    // policy and schema) is checked again before either paid dispatch.
-    const payloadLimit = modelProvider(process.env) === "openai"
-      ? modelCallBudget("openai", "evidence-write").maxRequestBytes : 20000;
-    if (new TextEncoder().encode(payload).length > payloadLimit)
+    // Keep the raw payload inside the input ceiling; the exact serialized
+    // request is checked again before dispatch.
+    if (new TextEncoder().encode(payload).length > modelCallBudget("openai", "evidence-write").maxRequestBytes)
       throw Error("ANSWER_EVIDENCE_LIMIT");
     for (let attempt = 0; attempt < 2; attempt++) {
       diagnosticAttempt = attempt + 1;

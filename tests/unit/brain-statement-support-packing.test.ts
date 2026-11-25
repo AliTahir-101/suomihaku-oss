@@ -18,26 +18,25 @@ import { checkedModelOutput } from "../../src/lib/brain/model-provider";
 import type { GenerationCandidate } from "../../src/lib/brain/generation-reader";
 
 const env = productionLlmDevelopmentEnv({});
-const legacyEnv = { BRAIN_CHAT_PROVIDER: "cloudflare" };
 const statement = (text: string, owner: number) => ({ kind: "paragraph", cells: ["Candidate"], evidence: [owner], needs: [owner], claimMode: "public", claimRefs: [`${owner}:0`], support: [{ id: owner, kind: "official", text, sources: [{ url: `https://example.org/${owner}` }], needs: [owner], guidance: { taskId: `c${owner}`, actors: [{ ordinal: owner, role: owner === 1 ? "applicant" : "sponsor" }], claims: [{ claimRef: `${owner}:0`, actor: owner, recipient: 3 - owner, mode: owner === 1 ? "public" : "case", start: 0, end: text.length, conditionSource: "full-passage" }] } }] });
 
-void test("historical overflow packs under legacy bounds; larger OpenAI verifier budget retains original input", () => {
+void test("historical capture fits the OpenAI verifier unchanged; an oversized variant packs losslessly within 64 KiB", () => {
   assert.equal(captured.provenance.originalSerializedBytes, 25033);
-  assert.throws(() => serializedChatBody(legacyEnv, [{ role: "system", content: captured.system }, { role: "user", content: JSON.stringify(captured.input) }], captured.schema, "evidence-verify"), /CONTEXT_LIMIT/);
-  const before = structuredClone(captured.input), request = evidenceModelRequest(legacyEnv, captured.system, captured.input, captured.schema, [], "evidence-verify"), packed = JSON.parse(request.messages[0].content);
-  assert.equal(request.system, captured.system + statementSupportReferencePolicy);
-  assert.deepEqual({ ...packed, statements: restoreStatementSupportText(packed.statements) }, captured.input);
-  assert.deepEqual(captured.input, before);
-  for (const providerEnv of [env, { BRAIN_CHAT_PROVIDER: "cloudflare" }, { BRAIN_CHAT_PROVIDER: "ollama", APP_ENV: "local" }]) {
-    const body = serializedChatBody(providerEnv, [{ role: "system", content: request.system }, ...request.messages], captured.schema, "evidence-verify");
-    assert.ok(Buffer.byteLength(body) <= 24000);
-    const parsed = JSON.parse(body); assert.equal(providerEnv.BRAIN_CHAT_PROVIDER === "ollama" ? parsed.options.num_predict : parsed.max_completion_tokens, providerEnv.BRAIN_CHAT_PROVIDER === "openai" ? 1536 : 512);
-  }
-  assert.equal(packed.statements.filter((row: { support: object[] }) => row.support.some(support => Object.hasOwn(support, "sameTextAsSupport"))).length, 3);
   const larger = evidenceModelRequest(env, captured.system, captured.input, captured.schema, [], "evidence-verify");
   assert.equal(larger.system, captured.system); assert.equal(larger.messages[0].content, JSON.stringify(captured.input));
-  const body = serializedChatBody(env, [{ role: "system", content: larger.system }, ...larger.messages], captured.schema, "evidence-verify");
+  const fitting = serializedChatBody(env, [{ role: "system", content: larger.system }, ...larger.messages], captured.schema, "evidence-verify");
+  assert.ok(Buffer.byteLength(fitting) <= 65536);
+  // Pad the policy so the unchanged request crosses the verifier ceiling; lossless sharing must bring it back under.
+  const system = captured.system + " " + "x".repeat(65536 - 25033 + 500);
+  assert.throws(() => serializedChatBody(env, [{ role: "system", content: system }, { role: "user", content: JSON.stringify(captured.input) }], captured.schema, "evidence-verify"), /CONTEXT_LIMIT/);
+  const before = structuredClone(captured.input), request = evidenceModelRequest(env, system, captured.input, captured.schema, [], "evidence-verify"), packed = JSON.parse(request.messages[0].content);
+  assert.equal(request.system, system + statementSupportReferencePolicy);
+  assert.deepEqual({ ...packed, statements: restoreStatementSupportText(packed.statements) }, captured.input);
+  assert.deepEqual(captured.input, before);
+  const body = serializedChatBody(env, [{ role: "system", content: request.system }, ...request.messages], captured.schema, "evidence-verify");
   assert.ok(Buffer.byteLength(body) <= 65536);
+  assert.equal("max_completion_tokens" in JSON.parse(body), false);
+  assert.equal(packed.statements.filter((row: { support: object[] }) => row.support.some(support => Object.hasOwn(support, "sameTextAsSupport"))).length, 3);
 });
 
 void test("exact repeated text shares no claim, role, actor, source, need, condition or range metadata", () => {
@@ -84,11 +83,11 @@ void test("packing covers all 48 server-expanded answer rows without changing th
 void test("fitting requests stay unchanged and lossless sharing never bypasses the original ceiling", () => {
   const schema = { type: "object", additionalProperties: false, required: ["ok"], properties: { ok: { type: "boolean" } } };
   const input = { evidence: [{ id: 1, text: "" }], statements: [statement("Repeated.", 1), statement("Repeated.", 2)] };
-  const request = evidenceModelRequest(legacyEnv, "Original policy", input, schema);
+  const request = evidenceModelRequest(env, "Original policy", input, schema);
   assert.equal(request.system, "Original policy"); assert.equal(request.messages[0].content, JSON.stringify(input));
-  assert.throws(() => evidenceModelRequest(legacyEnv, "x".repeat(24000), input, schema), EvidenceRequestLimit);
+  assert.throws(() => evidenceModelRequest(env, "x".repeat(33000), input, schema), EvidenceRequestLimit);
   const distinct = { ...input, statements: [statement("A".repeat(18000), 1), statement("B".repeat(18000), 2)] };
-  assert.throws(() => evidenceModelRequest(legacyEnv, "Policy", distinct, schema), EvidenceRequestLimit);
+  assert.throws(() => evidenceModelRequest(env, "Policy", distinct, schema), EvidenceRequestLimit);
 });
 
 void test("actual writer still exposes the unchanged role error and obeys independent rejecting verdicts", async () => {

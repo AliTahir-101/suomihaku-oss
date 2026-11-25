@@ -5,13 +5,13 @@ import { adminChatCopy } from "@/lib/brain/chat-admin-copy";
 import { searchControlCopy } from "@/lib/brain/search-control-copy";
 import type { SearchSettings } from "@/lib/brain/chat-limits";
 type State = {
-  provider?: "ollama" | "cloudflare" | "openai";
+  provider?: "openai";
   model?: string;
-  localBudget?: { used: number; limit: number; reset: string } | null;
+  capped?: boolean;
   settings: SearchSettings;
-  usage: { daily: number; monthly: number; reservedMicroUsd: number };
+  usage: { monthly: number };
   publicEnabled?: boolean;
-  resets: { daily: string; monthly: string };
+  resets: { monthly: string };
 };
 export function BrainSearchSettings({
   language,
@@ -35,19 +35,8 @@ export function BrainSearchSettings({
           {c.provider}: {data.model}
         </p>
       )}
-      {data.provider === "ollama" && (
-        <p className="search-note">{c.localModel}</p>
-      )}
-      {data.localBudget && (
-        <p className="search-note">
-          {c.localBudget} {data.localBudget.used} / {data.localBudget.limit}.{" "}
-          {c.reset}:{" "}
-          {new Intl.DateTimeFormat(language, {
-            timeZone: "Europe/Helsinki",
-            dateStyle: "medium",
-            timeStyle: "short",
-          }).format(new Date(data.localBudget.reset))}
-        </p>
+      {data.capped === false && (
+        <p className="search-note">{c.uncapped}</p>
       )}
       <form
         onSubmit={(e) => {
@@ -81,13 +70,13 @@ export function BrainSearchSettings({
           </select>
         </label>
         <div className="brain-controls">
-          {(["daily", "monthly"] as const).map((k) => (
+          {(["monthly"] as const).map((k) => (
             <label key={k}>
               {c[k]}
               <input
                 type="number"
                 min={0}
-                max={k === "daily" ? 1000 : 10000}
+                max={100000}
                 required
                 value={settings[k]}
                 disabled={busy}
@@ -109,12 +98,6 @@ export function BrainSearchSettings({
           ))}
         </div>
         <div className="brain-controls">
-          {(["dailyBudgetCents","dailyStopCents"] as const).map(k=><label key={k}>
-            {k==="dailyBudgetCents"?controls.budget:controls.stop}
-            <input type="number" min={0} max={k==="dailyStopCents"?settings.dailyBudgetCents/100:1000} step="0.01" required disabled={busy} value={settings[k]/100} onChange={e=>setSettings({...settings,[k]:Math.round(Number(e.target.value)*100)})}/>
-          </label>)}
-        </div>
-        <div className="brain-controls">
           <label>{controls.timeout}
             <input type="number" min={30} max={300} step={1} required disabled={busy}
               value={settings.maxQuestionSeconds} aria-describedby="question-timeout-hint"
@@ -122,7 +105,6 @@ export function BrainSearchSettings({
             <small id="question-timeout-hint">{controls.timeoutHint}</small>
           </label>
         </div>
-        <p>{controls.reserved}: ${(data.usage.reservedMicroUsd/1000000).toFixed(4)}</p>
         <button className="primary-button" disabled={busy}>
           {c.save}
         </button>

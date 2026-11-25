@@ -30,11 +30,17 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { loadLocalDatabase } from "./local-env";
 import { localDatabaseTarget } from "../src/lib/config";
+import { productionEmbeddingRevision } from "../src/lib/brain/embedding-contract";
 
 const base = loadLocalDatabase();
-// Ingestion fixtures inject their saver; the fingerprint still needs a stable
-// test-only space identifier. No embedding model is called by this suite.
-process.env.BRAIN_EMBEDDING_REVISION = "integration-fixture";
+// Brain code has no default or fallback provider: computing the vector-space
+// identifier validates the production embedding profile. Fixtures inject their
+// own saver, so these offline placeholder credentials are never dispatched.
+process.env.BRAIN_EMBEDDING_PROVIDER = "cloudflare";
+process.env.BRAIN_REMOTE_EMBEDDINGS_ENABLED = "true";
+process.env.BRAIN_EMBEDDING_REVISION = productionEmbeddingRevision;
+process.env.CF_ACCOUNT_ID ??= "a".repeat(32);
+process.env.CF_AI_TOKEN ??= "offline-placeholder-never-dispatched";
 const name = "suomihaku_test_" + randomUUID().replaceAll("-", "");
 const url = new URL(base.connectionString);
 url.pathname = "/" + name;

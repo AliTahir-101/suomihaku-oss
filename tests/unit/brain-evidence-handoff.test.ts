@@ -113,7 +113,7 @@ void test("multi-need writer and verifier requests fit the actual provider body 
     const request = chatRequest({ BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true", OPENAI_API_KEY: "offline-placeholder" }, [{ role: "system", content: system }, ...history], schema, purpose);
     sizes.push(Buffer.byteLength(request.body));
     assert.ok(sizes.at(-1)! <= modelCallBudget("openai", purpose).maxRequestBytes);
-    assert.equal(JSON.parse(request.body).max_completion_tokens, modelCallBudget("openai", purpose).maxCompletionTokens);
+    assert.equal("max_completion_tokens" in JSON.parse(request.body), false);
     if (system.startsWith("Validate")) return passing;
     return { coverage: "complete", blocks: [{ kind: "data-table", headers: [], rows: [{ cells: ["1"], evidence: [1], needs: [1] }] }, { kind: "paragraph", headers: [], rows: [{ cells: [web[0].quote], evidence: [2], needs: [2] }] }] };
   }, undefined, [], undefined, undefined, owners);

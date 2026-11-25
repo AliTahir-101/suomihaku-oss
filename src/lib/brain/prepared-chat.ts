@@ -10,7 +10,6 @@ import { writeEvidenceAnswer } from "./evidence-writer";
 import { renderCriteriaCoverage } from "./criteria-executor";
 import { evidencePackets, answerRequirements } from "./evidence-answer";
 import { MeasureClarification, measureClarificationText } from "./measure-selection";
-import { reserveSearchSpend } from "./chat-settings";
 import type { ChatMessage } from "./chat-contract";
 import type { ChatMemory } from "./chat-memory";
 import type { BrainLanguage } from "./answer";
@@ -33,7 +32,6 @@ export async function preparedChat(messages:ChatMessage[],language:BrainLanguage
   const providers={generate:generateFor("execution"),profile,embed:async(queries:string[],child:AbortSignal)=>profile.measure("embedding",async()=>{
    budget.consume("embedding","execution",child);const request=embeddingRequest(process.env,queries,"query");
    if(request.provider!=="cloudflare") throw Error("PREPARATION_EMBEDDING_PROVIDER");
-   await reserveSearchSpend(true,"embedding",new TextEncoder().encode(request.body).length);
    child.throwIfAborted();
    const response=await fetch(request.url,{method:"POST",headers:request.headers,body:request.body,redirect:"manual",signal:AbortSignal.any([child,AbortSignal.timeout(30000)])});
    return {space:request.space,vectors:embeddingVectors("cloudflare",await boundedModelJson(response,262144),queries.length,1024)};

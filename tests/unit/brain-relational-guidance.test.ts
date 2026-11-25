@@ -371,7 +371,7 @@ async function selectedStored(complement = "accepted") {
           );
           bodies.push(req.body);
           assert.ok(Buffer.byteLength(req.body) <= 32768);
-          assert.equal(JSON.parse(req.body).max_completion_tokens, 1024);
+          assert.equal("max_completion_tokens" in JSON.parse(req.body), false);
           if (calls === 1) return checkedModelOutput(schema, selection([0, 1]));
           if (calls === 2)
             return checkedModelOutput(schema, {
@@ -1103,12 +1103,12 @@ void test("newest negation vetoes an older role and missing personal-eligibility
   );
 });
 
-void test("maximal combined metadata refuses before dispatch; bounded four-need requests fit all provider serializers", async (t) => {
+void test("maximal combined metadata refuses before dispatch; bounded four-need requests fit the production serializer", async (t) => {
   const passages = Array.from(
       { length: 6 },
       (_, i) =>
         `Public source passage ${i}: If the stated conditions hold, the applicant sends the document to the sponsor. ` +
-        "Public fixture context. ".repeat(3),
+        "Public fixture context. ".repeat(40),
     ),
     web = Array.from({ length: 4 }, (_, i) => {
       const t = preparedCriterionTask({ ...criterion, needIndex: i + 1 }),
@@ -1210,8 +1210,6 @@ void test("maximal combined metadata refuses before dispatch; bounded four-need 
         assert.equal(purpose, calls === 1 ? "evidence-write" : "evidence-verify");
         for (const env of [
           { BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true" },
-          { BRAIN_CHAT_PROVIDER: "cloudflare" },
-          { BRAIN_CHAT_PROVIDER: "ollama", APP_ENV: "local" },
         ]) {
           const body = serializedChatBody(
             env,
@@ -1223,10 +1221,7 @@ void test("maximal combined metadata refuses before dispatch; bounded four-need 
           const budget = modelCallBudget(env.BRAIN_CHAT_PROVIDER, purpose);
           assert.ok(Buffer.byteLength(body) <= budget.maxRequestBytes);
           const parsed = JSON.parse(body);
-          assert.equal(
-            parsed.max_completion_tokens ?? parsed.options.num_predict,
-            budget.maxCompletionTokens,
-          );
+          assert.equal("max_completion_tokens" in parsed, false);
         }
         return checkedModelOutput(
           schema,
@@ -1259,8 +1254,8 @@ void test("maximal combined metadata refuses before dispatch; bounded four-need 
       bindings,
     );
   assert.equal(calls, 2, JSON.stringify(events));
-  assert.equal(sizes.length, 6);
-  t.diagnostic(JSON.stringify({writerBytes:sizes.slice(0,3),verifierBytes:sizes.slice(3),providerOrder:["openai","cloudflare","ollama"],budgets:["openai","cloudflare","ollama"].map(provider=>({provider,writer:modelCallBudget(provider,"evidence-write"),verifier:modelCallBudget(provider,"evidence-verify")})),maxCombinedDispatches:maxCalls}));
+  assert.equal(sizes.length, 2);
+  t.diagnostic(JSON.stringify({writerBytes:sizes.slice(0,1),verifierBytes:sizes.slice(1),providerOrder:["openai"],budgets:["openai"].map(provider=>({provider,writer:modelCallBudget(provider,"evidence-write"),verifier:modelCallBudget(provider,"evidence-verify")})),maxCombinedDispatches:maxCalls}));
   assert.equal(answer.sources.length, 4);
   let oversized = 0;
   await assert.rejects(

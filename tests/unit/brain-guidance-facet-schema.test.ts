@@ -59,15 +59,15 @@ void test("zero support stays representable but cannot become an accepted claim;
   assert.throws(() => preparedGuidanceDecision(response(2), { ...candidate, passages: [candidate.passages[0]] }, actors, task, questions), /SOURCE_RANK_INVALID/);
 });
 
-void test("all provider serializers retain the narrowed schema and structured request/output budgets", () => {
+void test("the production serializer retains the narrowed schema and structured input ceiling with no output cap", () => {
   const schema = preparedGuidanceScopeSchema(6, context(17));
-  for (const provider of ["openai", "cloudflare", "ollama"] as const) {
+  for (const provider of ["openai"] as const) {
     const budget = modelCallBudget(provider, "structured");
     const text = serializedChatBody({ APP_ENV: "local", BRAIN_CHAT_PROVIDER: provider, BRAIN_OPENAI_ENABLED: "true" }, [{ role: "user", content: "Offline schema serialization check" }], schema);
     const body = JSON.parse(text);
-    const sent = provider === "ollama" ? body.format : body.response_format.json_schema.schema;
+    const sent = body.response_format.json_schema.schema;
     assert.deepEqual(sent.properties.sources.items.properties.f.enum, [0, 1, 16, 17]);
-    assert.equal(provider === "ollama" ? body.options.num_predict : body.max_completion_tokens, budget.maxCompletionTokens);
+    assert.equal("max_completion_tokens" in body, false);
     assert.ok(Buffer.byteLength(text) <= budget.maxRequestBytes);
     assert.throws(() => serializedChatBody({ APP_ENV: "local", BRAIN_CHAT_PROVIDER: provider, BRAIN_OPENAI_ENABLED: "true" }, [{ role: "user", content: "x".repeat(budget.maxRequestBytes) }], schema), /CONTEXT_LIMIT/);
   }

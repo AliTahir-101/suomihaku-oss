@@ -4,41 +4,22 @@ import { modelTrustMessages } from "./model-trust";
 import { assertProductionLlmRequest } from "./production-llm-profile";
 import { modelCallBudget, type ModelCallPurpose } from "./model-call-budget";
 // Server configuration only. Never populate this from request parameters.
-export type ModelProvider = "ollama" | "cloudflare" | "openai";
+// Local development and production use the same production profile: OpenAI
+// chat and Cloudflare Qwen embeddings. There is no default and no fallback
+// provider; missing or different configuration fails loudly.
+export type ModelProvider = "openai" | "cloudflare";
 export type ModelEnv = Record<string, string | undefined>;
-export function modelProvider(env: ModelEnv): ModelProvider {
-  const value = env.BRAIN_CHAT_PROVIDER ?? "cloudflare";
-  if (!["ollama", "cloudflare", "openai"].includes(value))
-    throw Error("PROVIDER_CONFIG");
-  if (value === "ollama" && env.APP_ENV !== "local") throw Error("LOCAL_ONLY");
-  if (value === "openai" && env.BRAIN_OPENAI_ENABLED !== "true")
-    throw Error("PROVIDER_DISABLED");
-  return value as ModelProvider;
-}
-export function ollamaBase(env: ModelEnv) {
-  if (env.APP_ENV !== "local") throw Error("LOCAL_ONLY");
-  const url = new URL(env.BRAIN_OLLAMA_URL ?? "http://127.0.0.1:11434");
-  if (
-    url.protocol !== "http:" ||
-    !["127.0.0.1", "[::1]"].includes(url.hostname) ||
-    url.username ||
-    url.password ||
-    url.pathname !== "/" ||
-    url.search ||
-    url.hash
-  )
-    throw Error("LOCAL_ENDPOINT_REQUIRED");
-  return url.origin;
+export const productionChatProvider = "openai" as const;
+export function modelProvider(env: ModelEnv): "openai" {
+  const value = env.BRAIN_CHAT_PROVIDER;
+  if (value !== productionChatProvider) throw Error("PROVIDER_CONFIG");
+  if (env.BRAIN_OPENAI_ENABLED !== "true") throw Error("PROVIDER_DISABLED");
+  return productionChatProvider;
 }
 export function providerCredentials(
   provider: ModelProvider,
   env: ModelEnv,
 ): { base: string; headers: Record<string, string> } {
-  if (provider === "ollama")
-    return {
-      base: ollamaBase(env),
-      headers: { "Content-Type": "application/json" },
-    };
   if (provider === "openai") {
     if (env.BRAIN_OPENAI_ENABLED !== "true" || !env.OPENAI_API_KEY)
       throw Error("PROVIDER_DISABLED");
@@ -50,6 +31,7 @@ export function providerCredentials(
       },
     };
   }
+  if (provider !== "cloudflare") throw Error("PROVIDER_CONFIG");
   if (
     !env.CF_ACCOUNT_ID ||
     !/^[a-f0-9]{32}$/.test(env.CF_ACCOUNT_ID) ||
@@ -64,19 +46,15 @@ export function providerCredentials(
     },
   };
 }
+/** The only chat model. Embeddings live in embedding-contract.ts. */
 export const chatModels = {
-  ollama: "qwen3.5:4b",
-  cloudflare: "@cf/zai-org/glm-5.3-flash",
   openai: "gpt-6-luna",
 } as const;
-export function localChatModel(env: ModelEnv) {
-  const model = env.BRAIN_OLLAMA_MODEL ?? chatModels.ollama;
-  if (
-    env.APP_ENV !== "local" ||
-    !["qwen3.5:4b", "qwen3.5:9b-q4_K_M"].includes(model)
-  )
-    throw Error("LOCAL_MODEL_CONFIG");
-  return model;
+/** Fails at startup/config validation instead of on the first user question. */
+export function assertBrainModelConfig(env: ModelEnv) {
+  modelProvider(env);
+  providerCredentials("openai", env);
+  return { provider: productionChatProvider, model: chatModels.openai };
 }
 export function chatRequest(
   env: ModelEnv,
@@ -90,13 +68,7 @@ export function chatRequest(
   const text = serializedTrustedChatBody(env, provider, messages, schema, purpose);
   return {
     provider,
-    url:
-      config.base +
-      (provider === "ollama"
-        ? "/api/chat"
-        : provider === "cloudflare"
-          ? "/v1/chat/completions"
-          : "/chat/completions"),
+    url: config.base + "/chat/completions",
     headers: config.headers,
     body: text,
   };
@@ -114,54 +86,42 @@ export function serializedChatBody(
 }
 function serializedTrustedChatBody(
   env: ModelEnv,
-  provider: ModelProvider,
+  provider: "openai",
   messages: { role: string; content: string }[],
   schema: object,
   purpose: ModelCallPurpose,
 ) {
   const budget = modelCallBudget(provider, purpose);
-  const body =
-    provider === "ollama"
-      ? {
-          model: localChatModel(env),
-          messages,
-          format: schema,
-          stream: false,
-          think: false,
-          keep_alive: "5m",
-          options: {
-            temperature: 0,
-            num_ctx: 8192,
-              num_batch: 128,
-            num_predict: 512,
-          },
-        }
-      : {
-          model: chatModels[provider],
-          messages,
-          temperature: 0,
-          max_completion_tokens: budget.maxCompletionTokens,
-          ...(provider === "cloudflare"
-            ? { reasoning_effort: "low", store: false }
-            : { reasoning_effort: "none", store: false }),
-          response_format: {
-            type: "json_schema",
-            json_schema: { name: "plan", strict: true, schema: provider === "openai" ? openaiResponseSchema(schema) : schema },
-          },
-        };
-  if (
-    env.APP_ENV === "local" &&
-    env.BRAIN_PRODUCTION_LLM_PARITY === "true"
-  )
-    assertProductionLlmRequest(provider, body, purpose);
+  // No output-token cap: a capped completion can be cut off and produce a
+  // wrong or partial answer. Spend is bounded by the monthly message cap.
+  const body = {
+    model: chatModels[provider],
+    messages,
+    temperature: 0,
+    reasoning_effort: "none",
+    store: false,
+    response_format: {
+      type: "json_schema",
+      json_schema: {
+        name: "plan",
+        strict: true,
+        schema: openaiResponseSchema(schema),
+      },
+    },
+  };
+  // Every environment sends exactly the production request shape.
+  assertProductionLlmRequest(provider, body, purpose);
   const text = JSON.stringify(body);
+  // Input-size ceiling used by evidence packing; not an output or usage cap.
   if (new TextEncoder().encode(text).length > budget.maxRequestBytes)
     throw Error("CONTEXT_LIMIT");
   return text;
 }
+/** Memory-safety bound for reading a provider body, not an answer-size cap. */
+export const providerResponseSafetyBytes = 4 * 1024 * 1024;
 export async function boundedModelJson(
   response: Response,
-  maxBytes = 32768,
+  maxBytes = providerResponseSafetyBytes,
 ): Promise<unknown> {
   // Provider calls use manual redirects for Workers compatibility. Every 3xx
   // remains an error; credentials are never forwarded to a redirected host.
@@ -188,27 +148,23 @@ export async function boundedModelJson(
   }
   return JSON.parse(new TextDecoder().decode(bytes));
 }
-export function chatContent(provider: ModelProvider, raw: unknown, purpose: ModelCallPurpose = "structured"): string {
-  const budget = modelCallBudget(provider, purpose);
+export function chatContent(
+  provider: ModelProvider,
+  raw: unknown,
+  _purpose: ModelCallPurpose = "structured",
+): string {
+  void _purpose; // No per-purpose content cap: complete output is never truncated.
+  if (provider !== "openai") throw Error("PROVIDER_CONFIG");
   const data = raw as {
-    done?: boolean;
-    done_reason?: string;
-    message?: { content?: string };
     choices?: {
       finish_reason?: string;
       message?: { content?: string; refusal?: string };
     }[];
   };
   const choice = data?.choices?.[0];
-  if (
-    provider === "ollama"
-      ? data?.done !== true || data.done_reason === "length"
-      : choice?.finish_reason !== "stop" || !!choice.message?.refusal
-  )
+  if (choice?.finish_reason !== "stop" || !!choice.message?.refusal)
     throw Error("INCOMPLETE_OUTPUT");
-  const content =
-    provider === "ollama" ? data.message?.content : choice?.message?.content;
-  if (typeof content !== "string" || content.length > budget.maxContentChars)
-    throw Error("PROVIDER");
+  const content = choice?.message?.content;
+  if (typeof content !== "string") throw Error("PROVIDER");
   return content;
 }

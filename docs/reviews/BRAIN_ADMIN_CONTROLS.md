@@ -2,6 +2,55 @@
 
 Owner authorized implementation, merge and private production deployment after testing; public chat must remain disabled. Ingestion stays paused and saved corpus/index/archive data stays unchanged.
 
+## Current production profile and caps (17 November 2026)
+
+This section supersedes the provider, default and spending-cap descriptions in the dated sections below. Those sections stay as historical evidence.
+
+**One profile everywhere.** Local development and production use the same models:
+
+| Role | Provider | Model |
+|---|---|---|
+| Chat (planning, selection, writing, verification) | OpenAI | `gpt-6-luna`, `reasoning_effort: none`, `store: false`, strict JSON schema |
+| Embeddings | Cloudflare Workers AI | `@cf/qwen/qwen3-embedding-0.6b`, 1,024 dimensions, production revision `BRAIN_EMBEDDING_REVISION` from `wrangler.production.jsonc` |
+
+**No defaults and no fallbacks.** `BRAIN_CHAT_PROVIDER` must be `openai` and `BRAIN_EMBEDDING_PROVIDER` must be `cloudflare`. There is no provider default, no hardcoded GLM or Gemma chat model, and no provider-to-provider chain. Missing or invalid configuration (provider, `BRAIN_OPENAI_ENABLED`, `OPENAI_API_KEY`, `BRAIN_REMOTE_EMBEDDINGS_ENABLED`, `CF_ACCOUNT_ID`, `CF_AI_TOKEN`, or a revision other than the production revision) fails loudly with `PROVIDER_CONFIG`, `PROVIDER_DISABLED` or `EMBEDDING_CONFIG` through `assertBrainRuntimeConfig`. Ollama and Cloudflare chat are refused, never substituted.
+
+**Model failures.** When a model call fails (HTTP error such as rate limit or overload, network error, unreadable or incomplete provider response) or the monthly cap is reached, users see one friendly message, with no silent retry on another provider:
+
+| Language | Message |
+|---|---|
+| fi | Meillä on juuri nyt liikaa liikennettä. Yritä hetken kuluttua uudelleen. |
+| sv | Vi har för mycket trafik just nu. Försök igen om en stund. |
+| en | We are getting too much traffic right now. Please try again in a little while. |
+| ru | Сейчас у нас слишком много запросов. Пожалуйста, попробуйте немного позже. |
+
+Admins additionally see the sanitized model diagnostic.
+
+**Caps.** Local development has no caps at all and records no usage. Production has exactly one cap.
+
+Removed:
+
+- daily question cap (`daily` setting) and its 20/day default
+- request burst limit (4 starts per 10 seconds)
+- daily money budget and stop (`dailyBudgetCents`, `dailyStopCents`, money-stop marker)
+- per-call cost reservations for chat, embedding and security calls (`searchCost`, `reserveSearchSpend`, `reserveChatCall`)
+- local Cloudflare neuron budget (10,000/day, `BRAIN_LOCAL_USAGE_BUDGET`)
+- per-stage and per-turn call limits (planning 12, execution 16, narration 4, total 32)
+- model output token caps (`max_completion_tokens` 1,024/2,048/1,536, legacy 512, Ollama `num_predict`)
+- response content character caps and per-purpose response byte caps (truncation or rejection of long complete answers)
+- local web search daily/monthly caps (`BRAIN_WEB_DEV_UNCAPPED` removed)
+- local single-flight embedding and Ollama locks
+
+Remaining:
+
+- production monthly total-questions cap (admin setting `monthly`, default 200; one count per accepted question, admins included; not enforced or counted in local development)
+- whole-question deadline `maxQuestionSeconds` (30 to 300, default 120) and provider request timeouts (embedding 30 s)
+- input request-size ceilings used for evidence packing: structured 32 KiB, evidence writing 48 KiB, evidence verification 64 KiB (`modelCallBudget`, `ANSWER_EVIDENCE_LIMIT`). These bound what is sent, not what the model may answer.
+- a 4 MiB provider response memory-safety guard (`providerResponseSafetyBytes`), far above any answer
+- 1.2 s pacing between hosted web searches, and the Draft/public gate
+
+Tests: `tests/unit/brain-model-provider.test.ts`, `brain-model-call-budget.test.ts`, `brain-search-controls.test.ts`, `brain-prepared-turn-budget.test.ts`. Unit tests load `tests/unit/setup-brain-env.ts`, which sets the production profile with offline placeholder credentials.
+
 ## Implemented
 
 Jev is used only for early screening in the app. A score >=0.95 on any of four attack signals blocks; malformed/unavailable screening stops processing. A clear result still goes through existing typed plans, source, relevance, scope and numerical safeguards. This classifier is not a security guarantee. The earlier 38/40 attack result used a different observation threshold and is not the blocking accuracy.

@@ -1,28 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { allowance, defaultSettings, searchCost, searchSettings } from "../../src/lib/brain/chat-limits";
+import { allowance, defaultSettings, searchCapsEnabled, searchSettings } from "../../src/lib/brain/chat-limits";
 import { attackVerdict, screenQuestion, SecurityScreeningError } from "../../src/lib/brain/security-gate";
 import { chatEnabled } from "../../src/lib/brain/chat-contract";
 import { decisionRequest } from "../../src/lib/brain/decision-provider";
-const zero={daily:0,monthly:0,reservedMicroUsd:0};
-void test("question and spending thresholds are independent and either exhausts availability",()=>{
+const zero={monthly:0};
+void test("production has exactly one cap: monthly total questions; local development has none",()=>{
  assert.equal(allowance(defaultSettings,zero).available,true);
- for(const usage of [{...zero,daily:20},{...zero,monthly:200},{...zero,reservedMicroUsd:4000000}]) assert.equal(allowance(defaultSettings,usage).available,false);
- assert.equal(allowance(defaultSettings,{...zero,reservedMicroUsd:3999999}).available,true);
- for(const field of ["daily","monthly","dailyStopCents"] as const) assert.equal(allowance({...defaultSettings,[field]:0},zero).available,false);
+ assert.equal(allowance(defaultSettings,{monthly:199}).available,true);
+ const full=allowance(defaultSettings,{monthly:200});
+ assert.equal(full.available,false);assert.equal(full.kind,"monthly");
+ assert.equal(allowance({...defaultSettings,monthly:0},zero).available,false);
+ assert.equal(allowance(defaultSettings,{monthly:100000},new Date(),false).available,true);
+ assert.equal(searchCapsEnabled({APP_ENV:"local"}),false);
+ assert.equal(searchCapsEnabled({APP_ENV:"production"}),true);
+ assert.deepEqual(Object.keys(defaultSettings).sort(),["live","maxQuestionSeconds","monthly"]);
 });
-void test("budget settings cannot hide extra fields, fractions, negative values or exceed the hard ceiling",()=>{
- for(const change of [{dailyBudgetCents:2,dailyStopCents:3},{dailyStopCents:-1},{dailyBudgetCents:1.5},{daily:1001},{monthly:"200"},{admin:true}])assert.throws(()=>searchSettings({...defaultSettings,...change}));
- assert.equal(searchSettings({live:false,daily:20,monthly:200}).dailyStopCents,400);
- assert.throws(()=>searchCost("chat",24001));assert.throws(()=>searchCost("chat",100,"unknown"));
- for(const kind of ["chat","embedding","security"] as const)assert.ok(searchCost(kind,500,kind==="security"?"neon-jev":"cloudflare")>0);
-});
-void test("Luna reservations include bounded output and keep unpriced combinations closed",()=>{
- assert.equal(searchCost("chat",100,"openai"),873);
- assert.equal(searchCost("chat",24000,"openai"),3741);
- for(const kind of ["embedding","security"] as const)assert.throws(()=>searchCost(kind,100,"openai"),/UNPRICED_PROVIDER/);
- assert.throws(()=>searchCost("chat",100,"neon-jev"),/UNPRICED_PROVIDER/);
- assert.throws(()=>searchCost("security",100,"cloudflare"),/UNPRICED_PROVIDER/);
+void test("settings reject extra fields, fractions and negatives; legacy daily/money caps are dropped",()=>{
+ for(const change of [{monthly:-1},{monthly:1.5},{monthly:100001},{monthly:"200"},{admin:true}])assert.throws(()=>searchSettings({...defaultSettings,...change}));
+ assert.deepEqual(searchSettings({live:false,daily:20,monthly:200}),{live:false,monthly:200,maxQuestionSeconds:120});
+ assert.deepEqual(searchSettings({live:true,daily:20,monthly:300,dailyBudgetCents:500,dailyStopCents:400,maxQuestionSeconds:90}),{live:true,monthly:300,maxQuestionSeconds:90});
 });
 void test("private production mode never requires enabling public chat",()=>{
  assert.equal(chatEnabled({APP_ENV:"production",BRAIN_ADMIN_CHAT_ENABLED:"true"}),true);

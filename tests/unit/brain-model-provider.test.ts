@@ -6,197 +6,111 @@ import {
   checkedModelOutput,
   chatContent,
   boundedModelJson,
-  ollamaBase,
   modelProvider,
+  assertBrainModelConfig,
 } from "../../src/lib/brain/model-provider";
 import {
   embeddingRequest,
   embeddingVectors,
   requireEmbeddingSpace,
+  assertBrainRuntimeConfig,
+  productionEmbeddingRevision,
 } from "../../src/lib/brain/embedding-contract";
-const local = {
-  APP_ENV: "local",
-  BRAIN_CHAT_PROVIDER: "ollama",
-  BRAIN_EMBEDDING_REVISION: "test-digest",
+const production = {
+  BRAIN_CHAT_PROVIDER: "openai",
+  BRAIN_OPENAI_ENABLED: "true",
+  OPENAI_API_KEY: "test",
+  BRAIN_EMBEDDING_PROVIDER: "cloudflare",
+  BRAIN_REMOTE_EMBEDDINGS_ENABLED: "true",
+  BRAIN_EMBEDDING_REVISION: productionEmbeddingRevision,
+  CF_ACCOUNT_ID: "a".repeat(32),
+  CF_AI_TOKEN: "test",
 };
-void test("local chat is loopback only, structured, bounded and does not send cloud secrets", () => {
-  const r = chatRequest(
-    { ...local, OPENAI_API_KEY: "fixture-cloud-credential-7f82", CF_AI_TOKEN: "fixture-cloud-credential-7f82" },
-    [{ role: "user", content: "Hi" }],
-    { type: "object" },
-  );
-  assert.equal(r.url, "http://127.0.0.1:11434/api/chat");
-  assert.equal(r.headers.Authorization, undefined);
-  assert.ok(!r.body.includes("fixture-cloud-credential-7f82"));
-  const body = JSON.parse(r.body);
-  assert.equal(body.think, false);
-  assert.equal(body.stream, false);
-  assert.equal(body.options.num_ctx, 8192);
-  assert.equal(body.options.num_predict, 512);
-  for (const url of [
-    "http://example.com",
-    "http://127.0.0.1.evil.test",
-    "http://user:pass@127.0.0.1",
-    "http://127.0.0.1/path",
-    "http://127.0.0.1?key=x",
-    "http://localhost",
-  ])
-    assert.throws(() => ollamaBase({ ...local, BRAIN_OLLAMA_URL: url }));
-  assert.throws(() => modelProvider({ ...local, APP_ENV: "production" }));
-  assert.throws(() =>
-    chatRequest(local, [{ role: "user", content: "x".repeat(25000) }], {}),
-  );
-});
-void test("cloud providers have fixed endpoints and no implicit OpenAI opt-in", () => {
-  assert.throws(() =>
-    chatRequest(
-      { BRAIN_CHAT_PROVIDER: "openai", OPENAI_API_KEY: "test" },
-      [],
-      {},
-    ),
-  );
-  const openai = chatRequest(
-    {
-      BRAIN_CHAT_PROVIDER: "openai",
-      BRAIN_OPENAI_ENABLED: "true",
-      OPENAI_API_KEY: "test",
-    },
-    [],
+void test("missing or non-production chat config fails loudly with no default or fallback provider", () => {
+  for (const env of [
     {},
-  );
-  assert.equal(openai.url, "https://api.openai.com/v1/chat/completions");
-  assert.equal(JSON.parse(openai.body).store, false);
-  assert.equal(JSON.parse(openai.body).model, "gpt-6-luna");
-  assert.equal(JSON.parse(openai.body).reasoning_effort, "none");
-  assert.equal(JSON.parse(openai.body).max_completion_tokens, 1024);
-  assert.equal(
-    JSON.parse(openai.body).response_format.json_schema.strict,
-    true,
-  );
-  const cf = chatRequest(
+    { BRAIN_CHAT_PROVIDER: "cloudflare" },
+    { BRAIN_CHAT_PROVIDER: "ollama", APP_ENV: "local" },
+    { BRAIN_CHAT_PROVIDER: "other" },
     { CF_ACCOUNT_ID: "a".repeat(32), CF_AI_TOKEN: "test" },
-    [],
-    {},
-  );
-  assert.equal(cf.provider, "cloudflare");
-  assert.match(cf.url, /cloudflare.com/);
-  assert.throws(() => modelProvider({ BRAIN_CHAT_PROVIDER: "other" }));
+  ])
+    assert.throws(() => modelProvider(env), /PROVIDER_CONFIG/);
+  assert.throws(() => modelProvider({ BRAIN_CHAT_PROVIDER: "openai" }), /PROVIDER_DISABLED/);
+  assert.throws(() => chatRequest({ BRAIN_CHAT_PROVIDER: "openai", OPENAI_API_KEY: "test" }, [], {}));
+  assert.throws(() => assertBrainModelConfig({ BRAIN_CHAT_PROVIDER: "openai", BRAIN_OPENAI_ENABLED: "true" }), /PROVIDER_DISABLED/);
+  for (const APP_ENV of ["local", "production"])
+    assert.equal(modelProvider({ ...production, APP_ENV }), "openai");
 });
-void test("provider output must finish, stay bounded and contain parseable JSON", async () => {
+void test("local and production send the same OpenAI request with no output-token cap", () => {
+  const bodies = ["local", "production"].map((APP_ENV) => {
+    const r = chatRequest({ ...production, APP_ENV }, [], {});
+    assert.equal(r.provider, "openai");
+    assert.equal(r.url, "https://api.openai.com/v1/chat/completions");
+    return JSON.parse(r.body);
+  });
+  assert.deepEqual(bodies[0], bodies[1]);
+  const body = bodies[0];
+  assert.equal(body.model, "gpt-6-luna");
+  assert.equal(body.store, false);
+  assert.equal(body.reasoning_effort, "none");
+  assert.equal("max_completion_tokens" in body, false);
+  assert.equal("max_tokens" in body, false);
+  assert.equal(body.response_format.json_schema.strict, true);
+  // The input ceiling used by evidence packing remains.
+  assert.throws(() => chatRequest(production, [{ role: "user", content: "x".repeat(40000) }], {}), /CONTEXT_LIMIT/);
+});
+void test("provider output must finish and contain content; long content is never truncated or rejected", async () => {
+  const long = "x".repeat(100000);
   assert.equal(
-    chatContent("ollama", { done: true, message: { content: "{}" } }),
-    "{}",
-  );
-  assert.equal(
-    chatContent("openai", {
-      choices: [{ finish_reason: "stop", message: { content: "{}" } }],
-    }),
-    "{}",
+    chatContent("openai", { choices: [{ finish_reason: "stop", message: { content: long } }] }),
+    long,
   );
   for (const raw of [
     {},
-    { done: false, message: { content: "{}" } },
-    { done: true, done_reason: "length", message: { content: "{}" } },
+    { choices: [{ finish_reason: "length", message: { content: "{}" } }] },
+    { choices: [{ finish_reason: "stop", message: { content: "{}", refusal: "no" } }] },
   ])
-    assert.throws(() => chatContent("ollama", raw));
-  assert.throws(() =>
-    chatContent("openai", {
-      choices: [{ finish_reason: "length", message: { content: "{}" } }],
-    }),
-  );
-  await assert.rejects(
-    boundedModelJson(new Response("x".repeat(100)), 20),
-    /OUTPUT_LIMIT/,
-  );
-  await assert.rejects(
-    boundedModelJson(new Response("{}", { status: 503 })),
-    /PROVIDER/,
-  );
+    assert.throws(() => chatContent("openai", raw), /INCOMPLETE_OUTPUT/);
+  assert.throws(() => chatContent("cloudflare", { choices: [{ finish_reason: "stop", message: { content: "{}" } }] }), /PROVIDER_CONFIG/);
+  // Default body read is a 4 MiB memory-safety bound, far above any answer.
+  assert.deepEqual(await boundedModelJson(new Response(JSON.stringify({ text: long }))), { text: long });
+  await assert.rejects(boundedModelJson(new Response("x".repeat(100)), 20), /OUTPUT_LIMIT/);
+  await assert.rejects(boundedModelJson(new Response("{}", { status: 503 })), /PROVIDER/);
 });
-void test("CPU embeddings preserve inputs, use retrieval prefixes and separate vector spaces", () => {
-  const r = embeddingRequest(local, ["population"], "query"),
-    body = JSON.parse(r.body);
-  assert.equal(body.options.num_gpu, 0);
-  assert.equal(body.truncate, false);
-  assert.match(body.input[0], /^task: search result/);
-  assert.match(
-    JSON.parse(embeddingRequest(local, ["population"], "document").body)
-      .input[0],
-    /^title: none/,
-  );
-  assert.throws(() => embeddingRequest(local, ["x".repeat(3001)], "query"));
-  assert.throws(() => embeddingRequest(local, [], "query"));
-  assert.throws(() =>
-    embeddingRequest(
-      { ...local, BRAIN_EMBEDDING_PROVIDER: "openai" },
-      ["x"],
-      "query",
-    ),
-  );
-  assert.throws(() =>
-    embeddingRequest(
-      { ...local, BRAIN_EMBEDDING_REVISION: "" },
-      ["x"],
-      "query",
-    ),
-  );
-  assert.throws(
-    () => requireEmbeddingSpace(r.space, r.space + "changed"),
-    /REINDEX_REQUIRED/,
-  );
-});
-void test("embedding responses reject bad dimensions, nonfinite and duplicate indices", () => {
-  assert.deepEqual(embeddingVectors("ollama", { embeddings: [[1, 2]] }, 1, 2), [
-    [1, 2],
-  ]);
-  assert.deepEqual(
-    embeddingVectors(
-      "openai",
-      {
-        data: [
-          { index: 1, embedding: [3, 4] },
-          { index: 0, embedding: [1, 2] },
-        ],
-      },
-      2,
-      2,
-    ),
-    [
-      [1, 2],
-      [3, 4],
-    ],
-  );
-  for (const embeddings of [
-    [[1]],
-    [[NaN, 1]],
-    [[0, 0]],
-    [
-      [1, 2],
-      [3, 4],
-    ],
+void test("embeddings are Cloudflare Qwen with the production revision only", () => {
+  const q = embeddingRequest(production, ["Question"], "query"),
+    d = embeddingRequest(production, ["Passage"], "document");
+  assert.equal(q.provider, "cloudflare");
+  assert.equal(q.dimensions, 1024);
+  assert.match(q.url, /qwen3-embedding-0\.6b$/);
+  assert.deepEqual(JSON.parse(q.body).queries, ["Question"]);
+  assert.equal(typeof JSON.parse(q.body).instruction, "string");
+  assert.deepEqual(JSON.parse(d.body), { documents: ["Passage"] });
+  assert.equal(q.space, d.space);
+  assert.match(q.space, new RegExp(productionEmbeddingRevision));
+  assert.match(q.space, /qwen-query-document-v1$/);
+  for (const change of [
+    { BRAIN_EMBEDDING_PROVIDER: undefined },
+    { BRAIN_EMBEDDING_PROVIDER: "ollama" },
+    { BRAIN_EMBEDDING_PROVIDER: "openai" },
+    { BRAIN_REMOTE_EMBEDDINGS_ENABLED: "false" },
+    { BRAIN_EMBEDDING_REVISION: "" },
+    { BRAIN_EMBEDDING_REVISION: "other-revision" },
   ])
-    assert.throws(() => embeddingVectors("ollama", { embeddings }, 1, 2));
-  assert.throws(() =>
-    embeddingVectors(
-      "openai",
-      {
-        data: [
-          { index: 0, embedding: [1, 2] },
-          { index: 0, embedding: [1, 2] },
-        ],
-      },
-      2,
-      2,
-    ),
-  );
-  assert.throws(() =>
-    embeddingVectors(
-      "cloudflare",
-      { success: false, result: { data: [[1, 2]] } },
-      1,
-      2,
-    ),
-  );
+    assert.throws(() => embeddingRequest({ ...production, ...change }, ["x"], "query"));
+  assert.throws(() => embeddingRequest(production, ["x".repeat(3001)], "query"));
+  assert.throws(() => embeddingRequest(production, [], "query"));
+  assert.throws(() => requireEmbeddingSpace(q.space, q.space + "changed"), /REINDEX_REQUIRED/);
+  assert.equal(assertBrainRuntimeConfig(production).model, "gpt-6-luna");
+  assert.throws(() => assertBrainRuntimeConfig({ ...production, CF_AI_TOKEN: "" }), /CONFIG/);
+});
+void test("embedding responses reject bad dimensions, nonfinite values and other providers", () => {
+  assert.deepEqual(embeddingVectors("cloudflare", { success: true, result: { data: [[1, 2]] } }, 1, 2), [[1, 2]]);
+  for (const data of [[[1]], [[NaN, 1]], [[0, 0]], [[1, 2], [3, 4]]])
+    assert.throws(() => embeddingVectors("cloudflare", { success: true, result: { data } }, 1, 2));
+  assert.throws(() => embeddingVectors("cloudflare", { success: false, result: { data: [[1, 2]] } }, 1, 2));
+  assert.throws(() => embeddingVectors("cloudflare", { success: true, result: { data: [Array(768).fill(1)] } }, 1, 1024), /EMBEDDING_RESPONSE/);
+  assert.throws(() => embeddingVectors("openai", { data: [{ index: 0, embedding: [1, 2] }] }, 1, 2), /PROVIDER_CONFIG/);
 });
 
 void test("recognized municipality names cannot silently route to another valid code", async () => {
@@ -211,37 +125,6 @@ void test("recognized municipality names cannot silently route to another valid 
       "clarify",
     );
   }
-});
-
-void test("local model review is allowlisted and retains small default", () => {
-  const request = (extra: Record<string, string>) =>
-    JSON.parse(chatRequest({ ...local, ...extra }, [], {}).body);
-  assert.equal(request({}).model, "qwen3.5:4b");
-  assert.equal(
-    request({ BRAIN_OLLAMA_MODEL: "qwen3.5:9b-q4_K_M" }).model,
-    "qwen3.5:9b-q4_K_M",
-  );
-  assert.throws(() => request({ BRAIN_OLLAMA_MODEL: "remote-model:cloud" }));
-});
-
-void test("production model pair pins GLM low reasoning and Qwen query/document protocol", () => {
- const env = { APP_ENV: "production", CF_ACCOUNT_ID: "a".repeat(32), CF_AI_TOKEN: "test", BRAIN_EMBEDDING_PROVIDER: "cloudflare", BRAIN_REMOTE_EMBEDDINGS_ENABLED: "true", BRAIN_EMBEDDING_REVISION: "provider-qualified-20261023" };
- const chat = JSON.parse(chatRequest(env, [{role:"user",content:"Question"}], {type:"object"}).body);
- assert.equal(chat.model, "@cf/zai-org/glm-5.3-flash");
- assert.equal(chat.reasoning_effort,"low");
- assert.equal(chat.chat_template_kwargs,undefined);
- assert.equal(chat.store,false);
- assert.equal(chat.response_format.json_schema.strict,true);
- const q=embeddingRequest(env,["Question"],"query"), d=embeddingRequest(env,["Passage"],"document");
- assert.equal(q.dimensions,1024);
- assert.match(q.url,/qwen3-embedding-0\.6b$/);
- assert.deepEqual(JSON.parse(q.body).queries,["Question"]);
- assert.equal(typeof JSON.parse(q.body).instruction,"string");
- assert.deepEqual(JSON.parse(d.body),{documents:["Passage"]});
- assert.equal(q.space,d.space);
- assert.match(q.space,/qwen-query-document-v1$/);
- assert.throws(()=>requireEmbeddingSpace(q.space,embeddingRequest(local,["x"],"query").space),/REINDEX_REQUIRED/);
- assert.throws(()=>embeddingVectors("cloudflare",{success:true,result:{data:[Array(768).fill(1)]}},1,1024),/EMBEDDING_RESPONSE/);
 });
 
 void test("OpenAI schema dialect adds equivalent types and moves uniqueness to server validation",()=>{
@@ -290,6 +173,8 @@ void test("private Luna release keeps thinking off and production corpus/securit
  assert.equal(body.model,"gpt-6-luna");
  assert.equal(body.reasoning_effort,"none");
  assert.equal(body.store,false);
- assert.equal(body.max_completion_tokens,1024);
+ assert.equal("max_completion_tokens" in body,false);
+ assert.equal(env.BRAIN_EMBEDDING_REVISION,productionEmbeddingRevision);
+ assert.doesNotThrow(()=>assertBrainRuntimeConfig(env));
  assert.equal(Object.hasOwn(config.vars,"OPENAI_API_KEY"),false);
 });

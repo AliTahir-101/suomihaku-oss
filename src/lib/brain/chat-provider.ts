@@ -7,18 +7,14 @@ import {
 } from "./place-mentions";
 import { chatRequest, chatModels } from "./model-provider";
 import { runStructuredModelPipeline } from "./model-diagnostics";
-import { SearchLimit } from "./chat-limits";
-let localRunning = false;
 import { toolDataContext } from "./data-context";
 import "server-only";
-import { reserveChatCall } from "./chat-settings";
+import { admitModelCall } from "./chat-settings";
 import type { ModelCallPurpose } from "./model-call-budget";
 import { type ChatMessage } from "./chat-contract";
 import { brainCatalogue } from "./catalogue";
 import places from "../weather/places-2026.json" with { type: "json" };
-export const CHAT_MODEL = chatModels.cloudflare;
-// Each reservation covers its server-owned provider/purpose input and output budget.
-// Cloud providers retain shared call caps; Cloudflare neuron estimates are model-specific.
+export const CHAT_MODEL = chatModels.openai;
 export async function routeChat(
   messages: ChatMessage[],
   signal: AbortSignal,
@@ -89,10 +85,13 @@ export async function structuredChat(
   schema: object,
   signal: AbortSignal,
   admin: boolean,
-  localOutputTokens: 512 | 1024 = 512,
+  // Legacy positional slot kept for call-site compatibility. It no longer
+  // limits output: completions are never token-capped.
+  _legacyOutputTokens: 512 | 1024 = 512,
   profile?: SearchProfile,
   purpose: ModelCallPurpose = "structured",
 ): Promise<unknown> {
+  void _legacyOutputTokens;
   const request = chatRequest(
     process.env,
     [{ role: "system", content: system }, ...messages],
@@ -100,36 +99,18 @@ export async function structuredChat(
     purpose,
   );
   signal.throwIfAborted();
-  if (localOutputTokens !== 512) {
-    if (request.provider !== "ollama" || localOutputTokens !== 1024)
-      throw Error("LOCAL_OUTPUT_BUDGET");
-    const body = JSON.parse(request.body) as {
-      options: { num_predict: number };
-    };
-    body.options.num_predict = localOutputTokens;
-    request.body = JSON.stringify(body);
-  }
-  if (request.provider === "ollama") {
-    if (!admin) throw Error("LOCAL_ADMIN_REQUIRED");
-    if (localRunning) throw new SearchLimit("busy");
-    localRunning = true;
-  }
-  try {
-    const provider = request.provider;
-    return await runStructuredModelPipeline({
-      provider, schema, signal, purpose,
-      reserve: provider === "ollama" ? undefined : () => {
-        const reserve = () => reserveChatCall(admin, new TextEncoder().encode(request.body).length, provider, purpose);
-        return profile ? profile.measure("model-reservation", reserve) : reserve();
-      },
-      dispatch: () => fetch(request.url, {
-        method: "POST", headers: request.headers, body: request.body,
-        redirect: "manual", signal,
-      }),
-      measureProvider: profile ? work => profile.measure("model-provider", work) : undefined,
-      onFailure: (error, diagnostic) => profile?.recordModelFailure?.(error, diagnostic),
-    });
-  } finally {
-    if (request.provider === "ollama") localRunning = false;
-  }
+  const provider = request.provider;
+  return await runStructuredModelPipeline({
+    provider, schema, signal, purpose,
+    reserve: () => {
+      const admit = () => admitModelCall(admin);
+      return profile ? profile.measure("model-reservation", admit) : admit();
+    },
+    dispatch: () => fetch(request.url, {
+      method: "POST", headers: request.headers, body: request.body,
+      redirect: "manual", signal,
+    }),
+    measureProvider: profile ? work => profile.measure("model-provider", work) : undefined,
+    onFailure: (error, diagnostic) => profile?.recordModelFailure?.(error, diagnostic),
+  });
 }

@@ -215,7 +215,7 @@ export async function jevCombinedReview(
           const accounting = reviewCallAccounting();
           const request = async (
             kind: "chat" | "query",
-            r: ReturnType<typeof chatRequest>,
+            r:{url:string;headers:Record<string,string>;body:string},
           ) => {
             accounting.attempt(kind, signal);
             signal.throwIfAborted();

@@ -1,20 +1,20 @@
-import { modelCallBudget, type ModelCallPurpose } from "./model-call-budget";
-/** Same deployed admin model verified on 11 November 2026.
- * Purpose budgets are the owner-authorized candidate for this code revision;
- * they are not deployment-verified until that revision is released.
+import { type ModelCallPurpose } from "./model-call-budget";
+import { productionEmbeddingRevision } from "./embedding-contract";
+/** The single chat profile for local development and production.
+ * No output-token cap (cut-off completions produce wrong answers).
  * This profile contains no credentials and makes no requests.
  */
 export const productionLlmProfile = Object.freeze({
   provider: "openai",
   model: "gpt-6-luna",
   temperature: 0,
-  maxCompletionTokens: modelCallBudget("openai").maxCompletionTokens,
   reasoningEffort: "none",
   store: false,
   strictJson: true,
 });
-export function productionLlmProfileForPurpose(purpose: ModelCallPurpose = "structured") {
-  return Object.freeze({ ...productionLlmProfile, maxCompletionTokens: modelCallBudget("openai", purpose).maxCompletionTokens });
+export function productionLlmProfileForPurpose(_purpose: ModelCallPurpose = "structured") {
+  void _purpose; // One profile for every purpose: no per-purpose output cap.
+  return productionLlmProfile;
 }
 
 type Environment = Record<string, string | undefined>;
@@ -34,7 +34,9 @@ export function productionLlmDevelopmentEnv(env: Environment): Environment {
     BRAIN_CHAT_ENABLED: "true",
     BRAIN_ADMIN_CHAT_ENABLED: "true",
     BRAIN_PUBLIC_CHAT_ENABLED: "false",
-    BRAIN_LOCAL_USAGE_BUDGET: "true",
+    BRAIN_EMBEDDING_PROVIDER: "cloudflare",
+    BRAIN_REMOTE_EMBEDDINGS_ENABLED: "true",
+    BRAIN_EMBEDDING_REVISION: productionEmbeddingRevision,
   };
 }
 
@@ -52,13 +54,14 @@ export function assertProductionLlmRequest(
     provider,
     model: body.model,
     temperature: body.temperature,
-    maxCompletionTokens: body.max_completion_tokens,
     reasoningEffort: body.reasoning_effort,
     store: body.store,
     strictJson:
       response?.type === "json_schema" && response.json_schema?.strict === true,
   };
   if (
+    "max_completion_tokens" in body ||
+    "max_tokens" in body ||
     Object.entries(expectedProfile).some(
       ([key, expected]) => actual[key as keyof typeof actual] !== expected,
     )

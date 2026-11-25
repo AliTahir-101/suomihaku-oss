@@ -3,8 +3,22 @@ import assert from "node:assert/strict";
 import type { PrismaClient } from "@prisma/client";
 import {
   jobIsStale,
+  ptvStatusLine,
   reportRefreshFailures,
+  type PtvImportStatus,
 } from "../../src/lib/refresh-health";
+
+const ptvRow = (over: Partial<PtvImportStatus> = {}): PtvImportStatus => ({
+  enabled: true,
+  sourceMode: "live",
+  nextRunAt: new Date("2026-11-04T00:00:00Z"),
+  latestStatus: "succeeded",
+  latestError: null,
+  latestFinishedAt: new Date("2026-11-03T02:00:00Z"),
+  lastSuccessAt: new Date("2026-11-03T02:00:00Z"),
+  lastPublishedAt: new Date("2026-11-03T02:05:00Z"),
+  ...over,
+});
 
 void test("refresh alert includes safe failure codes and Helsinki time, without arbitrary result data", async () => {
   let html = "";
@@ -13,6 +27,12 @@ void test("refresh alert includes safe failure codes and Helsinki time, without 
     appMetadata: { findUnique: async () => null, update: async () => ({}) },
     $queryRaw: async (strings: TemplateStringsArray) => {
       const sql = strings.join("?");
+      if (sql.includes("ptv-finland-import")) {
+        assert.doesNotMatch(sql, /SELECT \*/);
+        assert.doesNotMatch(sql, /LIMIT 20/);
+        assert.match(sql, /LIMIT 1/);
+        return [ptvRow({ latestStatus: "failed", latestError: "PTV_SCHEMA" })];
+      }
       if (sql.includes('AS "lastSuccess"')) return [];
       assert.match(sql, /ORDER BY j\."createdAt" DESC,j.id DESC LIMIT 1/);
       assert.match(sql, /LIMIT 20/);
@@ -45,7 +65,7 @@ void test("refresh alert includes safe failure codes and Helsinki time, without 
   const options = {
     recipient: "contributor@example.test",
     key: "fake",
-    send: async (mail: { html: string }) => {
+    send: async (mail: { subject: string; html: string }) => {
       html = mail.html;
     },
   };
@@ -89,6 +109,7 @@ void test("daily email includes stale queued/running/never-run jobs and missing 
     appMetadata: { findUnique: async () => null, update: async () => ({}) },
     $queryRaw: async (strings: TemplateStringsArray) => {
       const sql = strings.join("?");
+      if (sql.includes("ptv-finland-import")) return [ptvRow()];
       if (!sql.includes('AS "lastSuccess"')) return [];
       assert.match(sql, /s.enabled/);
       assert.match(sql, /j."sourceMode"=s."sourceMode"/);
@@ -113,7 +134,7 @@ void test("daily email includes stale queued/running/never-run jobs and missing 
       day: "2026-11-03",
       missing: [{ table: "Session", privilege: "DELETE" }],
     },
-    send: async (mail: { html: string }) => {
+    send: async (mail: { subject: string; html: string }) => {
       html = mail.html;
     },
   };
@@ -144,11 +165,161 @@ void test("missing job tables do not hide permission findings from the daily ale
       day: "2026-11-03",
       missing: [{ table: "JobRun", privilege: "SELECT" }],
     },
-    send: async (mail) => {
+    send: async (mail: { subject: string; html: string }) => {
       html = mail.html;
     },
   });
   assert.match(html, /JobRun: SELECT/);
   assert.match(html, /health could not be read/);
+  assert.match(html, /PTV Finland import: status could not be read/);
   assert.doesNotMatch(html, /private@/);
+});
+
+void test("a healthy day sends an all-clear with a succeeded PTV line and publication time", async () => {
+  const sent: Array<{ subject: string; html: string }> = [];
+  let attempts = 0;
+  const db = {
+    appMetadata: { findUnique: async () => null, update: async () => ({}) },
+    $queryRaw: async (strings: TemplateStringsArray) => {
+      const sql = strings.join("?");
+      if (sql.includes("ptv-finland-import")) return [ptvRow()];
+      return [];
+    },
+    $executeRaw: async () => (attempts++ === 0 ? 1 : 0),
+  } as unknown as PrismaClient;
+  const options = {
+    now: new Date("2026-11-03T12:00:00Z"),
+    recipient: "contributor@example.test",
+    key: "fake",
+    send: async (mail: { subject: string; html: string }) => {
+      sent.push(mail);
+    },
+  };
+  await reportRefreshFailures(db, options);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0]!.subject, "Suomihaku daily data refresh: OK");
+  assert.match(sent[0]!.html, /All data refreshes are healthy/);
+  assert.match(
+    sent[0]!.html,
+    /PTV Finland import: succeeded 3 Nov 2026, 04:00:00/,
+  );
+  assert.match(sent[0]!.html, /published 3 Nov 2026, 04:05:00/);
+  await reportRefreshFailures(db, options);
+  assert.equal(sent.length, 1, "one durable email per day");
+});
+
+void test("an unrelated failure flags attention but still reports the PTV success honestly", async () => {
+  const sent: Array<{ subject: string; html: string }> = [];
+  const db = {
+    appMetadata: { findUnique: async () => null, update: async () => ({}) },
+    $queryRaw: async (strings: TemplateStringsArray) => {
+      const sql = strings.join("?");
+      if (sql.includes("ptv-finland-import")) return [ptvRow()];
+      if (sql.includes('AS "lastSuccess"')) return [];
+      return [
+        {
+          jobKey: "statfin-rents-import",
+          errorCode: "IMPORT_FAILED",
+          finishedAt: new Date("2026-11-03T01:00:00Z"),
+          failure: {},
+        },
+      ];
+    },
+    $executeRaw: async () => 1,
+  } as unknown as PrismaClient;
+  await reportRefreshFailures(db, {
+    now: new Date("2026-11-03T12:00:00Z"),
+    recipient: "contributor@example.test",
+    key: "fake",
+    send: async (mail: { subject: string; html: string }) => {
+      sent.push(mail);
+    },
+  });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0]!.subject, "Suomihaku data refresh needs attention");
+  assert.match(sent[0]!.html, /statfin-rents-import: IMPORT_FAILED/);
+  assert.match(sent[0]!.html, /PTV Finland import: succeeded/);
+});
+
+void test("a disabled PTV schedule is reported honestly on an otherwise healthy day", async () => {
+  const sent: Array<{ subject: string; html: string }> = [];
+  const db = {
+    appMetadata: { findUnique: async () => null, update: async () => ({}) },
+    $queryRaw: async (strings: TemplateStringsArray) => {
+      const sql = strings.join("?");
+      if (sql.includes("ptv-finland-import"))
+        return [
+          ptvRow({
+            enabled: false,
+            latestStatus: null,
+            lastSuccessAt: new Date("2026-10-20T02:00:00Z"),
+            lastPublishedAt: null,
+          }),
+        ];
+      return [];
+    },
+    $executeRaw: async () => 1,
+  } as unknown as PrismaClient;
+  await reportRefreshFailures(db, {
+    now: new Date("2026-11-03T12:00:00Z"),
+    recipient: "contributor@example.test",
+    key: "fake",
+    send: async (mail: { subject: string; html: string }) => {
+      sent.push(mail);
+    },
+  });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0]!.subject, "Suomihaku daily data refresh: OK");
+  assert.match(
+    sent[0]!.html,
+    /PTV Finland import: disabled; last success 20 Oct 2026, 05:00:00/,
+  );
+});
+
+void test("a stale running PTV import flags attention with a running status line", async () => {
+  const sent: Array<{ subject: string; html: string }> = [];
+  const db = {
+    appMetadata: { findUnique: async () => null, update: async () => ({}) },
+    $queryRaw: async (strings: TemplateStringsArray) => {
+      const sql = strings.join("?");
+      if (sql.includes("ptv-finland-import"))
+        return [
+          ptvRow({
+            latestStatus: "running",
+            lastSuccessAt: new Date("2026-10-01T02:00:00Z"),
+          }),
+        ];
+      if (sql.includes('AS "lastSuccess"'))
+        return [
+          {
+            jobKey: "ptv-finland-import",
+            lastSuccess: new Date("2026-10-01T02:00:00Z"),
+          },
+        ];
+      return [];
+    },
+    $executeRaw: async () => 1,
+  } as unknown as PrismaClient;
+  await reportRefreshFailures(db, {
+    now: new Date("2026-11-03T12:00:00Z"),
+    recipient: "contributor@example.test",
+    key: "fake",
+    send: async (mail: { subject: string; html: string }) => {
+      sent.push(mail);
+    },
+  });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0]!.subject, "Suomihaku data refresh needs attention");
+  assert.match(
+    sent[0]!.html,
+    /PTV Finland import: running; last success 1 Oct 2026, 05:00:00/,
+  );
+});
+
+void test("ptvStatusLine reports a missing schedule without inventing a run", () => {
+  assert.match(ptvStatusLine(null), /no schedule configured/);
+  assert.match(
+    ptvStatusLine(ptvRow({ enabled: null })),
+    /no schedule configured/,
+  );
 });

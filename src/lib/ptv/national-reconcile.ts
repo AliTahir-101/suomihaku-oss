@@ -140,7 +140,7 @@ export async function recoverLegacyConnections(
         },
       });
     },
-    { timeout: 15000 },
+    { maxWait: 10000, timeout: 15000 },
   );
 }
 export async function saveRecords(
@@ -488,7 +488,8 @@ async function reconcileStep(
           // No instability, check for unique-count gap.
           if (gap > 0) {
             const gapWithinBounds =
-              gap <= Math.min(
+              gap <=
+              Math.min(
                 ptvArchivedGapMaxRecords,
                 Math.ceil(total * ptvArchivedGapFraction),
               );
@@ -694,9 +695,7 @@ async function reconcileStep(
       const toleratedGap = delta.toleratedArchivedGap ?? 0;
       const countMismatch = count - current.total;
       const countWithinTolerance =
-        countMismatch >= 0 &&
-        countMismatch <= toleratedGap &&
-        toleratedGap > 0;
+        countMismatch >= 0 && countMismatch <= toleratedGap && toleratedGap > 0;
       if (count !== current.total && !countWithinTolerance) {
         const mismatches = (state.mismatches?.[entity] ?? 0) + 1;
         if (mismatches >= 3) return restart(count > current.total);
@@ -747,6 +746,6 @@ async function reconcileStep(
         },
       });
     },
-    { timeout: 30000 },
+    { maxWait: 10000, timeout: 30000 },
   );
 }

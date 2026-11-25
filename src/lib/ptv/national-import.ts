@@ -94,7 +94,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
           }))
         );
       },
-      { timeout: 15000 },
+      { maxWait: 10000, timeout: 15000 },
     );
     buildId = build.id;
     build = await recoverLegacyConnections(db, build, fence);
@@ -198,7 +198,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
                 },
           });
         },
-        { timeout: 25000 },
+        { maxWait: 10000, timeout: 25000 },
       );
     }
     if (build.entityIndex === entities.length && censusWorked)
@@ -344,7 +344,7 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
           });
           return { published: true, buildId: build!.id };
         },
-        { timeout: 40000 },
+        { maxWait: 10000, timeout: 40000 },
       );
       const warnings = getArchivedGapWarnings(build);
       return {
@@ -385,17 +385,20 @@ export async function importNationalPtv(db: PrismaClient, options: Options) {
             : "PTV_IMPORT_FAILED";
     if (buildId && code !== "PTV_LEASE_LOST" && code !== "PTV_JOB_LEASE_LOST")
       await db
-        .$transaction(async (tx) => {
-          await fence(tx);
-          await tx.ptvBuild.updateMany({
-            where: { id: buildId, status: "staging" },
-            data: {
-              errorCode: code,
-              // Unknown and transient codes keep status=staging.
-              ...(failsPtvStagingBuild(code) ? { status: "failed" } : {}),
-            },
-          });
-        })
+        .$transaction(
+          async (tx) => {
+            await fence(tx);
+            await tx.ptvBuild.updateMany({
+              where: { id: buildId, status: "staging" },
+              data: {
+                errorCode: code,
+                // Unknown and transient codes keep status=staging.
+                ...(failsPtvStagingBuild(code) ? { status: "failed" } : {}),
+              },
+            });
+          },
+          { maxWait: 10000, timeout: 15000 },
+        )
         .catch((recordError: unknown) => {
           console.error(
             JSON.stringify({

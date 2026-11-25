@@ -66,88 +66,94 @@ export async function queueJob(
   checkJob(jobKey);
   if (mode !== undefined && mode !== "fixture" && mode !== "live")
     throw new Error("Invalid mode");
-  return db.$transaction(async (tx) => {
-    const rows = await tx.$queryRaw<
-      Array<{
-        key: string;
-        enabled: boolean;
-        nextRunAt: Date;
-        intervalHours: number;
-        sourceMode: string;
-        revision: number;
-      }>
-    >`SELECT * FROM "JobSchedule" WHERE "key"=${jobKey} FOR UPDATE`;
-    const schedule = rows[0];
-    if (!schedule) throw new Error("Unknown job");
-    if (scheduled && (!schedule.enabled || schedule.nextRunAt > new Date()))
-      return null;
-    const active = await tx.jobRun.findFirst({
-      where: { jobKey, status: { in: ["queued", "running"] } },
-    });
+  return db.$transaction(
+    async (tx) => {
+      const rows = await tx.$queryRaw<
+        Array<{
+          key: string;
+          enabled: boolean;
+          nextRunAt: Date;
+          intervalHours: number;
+          sourceMode: string;
+          revision: number;
+        }>
+      >`SELECT * FROM "JobSchedule" WHERE "key"=${jobKey} FOR UPDATE`;
+      const schedule = rows[0];
+      if (!schedule) throw new Error("Unknown job");
+      if (scheduled && (!schedule.enabled || schedule.nextRunAt > new Date()))
+        return null;
+      const active = await tx.jobRun.findFirst({
+        where: { jobKey, status: { in: ["queued", "running"] } },
+      });
 
-    const sourceMode =
-      jobKey === populationJob ? "fixture" : (mode ?? schedule.sourceMode);
-    if (
-      (jobKey === weatherHistoryJob ||
-        safetyScopes.some((s) => safetyJob(s) === jobKey)) &&
-      sourceMode !== "live"
-    )
-      throw new Error("Weather history requires live mode");
-    if (active) {
-      if (!scheduled && active.sourceMode !== sourceMode)
-        throw new Error("Active job has a different source mode");
-      return active.id;
-    }
-    const run = await tx.jobRun.create({
-      data: { jobKey, requestedBy: actorId, sourceMode },
-    });
-    if (scheduled) {
-      const previous = parseRetry(
-        (await tx.appMetadata.findUnique({ where: { key: retryKey(jobKey) } }))
-          ?.value,
-      );
-      const retryDue =
-        previous &&
-        previous.revision === schedule.revision &&
-        previous.retryAt === schedule.nextRunAt.getTime();
-      const retry = retryDue && previous.periodEnd > Date.now();
-      const periodEnd = retry
-        ? previous.periodEnd
-        : jobKey === weatherHistoryJob
-          ? Date.parse(historyRefreshPlan(Date.now()).nextRun)
-          : nextScheduledRun(
-              retryDue ? new Date(previous.periodEnd) : schedule.nextRunAt,
-              schedule.intervalHours,
-            ).getTime();
-      const value = JSON.stringify({
-        runId: run.id,
-        revision: schedule.revision,
-        periodEnd,
-        retries: retry ? previous.retries : 0,
-        retryAt: null,
+      const sourceMode =
+        jobKey === populationJob ? "fixture" : (mode ?? schedule.sourceMode);
+      if (
+        (jobKey === weatherHistoryJob ||
+          safetyScopes.some((s) => safetyJob(s) === jobKey)) &&
+        sourceMode !== "live"
+      )
+        throw new Error("Weather history requires live mode");
+      if (active) {
+        if (!scheduled && active.sourceMode !== sourceMode)
+          throw new Error("Active job has a different source mode");
+        return active.id;
+      }
+      const run = await tx.jobRun.create({
+        data: { jobKey, requestedBy: actorId, sourceMode },
       });
-      await tx.appMetadata.upsert({
-        where: { key: retryKey(jobKey) },
-        create: { key: retryKey(jobKey), value },
-        update: { value },
-      });
-      await tx.jobSchedule.update({
-        where: { key: jobKey },
+      if (scheduled) {
+        const previous = parseRetry(
+          (
+            await tx.appMetadata.findUnique({
+              where: { key: retryKey(jobKey) },
+            })
+          )?.value,
+        );
+        const retryDue =
+          previous &&
+          previous.revision === schedule.revision &&
+          previous.retryAt === schedule.nextRunAt.getTime();
+        const retry = retryDue && previous.periodEnd > Date.now();
+        const periodEnd = retry
+          ? previous.periodEnd
+          : jobKey === weatherHistoryJob
+            ? Date.parse(historyRefreshPlan(Date.now()).nextRun)
+            : nextScheduledRun(
+                retryDue ? new Date(previous.periodEnd) : schedule.nextRunAt,
+                schedule.intervalHours,
+              ).getTime();
+        const value = JSON.stringify({
+          runId: run.id,
+          revision: schedule.revision,
+          periodEnd,
+          retries: retry ? previous.retries : 0,
+          retryAt: null,
+        });
+        await tx.appMetadata.upsert({
+          where: { key: retryKey(jobKey) },
+          create: { key: retryKey(jobKey), value },
+          update: { value },
+        });
+        await tx.jobSchedule.update({
+          where: { key: jobKey },
+          data: {
+            nextRunAt: new Date(periodEnd),
+          },
+        });
+      }
+      await tx.auditEvent.create({
         data: {
-          nextRunAt: new Date(periodEnd),
+          actorId,
+          action: "job.queued",
+          target: run.id,
+          detail: { jobKey, scheduled, sourceMode },
         },
       });
-    }
-    await tx.auditEvent.create({
-      data: {
-        actorId,
-        action: "job.queued",
-        target: run.id,
-        detail: { jobKey, scheduled, sourceMode },
-      },
-    });
-    return run.id;
-  });
+      return run.id;
+    },
+    { maxWait: 10000, timeout: 15000 },
+  );
 }
 export async function configureJob(
   db: PrismaClient,
@@ -172,35 +178,38 @@ export async function configureJob(
       !["fixture", "live"].includes(input.sourceMode))
   )
     throw new Error("Invalid schedule");
-  return db.$transaction(async (tx) => {
-    const result = await tx.jobSchedule.updateMany({
-      where: { key: jobKey, revision: input.revision },
-      data: {
-        enabled: input.enabled,
-        intervalHours: input.intervalHours,
-        sourceMode:
-          jobKey === populationJob
-            ? "fixture"
-            : jobKey === weatherHistoryJob
-              ? "live"
-              : (input.sourceMode ?? "fixture"),
-        nextRunAt:
-          jobKey === weatherHistoryJob
-            ? new Date(historyRefreshPlan(Date.now()).nextRun)
-            : new Date(Date.now() + input.intervalHours * 3600000),
-        revision: { increment: 1 },
-      },
-    });
-    if (result.count !== 1) throw new Error("Schedule changed; reload");
-    await tx.auditEvent.create({
-      data: {
-        actorId,
-        action: "job.schedule_changed",
-        target: jobKey,
-        detail: { ...input },
-      },
-    });
-  });
+  return db.$transaction(
+    async (tx) => {
+      const result = await tx.jobSchedule.updateMany({
+        where: { key: jobKey, revision: input.revision },
+        data: {
+          enabled: input.enabled,
+          intervalHours: input.intervalHours,
+          sourceMode:
+            jobKey === populationJob
+              ? "fixture"
+              : jobKey === weatherHistoryJob
+                ? "live"
+                : (input.sourceMode ?? "fixture"),
+          nextRunAt:
+            jobKey === weatherHistoryJob
+              ? new Date(historyRefreshPlan(Date.now()).nextRun)
+              : new Date(Date.now() + input.intervalHours * 3600000),
+          revision: { increment: 1 },
+        },
+      });
+      if (result.count !== 1) throw new Error("Schedule changed; reload");
+      await tx.auditEvent.create({
+        data: {
+          actorId,
+          action: "job.schedule_changed",
+          target: jobKey,
+          detail: { ...input },
+        },
+      });
+    },
+    { maxWait: 10000, timeout: 15000 },
+  );
 }
 export function validatePopulationFixture() {
   const result = decode(population, [
@@ -248,47 +257,55 @@ export async function runJobTick(db: PrismaClient) {
   }
 }
 export async function sweepExpiredJobRuns(db: PrismaClient) {
-  const expired = await db.$transaction(async (tx) => {
-    const runs = await tx.$queryRaw<
-      Array<{ id: string; jobKey: string; sourceMode: string; result: unknown }>
-    >`
+  const expired = await db.$transaction(
+    async (tx) => {
+      const runs = await tx.$queryRaw<
+        Array<{
+          id: string;
+          jobKey: string;
+          sourceMode: string;
+          result: unknown;
+        }>
+      >`
       UPDATE "JobRun" SET status='failed',"errorCode"='LEASE_EXPIRED',
         "finishedAt"=NOW(),"leaseUntil"=NULL,"claimToken"=NULL
       WHERE id IN (SELECT id FROM "JobRun" WHERE status='running' AND "leaseUntil"<NOW()
         ORDER BY "leaseUntil",id LIMIT 100 FOR UPDATE SKIP LOCKED) RETURNING id,"jobKey","sourceMode",result`;
-    for (const run of runs) {
-      const previous =
-        run.result &&
-        typeof run.result === "object" &&
-        !Array.isArray(run.result)
-          ? (run.result as Record<string, unknown>)
-          : {};
-      const count = previous.ptvLeaseRecoveries ?? 0;
-      const resumable =
-        run.jobKey === nationalJob &&
-        Number.isInteger(count) &&
-        Number(count) >= 0 &&
-        Number(count) < 3
-          ? await tx.ptvBuild.findFirst({
-              where: {
-                catalogueKey: "finland-v1-" + run.sourceMode,
-                status: "staging",
-                captureVersion: 3,
-                startedAt: { gte: new Date(Date.now() - ptvCaptureMaxAgeMs) },
-              },
-              select: { id: true },
-            })
-          : null;
-      if (resumable) {
-        // Keep the same run/checkpoint, but revoke the dead claim. The provider
-        // fence still prevents an old invocation from writing after expiry.
-        await tx.$executeRaw`UPDATE "JobRun" SET status='queued',"finishedAt"=NULL,
+      for (const run of runs) {
+        const previous =
+          run.result &&
+          typeof run.result === "object" &&
+          !Array.isArray(run.result)
+            ? (run.result as Record<string, unknown>)
+            : {};
+        const count = previous.ptvLeaseRecoveries ?? 0;
+        const resumable =
+          run.jobKey === nationalJob &&
+          Number.isInteger(count) &&
+          Number(count) >= 0 &&
+          Number(count) < 3
+            ? await tx.ptvBuild.findFirst({
+                where: {
+                  catalogueKey: "finland-v1-" + run.sourceMode,
+                  status: "staging",
+                  captureVersion: 3,
+                  startedAt: { gte: new Date(Date.now() - ptvCaptureMaxAgeMs) },
+                },
+                select: { id: true },
+              })
+            : null;
+        if (resumable) {
+          // Keep the same run/checkpoint, but revoke the dead claim. The provider
+          // fence still prevents an old invocation from writing after expiry.
+          await tx.$executeRaw`UPDATE "JobRun" SET status='queued',"finishedAt"=NULL,
           result=COALESCE(result,'{}'::jsonb) || jsonb_build_object('ptvLeaseRecoveries',${Number(count) + 1}::int)
           WHERE id=${run.id} AND status='failed' AND "errorCode"='LEASE_EXPIRED'`;
-      } else await scheduleFailedRetry(tx, run, "LEASE_EXPIRED");
-    }
-    return runs;
-  });
+        } else await scheduleFailedRetry(tx, run, "LEASE_EXPIRED");
+      }
+      return runs;
+    },
+    { maxWait: 10000, timeout: 15000 },
+  );
   for (const run of expired)
     console.error(
       JSON.stringify({
@@ -309,7 +326,11 @@ async function runClaimedTick(db: PrismaClient) {
       id: string;
       jobKey: string;
       sourceMode: SourceMode;
-      result: { ptvLeaseRecoveries?: number; ptvDbTimeouts?: number; ptvTransientRetries?: number } | null;
+      result: {
+        ptvLeaseRecoveries?: number;
+        ptvDbTimeouts?: number;
+        ptvTransientRetries?: number;
+      } | null;
     }>
   >`
     UPDATE "JobRun" SET "status"='running',"startedAt"=NOW(),"leaseUntil"=NOW()+INTERVAL '3 minutes',"claimToken"=${claim}
@@ -428,14 +449,17 @@ async function runClaimedTick(db: PrismaClient) {
       if (requeued) return true;
     }
     // Preserve resumable progress (e.g. nextYear) and the original error-code contract.
-    await db.$transaction(async (tx) => {
-      const changed =
-        await tx.$executeRaw`UPDATE "JobRun" SET status='failed',"errorCode"=${errorCode},
+    await db.$transaction(
+      async (tx) => {
+        const changed =
+          await tx.$executeRaw`UPDATE "JobRun" SET status='failed',"errorCode"=${errorCode},
       result=COALESCE(result,'{}'::jsonb) || ${JSON.stringify({ failure })}::jsonb,
       "finishedAt"=NOW(),"leaseUntil"=NULL,"claimToken"=NULL
       WHERE id=${run.id} AND status='running' AND "claimToken"=${claim}`;
-      if (changed) await scheduleFailedRetry(tx, run, errorCode);
-    });
+        if (changed) await scheduleFailedRetry(tx, run, errorCode);
+      },
+      { maxWait: 10000, timeout: 15000 },
+    );
   }
   return true;
 }

@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { cachedStatistics } from "@/lib/statistics/public-cache";
-import places from "@/lib/weather/places-2026.json";
+import places from "@/lib/weather/places-2026.json" with { type: "json" };
 import { weatherWindow, type WeatherAnnualRow } from "./comparison";
 export async function readWeatherComparison(
   db: PrismaClient,

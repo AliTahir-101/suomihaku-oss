@@ -1,5 +1,5 @@
 import { placeMentions } from "./place-mentions";
-import municipalities from "../weather/places-2026.json";
+import municipalities from "../weather/places-2026.json" with { type: "json" };
 import { routingPrinciples } from "./routing-policy";
 import { serviceContext, serviceTask, explicitServices } from "./web-service";
 import { publicQuery } from "./web-policy";

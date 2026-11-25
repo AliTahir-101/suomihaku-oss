@@ -1,5 +1,5 @@
 import { capability, semanticCatalogueVersion } from "./semantic-catalogue";
-import places from "../weather/places-2026.json";
+import places from "../weather/places-2026.json" with { type: "json" };
 export type Criterion = {
   needIndex: number;
   need: string;

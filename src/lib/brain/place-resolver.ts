@@ -1,5 +1,5 @@
 import { structuredChat } from "./chat-provider";
-import places from "../weather/places-2026.json";
+import places from "../weather/places-2026.json" with { type: "json" };
 export async function resolvePlaceMentions(
   question: string,
   signal: AbortSignal,

@@ -24,7 +24,7 @@ import {
   explicitQuestionConstraints,
 } from "./conversation-context";
 import { placeMentions, placeOnlyFollowup } from "./place-mentions";
-import places from "../weather/places-2026.json";
+import places from "../weather/places-2026.json" with { type: "json" };
 import type { ChatMessage } from "./chat-contract";
 import type { BrainLanguage } from "./answer";
 import {

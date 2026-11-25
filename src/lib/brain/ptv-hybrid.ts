@@ -1,4 +1,4 @@
-import places from "../weather/places-2026.json";
+import places from "../weather/places-2026.json" with { type: "json" };
 import type { Client } from "pg";
 import {
   serviceSearchPlan,

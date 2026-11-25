@@ -13,7 +13,7 @@ import {
 import { checkedCriteriaPlan, canonicalCriteriaPlan, type CriteriaPlan } from "./criteria-plan";
 import { placeMentions } from "./place-mentions";
 import { resolvePlaceMentions } from "./place-resolver";
-import places from "../weather/places-2026.json";
+import places from "../weather/places-2026.json" with { type: "json" };
 import type { ChatMessage } from "./chat-contract";
 import type { BrainLanguage } from "./answer";
 import { criteriaPlanRejectionReason, rememberCriteriaPlanDiagnostic, type CriteriaPlanDiagnostic } from "./criteria-plan-diagnostics";

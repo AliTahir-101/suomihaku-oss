@@ -1,7 +1,7 @@
 import { compilePopulationPlan, populationFields } from "./sql-plan";
 import type { Client } from "pg";
 import { brainCatalogue } from "./catalogue";
-import places from "../weather/places-2026.json";
+import places from "../weather/places-2026.json" with { type: "json" };
 import {
   comparisonValue,
   type ComparisonSnapshot,

@@ -1,5 +1,5 @@
 /** Model output is a typed plan, never executable SQL text. */
-import places from "../weather/places-2026.json";
+import places from "../weather/places-2026.json" with { type: "json" };
 const fields = [
   "version_id",
   "source_updated_at",

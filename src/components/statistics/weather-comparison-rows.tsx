@@ -1,7 +1,7 @@
 import { getTranslator, serverLocale } from "@/lib/i18n-server";
 import { weatherMetrics, weatherCell } from "@/lib/weather/comparison";
 import type { WeatherComparisonData } from "@/lib/weather/read-comparison";
-import places from "@/lib/weather/places-2026.json";
+import places from "@/lib/weather/places-2026.json" with { type: "json" };
 export async function WeatherComparisonRows({
   codes,
   year,

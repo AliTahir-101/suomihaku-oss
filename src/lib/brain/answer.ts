@@ -1,5 +1,5 @@
 import type { executeBrainTool } from "./tools";
-import places from "../weather/places-2026.json";
+import places from "../weather/places-2026.json" with { type: "json" };
 export type BrainLanguage = "en" | "fi" | "sv" | "ru";
 const copy = {
   en: {

@@ -1,7 +1,7 @@
 import type { ExportRow } from "@/lib/statistics/comparison-export";
 import type { WeatherComparisonData } from "./read-comparison";
 import { weatherMetrics, weatherCell } from "./comparison";
-import places from "./places-2026.json";
+import places from "./places-2026.json" with { type: "json" };
 export function weatherExport(
   codes: string[],
   names: Record<string, string>,

@@ -3,7 +3,7 @@ import type { BrainLanguage } from "./answer";
 import type { ChatResult } from "./chat-result";
 import { publicSelection } from "./public-chat-contract";
 import { brainCatalogue } from "./catalogue";
-import places from "../weather/places-2026.json";
+import places from "../weather/places-2026.json" with { type: "json" };
 
 // SQL identifiers/expressions come only from this reviewed catalogue, never the model.
 const metrics = {

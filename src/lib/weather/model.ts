@@ -1,4 +1,4 @@
-import municipalities from "./places-2026.json";
+import municipalities from "./places-2026.json" with { type: "json" };
 import type { WarningRegion } from "./regions";
 export const pilotPlaces: Record<
   string,

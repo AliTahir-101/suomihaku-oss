@@ -10,7 +10,7 @@ import {
   readPublicServiceContacts,
 } from "./public-read";
 import copy from "./public-chat-copy.json";
-import places from "../weather/places-2026.json";
+import places from "../weather/places-2026.json" with { type: "json" };
 import {
   findServiceCandidates,
   type ServiceShortlist,

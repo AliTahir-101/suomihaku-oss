@@ -15,7 +15,7 @@ import { reserveChatCall } from "./chat-settings";
 import type { ModelCallPurpose } from "./model-call-budget";
 import { type ChatMessage } from "./chat-contract";
 import { brainCatalogue } from "./catalogue";
-import places from "../weather/places-2026.json";
+import places from "../weather/places-2026.json" with { type: "json" };
 export const CHAT_MODEL = chatModels.cloudflare;
 // Each reservation covers its server-owned provider/purpose input and output budget.
 // Cloud providers retain shared call caps; Cloudflare neuron estimates are model-specific.

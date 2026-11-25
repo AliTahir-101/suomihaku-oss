@@ -1,4 +1,4 @@
-import places from "../weather/places-2026.json";
+import places from "../weather/places-2026.json" with { type: "json" };
 import { chatPlan, type ChatMessage } from "./chat-contract";
 const normalize = (text: string) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();

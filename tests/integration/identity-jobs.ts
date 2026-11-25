@@ -205,6 +205,74 @@ export async function verifyIdentityJobs(db: PrismaClient) {
     where: { key: "job-runner" },
     data: { token: null, expiresAt: new Date(0) },
   });
+  // A healthy day claims the all-clear key, never the failure-alert key, so a
+  // later problem alert the same day is not suppressed. We make the refresh
+  // view read clean (supersede any failed latest run with a success, silence
+  // every schedule so nothing is stale), then restore all of it afterwards.
+  const okKey = "refresh-ok:" + helsinkiDay();
+  const alertKey = "refresh-alert:" + helsinkiDay();
+  const scheduleState = await db.jobSchedule.findMany({
+    select: { key: true, enabled: true },
+  });
+  const superseded: string[] = [];
+  for (const failure of (await refreshHealth(db)).failures) {
+    const success = await db.jobRun.create({
+      data: {
+        jobKey: failure.jobKey,
+        status: "succeeded",
+        requestedBy: "ok-fixture",
+        finishedAt: new Date(),
+      },
+    });
+    superseded.push(success.id);
+  }
+  await db.jobSchedule.updateMany({ data: { enabled: false } });
+  await db.appMetadata.deleteMany({
+    where: { key: { in: [okKey, alertKey] } },
+  });
+  try {
+    const clear = await refreshHealth(db);
+    assert.equal(clear.failures.length, 0, "healthy view has no failures");
+    assert.equal(clear.stale.length, 0, "healthy view has no stale jobs");
+    let okSends = 0;
+    const okSend = async () => {
+      okSends++;
+    };
+    await reportRefreshFailures(db, {
+      recipient: "contributor@example.test",
+      key: "test-only",
+      send: okSend,
+    });
+    assert.equal(okSends, 1, "a healthy day sends one all-clear");
+    assert.equal(
+      (await db.appMetadata.findUniqueOrThrow({ where: { key: okKey } }))
+        .value,
+      "sent",
+      "the all-clear claims the refresh-ok key",
+    );
+    assert.equal(
+      await db.appMetadata.findUnique({ where: { key: alertKey } }),
+      null,
+      "a healthy day never claims the failure-alert key",
+    );
+    await reportRefreshFailures(db, {
+      recipient: "contributor@example.test",
+      key: "test-only",
+      send: okSend,
+    });
+    assert.equal(okSends, 1, "the all-clear is durably deduplicated per day");
+  } finally {
+    if (superseded.length)
+      await db.jobRun.deleteMany({ where: { id: { in: superseded } } });
+    for (const schedule of scheduleState)
+      await db.jobSchedule.update({
+        where: { key: schedule.key },
+        data: { enabled: schedule.enabled },
+      });
+    await db.appMetadata.deleteMany({
+      where: { key: { in: [okKey, alertKey] } },
+    });
+  }
   console.log(
     "PASS single-use tokens, concurrent send limits, queue deduplication, schedule revision, due jobs and stale claims",
   );

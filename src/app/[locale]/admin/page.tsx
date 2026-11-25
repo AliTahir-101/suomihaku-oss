@@ -6,6 +6,7 @@ import { AdminSection } from "@/components/admin-section";
 import { AddressControls } from "@/components/address-controls";
 import { listAddresses } from "@/lib/provider-addresses";
 import { refreshHealth } from "@/lib/refresh-health";
+import { helsinkiDay } from "@/lib/refresh-permissions";
 import { serverLocale } from "@/lib/i18n-server";
 import { getTranslator } from "@/lib/i18n-server";
 import { readAdminStatistics } from "@/lib/statistics/admin-summary";
@@ -33,7 +34,10 @@ export default async function AdminPage() {
     }),
     health: await refreshHealth(db),
     alert: await db.appMetadata.findUnique({
-      where: { key: "refresh-alert:" + new Date().toISOString().slice(0, 10) },
+      where: { key: "refresh-alert:" + helsinkiDay() },
+    }),
+    alertOk: await db.appMetadata.findUnique({
+      where: { key: "refresh-ok:" + helsinkiDay() },
     }),
     schedules: await db.jobSchedule.findMany({
       where: { key: { in: jobKeys } },
@@ -116,9 +120,9 @@ export default async function AdminPage() {
             ? data.maintenance.updatedAt.toISOString()
             : tr("Unavailable")}
         </p>
-        {data.alert && (
+        {(data.alert || data.alertOk) && (
           <p>
-            {tr("Email alert status")}: {data.alert.value}
+            {tr("Email alert status")}: {(data.alert ?? data.alertOk)!.value}
           </p>
         )}
       </section>

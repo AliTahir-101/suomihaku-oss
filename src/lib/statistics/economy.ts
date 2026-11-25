@@ -84,9 +84,24 @@ export function economyPlan(input: unknown, scope: EconomyScope) {
       continue;
     }
     // Classification changes require review, even when numeric codes still match.
+    // Members are compared as [code, label] pairs sorted by code, so StatFin
+    // reordering variables or members in the live response is tolerated while an
+    // added, removed, duplicated, renamed or mismatched code or label still fails.
+    const members = (codes: string[], labels: string[]) => {
+      if (
+        codes.length !== labels.length ||
+        new Set(codes).size !== codes.length
+      )
+        throw Error("SCHEMA_CHANGED");
+      return canonical(
+        codes
+          .map((code, i) => [code, labels[i]])
+          .sort(([a], [b]) => String(a).localeCompare(String(b))),
+      );
+    };
     if (
-      canonical(values) !== canonical(ref.values) ||
-      canonical(v?.valueTexts) !== canonical(ref.valueTexts)
+      members(values, strings(v?.valueTexts)) !==
+      members(strings(ref.values), strings(ref.valueTexts))
     )
       throw Error("SCHEMA_CHANGED");
     expected[ref.code] =

@@ -319,8 +319,9 @@ export async function verifyPtvBoundedPasses(db: PrismaClient) {
       );
     }
 
-    // A growing archive feed finishes its original three pages. Its instability
-    // survives the archived -> published transition and a fresh DB read per tick.
+    // A growing archive feed finishes its original three pages. Because its
+    // unioned ids exceed the frozen total, it never publishes: it restarts the
+    // archived feed as a bounded retry and clears the unstable inbox.
     const grow = await makeBuild();
     const trace: string[] = [];
     const archives = Array.from({ length: 301 }, (_, i) => ({
@@ -359,21 +360,19 @@ export async function verifyPtvBoundedPasses(db: PrismaClient) {
     // A refused invocation cannot commit progress, whether fenced before or
     // after reading; exclude its attempted read from the successful-page trace.
     trace.splice(beforeRefused);
+    // The final archived page unions to 300 ids against a frozen total of 201.
+    // A negative gap means records left the feed mid-pass, so the resource is
+    // not published: the archived feed restarts as a bounded retry (archived and
+    // total retry counters advance, published retries stay at zero) and the
+    // unstable inbox is cleared, never applied to the catalogue.
     const moved = await step(grow.id, growing);
-    assert.equal(state(moved).delta?.step, "published");
-    assert.equal(state(moved).delta?.instability?.reason, "total-changed");
+    assert.deepEqual(trace, ["archived:1", "archived:2", "archived:3"]);
+    assert.equal(state(moved).delta?.step, "archived");
+    assert.equal(state(moved).delta?.page, 1);
+    assert.equal(state(moved).delta?.archivedRetries, 1);
+    assert.equal(state(moved).delta?.totalRetries, 1);
     assert.equal(state(moved).delta?.retries, 0);
-    await assertUnchanged(grow.id);
-    const replay = await step(grow.id, growing);
-    assert.deepEqual(trace, [
-      "archived:1",
-      "archived:2",
-      "archived:3",
-      "published:1",
-    ]);
-    assert.equal(state(replay).delta?.step, "archived");
-    assert.equal(state(replay).delta?.page, 1);
-    assert.equal(state(replay).delta?.retries, 1);
+    assert.equal(state(moved).delta?.instability, undefined);
     assert.equal(await db.ptvChange.count({ where: { buildId: grow.id } }), 0);
     await assertUnchanged(grow.id);
 

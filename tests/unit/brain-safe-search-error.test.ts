@@ -59,7 +59,7 @@ void test("throwing logger cannot replace the error or change private/public cli
   assert.equal(original.message, SECRET);
 });
 const env = { APP_ENV: "production", BRAIN_ADMIN_CHAT_ENABLED: "true",
-  NEON_AI_GATEWAY_BASE_URL: "https://ep-example-endpoint.eu-central-1.aws.neon.tech", NEON_AI_GATEWAY_TOKEN: "synthetic-only" };
+  NEON_AI_GATEWAY_BASE_URL: "https://br-example.neon.tech", NEON_AI_GATEWAY_TOKEN: "synthetic-only" };
 const input = securityInput([{ role: "user", content: "Explain the public application procedure." }]);
 function rawSecurity(usage: Record<string, unknown>) {
   return { model: JEV_MODEL, answers: Object.fromEntries(Object.keys(securityQuestions).map(key => [key, { type: "noul", noul: 0 }])), usage };

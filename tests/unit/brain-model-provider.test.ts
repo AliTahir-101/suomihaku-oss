@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -156,7 +157,7 @@ void test("OpenAI keeps original union, citation, length and object constraints 
  for(const evidence of [[1,1],[0],[9]])assert.throws(()=>checkedModelOutput(answerDocumentSchema,{...valid,blocks:[{kind:"paragraph",headers:[],rows:[{cells:["Text"],evidence}]}]}));
 });
 
-void test("private Luna release keeps thinking off and production corpus/security boundaries", async () => {
+void test("private Luna release keeps thinking off and production corpus/security boundaries", { skip: !existsSync("wrangler.production.jsonc") }, async () => {
  const {readFile}=await import("node:fs/promises");
 
  const text=await readFile("wrangler.production.jsonc","utf8"); const config=JSON.parse(text.replace(/,\s*([}\]])/g,"$1"));

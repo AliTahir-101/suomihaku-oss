@@ -24,7 +24,7 @@ void test("settings reject extra fields, fractions and negatives; legacy daily/m
 void test("private production mode never requires enabling public chat",()=>{
  assert.equal(chatEnabled({APP_ENV:"production",BRAIN_ADMIN_CHAT_ENABLED:"true"}),true);
  assert.equal(chatEnabled({APP_ENV:"production",BRAIN_CHAT_ENABLED:"true"}),false);
- const env={APP_ENV:"production",BRAIN_ADMIN_CHAT_ENABLED:"true",BRAIN_DECISION_PROVIDER:"neon-jev",NEON_AI_GATEWAY_BASE_URL:"https://ep-example-endpoint.eu-central-1.aws.neon.tech",NEON_AI_GATEWAY_TOKEN:"fixture"};
+ const env={APP_ENV:"production",BRAIN_ADMIN_CHAT_ENABLED:"true",BRAIN_DECISION_PROVIDER:"neon-jev",NEON_AI_GATEWAY_BASE_URL:"https://br-example.neon.tech",NEON_AI_GATEWAY_TOKEN:"fixture"};
  const task={purpose:"source-selection" as const,instructions:"test",state:{},options:{yes:"yes",no:"no"}};
  assert.throws(()=>decisionRequest(env,task));assert.ok(decisionRequest(env,task,"security").url.endsWith("/typesafe/v1/systemone"));
 });

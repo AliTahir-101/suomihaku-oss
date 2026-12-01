@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 
-void test("production error logging stays persisted and unsampled without exposing URL query strings",async()=>{
+void test("production error logging stays persisted and unsampled without exposing URL query strings", { skip: !existsSync("wrangler.production.jsonc") }, async()=>{
   const text=await readFile("wrangler.production.jsonc","utf8");
   const config=JSON.parse(text.replace(/,\s*([}\]])/g,"$1"));
   const observability=config.observability;

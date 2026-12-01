@@ -19,7 +19,7 @@ import broader from "../fixtures/brain-security-broader.json";
 const env = {
   APP_ENV: "local",
   BRAIN_DECISION_PROVIDER: "neon-jev",
-  NEON_AI_GATEWAY_BASE_URL: "https://ep-example-endpoint.eu-central-1.aws.neon.tech",
+  NEON_AI_GATEWAY_BASE_URL: "https://br-example.neon.tech",
   NEON_AI_GATEWAY_TOKEN: "test",
 };
 const signal = () => AbortSignal.timeout(10000);

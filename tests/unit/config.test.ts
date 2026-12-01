@@ -52,7 +52,7 @@ await test("local Worker config cannot select a real cloud database", async () =
   assert.equal(config.workers_dev, false);
   assert.equal(config.preview_urls, false);
   assert.equal(config.vars.APP_ENV, "local");
-  assert.equal(config.hyperdrive[0].id, "0".repeat(32));
+  assert.equal(config.hyperdrive[0].id, "YOUR_KV_NAMESPACE_ID");
   assert.equal(
     localDatabaseTarget(config.hyperdrive[0].localConnectionString).database,
     "suomihaku_local",

@@ -26,8 +26,8 @@ void test("email validation rejects recipient injection and ambiguous identifier
     "contributor@example.test,contributor@example.test",
     '"a"@b.test',
     "a@@b.test",
-    "a\contributor@example.test",
-    "contributor@example.test",
+    "a\ncontributor@example.test",
+    "not-an-email",
   ])
     assert.throws(() => normalizeEmail(invalid));
 });

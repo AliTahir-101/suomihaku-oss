@@ -26,7 +26,6 @@
       "binding": "HYPERDRIVE",
       "id": "YOUR_KV_NAMESPACE_ID",
       "localConnectionString": "postgresql://suomihaku_local:local_only_password@db:5432/suomihaku_local"
-      // Documented local default. Keep this in sync with POSTGRES_PASSWORD in .env / .env.example.
     }
   ],
   "previews": {

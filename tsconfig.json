@@ -42,6 +42,13 @@
   "exclude": [
     "node_modules",
     "experiments",
-    ".open-next", "**/.wrangler/**"
+    ".open-next",
+    "**/.wrangler/**",
+    "tests/unit/brain-decision.test.ts",
+    "tests/unit/brain-evidence-bundle.test.ts",
+    "tests/unit/brain-generation-review.test.ts",
+    "tests/unit/data-transfer.test.ts",
+    "scripts/brain-jev-combined-review-v2.ts",
+    "scripts/refresh-language-data.ts"
   ]
 }

@@ -1,6 +1,8 @@
 import {readdirSync} from "node:fs";
 import {spawnSync} from "node:child_process";
-const files=readdirSync("tests/unit").filter(f=>f.endsWith(".test.ts")).sort();
+// Public snapshot: skip unit tests that import excluded private modules.
+const skip=new Set(["brain-decision.test.ts","brain-evidence-bundle.test.ts","brain-generation-review.test.ts","data-transfer.test.ts"]);
+const files=readdirSync("tests/unit").filter(f=>f.endsWith(".test.ts")&&!skip.has(f)).sort();
 // React DOM rendering needs the client runtime; server services need the
 // react-server export condition. Preserve both boundaries without mocking them.
 const dom=new Set(["brain-answer-presentation.test.ts","brain-answer.test.ts","brain-evidence-answer.test.ts","privacy-auth.test.ts","seo-links.test.ts"]);

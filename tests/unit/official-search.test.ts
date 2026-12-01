@@ -94,9 +94,9 @@ void test("page URL checks use the configured origin, not a hardcoded host", () 
     assert.equal(safeSource(`${placeholder}/en/individuals/`), true);
     assert.equal(safeSource(`${placeholder}/search?q=x`), false);
   } finally {
-    delete process.env.OFFICIAL_SEARCH_API_BASE_URL;
-    delete process.env.OFFICIAL_SEARCH_PAGE_BASE_URL;
-    delete process.env.OFFICIAL_SEARCH_API_PATH;
+    Reflect.deleteProperty(process.env, "OFFICIAL_SEARCH_API_BASE_URL");
+    Reflect.deleteProperty(process.env, "OFFICIAL_SEARCH_PAGE_BASE_URL");
+    Reflect.deleteProperty(process.env, "OFFICIAL_SEARCH_API_PATH");
   }
 });
 

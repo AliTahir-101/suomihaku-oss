@@ -109,7 +109,7 @@ void test('unbound legacy selection callers retain their existing contract', asy
   assert.equal(evidence.length, 1); assert.equal(calls, 2);
 });
 void test('a correctly owned tax passage remains usable for its tax criterion', async () => {
-  const f = fixture(), candidate = { ...f.candidate, url: 'https://official-search.example.test/en/fixture-tax-procedure', title: 'Synthetic tax card instructions', passages: ['Tax card application\nSubmit a tax card application with your income estimate.'] };
+  const f = fixture(), candidate = { ...f.candidate, url: 'https://www.kela.fi/en/fixture-tax-procedure', title: 'Synthetic tax card instructions', passages: ['Tax card application\nSubmit a tax card application with your income estimate.'] };
   let calls = 0;
   const found = await selectPreparedCriterionEvidence([candidate], preparedSourceContext([{ role: 'user', content: question }], tax.query), [tax.query], signal(), { ...f.providers, generate: async () => {
     if (++calls === 1) return actorSelection('apply for a tax card');

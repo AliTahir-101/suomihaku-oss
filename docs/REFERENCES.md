@@ -21,7 +21,7 @@ Repository behavior is evidence of code, not proof of production safety.
 - [PTV v12 docs](https://docs.palvelutietovaranto.suomi.fi/api-documentation/v12/).
 - [Finlex integration](https://www.finlex.fi/en/open-data/integration-quick-guide).
 - [Suomi.fi open-data API](https://avoindata.suomi.fi/fi/kayttoohjeet/kaytto-rajapinnan-api-kautta).
-- [Vero API](https://official-search.example.test/tietoa-verohallinnosta/kehittaja/vero-api/).
+- Finnish Tax Administration public developer documentation is listed on their website. This snapshot does not include client code for undocumented endpoints.
 - [Stripe Finland payments](https://stripe.com/en-fi/pricing) and [Billing](https://stripe.com/en-fi/billing/pricing).
 - [Workers AI candidate model](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/).
 - [OpenSearch purpose](https://docs.opensearch.org/latest/getting-started/intro/) and [Firecrawl self-hosting](https://docs.firecrawl.dev/contributing/self-host).

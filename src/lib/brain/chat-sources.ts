@@ -1,10 +1,9 @@
 import {
   officialUrl,
-  officialSites,
+  allOfficialSites,
   secondarySites,
   approvedUrl,
 } from "./web-policy";
-import { veroUrl } from "./vero-contract";
 export function safeSource(url: string) {
   try {
     const u = new URL(url);
@@ -12,12 +11,8 @@ export function safeSource(url: string) {
       approvedUrl(url);
       return true;
     }
-    if (Object.hasOwn(officialSites, u.hostname)) {
+    if (Object.hasOwn(allOfficialSites(), u.hostname)) {
       officialUrl(url);
-      return true;
-    }
-    if (["official-search.example.test", "official-search.example.test"].includes(u.hostname)) {
-      veroUrl(url);
       return true;
     }
     return (

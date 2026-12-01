@@ -1,5 +1,6 @@
 import { municipalSources, municipalityForUrl } from "./ingestion/municipal-sources";
-// Owner approved Kela/Suomi.fi attributed explanations 2026-10-17; Vero permission supplied earlier.
+import { officialSearchSiteEntries } from "./official-search-sites";
+// Owner approved Kela/Suomi.fi attributed explanations 2026-10-17.
 // Reviewed national seeds only. A .fi suffix is not evidence of authority.
 export const officialSites: Record<string, {publisher:string;mode:"adapt"|"quote";license?:string|null}> = {
   ...Object.fromEntries(municipalSources.flatMap(s => s.hosts.map(h => [h, {publisher:s.name, mode:s.mode, license:s.license}]))),
@@ -12,8 +13,6 @@ export const officialSites: Record<string, {publisher:string;mode:"adapt"|"quote
   "www.infofinland.fi": { publisher: "InfoFinland", mode: "adapt" },
   "etk.fi": { publisher: "Finnish Centre for Pensions", mode: "quote" },
   "www.etk.fi": { publisher: "Finnish Centre for Pensions", mode: "quote" },
-  "official-search.example.test": { publisher: "Finnish Tax Administration", mode: "adapt" },
-  "official-search.example.test": { publisher: "Finnish Tax Administration", mode: "adapt" },
   "www.kela.fi": { publisher: "Kela", mode: "adapt" },
   "kela.fi": { publisher: "Kela", mode: "adapt" },
   // Owner authorized public collection/indexing 2026-10-24; not a publisher licence or reply.
@@ -31,6 +30,10 @@ export const officialSites: Record<string, {publisher:string;mode:"adapt"|"quote
   "poliisi.fi": { publisher: "Police of Finland", mode: "quote" },
   "www.poliisi.fi": { publisher: "Police of Finland", mode: "quote" },
 } as const;
+
+export function allOfficialSites(env: Record<string, string | undefined> = process.env) {
+  return { ...officialSites, ...officialSearchSiteEntries(env) };
+}
 // Reviewed secondary sources; never described as government authority.
 export const secondarySites = {
   "en.wikipedia.org": {
@@ -67,18 +70,18 @@ export const secondarySites = {
 } as const;
 export function sourcePolicy(value: string) {
   const host = approvedUrl(value).hostname;
-  if (Object.hasOwn(officialSites, host))
+  if (Object.hasOwn(allOfficialSites(), host))
     return {
-      ...officialSites[host as keyof typeof officialSites],
+      ...allOfficialSites()[host],
       kind: "official" as const,
       ...(municipalityForUrl(value) ? {municipalityCode:municipalityForUrl(value)!.municipalityCode,ptvOrganizationId:municipalityForUrl(value)!.ptvOrganizationId,policyUrl:municipalityForUrl(value)!.policyUrl} : {}),
-      license: officialSites[host].license ?? null,
+      license: allOfficialSites()[host].license ?? null,
     };
   return secondarySites[host as keyof typeof secondarySites];
 }
 export function officialUrl(value: string): URL {
   const u = approvedUrl(value);
-  if (!Object.hasOwn(officialSites, u.hostname)) throw Error("WEB_URL");
+  if (!Object.hasOwn(allOfficialSites(), u.hostname)) throw Error("WEB_URL");
   return u;
 }
 export function readableUrl(value: string): URL {
@@ -92,7 +95,7 @@ export function approvedUrl(value: string): URL {
   const u = new URL(value);
   if (
     u.protocol !== "https:" ||
-    (!Object.hasOwn(officialSites, u.hostname) &&
+    (!Object.hasOwn(allOfficialSites(), u.hostname) &&
       !Object.hasOwn(secondarySites, u.hostname)) ||
     u.port ||
     u.username ||

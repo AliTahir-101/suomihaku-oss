@@ -19,7 +19,7 @@ Endpoint abbreviations below are exact prefixes:
   `19,59,32,71`, fields `tday,tmin,tmax,rrday,snow`, two sequential bounded ranges.
 - **WEB**: exact registered roots `https://www.hel.fi`, `https://www.espoo.fi`,
   `https://www.vantaa.fi`, `https://infofinland.fi`, `https://www.kela.fi`,
-  `https://official-search.example.test`, `https://www.suomi.fi`; `/robots.txt`, approved sitemaps,
+  `https://www.suomi.fi`; `/robots.txt`, approved sitemaps,
   permitted guidance pages only. This job is rejected in the hosted Worker by
   `INGEST_LOCAL_ONLY`. Independent scraping scripts, Migri staging, weather cache
   Worker, Brain fetch Worker, interactive search and manual repair commands are

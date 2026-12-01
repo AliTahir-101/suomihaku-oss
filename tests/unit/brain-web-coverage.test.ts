@@ -35,7 +35,7 @@ void test("refines once, ignores wrong authority, no evidence-free answer", asyn
             searches === 1
               ? [
                   {
-                    url: "https://official-search.example.test/en/individuals/",
+                    url: "https://www.migri.fi/en/individuals/",
                     title: "Kela card",
                   },
                 ]
@@ -92,7 +92,7 @@ void test("redirected authority cannot satisfy request; broad answer discloses p
       },
     }),
     read: async () => ({
-      url: "https://official-search.example.test/en/individuals/",
+      url: "https://www.migri.fi/en/individuals/",
       html: "<main><p>Apply for a Kela card by submitting the form.</p></main>",
       retrievedAt: "2026-10-17T00:00:00Z",
     }),

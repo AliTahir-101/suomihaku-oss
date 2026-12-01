@@ -3,9 +3,9 @@ services:
   db:
     image: pgvector/pgvector:pg17
     environment:
-      POSTGRES_USER: suomihaku_local
-      POSTGRES_PASSWORD: local_only_password
-      POSTGRES_DB: suomihaku_local
+      POSTGRES_USER: ${POSTGRES_USER:-suomihaku_local}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_only_password}
+      POSTGRES_DB: ${POSTGRES_DB:-suomihaku_local}
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
@@ -28,8 +28,8 @@ services:
       APP_ENV: local
       SOURCE_MODE: fixture
       AI_MODE: fake
-      DATABASE_URL: postgresql://suomihaku_local:local_only_password@db:5432/suomihaku_local
-      DIRECT_DATABASE_URL: postgresql://suomihaku_local:local_only_password@db:5432/suomihaku_local
+      DATABASE_URL: postgresql://${POSTGRES_USER:-suomihaku_local}:${POSTGRES_PASSWORD:-local_only_password}@db:5432/${POSTGRES_DB:-suomihaku_local}
+      DIRECT_DATABASE_URL: postgresql://${POSTGRES_USER:-suomihaku_local}:${POSTGRES_PASSWORD:-local_only_password}@db:5432/${POSTGRES_DB:-suomihaku_local}
       WRANGLER_SEND_METRICS: "false"
       NEXT_TELEMETRY_DISABLED: "1"
     depends_on:

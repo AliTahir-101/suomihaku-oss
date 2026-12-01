@@ -16,8 +16,8 @@ import { webEnabled } from "@/lib/brain/web-policy";
 import {
   nonTaxAuthority,
   authorityCoverageCopy,
-} from "@/lib/brain/vero-router";
-import { maybeVero } from "@/lib/brain/vero-pilot";
+} from "@/lib/brain/official-search-router";
+import { maybeOfficialSearch } from "@/lib/brain/official-search-pilot";
 import { createRequestGate } from "@/lib/brain/request-gate";
 import { assertBrainRuntimeConfig } from "@/lib/brain/embedding-contract";
 import { answerWithTools } from "@/lib/brain/agent-provider";
@@ -154,11 +154,11 @@ async function search(request: Request, release: () => void, startedAt: number) 
           emit({ type: "result", ...web });
           return;
         }
-        const vero = webEnabled(process.env, admin)
+        const officialSearch = webEnabled(process.env, admin)
           ? null
-          : await maybeVero(input.messages, input.language, signal, admin);
-        if (vero) {
-          emit({ type: "result", ...vero });
+          : await maybeOfficialSearch(input.messages, input.language, signal, admin);
+        if (officialSearch) {
+          emit({ type: "result", ...officialSearch });
           return;
         }
         const changedAuthority = nonTaxAuthority(

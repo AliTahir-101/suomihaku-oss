@@ -1167,7 +1167,7 @@ Validation: 218 unit tests, typecheck, full lint and documentation checks pass; 
 
 ## Local Vero pilot — 17 October 2026
 
-Admin-only local Vero source search added on the Brain branch. Original short quotations, explicit dates and four-language framing; Russian cites English originals. No persistent indexing, paid model calls or production changes. See [pilot review](reviews/BRAIN_VERO_PILOT.md) for scope and validation. Owner review required before merge.
+Admin-only local official search adapter added on the Brain branch. Original short quotations, explicit dates and four-language framing; Russian cites English originals. No persistent indexing, paid model calls or production changes. Owner review required before merge.
 
 Local Vero follow-up correction: owner-reported tax-card action and Kela topic-switch failures reproduced and corrected. Four-language HTTP regression now checks relevance and honest Kela coverage limits, not only the presence of citations. See the Vero pilot review.
 

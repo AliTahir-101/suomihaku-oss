@@ -7,7 +7,7 @@ import {
 } from "../../src/lib/brain/source-embedding";
 import { sourceChunks } from "../../src/lib/brain/source-extraction";
 import { sourceFingerprint } from "../../src/lib/brain/web-cache-policy";
-const url = "https://official-search.example.test/example";
+const url = "https://www.kela.fi/example";
 const record = (texts: string[], fp: string) =>
   texts.map((text, i) => ({
     id: createHash("sha256")

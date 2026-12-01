@@ -1,5 +1,6 @@
 import { municipalSources } from "./municipal-sources";
 import { officialUrl } from "../web-policy";
+import { officialSearchIngestSource } from "../official-search-sites";
 import { cachePermitted } from "../web-cache-policy";
 import { assertEmbeddingConfig } from "../embedding-contract";
 export const ingestionJob = "brain-source-ingestion";
@@ -20,21 +21,19 @@ export const sources = [
     root: "https://www.kela.fi",
   },
   {
-    id: "vero",
-    name: "Finnish Tax Administration",
-    hosts: ["official-search.example.test", "official-search.example.test"],
-    root: "https://official-search.example.test",
-  },
-  {
     id: "suomi",
     name: "Suomi.fi",
     hosts: ["www.suomi.fi"],
     root: "https://www.suomi.fi",
   },
-] as const;
-export type IngestSource = (typeof sources)[number];
+];
+function allSources() {
+  const extra = officialSearchIngestSource();
+  return extra ? [...sources, extra] : sources;
+}
+export type IngestSource = (typeof sources)[number] | NonNullable<ReturnType<typeof officialSearchIngestSource>>;
 export function sourceFor(id: string): IngestSource {
-  const source = sources.find((s) => s.id === id);
+  const source = allSources().find((s) => s.id === id);
   if (!source) throw Error("INGEST_SOURCE");
   return source;
 }

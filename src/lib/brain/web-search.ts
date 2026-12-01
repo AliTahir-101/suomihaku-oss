@@ -9,7 +9,7 @@ import {
   type WebHit,
 } from "./web-policy";
 import type { WebPlan } from "./web-plan";
-import { veroPassages } from "./vero-content";
+import { officialSearchPassages } from "./official-search-content";
 export type WebPage = {
   savedPassages?: string[];
   url: string;
@@ -135,7 +135,7 @@ const actions =
   /\b(apply|application|get|find|submit|request|order|log in|sign in|fill|send|contact|call|visit|complete|obtain)\b/i;
 export function relevantExcerpt(html: string, plan: WebPlan): string | null {
   const terms = evidenceTerms(plan);
-  const paragraphs = veroPassages(html, true);
+  const paragraphs = officialSearchPassages(html, true);
   const applying = /apply|application/i.test(plan.query);
   const cardKind = plan.query
     .toLowerCase()
@@ -189,7 +189,7 @@ export function relevantExcerpt(html: string, plan: WebPlan): string | null {
   return ranked[0]?.p ?? null;
 }
 export function boundedPassageContext(html: string, quote: string): string[] {
-  const passages = veroPassages(html, true);
+  const passages = officialSearchPassages(html, true);
   const index = passages.indexOf(quote);
   if (index < 0) return [quote];
   return [

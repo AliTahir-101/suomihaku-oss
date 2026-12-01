@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useTranslation } from "./language-provider";
 import { aiInteractionNotice } from "@/lib/privacy-notice";
+import { officialSearchLabel } from "@/lib/brain/official-search-sites";
 import { deliveryFromHeader, remainingSearchTime } from "@/lib/brain/search-timeouts";
 import { rehypeAnswerWords } from "@/lib/brain/answer-words";
 import { answerPresentation } from "@/lib/brain/answer-presentation";
@@ -649,8 +650,8 @@ export function BrainChat({
                                 ? "Statistics Finland"
                                 : s.url.includes("suomi.fi")
                                   ? "Suomi.fi / PTV"
-                                  : new URL(s.url).hostname.endsWith("official-search.example.test")
-                                    ? "Vero / Verohallinto"
+                                  : officialSearchLabel(s.url)
+                                    ? officialSearchLabel(s.url)
                                     : new URL(s.url).hostname ===
                                         "en.ilmatieteenlaitos.fi"
                                       ? "FMI"
